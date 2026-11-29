@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#d32f2f" />
     <title>Login - Portal Bigmais em Casa</title>
-    <link rel="manifest" href="manifest.json?v=3" />
-    <link rel="icon" type="image/png" href="global/icon-app.png?v=3" />
-    <link rel="apple-touch-icon" href="global/icon-app.png?v=3" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="global/icon.svg" />
+    <link rel="apple-touch-icon" href="global/icon-app.png" />
     <style>
       *,
       *::before,
@@ -30,7 +30,7 @@
 
       .card-login {
         width: 100%;
-        max-width: 440px;
+        max-width: 450px;
         background-color: #ffffff;
         border-radius: 12px;
         box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
@@ -104,6 +104,30 @@
         box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.14);
       }
 
+      .acao-reset-senha {
+        margin-top: 6px;
+        text-align: right;
+      }
+
+      .btn-link-reset {
+        background: none;
+        border: none;
+        color: #b71c1c;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      .btn-link-reset:hover:not(:disabled) {
+        color: #7f1d1d;
+      }
+
+      .btn-link-reset:disabled {
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
+
       .aviso-primeiro-acesso {
         display: none;
         background-color: #fef3c7;
@@ -121,6 +145,17 @@
         background-color: #fee2e2;
         border: 1px solid #fca5a5;
         color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        margin-bottom: 14px;
+      }
+
+      .mensagem-sucesso {
+        display: none;
+        background-color: #dcfce7;
+        border: 1px solid #86efac;
+        color: #166534;
         padding: 10px 12px;
         border-radius: 7px;
         font-size: 13px;
@@ -165,11 +200,71 @@
         cursor: not-allowed;
       }
 
+      .acesso-publico-box {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .acesso-publico-titulo {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .links-publicos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .btn-link-publico {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-decoration: none;
+        padding: 10px 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background-color: #f8fafc;
+        color: #1e293b;
+        transition: all 0.18s;
+      }
+
+      .btn-link-publico:hover {
+        border-color: #d32f2f;
+        background-color: #fef2f2;
+        color: #b71c1c;
+      }
+
+      .btn-link-publico strong {
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+
+      .btn-link-publico small {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+
       .rodape-login {
         margin-top: 16px;
         text-align: center;
         font-size: 12px;
         color: #94a3b8;
+      }
+
+      @media (max-width: 420px) {
+        .links-publicos {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -204,6 +299,16 @@
             placeholder="Digite sua senha..."
             autocomplete="current-password"
           />
+          <div class="acao-reset-senha">
+            <button
+              type="button"
+              id="btn-solicitar-reset"
+              class="btn-link-reset"
+              onclick="aoSolicitarResetSenha()"
+            >
+              Esqueci minha senha / Solicitar reset ao Admin
+            </button>
+          </div>
         </div>
 
         <div id="grupo-cadastro-senha" style="display: none;">
@@ -228,6 +333,7 @@
         </div>
 
         <div id="mensagem-erro" class="mensagem-erro"></div>
+        <div id="mensagem-sucesso" class="mensagem-sucesso"></div>
 
         <label class="opcoes-sessao">
           <input type="checkbox" id="check-lembrar" checked />
@@ -239,15 +345,30 @@
         </button>
       </form>
 
+      <section class="acesso-publico-box" aria-label="Acesso rápido sem login">
+        <div class="acesso-publico-titulo">Acesso rápido (sem login)</div>
+        <div class="links-publicos">
+          <a href="./horas/index.html" class="btn-link-publico">
+            <strong>Cálculo de Horas</strong>
+            <small>Calculadora aberta</small>
+          </a>
+          <a href="./entregas/motorista/index.html" class="btn-link-publico">
+            <strong>Entregas por Motorista</strong>
+            <small>Acompanhar rotas</small>
+          </a>
+        </div>
+      </section>
+
       <div class="rodape-login" id="versao-login"></div>
     </main>
 
-    <script src="global/config.js?v=3"></script>
-    <script src="global/auth.js?v=3"></script>
+    <script src="global/config.js"></script>
+    <script src="global/auth.js"></script>
     <script>
       let modoCadastroPrimeiroAcesso = false;
+      const mapaUsuariosDisponiveis = new Map();
 
-      if (obterSessaoAtual()) {
+      if (typeof obterSessaoAtual === "function" && obterSessaoAtual()) {
         window.location.replace("home.html");
       }
 
@@ -257,8 +378,68 @@
       }
 
       const selectUsuario = document.getElementById("select-usuario");
-      if (typeof USUARIOS_PREDEFINIDOS !== "undefined") {
-        USUARIOS_PREDEFINIDOS.forEach((u) => {
+
+      function registrarUsuarioNoMapa(item) {
+        const id = String(item.id || item.usuarioId || item.login || "")
+          .trim()
+          .toLowerCase();
+        if (!id) return;
+
+        if (String(item.status || "Ativo").toLowerCase() === "inativo") {
+          mapaUsuariosDisponiveis.delete(id);
+          return;
+        }
+
+        const existente = mapaUsuariosDisponiveis.get(id);
+        const nome = String(item.nome || existente?.nome || id).trim();
+        const cargo = String(item.cargo || existente?.cargo || "Operador").trim();
+        const lojas = Array.isArray(item.lojas)
+          ? item.lojas
+          : String(item.lojas || "")
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+
+        mapaUsuariosDisponiveis.set(id, {
+          id,
+          nome,
+          cargo,
+          lojas: lojas.length > 0 ? lojas : existente?.lojas || [],
+          rotulo: item.rotulo || `${nome} (${cargo})`,
+        });
+      }
+
+      function obterUsuarioPorId(usuarioId) {
+        const id = String(usuarioId || "").trim().toLowerCase();
+        if (mapaUsuariosDisponiveis.has(id)) {
+          return mapaUsuariosDisponiveis.get(id);
+        }
+        return typeof obterUsuarioConfig === "function"
+          ? obterUsuarioConfig(usuarioId)
+          : null;
+      }
+
+      async function carregarUsuariosLogin() {
+        mapaUsuariosDisponiveis.clear();
+
+        if (typeof USUARIOS_PREDEFINIDOS !== "undefined") {
+          USUARIOS_PREDEFINIDOS.forEach((u) => registrarUsuarioNoMapa(u));
+        }
+
+        try {
+          if (typeof listarUsuariosPlanilha === "function") {
+            const res = await listarUsuariosPlanilha();
+            if (res && res.sucesso && Array.isArray(res.usuarios)) {
+              res.usuarios.forEach((u) => registrarUsuarioNoMapa(u));
+            }
+          }
+        } catch (e) {
+          // Mantém os usuários predefinidos caso a planilha não responda
+        }
+
+        selectUsuario.innerHTML =
+          '<option value="">Selecione um usuário...</option>';
+        Array.from(mapaUsuariosDisponiveis.values()).forEach((u) => {
           const opt = document.createElement("option");
           opt.value = u.id;
           opt.textContent = u.rotulo;
@@ -266,16 +447,35 @@
         });
       }
 
+      carregarUsuariosLogin();
+
       function mostrarErro(msg) {
+        const elSucesso = document.getElementById("mensagem-sucesso");
+        elSucesso.textContent = "";
+        elSucesso.style.display = "none";
+
         const el = document.getElementById("mensagem-erro");
         el.textContent = msg;
         el.style.display = "block";
       }
 
-      function limparErro() {
-        const el = document.getElementById("mensagem-erro");
-        el.textContent = "";
-        el.style.display = "none";
+      function mostrarSucesso(msg) {
+        const elErro = document.getElementById("mensagem-erro");
+        elErro.textContent = "";
+        elErro.style.display = "none";
+
+        const el = document.getElementById("mensagem-sucesso");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function limparMensagens() {
+        const elErro = document.getElementById("mensagem-erro");
+        const elSucesso = document.getElementById("mensagem-sucesso");
+        elErro.textContent = "";
+        elErro.style.display = "none";
+        elSucesso.textContent = "";
+        elSucesso.style.display = "none";
       }
 
       function definirModoCadastro(ativar) {
@@ -299,7 +499,7 @@
       }
 
       async function aoSelecionarUsuario() {
-        limparErro();
+        limparMensagens();
         const usuarioId = selectUsuario.value;
         definirModoCadastro(false);
 
@@ -332,9 +532,47 @@
         }
       }
 
+      async function aoSolicitarResetSenha() {
+        limparMensagens();
+        const usuarioId = selectUsuario.value;
+        if (!usuarioId) {
+          mostrarErro("Selecione primeiro o seu usuário para solicitar o reset.");
+          return;
+        }
+
+        const usuarioConfig = obterUsuarioPorId(usuarioId);
+        if (!usuarioConfig) {
+          mostrarErro("Usuário inválido.");
+          return;
+        }
+
+        const btnReset = document.getElementById("btn-solicitar-reset");
+        btnReset.disabled = true;
+        btnReset.textContent = "Enviando solicitação...";
+
+        try {
+          if (typeof solicitarResetSenhaPlanilha !== "function") {
+            throw new Error("Função de reset indisponível.");
+          }
+          const res = await solicitarResetSenhaPlanilha(usuarioConfig);
+          if (!res.sucesso) {
+            throw new Error(res.erro || "Falha ao registrar solicitação.");
+          }
+          mostrarSucesso(
+            res.mensagem ||
+              "Solicitação de reset enviada ao administrador."
+          );
+        } catch (err) {
+          mostrarErro(err.message || "Erro ao solicitar reset de senha.");
+        } finally {
+          btnReset.disabled = false;
+          btnReset.textContent = "Esqueci minha senha / Solicitar reset ao Admin";
+        }
+      }
+
       async function aoEnviarLogin(event) {
         event.preventDefault();
-        limparErro();
+        limparMensagens();
 
         const usuarioId = selectUsuario.value;
         if (!usuarioId) {
@@ -342,7 +580,7 @@
           return;
         }
 
-        const usuarioConfig = obterUsuarioConfig(usuarioId);
+        const usuarioConfig = obterUsuarioPorId(usuarioId);
         if (!usuarioConfig) {
           mostrarErro("Usuário inválido.");
           return;
@@ -355,7 +593,8 @@
         try {
           if (modoCadastroPrimeiroAcesso) {
             const novaSenha = document.getElementById("input-nova-senha").value;
-            const confirmar = document.getElementById("input-confirmar-senha").value;
+            const confirmar =
+              document.getElementById("input-confirmar-senha").value;
 
             if (novaSenha.length < 6) {
               mostrarErro("A senha deve ter pelo menos 6 caracteres.");
@@ -369,7 +608,10 @@
             }
 
             btn.textContent = "Salvando senha...";
-            const cad = await cadastrarSenhaUsuarioPlanilha(usuarioConfig, novaSenha);
+            const cad = await cadastrarSenhaUsuarioPlanilha(
+              usuarioConfig,
+              novaSenha
+            );
             if (!cad.sucesso) {
               throw new Error(cad.erro || "Não foi possível cadastrar a senha.");
             }
@@ -402,7 +644,19 @@
             return;
           }
 
-          salvarSessaoAtual(usuarioConfig, lembrar);
+          const usuarioAutenticado = {
+            ...usuarioConfig,
+            nome: auth.usuario?.nome || usuarioConfig.nome,
+            cargo: auth.usuario?.cargo || usuarioConfig.cargo,
+            lojas: auth.usuario?.lojas
+              ? String(auth.usuario.lojas)
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+              : usuarioConfig.lojas,
+          };
+
+          salvarSessaoAtual(usuarioAutenticado, lembrar);
           window.location.replace("home.html");
         } catch (err) {
           mostrarErro(err.message || "Erro de comunicação com o servidor.");

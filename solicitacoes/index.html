@@ -768,6 +768,9 @@
     <script src="../global/auth.js"></script>
     <script>
       const sessaoSolicitacoes = exigirAutenticacao("../index.html");
+      if (sessaoSolicitacoes) {
+        exigirPermissao("solicitacoes", "../home.html");
+      }
     </script>
     <script src="painel.js"></script>
     <script>

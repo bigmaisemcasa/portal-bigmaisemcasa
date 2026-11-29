@@ -33,7 +33,6 @@
     </header>
 
     <form id="formDevolucao">
-      <!-- CONTROLE DA SOLICITAÇÃO -->
       <div class="secao" style="margin-bottom: 20px">
         <h3>Controle da Solicitação</h3>
         <div class="linha-campo">
@@ -108,7 +107,6 @@
       </div>
 
       <div class="container-duplo">
-        <!-- DADOS DO CLIENTE E PRODUTOS -->
         <div class="secao">
           <h3>Dados do Cliente</h3>
           <div class="linha-campo">
@@ -183,7 +181,6 @@
           </div>
         </div>
 
-        <!-- ENDEREÇO DE COLETA OU ENTREGA EM LOJA -->
         <div class="secao">
           <h3>Endereço de Coleta</h3>
 
@@ -276,7 +273,6 @@
         </div>
       </div>
 
-      <!-- DADOS DA SOLICITAÇÃO -->
       <div class="secao">
         <h3>Dados da Solicitação</h3>
         <div class="linha-campo">
@@ -358,7 +354,6 @@
       </div>
     </form>
 
-    <!-- MODAL ADICIONAR PRODUTO -->
     <dialog id="modal-produto" class="modal-caixa">
       <div class="modal-conteudo">
         <h3>Adicionar Produto</h3>
@@ -448,8 +443,9 @@
     <script src="../../global/config.js"></script>
     <script src="../../global/auth.js"></script>
     <script>
-      if (typeof exigirAutenticacao === "function") {
-        exigirAutenticacao("../../index.html");
+      const sessaoDev = exigirAutenticacao("../../index.html");
+      if (sessaoDev) {
+        exigirPermissao("solicitacoes", "../../home.html");
       }
     </script>
     <script src="devolucao.js"></script>

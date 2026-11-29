@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#d32f2f" />
     <title>Início - Portal Bigmais em Casa</title>
-    <link rel="manifest" href="manifest.json?v=3" />
-    <link rel="icon" type="image/png" href="global/icon-app.png?v=3" />
-    <link rel="apple-touch-icon" href="global/icon-app.png?v=3" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="global/icon.svg" />
+    <link rel="apple-touch-icon" href="global/icon-app.png" />
     <style>
       *,
       *::before,
@@ -115,9 +115,9 @@
 
       .grade-modulos {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 18px;
-        max-width: 620px;
+        max-width: 960px;
         width: 100%;
       }
 
@@ -181,23 +181,13 @@
         <span>E-Commerce • Bigmais em Casa</span>
       </div>
 
-      <nav class="grade-modulos" aria-label="Módulos do Portal">
-        <a href="solicitacoes/index.html" class="card-modulo">
-          <strong>DEV / TRC / EST</strong>
-          <small>Devoluções, Trocas e Estornos</small>
-        </a>
-
-        <a href="entregas/index.html" class="card-modulo">
-          <strong>Entregas</strong>
-          <small>Lançamento e acompanhamento de entregas</small>
-        </a>
-      </nav>
+      <nav class="grade-modulos" id="grade-modulos-home" aria-label="Módulos do Portal"></nav>
     </main>
 
     <footer class="rodape-home" id="versao-home"></footer>
 
-    <script src="global/config.js?v=3"></script>
-    <script src="global/auth.js?v=3"></script>
+    <script src="global/config.js"></script>
+    <script src="global/auth.js"></script>
     <script>
       const sessao = exigirAutenticacao("index.html");
       if (sessao) {
@@ -208,6 +198,25 @@
             : "";
         document.getElementById("detalhe-usuario-logado").textContent =
           `${sessao.cargo}${lojasTexto ? ` — ${lojasTexto}` : ""}`;
+
+        const grade = document.getElementById("grade-modulos-home");
+        const listaModulos =
+          typeof MODULOS_PORTAL !== "undefined" ? MODULOS_PORTAL : [];
+
+        const cardsVisiveis = listaModulos.filter(
+          (m) => !m.permissao || possuiPermissao(m.permissao, sessao)
+        );
+
+        grade.innerHTML = cardsVisiveis
+          .map(
+            (c) => `
+              <a href="${c.href}" class="card-modulo">
+                <strong>${c.titulo}</strong>
+                <small>${c.descHome}</small>
+              </a>
+            `
+          )
+          .join("");
       }
 
       const elVersaoHome = document.getElementById("versao-home");

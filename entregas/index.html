@@ -1292,8 +1292,9 @@
     <script src="../global/config.js"></script>
     <script src="../global/auth.js"></script>
     <script>
-      if (typeof exigirAutenticacao === "function") {
-        exigirAutenticacao("../index.html");
+      const sessaoEntregas = exigirAutenticacao("../index.html");
+      if (sessaoEntregas) {
+        exigirPermissao("entregas", "../home.html");
       }
     </script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>

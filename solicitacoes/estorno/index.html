@@ -491,8 +491,9 @@
     <script src="../../global/config.js"></script>
     <script src="../../global/auth.js"></script>
     <script>
-      if (typeof exigirAutenticacao === "function") {
-        exigirAutenticacao("../../index.html");
+      const sessaoEstorno = exigirAutenticacao("../../index.html");
+      if (sessaoEstorno) {
+        exigirPermissao("solicitacoes", "../../home.html");
       }
     </script>
     <script src="estorno.js"></script>

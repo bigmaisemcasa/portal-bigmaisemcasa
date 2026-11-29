@@ -6,11 +6,11 @@ function configurarPWA() {
 
   const linkManifest = document.createElement("link");
   linkManifest.rel = "manifest";
-  linkManifest.href = "./manifest.json";
+  linkManifest.href = "../manifest.json";
   document.head.appendChild(linkManifest);
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
   }
 }
 

@@ -87,7 +87,10 @@ function atualizarStatusBanco(estado, texto) {
 
 function copiarLinkMotorista() {
   const urlBase = window.location.href.replace(/[^/]*$/, "");
-  const linkCompleto = `${urlBase}motorista.html`;
+  const linkCompleto = window.location.protocol === "file:"
+    ? `${urlBase}motorista/index.html`
+    : `${urlBase}motorista/`;
+
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(linkCompleto).then(() => {
       alert(`Link mobile copiado para enviar aos motoristas:\n\n${linkCompleto}`);
