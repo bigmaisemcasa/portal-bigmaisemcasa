@@ -16,6 +16,17 @@
     <script>
       exigirAutenticacao("../index.html");
       exigirPermissao("criarUsuarios", "../home.html");
+
+      if (typeof sincronizarPerfisPlanilha === "function") {
+        sincronizarPerfisPlanilha().then(() => {
+          if (typeof renderizarTabelaPerfis === "function") {
+            renderizarTabelaPerfis();
+          }
+          if (typeof preencherSelectPerfisUsuario === "function") {
+            preencherSelectPerfisUsuario();
+          }
+        });
+      }
     </script>
 
     <header class="cabecalho-portal">

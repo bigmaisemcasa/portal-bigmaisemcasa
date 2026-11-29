@@ -602,11 +602,20 @@ async function sincronizarUsuarios(exibirAlerta = false) {
       salvarLojasLocais();
     }
 
+    if (typeof aplicarDadosPerfisPlanilha === "function") {
+      aplicarDadosPerfisPlanilha(dados);
+    } else if (typeof sincronizarPerfisPlanilha === "function") {
+      await sincronizarPerfisPlanilha();
+    }
+
     renderizarTudoAdmin();
     await sincronizarSolicitacoesReset();
     atualizarStatusAdmin("ok", "Banco: sincronizado");
   } catch (err) {
     console.warn("Erro ao sincronizar usuários:", err);
+    if (typeof sincronizarPerfisPlanilha === "function") {
+      await sincronizarPerfisPlanilha();
+    }
     atualizarStatusAdmin("erro", "Banco: offline (cache local)");
     renderizarTudoAdmin();
     if (exibirAlerta) {
@@ -773,7 +782,7 @@ function fecharModalPerfil() {
   if (modal) modal.classList.remove("ativo");
 }
 
-function salvarPerfil(evento) {
+async function salvarPerfil(evento) {
   if (evento) evento.preventDefault();
 
   const idEdicao = document.getElementById("perfil-id-edicao").value.trim();
@@ -782,6 +791,7 @@ function salvarPerfil(evento) {
     document.getElementById("prf-nivel").value,
     1
   );
+  const btnSalvar = document.getElementById("btn-salvar-perfil");
 
   if (!nome) {
     alert("Informe o nome do perfil.");
@@ -831,6 +841,11 @@ function salvarPerfil(evento) {
 
   const registroPerfil = normalizarRegistroPerfil(dadosBrutos);
 
+  if (btnSalvar) {
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = "Salvando...";
+  }
+
   let atualizados = perfisSistema.slice();
   if (idEdicao) {
     atualizados = atualizados.filter((p) => p.id !== idEdicao);
@@ -852,9 +867,32 @@ function salvarPerfil(evento) {
 
   fecharModalPerfil();
   renderizarTudoAdmin();
+
+  try {
+    atualizarStatusAdmin("carregando", "Banco: salvando perfil...");
+    if (typeof salvarPerfilPlanilha === "function") {
+      await salvarPerfilPlanilha(registroPerfil);
+    } else {
+      await enviarRequisicaoAdmin({
+        acao: "salvarPerfil",
+        perfil: registroPerfil,
+      });
+    }
+    carregarPerfisLocais();
+    renderizarTudoAdmin();
+    atualizarStatusAdmin("ok", "Banco: perfil salvo");
+  } catch (err) {
+    console.warn("Erro ao salvar perfil no banco:", err);
+    atualizarStatusAdmin("erro", "Banco: erro ao salvar perfil (salvo localmente)");
+  } finally {
+    if (btnSalvar) {
+      btnSalvar.disabled = false;
+      btnSalvar.textContent = "Salvar Perfil";
+    }
+  }
 }
 
-function excluirPerfil(idPerfil) {
+async function excluirPerfil(idPerfil) {
   const perfil = perfisSistema.find((p) => p.id === idPerfil);
   if (!perfil) return;
 
@@ -880,19 +918,35 @@ function excluirPerfil(idPerfil) {
     return;
   }
 
-  if (typeof excluirPerfilSistema === "function") {
-    const res = excluirPerfilSistema(perfil.id);
-    if (!res.ok) {
-      alert(res.motivo || "Não foi possível excluir o perfil.");
-      return;
+  try {
+    atualizarStatusAdmin("carregando", "Banco: excluindo perfil...");
+    if (typeof excluirPerfilPlanilha === "function") {
+      const res = await excluirPerfilPlanilha(perfil.id);
+      if (!res.ok) {
+        alert(res.motivo || "Não foi possível excluir o perfil.");
+        return;
+      }
+    } else {
+      const res = excluirPerfilSistema(perfil.id);
+      if (!res.ok) {
+        alert(res.motivo || "Não foi possível excluir o perfil.");
+        return;
+      }
+      await enviarRequisicaoAdmin({
+        acao: "excluirPerfil",
+        id: perfil.id,
+      });
     }
-  } else {
-    const restantes = perfisSistema.filter((p) => p.id !== perfil.id);
-    salvarPerfisSistema(restantes);
-  }
 
-  carregarPerfisLocais();
-  renderizarTudoAdmin();
+    carregarPerfisLocais();
+    renderizarTudoAdmin();
+    atualizarStatusAdmin("ok", "Banco: perfil excluído");
+  } catch (err) {
+    console.warn("Erro ao excluir perfil no banco:", err);
+    carregarPerfisLocais();
+    renderizarTudoAdmin();
+    atualizarStatusAdmin("erro", "Banco: erro ao excluir (removido localmente)");
+  }
 }
 
 function renderizarTabelaPerfis() {

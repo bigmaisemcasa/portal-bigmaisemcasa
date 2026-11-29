@@ -190,23 +190,24 @@
     <script src="global/auth.js"></script>
     <script>
       const sessao = exigirAutenticacao("index.html");
-      if (sessao) {
-        document.getElementById("nome-usuario-logado").textContent = sessao.nome;
-        const lojasTexto =
-          sessao.lojas && sessao.lojas.length > 0
-            ? sessao.lojas.join(" • ")
-            : "";
-        document.getElementById("detalhe-usuario-logado").textContent =
-          `${sessao.cargo}${lojasTexto ? ` — ${lojasTexto}` : ""}`;
 
+      function renderizarModulosHome(sessaoAtual) {
         const grade = document.getElementById("grade-modulos-home");
+        if (!grade || !sessaoAtual) return;
+
         const listaModulos =
           typeof MODULOS_PORTAL !== "undefined" ? MODULOS_PORTAL : [];
 
         const cardsVisiveis = listaModulos.filter(
-          (m) => !m.permissao || possuiPermissao(m.permissao, sessao)
+          (m) => !m.permissao || possuiPermissao(m.permissao, sessaoAtual)
         );
 
+        const chaveAtual = cardsVisiveis.map((c) => c.id).join("|");
+        if (grade.dataset.modulosRenderizados === chaveAtual) {
+          return false;
+        }
+
+        grade.dataset.modulosRenderizados = chaveAtual;
         grade.innerHTML = cardsVisiveis
           .map(
             (c) => `
@@ -217,6 +218,25 @@
             `
           )
           .join("");
+        return true;
+      }
+
+      if (sessao) {
+        document.getElementById("nome-usuario-logado").textContent = sessao.nome;
+        const lojasTexto =
+          sessao.lojas && sessao.lojas.length > 0
+            ? sessao.lojas.join(" • ")
+            : "";
+        document.getElementById("detalhe-usuario-logado").textContent =
+          `${sessao.cargo}${lojasTexto ? ` — ${lojasTexto}` : ""}`;
+
+        renderizarModulosHome(sessao);
+
+        if (typeof sincronizarPerfisPlanilha === "function") {
+          sincronizarPerfisPlanilha().then(() => {
+            renderizarModulosHome(sessao);
+          });
+        }
       }
 
       const elVersaoHome = document.getElementById("versao-home");

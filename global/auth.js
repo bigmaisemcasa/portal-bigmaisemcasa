@@ -382,6 +382,116 @@ function excluirPerfilSistema(idPerfil) {
   return { ok: true, perfilExcluido: perfil, perfis: obterPerfisSistema() };
 }
 
+function aplicarDadosPerfisPlanilha(dados) {
+  if (!dados) return obterPerfisSistema();
+
+  if (Array.isArray(dados.perfisExcluidos)) {
+    salvarPerfisExcluidos(dados.perfisExcluidos);
+  }
+
+  if (Array.isArray(dados.perfis) && dados.perfis.length > 0) {
+    const excluidosSet = new Set(obterPerfisExcluidos());
+    const ativos = dados.perfis.filter((p) => {
+      const id = slugificarPerfil(p?.id || p?.nome);
+      return id && (ehPerfilAdmin(id) || !excluidosSet.has(id));
+    });
+    salvarPerfisSistema(ativos);
+  }
+
+  return obterPerfisSistema();
+}
+
+async function sincronizarPerfisPlanilha(forcar = false) {
+  if (typeof URL_API_PLANILHA === "undefined" || !URL_API_PLANILHA) {
+    return obterPerfisSistema();
+  }
+
+  try {
+    const separador = URL_API_PLANILHA.includes("?") ? "&" : "?";
+    const url = `${URL_API_PLANILHA}${separador}acao=listarPerfis&t=${Date.now()}`;
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const dados = await resp.json();
+
+    if (dados && dados.sucesso) {
+      aplicarDadosPerfisPlanilha(dados);
+      if (forcar) {
+        salvarPerfisSistema(obterPerfisSistema());
+      }
+    }
+  } catch (e) {
+    // Mantém os perfis do cache local/padrão em caso de falha de rede
+  }
+
+  return obterPerfisSistema();
+}
+
+async function salvarPerfilPlanilha(perfil) {
+  const normalizado = normalizarRegistroPerfil(perfil);
+  removerDosPerfisExcluidos(normalizado.id);
+
+  const listaAtual = obterPerfisSistema().filter((p) => p.id !== normalizado.id);
+  listaAtual.push(normalizado);
+  salvarPerfisSistema(listaAtual);
+
+  if (typeof URL_API_PLANILHA === "undefined" || !URL_API_PLANILHA) {
+    return { ok: true, local: true, perfis: obterPerfisSistema() };
+  }
+
+  const resp = await fetch(URL_API_PLANILHA, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      acao: "salvarPerfil",
+      perfil: normalizado,
+    }),
+  });
+
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const resultado = await resp.json();
+
+  if (resultado && resultado.sucesso) {
+    aplicarDadosPerfisPlanilha(resultado);
+    return { ok: true, perfis: obterPerfisSistema() };
+  }
+
+  throw new Error(
+    (resultado && resultado.erro) || "Falha ao salvar perfil na planilha."
+  );
+}
+
+async function excluirPerfilPlanilha(idPerfil) {
+  const resultadoLocal = excluirPerfilSistema(idPerfil);
+  if (!resultadoLocal.ok) {
+    return resultadoLocal;
+  }
+
+  if (typeof URL_API_PLANILHA === "undefined" || !URL_API_PLANILHA) {
+    return { ok: true, local: true, perfis: obterPerfisSistema() };
+  }
+
+  const resp = await fetch(URL_API_PLANILHA, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      acao: "excluirPerfil",
+      id: resultadoLocal.perfilExcluido.id,
+    }),
+  });
+
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const resultado = await resp.json();
+
+  if (resultado && resultado.sucesso) {
+    aplicarDadosPerfisPlanilha(resultado);
+    return { ok: true, perfis: obterPerfisSistema() };
+  }
+
+  throw new Error(
+    (resultado && resultado.erro) || "Falha ao excluir perfil na planilha."
+  );
+}
+
 function obterPerfilPorNomeOuId(cargoOuId) {
   const chave = normalizarCargo(cargoOuId);
   if (!chave) return null;
