@@ -1,4 +1,4 @@
-const CACHE_NAME = "portal-bigmais-v3.1.15";
+const CACHE_NAME = "portal-bigmais-v3.1.16";
 const ARQUIVOS_CACHE = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ARQUIVOS_CACHE = [
   "./global/auth.js?v=3.0.2",
   "./global/painel.js?v=3.0.2",
   "./global/icon.svg",
+  "./global/icon-app.png",
   "./global/logo-bigmais.png",
   "./solicitacoes/index.html",
   "./solicitacoes/devolucao/index.html",
@@ -20,11 +21,10 @@ const ARQUIVOS_CACHE = [
   "./entregas/motorista.html",
   "./entregas/motorista.js?v=3.0.2",
   "./entregas/manifest.json",
-  "./entregas/sw.js",
+  "./entregas/sw.js"
 ];
 
 self.addEventListener("install", (event) => {
-  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
@@ -38,10 +38,15 @@ self.addEventListener("install", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.tipo === "ATIVAR_NOVA_VERSAO") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
+    caches.keys()
       .then((nomes) =>
         Promise.all(
           nomes
@@ -54,19 +59,18 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
   const url = new URL(event.request.url);
-  if (
-    event.request.method !== "GET" ||
-    url.origin !== self.location.origin
-  ) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
     fetch(event.request)
       .then((resposta) => {
-        const copia = resposta.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
+        if (resposta && resposta.status === 200) {
+          const copia = resposta.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
+        }
         return resposta;
       })
       .catch(() => caches.match(event.request))
