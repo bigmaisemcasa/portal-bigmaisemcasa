@@ -1,7 +1,26 @@
+const CHAVE_CACHE_DEVS_ELEGIVEIS = "bigmais_devs_elegiveis_estorno_v1";
+
 let contadorEstorno = parseInt(localStorage.getItem("contador_estorno") || 0, 10);
-let listaDevolucoesElegiveisCache = [];
+let listaDevolucoesElegiveisCache = carregarDevsElegiveisLocal();
+let carregandoDevolucoesElegiveis = false;
 let estornoRecemCriado = null;
 let formularioEstornoAlterado = false;
+
+function carregarDevsElegiveisLocal() {
+  try {
+    const bruto = sessionStorage.getItem(CHAVE_CACHE_DEVS_ELEGIVEIS);
+    const parsed = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function salvarDevsElegiveisLocal(lista) {
+  try {
+    sessionStorage.setItem(CHAVE_CACHE_DEVS_ELEGIVEIS, JSON.stringify(lista));
+  } catch (e) {}
+}
 
 function aplicarDadosUsuarioSessao(somenteSeVazio = false) {
   if (typeof preencherDadosUsuarioLogado === "function") {
@@ -43,6 +62,8 @@ async function inicializarDadosEstorno() {
   atualizarProtocoloEstornoLocal();
   aplicarDadosUsuarioSessao(false);
 
+  carregandoDevolucoesElegiveis = true;
+
   try {
     if (
       typeof URL_API_PLANILHA !== "undefined" &&
@@ -76,6 +97,19 @@ async function inicializarDadosEstorno() {
               s.status === "Concluída" &&
               !devsJaEstornadas.has(s.protocolo)
           );
+          salvarDevsElegiveisLocal(listaDevolucoesElegiveisCache);
+
+          carregandoDevolucoesElegiveis = false;
+
+          // Se o campo de busca já estiver focado/aberto, atualiza a lista na hora sem precisar clicar fora
+          const inputBusca = document.getElementById("busca-devolucao");
+          const boxResultados = document.getElementById("resultados-busca-dev");
+          if (
+            document.activeElement === inputBusca ||
+            (boxResultados && boxResultados.style.display === "block")
+          ) {
+            filtrarDevolucoesVinculo();
+          }
 
           const params = new URLSearchParams(window.location.search);
           const protoDevParam = params.get("dev");
@@ -96,6 +130,8 @@ async function inicializarDadosEstorno() {
     }
   } catch (erro) {
     console.warn("Usando contador local de estorno:", erro);
+  } finally {
+    carregandoDevolucoesElegiveis = false;
   }
 }
 
@@ -195,6 +231,15 @@ function filtrarDevolucoesVinculo() {
   const box = document.getElementById("resultados-busca-dev");
   const termo = input.value.trim().toLowerCase();
   const termoNumeros = termo.replace(/\D/g, "");
+
+  if (
+    listaDevolucoesElegiveisCache.length === 0 &&
+    carregandoDevolucoesElegiveis
+  ) {
+    box.innerHTML = `<div class="item-autocomplete-vazio">Carregando devoluções concluídas da planilha...</div>`;
+    box.style.display = "block";
+    return;
+  }
 
   if (listaDevolucoesElegiveisCache.length === 0) {
     box.innerHTML = `<div class="item-autocomplete-vazio">Nenhuma devolução concluída disponível para estorno.</div>`;
@@ -597,6 +642,13 @@ document.addEventListener("DOMContentLoaded", () => {
     elVersao.textContent = `Versão ${VERSAO_PORTAL}`;
   }
 
+  const modalPosEstorno = document.getElementById("modal-pos-estorno");
+  if (modalPosEstorno) {
+    modalPosEstorno.addEventListener("close", () => {
+      window.location.href = "../index.html";
+    });
+  }
+
   aplicarDadosUsuarioSessao(false);
   inicializarDadosEstorno();
 
@@ -727,6 +779,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         contadorEstorno += 1;
         localStorage.setItem("contador_estorno", contadorEstorno);
+
+        // Remove a DEV recém-estornada do cache local imediatamente
+        listaDevolucoesElegiveisCache = listaDevolucoesElegiveisCache.filter(
+          (d) => d.protocolo !== protocoloDevolucao
+        );
+        salvarDevsElegiveisLocal(listaDevolucoesElegiveisCache);
 
         formularioEstornoAlterado = false;
         abrirModalPosEstorno(novoEstorno);

@@ -3,6 +3,30 @@ let contadoresPlanilha = {
   TRC: parseInt(localStorage.getItem("contador_troca") || 0, 10),
 };
 
+const cacheProdutosMemoria = { SKU: {}, EAN: {} };
+let timerBuscaProduto = null;
+let preenchendoAutomaticamente = false;
+let ultimoCodigoBuscado = "";
+let produtosDaDevolucao = [];
+let indiceProdutoEmEdicao = -1;
+let formularioAlterado = false;
+
+function salvarProdutoNoCacheLocal(produto) {
+  if (!produto) return;
+  const sku = String(produto.sku || "").trim();
+  const ean = String(produto.ean || "").trim();
+  if (sku) cacheProdutosMemoria.SKU[sku] = produto;
+  if (ean) cacheProdutosMemoria.EAN[ean] = produto;
+}
+
+function buscarProdutoNoCacheLocal(tipo, codigo) {
+  const chave = String(codigo || "").trim();
+  if (!chave) return null;
+  return tipo === "SKU"
+    ? cacheProdutosMemoria.SKU[chave] || null
+    : cacheProdutosMemoria.EAN[chave] || null;
+}
+
 function atualizarPrefixoProtocoloLocal() {
   const campoId = document.getElementById("idsolicitacao");
   const campoProtocolo = document.getElementById("protocolo");
@@ -255,9 +279,38 @@ function validarSKU(input) {
   input.value = value;
 }
 
-let ultimoCodigoBuscado = "";
+function preencherProdutoModal(produto, moverFocoParaQtd = true) {
+  preenchendoAutomaticamente = true;
+  try {
+    const campoSku = document.getElementById("modal-sku");
+    const campoEan = document.getElementById("modal-ean");
+    const campoDesc = document.getElementById("modal-descricao");
+    const campoUnidade = document.getElementById("modal-unidade");
+    const campoQtd = document.getElementById("modal-quantidade");
+
+    if (produto.sku) campoSku.value = String(produto.sku).trim();
+    if (produto.ean) campoEan.value = String(produto.ean).trim();
+    if (produto.descricao) campoDesc.value = String(produto.descricao).trim();
+
+    if (produto.unidade) {
+      campoUnidade.value = produto.unidade;
+      campoQtd.value = "";
+      campoQtd.placeholder = produto.unidade === "Kg" ? "0,000" : "0";
+    }
+
+    ultimoCodigoBuscado = `SKU:${campoSku.value.trim()}`;
+    if (moverFocoParaQtd && campoQtd) {
+      campoQtd.focus();
+      campoQtd.select();
+    }
+  } finally {
+    preenchendoAutomaticamente = false;
+  }
+}
 
 function aoDigitarCodigoModal(tipo, input) {
+  if (preenchendoAutomaticamente) return;
+
   if (tipo === "EAN") {
     validarEAN(input);
   } else {
@@ -282,19 +335,40 @@ function aoDigitarCodigoModal(tipo, input) {
     document.getElementById("modal-unidade").value = "Un";
     mudarUnidadeModal();
   }
+
+  clearTimeout(timerBuscaProduto);
+  if (!codigoAtual) return;
+
+  const produtoCache = buscarProdutoNoCacheLocal(tipo, codigoAtual);
+  if (produtoCache) {
+    preencherProdutoModal(produtoCache, true);
+    return;
+  }
+
+  timerBuscaProduto = setTimeout(() => {
+    buscarProdutoAutomatico(tipo, true);
+  }, 300);
 }
 
-async function buscarProdutoAutomatico(tipo) {
+async function buscarProdutoAutomatico(tipo, moverFocoAoEncontrar = true) {
+  clearTimeout(timerBuscaProduto);
+
   const campoSku = document.getElementById("modal-sku");
   const campoEan = document.getElementById("modal-ean");
   const campoDesc = document.getElementById("modal-descricao");
-  const campoUnidade = document.getElementById("modal-unidade");
-  const campoQtd = document.getElementById("modal-quantidade");
 
   const codigo =
     tipo === "SKU" ? campoSku.value.trim() : campoEan.value.trim();
 
-  if (!codigo || `${tipo}:${codigo}` === ultimoCodigoBuscado) return;
+  if (!codigo) return;
+
+  const produtoCache = buscarProdutoNoCacheLocal(tipo, codigo);
+  if (produtoCache) {
+    preencherProdutoModal(produtoCache, moverFocoAoEncontrar);
+    return;
+  }
+
+  if (`${tipo}:${codigo}` === ultimoCodigoBuscado) return;
   ultimoCodigoBuscado = `${tipo}:${codigo}`;
 
   const placeholderOriginal = campoDesc.placeholder;
@@ -311,17 +385,8 @@ async function buscarProdutoAutomatico(tipo) {
     if (codigoAtualNoCampo !== codigo) return;
 
     if (dados.sucesso && dados.encontrado && dados.produto) {
-      if (dados.produto.sku) campoSku.value = dados.produto.sku;
-      if (dados.produto.ean) campoEan.value = dados.produto.ean;
-      if (dados.produto.descricao) campoDesc.value = dados.produto.descricao;
-
-      if (dados.produto.unidade) {
-        campoUnidade.value = dados.produto.unidade;
-        mudarUnidadeModal();
-      }
-
-      ultimoCodigoBuscado = `SKU:${campoSku.value.trim()}`;
-      campoQtd.focus();
+      salvarProdutoNoCacheLocal(dados.produto);
+      preencherProdutoModal(dados.produto, moverFocoAoEncontrar);
     } else {
       campoDesc.placeholder = "Produto não encontrado (digite manualmente)";
     }
@@ -331,10 +396,28 @@ async function buscarProdutoAutomatico(tipo) {
   }
 }
 
-let produtosDaDevolucao = [];
+function atualizarModoModalProduto(emEdicao) {
+  const modal = document.getElementById("modal-produto");
+  const titulo = modal?.querySelector("h3");
+  const btnSalvar = modal?.querySelector(".modal-botoes .btn-azul");
+
+  if (titulo) {
+    titulo.textContent = emEdicao ? "Editar Produto" : "Adicionar Produto";
+  }
+  if (btnSalvar) {
+    btnSalvar.textContent = emEdicao
+      ? "Salvar Alteração"
+      : "+ Incluir Produto";
+  }
+}
 
 function limparCamposModal() {
+  clearTimeout(timerBuscaProduto);
+  preenchendoAutomaticamente = false;
   ultimoCodigoBuscado = "";
+  indiceProdutoEmEdicao = -1;
+  atualizarModoModalProduto(false);
+
   document.getElementById("modal-sku").value = "";
   document.getElementById("modal-ean").value = "";
   document.getElementById("modal-descricao").value = "";
@@ -352,7 +435,40 @@ function abrirModalProduto() {
   document.getElementById("modal-sku").focus();
 }
 
+function editarProduto(indice) {
+  const item = produtosDaDevolucao[indice];
+  if (!item) return;
+
+  clearTimeout(timerBuscaProduto);
+  preenchendoAutomaticamente = true;
+  try {
+    indiceProdutoEmEdicao = indice;
+    atualizarModoModalProduto(true);
+
+    document.getElementById("modal-sku").value = item.sku;
+    document.getElementById("modal-ean").value = item.ean;
+    document.getElementById("modal-descricao").value = item.descricao;
+    document.getElementById("modal-unidade").value = item.unidade;
+
+    const campoQtd = document.getElementById("modal-quantidade");
+    campoQtd.placeholder = item.unidade === "Kg" ? "0,000" : "0";
+    campoQtd.value = item.quantidade;
+
+    ultimoCodigoBuscado = `SKU:${item.sku}`;
+  } finally {
+    preenchendoAutomaticamente = false;
+  }
+
+  document.getElementById("modal-produto").showModal();
+  const campoQtd = document.getElementById("modal-quantidade");
+  campoQtd.focus();
+  campoQtd.select();
+}
+
 function fecharModalProduto() {
+  clearTimeout(timerBuscaProduto);
+  indiceProdutoEmEdicao = -1;
+  atualizarModoModalProduto(false);
   document.getElementById("modal-produto").close();
 }
 
@@ -402,19 +518,32 @@ function salvarProdutoNaLista() {
   }
 
   const jaExiste = produtosDaDevolucao.some(
-    (item) => item.sku === sku || item.ean === ean
+    (item, idx) =>
+      idx !== indiceProdutoEmEdicao && (item.sku === sku || item.ean === ean)
   );
 
   if (jaExiste) {
-    alert(
-      "Este produto (SKU ou EAN) já foi adicionado à lista! Se precisar alterar a quantidade, remova o item da lista e adicione novamente."
-    );
+    alert("Este produto (SKU ou EAN) já está na lista!");
+    return;
+  }
+
+  salvarProdutoNoCacheLocal({ sku, ean, descricao, unidade });
+  formularioAlterado = true;
+
+  if (indiceProdutoEmEdicao >= 0) {
+    produtosDaDevolucao[indiceProdutoEmEdicao] = {
+      ean,
+      sku,
+      descricao,
+      unidade,
+      quantidade,
+    };
+    atualizarTelaProdutos();
+    fecharModalProduto();
     return;
   }
 
   produtosDaDevolucao.push({ ean, sku, descricao, unidade, quantidade });
-  formularioAlterado = true;
-
   atualizarTelaProdutos();
   limparCamposModal();
 }
@@ -442,7 +571,16 @@ function atualizarTelaProdutos() {
           <strong>${item.quantidade} ${item.unidade}</strong> x ${item.descricao} <br>
           <small style="color: #666;">SKU: ${item.sku} | EAN: ${item.ean}</small>
         </div>
-        <button type="button" class="btn-remover" onclick="removerProduto(${index})">Remover</button>
+        <div style="display: flex; gap: 6px; flex-shrink: 0;">
+          <button
+            type="button"
+            onclick="editarProduto(${index})"
+            style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;"
+          >
+            Editar
+          </button>
+          <button type="button" class="btn-remover" onclick="removerProduto(${index})">Remover</button>
+        </div>
       </div>
     `;
   });
@@ -463,8 +601,6 @@ function verificarOutroMotivo() {
     inputOutro.value = "";
   }
 }
-
-let formularioAlterado = false;
 
 window.addEventListener("beforeunload", (evento) => {
   if (formularioAlterado) {
@@ -495,6 +631,7 @@ function reiniciarTela() {
   document.getElementById("cepcliente").setCustomValidity("");
 
   produtosDaDevolucao = [];
+  indiceProdutoEmEdicao = -1;
   atualizarTelaProdutos();
 
   formularioAlterado = false;
@@ -512,6 +649,25 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   inicializarDadosAutomaticos();
+
+  const modalProduto = document.getElementById("modal-produto");
+  if (modalProduto) {
+    modalProduto.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+
+      const alvo = event.target;
+      if (alvo && (alvo.id === "modal-sku" || alvo.id === "modal-ean")) {
+        return;
+      }
+
+      if (alvo && alvo.tagName === "BUTTON") {
+        return;
+      }
+
+      event.preventDefault();
+      salvarProdutoNaLista();
+    });
+  }
 
   const form = document.getElementById("formDevolucao");
 
@@ -628,11 +784,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         alert(
-          `${textoTipo} ${resultado.protocoloOficial} registrada com sucesso na planilha!\n\nA comunicação via WhatsApp já está disponível na tela inicial.`
+          `${textoTipo} ${resultado.protocoloOficial} registrada com sucesso na planilha!\n\nA comunicação via WhatsApp já está disponível na tela de solicitações.`
         );
 
         formularioAlterado = false;
-        reiniciarTela();
+        window.location.href = "../index.html";
       } else {
         alert("A planilha retornou um erro ao salvar: " + resultado.erro);
       }
