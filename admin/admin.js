@@ -1,21 +1,7 @@
 const CHAVE_USUARIOS_ADMIN = "portal_bigmais_usuarios_admin_v1";
 const CHAVE_LOJAS_ADMIN = "portal_bigmais_lojas_admin_v1";
 
-const LOJAS_INICIAIS_PADRAO = [
-  { id: "loja-1", numero: "1", nome: "Bigmais Esplanada", endereco: "", cnpj: "" },
-  { id: "loja-2", numero: "2", nome: "Bigmais Ilha", endereco: "", cnpj: "" },
-  { id: "loja-3", numero: "3", nome: "Bigmais Vila Isa", endereco: "", cnpj: "" },
-  { id: "loja-4", numero: "4", nome: "Bigmais Altinópolis", endereco: "", cnpj: "" },
-  { id: "loja-5", numero: "5", nome: "Bigmais Grã Duquesa", endereco: "", cnpj: "" },
-  { id: "loja-6", numero: "6", nome: "Bigmais Lagoa Santa", endereco: "", cnpj: "" },
-  { id: "loja-7", numero: "7", nome: "Bigmais Jardim Pérola", endereco: "", cnpj: "" },
-  { id: "loja-8", numero: "8", nome: "Bigmais Vila Isa", endereco: "", cnpj: "" },
-  { id: "loja-9", numero: "9", nome: "Bigmais São Pedro", endereco: "", cnpj: "" },
-  { id: "loja-10", numero: "10", nome: "Bigmais Ipatinga", endereco: "", cnpj: "" },
-  { id: "loja-11", numero: "11", nome: "Bigmais Santa Rita", endereco: "", cnpj: "" },
-  { id: "loja-12", numero: "12", nome: "Bigmais Caratinga", endereco: "", cnpj: "" },
-  { id: "loja-14", numero: "14", nome: "Bigmais Manhuaçu", endereco: "", cnpj: "" },
-];
+const LOJAS_INICIAIS_PADRAO = [];
 
 let usuariosSistema = [];
 let perfisSistema = [];
