@@ -11,7 +11,7 @@ function devComMontar(o,canal){
   if(!/^#?\d+$/.test(String(o.numeroPedido||''))||!moeda(o.valorPedido)||!moeda(o.valorDevolvido)||cent(o.valorDevolvido)>cent(o.valorPedido)||!o.cliente?.nome)return null;
   if(o.valorEstorno!==undefined&&o.valorEstorno!==''&&(!moeda(o.valorEstorno)||cent(o.valorEstorno)!==cent(o.valorDevolvido)))return null;
   const data=t(o.dataSolicitacao).replace(/^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})(?::\d{2})?$/, '$1 às $2');
-  const cpf=t(o.cliente?.cpf).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+  const cpf=t(portalFormatarDocumento(o.cliente?.cpf));
   const telefone=t(o.cliente?.telefone).replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
   const pedido=t(o.numeroPedido), a=[];
   if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)a.push('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR','');
@@ -22,7 +22,7 @@ function devComMontar(o,canal){
    'CONTROLE INTERNO DO SETOR E-COMMERCE (USO EXCLUSIVO DO SETOR — NÃO É CÓDIGO DO FINANCEIRO):','',
    '- Protocolo de Estorno: '+t(o.protocolo)+' (uso interno do setor)',
    '• Protocolo de Devolução: '+t(o.protocoloDevolucao)+' (uso interno do setor)','',
-   'DADOS DO CLIENTE:','', '- Nome do Cliente: '+t(o.cliente?.nome),'- CPF do Cliente: '+cpf,
+   'DADOS DO CLIENTE:','', '- Nome do Cliente: '+t(o.cliente?.nome),'- '+portalTipoDocumento(o.cliente?.cpf)+' do Cliente: '+cpf,
    '- Sequência Cliente (SEQ): '+t(o.sequenciaCliente),'- Telefone (WhatsApp): '+telefone,'',
    'DADOS FISCAIS E FINANCEIROS:','', '- Número do Pedido: '+(/^#?\d+$/.test(pedido)?'#'+pedido.replace(/^#/,''):pedido),
    '- Nota Fiscal do Pedido (Nº): '+t(o.nfPedido),'- Nota Fiscal da Devolução: '+t(o.nfDevolucao),

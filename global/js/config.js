@@ -1,4 +1,4 @@
-const VERSAO_PORTAL = "v5.0.4";
+const VERSAO_PORTAL = "v5.0.5";
 
 // A URL deve ser preenchida apenas com o endpoint v5 autorizado.
 const AMBIENTE_PORTAL = "producao";
@@ -122,3 +122,5 @@ if(PORTAL_ENSAIO)document.addEventListener("DOMContentLoaded",()=>{const aviso=d
 function portalChaveLoja(v){const m=String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ').match(/^loja\s+(\d{1,6})\s*-\s*(.+)$/);return m?String(Number(m[1]))+'|'+m[2].replace(/^bigmais\s+/,'').trim():'';}
 function portalRotulosLojas(catalogo,extras=[]){const m=new Map();for(const l of [...catalogo,...extras])if(l&&!m.has(portalChaveLoja(l)||l))m.set(portalChaveLoja(l)||l,l);return [...m.values()];}
 function portalLojaCanonica(v,lojas){const k=portalChaveLoja(v);return k?lojas.find(l=>portalChaveLoja(l)===k)||v:v;}
+
+if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.badge-versao-cabecalho').forEach(el=>el.textContent=VERSAO_PORTAL));

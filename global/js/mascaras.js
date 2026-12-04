@@ -70,21 +70,12 @@ function portalMoedaCanonica(texto) {
   return "R$ " + v.replace(/^R\$\s*/, "").replace(/\./g, "");
 }
 
-// Máscara original de CNPJ. Ainda sem gravação de CNPJ no DEV.
-function portalMascaraCNPJ(input) {
-  let v = String(input.value || "").replace(/\D/g, "").slice(0, 14);
-  if (v.length > 12) {
-    v = v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2}).*/, "$1.$2.$3/$4-$5");
-  } else if (v.length > 8) {
-    v = v.replace(/^(\d{2})(\d{3})(\d{3})(\d{1,4}).*/, "$1.$2.$3/$4");
-  } else if (v.length > 5) {
-    v = v.replace(/^(\d{2})(\d{3})(\d{1,3}).*/, "$1.$2.$3");
-  } else if (v.length > 2) {
-    v = v.replace(/^(\d{2})(\d{1,3}).*/, "$1.$2");
-  }
-  input.value = v;
-}
-
+function portalDocumentoChave(v){return String(v??'').toUpperCase().replace(/[.\/\s-]/g,'');}
+function portalTipoDocumento(v){return portalDocumentoChave(v).length>11||/[A-Z]/.test(portalDocumentoChave(v))?'CNPJ':'CPF';}
+function portalFormatarDocumento(v){const t=portalDocumentoChave(v);if(/^\d{11}$/.test(t))return t.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');if(/^[A-Z0-9]{12}\d{2}$/.test(t))return t.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/,'$1.$2.$3/$4-$5');return String(v??'');}
+function portalValidarCNPJReal(v){const t=portalDocumentoChave(v);if(!/^[A-Z0-9]{12}\d{2}$/.test(t)||/^(.)\1{13}$/.test(t))return false;for(let n=12;n<=13;n++){let s=0,p=2;for(let i=n-1;i>=0;i--){s+=(t.charCodeAt(i)-48)*p;p=p===9?2:p+1;}const m=s%11;if(Number(t[n])!==(m<2?0:11-m))return false;}return true;}
+// CNPJ numérico ou alfanumérico; os dois últimos caracteres são dígitos verificadores.
+function portalMascaraCNPJ(input){let t=String(input.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(t.length>14){input.setCustomValidity('CNPJ acima do limite de 14 caracteres.');return;}input.value=t.slice(0,2)+(t.length>2?'.'+t.slice(2,5):'')+(t.length>5?'.'+t.slice(5,8):'')+(t.length>8?'/'+t.slice(8,12):'')+(t.length>12?'-'+t.slice(12):'');input.setCustomValidity('');}
 // Captura antes do maxlength nativo: texto copiado com rótulos não perde os dígitos finais.
 function portalCampoNumerico(el) {
   if (!el || el.tagName !== 'INPUT' || el.readOnly || el.disabled) return false;
@@ -97,6 +88,11 @@ if (typeof document !== 'undefined') {
     const el=e.target;
     if (!e.clipboardData || !el || el.tagName!=='INPUT' || el.disabled || el.readOnly) return;
     const raw=e.clipboardData.getData('text/plain');
+    if(el.dataset.documento==='cnpj'){
+      e.preventDefault();const t=portalDocumentoChave(raw.trim().replace(/^CNPJ\s*[:#=-]?\s*/i,''));
+      if(!/^[A-Z0-9]{12}\d{2}$/.test(t)){el.setCustomValidity('Cole um CNPJ completo, com 14 caracteres.');el.reportValidity();return;}
+      el.value=t;portalMascaraCNPJ(el);el.dispatchEvent(new Event('input',{bubbles:true}));return;
+    }
     const codigoLivre=['sim-chapa','cad-chapa','busca-codigo'].includes(el.id)&&!portalCampoNumerico(el);
     if(codigoLivre){
       const t=raw.trim().replace(/^(?:chapa|matr[ií]cula|sku|c[oó]digo)\s*[:#=-]?\s+/i,'').replace(/^(?:chapa|matr[ií]cula|sku|c[oó]digo)\s*[:#=]\s*/i,'');

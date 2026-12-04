@@ -1,4 +1,4 @@
-const CACHE_NAME = "bigmais-em-casa-v5.0.4";
+const CACHE_NAME = "bigmais-em-casa-v5.0.5";
 const ARQUIVOS_CACHE = [
   "./index.html",
   "./home.html",
@@ -93,7 +93,7 @@ self.addEventListener("activate", (event) => {
     try {
       const nomes = await caches.keys();
       await Promise.all(nomes
-        .filter((nome) => /^portal-bigmais-(?:dev-v\d+\.\d+\.\d+|v5-rc\d+)$/.test(nome) && nome !== CACHE_NAME)
+        .filter((nome) => /^(?:portal-bigmais-(?:dev-v\d+\.\d+\.\d+|v5-rc\d+)|bigmais-em-casa-v5\.\d+\.\d+)$/.test(nome) && nome !== CACHE_NAME)
         .map((nome) => caches.delete(nome)));
     } catch (erro) {
       console.warn("Não foi possível limpar caches antigos do portal:", erro);
