@@ -1,5 +1,4 @@
 // Rascunhos locais: nenhuma mensagem é enviada automaticamente.
-const devComAviso='CONFERIR ANTES DE ENVIAR';
 function devComMontar(o,canal){
  if(!o||o.exigeRevisao||!devAuthTokenValido(o.revisao)||!['DEV','TRC','EST'].includes(o.tipo)||!['whatsapp','email'].includes(canal)||canal==='email'&&o.tipo!=='EST')return null;
  const t=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim()||'Não informado';
@@ -26,9 +25,34 @@ function devComMontar(o,canal){
   a.push('','Qualquer dúvida estamos à disposição.','','Atenciosamente, Equipe E-commerce Bigmais em Casa.');
   return {titulo:'Rascunho para o Financeiro',texto:a.join('\n')};
  }
- const a=[devComAviso,'Bigmais em Casa','Protocolo: '+t(o.protocolo),'Pedido: '+t(o.numeroPedido),'Loja: '+t(o.loja),'Status registrado: '+t(o.status)];
- if(o.tipo==='EST')a.push('Devolução: '+t(o.protocoloDevolucao),'NF pedido: '+t(o.nfPedido),'NF devolução: '+t(o.nfDevolucao),'Sequência cliente: '+t(o.sequenciaCliente),'Valor pedido: '+t(o.valorPedido),'Valor devolvido: '+t(o.valorDevolvido),'Forma de pagamento: '+t(o.formaPagamento),'Conferir efetivação do pagamento separadamente.');
- else a.push(o.compraInteira?'Compra inteira.':(o.produtos||[]).map(p=>t(p.quantidade)+' '+t(p.unidade)+' — '+t(p.descricao)).join('\n'));
- a.push('Motivo: '+t(o.motivo));if(o.status==='Cancelada')a.push('Cancelamento: '+t(o.motivoCancelamento));
- return {titulo:canal==='email'?'Rascunho para o Financeiro':'Rascunho WhatsApp',texto:a.join('\n')};
+ // Mensagem ao cliente, não o rascunho interno do Financeiro.
+ const pedido='#'+t(o.numeroPedido).replace(/^#/,''), tipo=o.tipo==='EST'?'estorno':o.tipo==='TRC'?'troca':'devolução';
+ const a=['Olá, '+t(o.cliente?.nome)+'! Aqui é do Bigmais em Casa!',''];
+ if(o.status==='Cancelada')a.push('Sua solicitação de '+tipo+' referente ao pedido '+pedido+' foi cancelada.');
+ else if(o.status==='Concluída')a.push('Sua solicitação de '+tipo+' referente ao pedido '+pedido+' consta como concluída.');
+ else a.push('Sua solicitação de '+tipo+' referente ao pedido '+pedido+' foi registrada com sucesso.');
+ a.push('','Protocolo: '+t(o.protocolo));
+ if(o.tipo==='EST'){
+  const valor=o.valorDevolvido||o.valorEstorno;
+  if(valor)a.push('Valor: '+t(valor));
+  if(o.status==='Aguardando Financeiro')a.push('','A solicitação está aguardando análise do setor financeiro.');
+ }else if(o.status!=='Cancelada'){
+  const itens=o.compraInteira?'Compra inteira (todos os itens do pedido '+pedido+')':(o.produtos||[]).map(p=>t(p.quantidade)+' '+t(p.unidade)+' x '+t(p.descricao)).join('\n');
+  if(itens)a.push('','Itens da solicitação:',itens);
+  if(o.status==='Em andamento')a.push('',o.entregueEmLoja?'Conforme combinado, aguardamos a entrega do(s) produto(s) na unidade '+t(o.loja)+'.':'Nossa equipe entrará em contato para dar seguimento à solicitação.');
+ }
+ a.push('','Qualquer dúvida, estamos à disposição para te ajudar!','','Bigmais em Casa, é diferente!');
+ if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)a.unshift('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR','');
+ return {titulo:'Mensagem WhatsApp',texto:a.join('\n')};
+}
+
+function portalWhatsAppLink(o, texto) {
+ if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)return null;
+ if(!o||o.exigeRevisao||!devAuthTokenValido(o.revisao)||!texto)return null;
+ let n=String(o.cliente?.telefone??'').trim();
+ if(!/^[+0-9() .-]+$/.test(n))return null;
+ n=n.replace(/\D/g,'');
+ if((n.length===12||n.length===13)&&n.startsWith('55'))n=n.slice(2);
+ if(!/^[1-9][0-9](?:[2-5][0-9]{7}|9[0-9]{8})$/.test(n))return null;
+ return 'https://wa.me/55'+n+'?text='+encodeURIComponent(texto);
 }

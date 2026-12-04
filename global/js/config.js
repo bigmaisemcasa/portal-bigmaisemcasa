@@ -1,4 +1,4 @@
-const VERSAO_PORTAL = "v5.0.1";
+const VERSAO_PORTAL = "v5.0.2";
 
 // A URL deve ser preenchida apenas com o endpoint v5 autorizado.
 const AMBIENTE_PORTAL = "producao";
@@ -117,3 +117,8 @@ const USUARIOS_PREDEFINIDOS = [];
 // A configuração de ensaio usa este marcador; a interface nunca pressupõe que os dados de ensaio sejam operacionais.
 const PORTAL_ENSAIO = false;
 if(PORTAL_ENSAIO)document.addEventListener("DOMContentLoaded",()=>{const aviso=document.createElement("div");aviso.className="aviso-ensaio-rc2";aviso.textContent="VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO UTILIZAR PARA PAGAMENTOS OU COMUNICAÇÕES";aviso.style.cssText="position:relative;background:#fff0ba;color:#602e00;font-weight:700;padding:10px;text-align:center;z-index:1000";document.body.prepend(aviso);});
+
+// Mesma equivalência de rótulos que a API: número E nome, com/sem marca Bigmais.
+function portalChaveLoja(v){const m=String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ').match(/^loja\s+(\d{1,6})\s*-\s*(.+)$/);return m?String(Number(m[1]))+'|'+m[2].replace(/^bigmais\s+/,'').trim():'';}
+function portalRotulosLojas(catalogo,extras=[]){const m=new Map();for(const l of [...catalogo,...extras])if(l&&!m.has(portalChaveLoja(l)||l))m.set(portalChaveLoja(l)||l,l);return [...m.values()];}
+function portalLojaCanonica(v,lojas){const k=portalChaveLoja(v);return k?lojas.find(l=>portalChaveLoja(l)===k)||v:v;}
