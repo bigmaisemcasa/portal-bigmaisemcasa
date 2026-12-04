@@ -1,7 +1,7 @@
 {
   "name": "Portal Bigmais em Casa",
   "short_name": "Bigmais em Casa",
-  "description": "Central de Solicitações de Devolução, Troca e Estorno - Bigmais em Casa",
+  "description": "Portal de operações do Bigmais em Casa: solicitações, entregas, administração e relatórios.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

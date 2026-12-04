@@ -30,3 +30,11 @@
   opacity: 0.75;
   cursor: wait;
 }
+
+/* Instalação em login, início e Minhas Entregas. */
+.pwa-controles { margin: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pwa-controles[hidden], #pwa-ajuda[hidden] { display: none !important; }
+#pwa-instalar { background: #006acb; color: #fff; border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+#pwa-instalar:disabled { opacity: .65; cursor: wait; }
+#pwa-ajuda { margin: 0; padding: 10px 12px; width: 100%; background: #eef4fa; color: #26354c; border-radius: 8px; font-size: 13px; line-height: 1.5; text-align: left; }
+@media print { .pwa-controles, #banner-atualizacao-portal { display: none !important; } }
