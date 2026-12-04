@@ -1,0 +1,24 @@
+/* =========================================================
+   RESET E BASE GLOBAL
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fonte-padrao);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  padding: 20px;
+  line-height: 1.4;
+}
+
+@media (max-width: 850px) {
+  body {
+    padding: 12px;
+  }
+}

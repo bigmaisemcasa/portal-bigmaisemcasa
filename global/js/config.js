@@ -1,8 +1,14 @@
-const VERSAO_PORTAL = "v4.0.3";
+const VERSAO_PORTAL = "v5.0.0";
 
-// URL do App da Web gerada no Google Apps Script
-const URL_API_PLANILHA =
-  "https://script.google.com/macros/s/AKfycbybrz57VLod4huOF5dyo09YfAEQW_JWMYPTAgGhlTO6hyCmTTzbNts2Wd8FUyRiHFNZcA/exec";
+// A URL deve ser preenchida apenas com o endpoint v5 autorizado.
+const AMBIENTE_PORTAL = "producao";
+const API_DEV_LIBERADA = false;
+const URL_API_PLANILHA = "https://script.google.com/macros/s/AKfycbxe7TJI58XLcxZweDXV2glQsju7yTU5dIos-3LMHdpqiTq79uGa-h5lOOu3nGgsHoRZ/exec";
+
+// Transporte legado permanece desativado. A API nova utiliza auth-dev.js.
+async function portalFetchApi() {
+  throw new Error("API DEV bloqueada durante a integração segura.");
+}
 
 const CARGOS_HIERARQUIA = [
   { cargo: "Admin", nivel: 6 },
@@ -105,40 +111,9 @@ const PERMISSOES_POR_CARGO = {
   },
 };
 
-const USUARIOS_PREDEFINIDOS = [
-  {
-    id: "admin",
-    nome: "Admin",
-    cargo: "Admin",
-    lojas: ["Admin"],
-    rotulo: "Admin — Administrador Geral",
-  },
-  {
-    id: "guilherme-paixao",
-    nome: "Guilherme Paixão",
-    cargo: "Admin",
-    lojas: ["Loja 9 - Bigmais São Pedro"],
-    rotulo: "Guilherme Paixão — Admin (Loja 9)",
-  },
-  {
-    id: "phillip-abreu",
-    nome: "Phillip Abreu",
-    cargo: "Gerente",
-    lojas: ["Loja 8 - Bigmais Vila Isa", "Loja 9 - Bigmais São Pedro"],
-    rotulo: "Phillip Abreu — Gerente (Lojas 8 e 9)",
-  },
-  {
-    id: "kellen-pires",
-    nome: "Kellen Pires",
-    cargo: "Encarregado",
-    lojas: ["Loja 8 - Bigmais Vila Isa"],
-    rotulo: "Kellen Pires — Encarregado (Loja 8)",
-  },
-  {
-    id: "henrique-freitas",
-    nome: "Henrique Freitas",
-    cargo: "Encarregado",
-    lojas: ["Loja 9 - Bigmais São Pedro"],
-    rotulo: "Henrique Freitas — Encarregado (Loja 9)",
-  },
-];
+// Não publicar nem reutilizar a lista de usuários de produção.
+const USUARIOS_PREDEFINIDOS = [];
+
+// A configuração de ensaio usa este marcador; a interface nunca pressupõe que os dados de ensaio sejam operacionais.
+const PORTAL_ENSAIO = false;
+if(PORTAL_ENSAIO)document.addEventListener("DOMContentLoaded",()=>{const aviso=document.createElement("div");aviso.className="aviso-ensaio-rc2";aviso.textContent="VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO UTILIZAR PARA PAGAMENTOS OU COMUNICAÇÕES";aviso.style.cssText="position:relative;background:#fff0ba;color:#602e00;font-weight:700;padding:10px;text-align:center;z-index:1000";document.body.prepend(aviso);});

@@ -1,24 +1,10 @@
+/* Cabeçalho, navegação e rodapé */
+
 /* =========================================================
-   RESET E BASE GLOBAL COMPARTILHADA
+   CABEÇALHO E NAVEGAÇÃO DO PORTAL
    ========================================================= */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f4f6f9;
-  color: #333333;
-  padding: 20px;
-  line-height: 1.4;
-}
-
 .cabecalho-portal {
-  background-color: #d32f2f;
+  background-color: var(--cor-primaria);
   color: #ffffff;
   padding: 15px 25px;
   border-radius: 8px;
@@ -94,7 +80,7 @@ body {
 
 .btn-cabecalho-primario {
   background-color: #ffffff;
-  color: #d32f2f;
+  color: var(--cor-primaria);
   border: none;
   text-decoration: none;
   padding: 9px 16px;
@@ -126,103 +112,6 @@ body {
   background-color: rgba(255, 255, 255, 0.3);
 }
 
-.secao {
-  background-color: #ffffff;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  margin-bottom: 20px;
-  min-width: 0;
-}
-
-.secao h3 {
-  font-size: 16px;
-  color: #d32f2f;
-  margin-bottom: 15px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #eeeeee;
-}
-
-.linha-campo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 15px;
-}
-
-.campo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-label {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: #444444;
-}
-
-.obrigatorio::after {
-  content: " *";
-  color: #d32f2f;
-}
-
-input[type="text"],
-input[type="number"],
-input[type="date"],
-input[type="month"],
-input[type="password"],
-input[type="time"],
-select,
-textarea {
-  width: 100%;
-  height: 42px;
-  padding: 10px 12px;
-  margin-bottom: 15px;
-  border: 1px solid #cccccc;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 14px;
-  color: #333333;
-  background-color: #ffffff;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-textarea {
-  height: auto;
-  min-height: 84px;
-  resize: vertical;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: #d32f2f;
-  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.12);
-}
-
-.btn-azul {
-  background-color: #1976d2;
-  color: #ffffff;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-azul:hover {
-  background-color: #1565c0;
-}
-
 .rodape-portal {
   margin-top: 28px;
   padding: 12px 4px 4px;
@@ -237,10 +126,6 @@ textarea:focus {
 }
 
 @media (max-width: 850px) {
-  body {
-    padding: 12px;
-  }
-
   .cabecalho-portal {
     padding: 14px 16px;
   }

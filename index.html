@@ -1,360 +1,76 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://script.google.com https://script.googleusercontent.com; script-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#d32f2f" />
     <title>Login - Portal Bigmais em Casa</title>
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" href="global/icon.svg" />
-    <link rel="apple-touch-icon" href="global/icon-app.png" />
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      }
-
-      body {
-        min-height: 100vh;
-        background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 52%, #1e293b 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        color: #1e293b;
-      }
-
-      .card-login {
-        width: 100%;
-        max-width: 450px;
-        background-color: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
-        padding: 28px 26px;
-      }
-
-      .topo-login {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        margin-bottom: 22px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid #e2e8f0;
-      }
-
-      .logo-box-login {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 8px 14px;
-        margin-bottom: 12px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-      }
-
-      .logo-box-login img {
-        height: 42px;
-        width: auto;
-        display: block;
-      }
-
-      .topo-login h1 {
-        font-size: 20px;
-        color: #b71c1c;
-        margin-bottom: 4px;
-      }
-
-      .topo-login p {
-        font-size: 13px;
-        color: #64748b;
-      }
-
-      .campo {
-        display: flex;
-        flex-direction: column;
-        margin-bottom: 14px;
-      }
-
-      label {
-        font-size: 13px;
-        font-weight: 600;
-        color: #334155;
-        margin-bottom: 6px;
-      }
-
-      select,
-      input[type="password"] {
-        width: 100%;
-        padding: 11px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 7px;
-        font-size: 14px;
-        background-color: #ffffff;
-        color: #1e293b;
-      }
-
-      select:focus,
-      input[type="password"]:focus {
-        outline: none;
-        border-color: #d32f2f;
-        box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.14);
-      }
-
-      .acao-reset-senha {
-        margin-top: 6px;
-        text-align: right;
-      }
-
-      .btn-link-reset {
-        background: none;
-        border: none;
-        color: #b71c1c;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        text-decoration: underline;
-      }
-
-      .btn-link-reset:hover:not(:disabled) {
-        color: #7f1d1d;
-      }
-
-      .btn-link-reset:disabled {
-        color: #94a3b8;
-        cursor: not-allowed;
-      }
-
-      .aviso-primeiro-acesso {
-        display: none;
-        background-color: #fef3c7;
-        border: 1px solid #f59e0b;
-        color: #92400e;
-        padding: 10px 12px;
-        border-radius: 7px;
-        font-size: 12.5px;
-        line-height: 1.4;
-        margin-bottom: 14px;
-      }
-
-      .mensagem-erro {
-        display: none;
-        background-color: #fee2e2;
-        border: 1px solid #fca5a5;
-        color: #991b1b;
-        padding: 10px 12px;
-        border-radius: 7px;
-        font-size: 13px;
-        margin-bottom: 14px;
-      }
-
-      .mensagem-sucesso {
-        display: none;
-        background-color: #dcfce7;
-        border: 1px solid #86efac;
-        color: #166534;
-        padding: 10px 12px;
-        border-radius: 7px;
-        font-size: 13px;
-        margin-bottom: 14px;
-      }
-
-      .opcoes-sessao {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        color: #475569;
-        margin-bottom: 18px;
-      }
-
-      .opcoes-sessao input[type="checkbox"] {
-        width: 16px;
-        height: 16px;
-        accent-color: #d32f2f;
-        cursor: pointer;
-      }
-
-      .btn-entrar {
-        width: 100%;
-        background-color: #d32f2f;
-        color: #ffffff;
-        border: none;
-        border-radius: 7px;
-        padding: 12px 16px;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: background-color 0.2s;
-      }
-
-      .btn-entrar:hover:not(:disabled) {
-        background-color: #b71c1c;
-      }
-
-      .btn-entrar:disabled {
-        background-color: #94a3b8;
-        cursor: not-allowed;
-      }
-
-      .acesso-publico-box {
-        margin-top: 20px;
-        padding-top: 16px;
-        border-top: 1px solid #e2e8f0;
-      }
-
-      .acesso-publico-titulo {
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #64748b;
-        text-align: center;
-        margin-bottom: 10px;
-      }
-
-      .links-publicos {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-
-      .btn-link-publico {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        text-decoration: none;
-        padding: 10px 10px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        background-color: #f8fafc;
-        color: #1e293b;
-        transition: all 0.18s;
-      }
-
-      .btn-link-publico:hover {
-        border-color: #d32f2f;
-        background-color: #fef2f2;
-        color: #b71c1c;
-      }
-
-      .btn-link-publico strong {
-        font-size: 12.5px;
-        font-weight: 700;
-      }
-
-      .btn-link-publico small {
-        font-size: 11px;
-        color: #64748b;
-        margin-top: 2px;
-      }
-
-      .rodape-login {
-        margin-top: 16px;
-        text-align: center;
-        font-size: 12px;
-        color: #94a3b8;
-      }
-
-      @media (max-width: 420px) {
-        .links-publicos {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
-  </head>
+    <link rel="icon" href="global/assets/icon.svg" />
+    <link rel="apple-touch-icon" href="global/assets/icon-app.png" />
+    <link rel="stylesheet" href="login/estilo.css" />
+    <link rel="stylesheet" href="global/css/pwa.css" />
+    <link rel="stylesheet" href="global/css/acabamento-dev.css">
+</head>
 
   <body>
     <main class="card-login">
       <div class="topo-login">
         <div class="logo-box-login">
-          <img src="global/logo-bigmais.png" alt="Logo Bigmais em Casa" />
+          <img src="global/assets/logo-bigmais.png" alt="Logo Bigmais em Casa" />
         </div>
         <h1>Portal Bigmais em Casa</h1>
-        <p>Selecione seu usuário para acessar o portal</p>
+        <p><strong>Acesso ao portal</strong></p>
+        <p role="status">Entre com sua conta. Os módulos estão disponíveis conforme as permissões do perfil.</p>
       </div>
 
-      <form id="form-login" onsubmit="aoEnviarLogin(event)">
+      <form id="form-login" autocomplete="on"><p class="note obrigatorios-nota-dev">* Campos obrigatórios.</p>
         <div class="campo">
-          <label for="select-usuario">Usuário</label>
-          <select id="select-usuario" onchange="aoSelecionarUsuario()">
-            <option value="">Selecione um usuário...</option>
+          <label for="modo-acesso">Tipo de acesso</label>
+          <select id="modo-acesso" required>
+            <option value="login">Entrar</option>
+            <option value="primeiro-acesso">Primeiro acesso com código</option>
+            <option value="redefinicao">Redefinir senha com código</option>
           </select>
         </div>
-
-        <div id="aviso-primeiro-acesso" class="aviso-primeiro-acesso">
-          <strong>Primeiro acesso detectado:</strong> este usuário ainda não possui senha cadastrada. Crie uma senha (mínimo 6 caracteres) para vincular à Planilha Google.
+        <div class="campo">
+          <label for="input-usuario">Usuário *</label>
+          <input id="input-usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="" required />
         </div>
-
-        <div id="grupo-senha-login" class="campo">
-          <label for="input-senha">Senha</label>
-          <input
-            type="password"
-            id="input-senha"
-            placeholder="Digite sua senha..."
-            autocomplete="current-password"
-          />
-          <div class="acao-reset-senha">
-            <button
-              type="button"
-              id="btn-solicitar-reset"
-              class="btn-link-reset"
-              onclick="aoSolicitarResetSenha()"
-            >
-              Esqueci minha senha / Solicitar reset ao Admin
-            </button>
-          </div>
-        </div>
-
-        <div id="grupo-cadastro-senha" style="display: none;">
+        <div id="grupo-codigo" hidden>
           <div class="campo">
-            <label for="input-nova-senha">Cadastrar Senha</label>
-            <input
-              type="password"
-              id="input-nova-senha"
-              placeholder="Crie uma senha (mín. 6 caracteres)..."
-              autocomplete="new-password"
-            />
+            <label for="input-codigo">Código temporário fornecido pelo administrador *</label>
+            <input id="input-codigo" type="password" autocomplete="off" maxlength="64" disabled />
           </div>
-          <div class="campo">
-            <label for="input-confirmar-senha">Confirmar Senha</label>
-            <input
-              type="password"
-              id="input-confirmar-senha"
-              placeholder="Repita a senha criada..."
-              autocomplete="new-password"
-            />
-          </div>
+          <p class="ajuda-dev">Solicite o código de uso único ao administrador .</p>
         </div>
-
-        <div id="mensagem-erro" class="mensagem-erro"></div>
-        <div id="mensagem-sucesso" class="mensagem-sucesso"></div>
-
-        <label class="opcoes-sessao">
-          <input type="checkbox" id="check-lembrar" checked />
-          <span>Manter conectado neste dispositivo</span>
-        </label>
-
-        <button type="submit" id="btn-submit-login" class="btn-entrar">
-          Entrar
-        </button>
+        <div class="campo">
+          <label id="label-senha-dev" for="input-senha">Senha *</label>
+          <input type="password" id="input-senha" minlength="6" autocomplete="current-password" maxlength="256" required />
+        </div>
+        <div id="grupo-confirmacao" hidden class="campo">
+          <label for="input-confirmar-senha">Confirmar nova senha *</label>
+          <input type="password" id="input-confirmar-senha" minlength="6" autocomplete="new-password" maxlength="256" disabled />
+        </div>
+        <div id="mensagem-erro" class="mensagem-erro" role="alert"></div>
+        <div id="mensagem-sucesso" class="mensagem-sucesso" role="status"></div>
+        <p class="ajuda-dev">A sessão fica nesta aba e expira em até 8 horas. Utilize um perfil de navegador separado da produção.</p>
+        <button type="submit" id="btn-submit-login" class="btn-entrar" disabled>Entrar</button>
+        <button type="button" id="pedir-reset-dev" class="btn-reset-login" disabled>Esqueci minha senha</button>
+        <p class="ajuda-dev">O administrador verifica sua identidade e fornece um código de redefinição.</p>
       </form>
 
-      <section class="acesso-publico-box" aria-label="Acesso rápido sem login">
-        <div class="acesso-publico-titulo">Acesso rápido (sem login)</div>
+      <section class="acesso-publico-box" aria-label="Acesso rápido">
+        <div class="acesso-publico-titulo">Acesso rápido</div>
         <div class="links-publicos">
           <a href="./horas/index.html" class="btn-link-publico">
             <strong>Cálculo de Horas</strong>
             <small>Calculadora aberta</small>
           </a>
           <a href="./entregas/motorista/index.html" class="btn-link-publico">
-            <strong>Entregas por Motorista</strong>
-            <small>Acompanhar rotas</small>
+            <strong>Minhas Entregas</strong>
+            <small>Consulta de teste por nome e chapa</small>
           </a>
         </div>
       </section>
@@ -362,310 +78,9 @@
       <div class="rodape-login" id="versao-login"></div>
     </main>
 
-    <script src="global/config.js"></script>
-    <script src="global/auth.js"></script>
-    <script>
-      let modoCadastroPrimeiroAcesso = false;
-      const mapaUsuariosDisponiveis = new Map();
-
-      if (typeof obterSessaoAtual === "function" && obterSessaoAtual()) {
-        window.location.replace("home.html");
-      }
-
-      const elVersaoLogin = document.getElementById("versao-login");
-      if (elVersaoLogin && typeof VERSAO_PORTAL !== "undefined") {
-        elVersaoLogin.textContent = `Versão ${VERSAO_PORTAL}`;
-      }
-
-      const selectUsuario = document.getElementById("select-usuario");
-
-      function registrarUsuarioNoMapa(item) {
-        const id = String(item.id || item.usuarioId || item.login || "")
-          .trim()
-          .toLowerCase();
-        if (!id) return;
-
-        if (String(item.status || "Ativo").toLowerCase() === "inativo") {
-          mapaUsuariosDisponiveis.delete(id);
-          return;
-        }
-
-        const existente = mapaUsuariosDisponiveis.get(id);
-        const nome = String(item.nome || existente?.nome || id).trim();
-        const cargo = String(item.cargo || existente?.cargo || "Operador").trim();
-        const lojas = Array.isArray(item.lojas)
-          ? item.lojas
-          : String(item.lojas || "")
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean);
-
-        mapaUsuariosDisponiveis.set(id, {
-          id,
-          nome,
-          cargo,
-          lojas: lojas.length > 0 ? lojas : existente?.lojas || [],
-          rotulo: item.rotulo || `${nome} (${cargo})`,
-        });
-      }
-
-      function obterUsuarioPorId(usuarioId) {
-        const id = String(usuarioId || "").trim().toLowerCase();
-        if (mapaUsuariosDisponiveis.has(id)) {
-          return mapaUsuariosDisponiveis.get(id);
-        }
-        return typeof obterUsuarioConfig === "function"
-          ? obterUsuarioConfig(usuarioId)
-          : null;
-      }
-
-      async function carregarUsuariosLogin() {
-        mapaUsuariosDisponiveis.clear();
-
-        if (typeof USUARIOS_PREDEFINIDOS !== "undefined") {
-          USUARIOS_PREDEFINIDOS.forEach((u) => registrarUsuarioNoMapa(u));
-        }
-
-        try {
-          if (typeof listarUsuariosPlanilha === "function") {
-            const res = await listarUsuariosPlanilha();
-            if (res && res.sucesso && Array.isArray(res.usuarios)) {
-              res.usuarios.forEach((u) => registrarUsuarioNoMapa(u));
-            }
-          }
-        } catch (e) {
-          // Mantém os usuários predefinidos caso a planilha não responda
-        }
-
-        selectUsuario.innerHTML =
-          '<option value="">Selecione um usuário...</option>';
-        Array.from(mapaUsuariosDisponiveis.values()).forEach((u) => {
-          const opt = document.createElement("option");
-          opt.value = u.id;
-          opt.textContent = u.rotulo;
-          selectUsuario.appendChild(opt);
-        });
-      }
-
-      carregarUsuariosLogin();
-
-      function mostrarErro(msg) {
-        const elSucesso = document.getElementById("mensagem-sucesso");
-        elSucesso.textContent = "";
-        elSucesso.style.display = "none";
-
-        const el = document.getElementById("mensagem-erro");
-        el.textContent = msg;
-        el.style.display = "block";
-      }
-
-      function mostrarSucesso(msg) {
-        const elErro = document.getElementById("mensagem-erro");
-        elErro.textContent = "";
-        elErro.style.display = "none";
-
-        const el = document.getElementById("mensagem-sucesso");
-        el.textContent = msg;
-        el.style.display = "block";
-      }
-
-      function limparMensagens() {
-        const elErro = document.getElementById("mensagem-erro");
-        const elSucesso = document.getElementById("mensagem-sucesso");
-        elErro.textContent = "";
-        elErro.style.display = "none";
-        elSucesso.textContent = "";
-        elSucesso.style.display = "none";
-      }
-
-      function definirModoCadastro(ativar) {
-        modoCadastroPrimeiroAcesso = ativar;
-        document.getElementById("aviso-primeiro-acesso").style.display = ativar
-          ? "block"
-          : "none";
-        document.getElementById("grupo-senha-login").style.display = ativar
-          ? "none"
-          : "flex";
-        document.getElementById("grupo-cadastro-senha").style.display = ativar
-          ? "block"
-          : "none";
-        document.getElementById("btn-submit-login").textContent = ativar
-          ? "Cadastrar Senha e Entrar"
-          : "Entrar";
-
-        document.getElementById("input-senha").value = "";
-        document.getElementById("input-nova-senha").value = "";
-        document.getElementById("input-confirmar-senha").value = "";
-      }
-
-      async function aoSelecionarUsuario() {
-        limparMensagens();
-        const usuarioId = selectUsuario.value;
-        definirModoCadastro(false);
-
-        if (!usuarioId) return;
-
-        const btn = document.getElementById("btn-submit-login");
-        btn.disabled = true;
-        btn.textContent = "Verificando usuário...";
-
-        try {
-          const res = await consultarStatusUsuarioPlanilha(usuarioId);
-          if (!res.sucesso) {
-            throw new Error(res.erro || "Falha ao consultar usuário.");
-          }
-
-          if (!res.cadastrado) {
-            definirModoCadastro(true);
-            document.getElementById("input-nova-senha").focus();
-          } else {
-            definirModoCadastro(false);
-            document.getElementById("input-senha").focus();
-          }
-        } catch (err) {
-          mostrarErro(
-            "Não foi possível consultar o status do usuário na Planilha Google. Verifique a conexão e a API."
-          );
-          btn.textContent = "Entrar";
-        } finally {
-          btn.disabled = false;
-        }
-      }
-
-      async function aoSolicitarResetSenha() {
-        limparMensagens();
-        const usuarioId = selectUsuario.value;
-        if (!usuarioId) {
-          mostrarErro("Selecione primeiro o seu usuário para solicitar o reset.");
-          return;
-        }
-
-        const usuarioConfig = obterUsuarioPorId(usuarioId);
-        if (!usuarioConfig) {
-          mostrarErro("Usuário inválido.");
-          return;
-        }
-
-        const btnReset = document.getElementById("btn-solicitar-reset");
-        btnReset.disabled = true;
-        btnReset.textContent = "Enviando solicitação...";
-
-        try {
-          if (typeof solicitarResetSenhaPlanilha !== "function") {
-            throw new Error("Função de reset indisponível.");
-          }
-          const res = await solicitarResetSenhaPlanilha(usuarioConfig);
-          if (!res.sucesso) {
-            throw new Error(res.erro || "Falha ao registrar solicitação.");
-          }
-          mostrarSucesso(
-            res.mensagem ||
-              "Solicitação de reset enviada ao administrador."
-          );
-        } catch (err) {
-          mostrarErro(err.message || "Erro ao solicitar reset de senha.");
-        } finally {
-          btnReset.disabled = false;
-          btnReset.textContent = "Esqueci minha senha / Solicitar reset ao Admin";
-        }
-      }
-
-      async function aoEnviarLogin(event) {
-        event.preventDefault();
-        limparMensagens();
-
-        const usuarioId = selectUsuario.value;
-        if (!usuarioId) {
-          mostrarErro("Selecione um usuário da lista.");
-          return;
-        }
-
-        const usuarioConfig = obterUsuarioPorId(usuarioId);
-        if (!usuarioConfig) {
-          mostrarErro("Usuário inválido.");
-          return;
-        }
-
-        const lembrar = document.getElementById("check-lembrar").checked;
-        const btn = document.getElementById("btn-submit-login");
-        btn.disabled = true;
-
-        try {
-          if (modoCadastroPrimeiroAcesso) {
-            const novaSenha = document.getElementById("input-nova-senha").value;
-            const confirmar =
-              document.getElementById("input-confirmar-senha").value;
-
-            if (novaSenha.length < 6) {
-              mostrarErro("A senha deve ter pelo menos 6 caracteres.");
-              btn.disabled = false;
-              return;
-            }
-            if (novaSenha !== confirmar) {
-              mostrarErro("As senhas digitadas não conferem.");
-              btn.disabled = false;
-              return;
-            }
-
-            btn.textContent = "Salvando senha...";
-            const cad = await cadastrarSenhaUsuarioPlanilha(
-              usuarioConfig,
-              novaSenha
-            );
-            if (!cad.sucesso) {
-              throw new Error(cad.erro || "Não foi possível cadastrar a senha.");
-            }
-
-            salvarSessaoAtual(usuarioConfig, lembrar);
-            window.location.replace("home.html");
-            return;
-          }
-
-          const senha = document.getElementById("input-senha").value;
-          if (!senha) {
-            mostrarErro("Digite sua senha.");
-            btn.disabled = false;
-            return;
-          }
-
-          btn.textContent = "Autenticando...";
-          const auth = await autenticarUsuarioPlanilha(usuarioConfig, senha);
-
-          if (auth.naoCadastrado) {
-            definirModoCadastro(true);
-            btn.disabled = false;
-            return;
-          }
-
-          if (!auth.sucesso || !auth.autenticado) {
-            mostrarErro(auth.erro || "Senha incorreta.");
-            btn.disabled = false;
-            btn.textContent = "Entrar";
-            return;
-          }
-
-          const usuarioAutenticado = {
-            ...usuarioConfig,
-            nome: auth.usuario?.nome || usuarioConfig.nome,
-            cargo: auth.usuario?.cargo || usuarioConfig.cargo,
-            lojas: auth.usuario?.lojas
-              ? String(auth.usuario.lojas)
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean)
-              : usuarioConfig.lojas,
-          };
-
-          salvarSessaoAtual(usuarioAutenticado, lembrar);
-          window.location.replace("home.html");
-        } catch (err) {
-          mostrarErro(err.message || "Erro de comunicação com o servidor.");
-          btn.disabled = false;
-          btn.textContent = modoCadastroPrimeiroAcesso
-            ? "Cadastrar Senha e Entrar"
-            : "Entrar";
-        }
-      }
-    </script>
+    <script src="global/js/config.js"></script>
+    <script src="global/js/auth-dev.js"></script>
+    <script src="global/js/pwa.js"></script>
+    <script src="login/login.js"></script>
   </body>
 </html>

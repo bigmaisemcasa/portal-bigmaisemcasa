@@ -1,0 +1,8 @@
+/* Identidade visual compartilhada */
+:root {
+  --cor-primaria: #d32f2f;
+  --cor-fundo: #f4f6f9;
+  --cor-superficie: #ffffff;
+  --cor-texto: #333333;
+  --fonte-padrao: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}

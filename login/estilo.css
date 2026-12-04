@@ -1,0 +1,270 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 52%, #1e293b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #1e293b;
+}
+
+.card-login {
+  width: 100%;
+  max-width: 450px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+  padding: 28px 26px;
+}
+
+.topo-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.logo-box-login {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.logo-box-login img {
+  height: 42px;
+  width: auto;
+  display: block;
+}
+
+.topo-login h1 {
+  font-size: 20px;
+  color: #b71c1c;
+  margin-bottom: 4px;
+}
+
+.topo-login p {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+select,
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  background-color: #ffffff;
+  color: #1e293b;
+}
+
+select:focus,
+input[type="text"]:focus,
+input[type="password"]:focus {
+  outline: none;
+  border-color: #d32f2f;
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.14);
+}
+
+.acao-reset-senha {
+  margin-top: 6px;
+  text-align: right;
+}
+
+.btn-link-reset {
+  background: none;
+  border: none;
+  color: #b71c1c;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.btn-link-reset:hover:not(:disabled) {
+  color: #7f1d1d;
+}
+
+.btn-link-reset:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.aviso-primeiro-acesso {
+  display: none;
+  background-color: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.mensagem-erro {
+  display: none;
+  background-color: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.mensagem-sucesso {
+  display: none;
+  background-color: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.opcoes-sessao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+  margin-bottom: 18px;
+}
+
+.opcoes-sessao input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #d32f2f;
+  cursor: pointer;
+}
+
+.btn-entrar {
+  width: 100%;
+  background-color: #d32f2f;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-entrar:hover:not(:disabled) {
+  background-color: #b71c1c;
+}
+
+.btn-entrar:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.acesso-publico-box {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.acesso-publico-titulo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.links-publicos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-link-publico {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  padding: 10px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #1e293b;
+  transition: all 0.18s;
+}
+
+.btn-link-publico:hover {
+  border-color: #d32f2f;
+  background-color: #fef2f2;
+  color: #b71c1c;
+}
+
+.btn-link-publico strong {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.btn-link-publico small {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.rodape-login {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 420px) {
+  .links-publicos {
+    grid-template-columns: 1fr;
+  }
+}
+
+[hidden] { display: none !important; }
+.ajuda-dev { font-size: 12px; color: #475569; margin: 0 0 14px; line-height: 1.5; }
+
+/* Ações de acesso: separação e hierarquia. */
+#form-login .btn-entrar{background:#008a32;margin-top:4px;}
+#form-login .btn-entrar:hover:not(:disabled){background:#006b28;}
+#form-login .btn-reset-login{display:block;width:100%;margin:10px 0 10px;padding:11px 14px;border:1px solid #bed3e8;border-radius:8px;background:#eef6ff;color:#005ca9;font:inherit;font-weight:700;cursor:pointer;}
+#form-login .btn-reset-login:hover:not(:disabled){background:#dcecff;}
+#form-login button:disabled{opacity:.65;cursor:not-allowed;}
+#form-login .ajuda-dev{line-height:1.5;margin:10px 0 14px;}

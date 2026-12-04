@@ -1,0 +1,395 @@
+/* Badges de função do entregador */
+
+.badge-funcao-motorista {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-funcao-ajudante {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.overlay-modal-entregas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.overlay-modal-entregas.ativo {
+  display: flex;
+}
+
+.cartao-modal-entregas {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 680px;
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+  padding: 24px 26px;
+  position: relative;
+  animation: surgirModal 0.16s ease-out;
+}
+
+@keyframes surgirModal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cabecalho-modal-entregas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.cabecalho-modal-entregas h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #d32f2f;
+}
+
+.btn-fechar-x {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.btn-fechar-x:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.status-sincronizacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.status-sincronizacao.ok {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-sincronizacao.carregando {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.status-sincronizacao.erro {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-status-ativo {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-status-inativo {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.badge-vinculo-pendente {
+  display: inline-block;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+.rodape-paginacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.controles-paginacao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-paginacao {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.btn-paginacao:hover:not(:disabled) {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.btn-paginacao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.seletor-entregador-box {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.seletor-entregador-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.seletor-entregador-topo label {
+  margin-bottom: 0 !important;
+}
+
+.pills-funcao-rapida {
+  display: inline-flex;
+  gap: 4px;
+  background: #f1f5f9;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.pill-funcao {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pill-funcao:hover {
+  color: #0f172a;
+}
+
+.pill-funcao.ativo {
+  background: #d32f2f;
+  color: #ffffff;
+}
+
+.seletor-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.seletor-input-wrapper input[type="text"] {
+  margin-bottom: 0 !important;
+  padding-right: 64px !important;
+  font-weight: 600;
+}
+
+.seletor-acoes-input {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-seletor-icon {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.btn-seletor-icon:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.lista-sugestoes-entregador {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  max-height: 250px;
+  overflow-y: auto;
+  z-index: 2500;
+}
+
+.lista-sugestoes-entregador.aberto {
+  display: block;
+}
+
+.item-sugestao-entregador {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.12s;
+}
+
+.item-sugestao-entregador:last-child {
+  border-bottom: none;
+}
+
+.item-sugestao-entregador:hover,
+.item-sugestao-entregador.selecionado {
+  background-color: #fef2f2;
+}
+
+.item-sugestao-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-sugestao-principal strong {
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.item-sugestao-principal small {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.item-sugestao-direita {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: #166534;
+}
+
+.cartao-entregador-escolhido {
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #16a34a;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #334155;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cartao-entregador-escolhido.vazio {
+  border-left-color: #94a3b8;
+  color: #64748b;
+}
+
+input[type="date"],
+input[type="month"] {
+  width: 100%;
+  height: 42px;
+  padding: 9px 12px;
+  margin-bottom: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  background-color: #ffffff;
+  color-scheme: light;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+input[type="date"]:hover,
+input[type="month"]:hover {
+  border-color: #94a3b8;
+}
+
+input[type="date"]:focus,
+input[type="month"]:focus {
+  outline: none;
+  border-color: #d32f2f;
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.12);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  opacity: 0.75;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="month"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: #ffebee;
+}

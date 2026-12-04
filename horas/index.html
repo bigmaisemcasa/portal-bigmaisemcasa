@@ -1,24 +1,34 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cálculo de Horas • Portal Bigmais em Casa</title>
     <link rel="manifest" href="../manifest.json" />
     <meta name="theme-color" content="#d32f2f" />
-    <link rel="icon" href="../global/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../global/estilo.css" />
+    <link rel="icon" href="../global/assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../global/css/variaveis.css" />
+    <link rel="stylesheet" href="../global/css/base.css" />
+    <link rel="stylesheet" href="../global/css/layout.css" />
+    <link rel="stylesheet" href="../global/css/componentes.css" />
     <link rel="stylesheet" href="estilo.css" />
-  </head>
+    <link rel="stylesheet" href="../global/css/pwa.css" />
+    <link rel="stylesheet" href="../global/css/acabamento-dev.css">
+</head>
   <body>
-    <script src="../global/config.js"></script>
-    <script src="../global/auth.js"></script>
+    <script src="../global/js/config.js"></script>
+    <script src="../global/js/api.js"></script>
+    <script src="../global/js/sessao.js"></script>
+    <script src="../global/js/permissoes.js"></script>
+    <script src="../global/js/auth.js"></script>
+    <script src="../global/js/pwa.js"></script>
 
     <header class="cabecalho-portal">
       <div class="marca-portal">
         <div class="logo-wrapper">
           <img
-            src="../global/logo-bigmais.png"
+            src="../global/assets/logo-bigmais.png"
             alt="Logo Bigmais em Casa"
             class="logo-portal"
           />
@@ -126,7 +136,7 @@
             id="hora-entrada"
             class="input-hora-estilizado"
             value="07:00"
-            oninput="aoAlterarEntradaOuSaida()"
+            oninput="aoAlterarEntradaOuSaida()" required
           />
         </div>
 
@@ -147,7 +157,7 @@
             id="hora-saida-almoco"
             class="input-hora-estilizado"
             value="11:30"
-            oninput="aoAlterarSaidaAlmoco()"
+            oninput="aoAlterarSaidaAlmoco()" required
           />
         </div>
 
@@ -168,7 +178,7 @@
             id="hora-volta-almoco"
             class="input-hora-estilizado"
             value="12:30"
-            oninput="aoAlterarVoltaAlmocoManual()"
+            oninput="aoAlterarVoltaAlmocoManual()" required
           />
         </div>
 
@@ -255,7 +265,7 @@
               <th>Situação</th>
             </tr>
           </thead>
-          <tbody id="corpo-tabela-faixas-horas"></tbody>
+          <tbody id="corpo-tabela-faixas-horas" data-paginar="tr" data-paginacao-rotulo="Faixas de horas"></tbody>
         </table>
       </div>
     </section>
@@ -266,5 +276,6 @@
     </footer>
 
     <script src="horas.js"></script>
-  </body>
+  <script src="../global/js/paginacao-dev.js" defer></script>
+</body>
 </html>
