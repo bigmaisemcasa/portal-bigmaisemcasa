@@ -156,3 +156,22 @@ body:has(#comprovante:not([hidden]))>.aviso-ensaio-rc2{display:none!important;}
 .visual-original-dev #motivo-cancelamento{box-sizing:border-box;width:100%;min-height:112px;resize:vertical;padding:12px;font:inherit;}
 .visual-original-dev #cancelamento .cancelamento-explica{margin:0;color:#475569;line-height:1.5;}
 .visual-original-dev #cancelamento .actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:0;padding-top:4px;}
+
+/* v5.0.9 — folha A4 (277 mm úteis), duas vias de mesma altura.
+   Conteúdo excepcionalmente longo pode expandir; não ocultar dados. */
+#vias-canhoto .canhoto-folha-dev{display:grid;grid-template-rows:1fr 1fr;min-height:276mm;}
+#vias-canhoto .canhoto-via-dev{display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;padding:3mm 0;border:0;}
+#vias-canhoto .canhoto-primeira-dev{border-bottom:1px dashed #666;}
+#vias-canhoto .canhoto-assinaturas-dev{margin-top:auto;padding-top:4mm;}
+@media print{
+ #vias-canhoto .canhoto-folha-dev{min-height:276mm;break-inside:avoid;page-break-inside:avoid;}
+ #vias-canhoto .canhoto-folha-dev+.canhoto-folha-dev{break-before:page;page-break-before:always;}
+ #vias-canhoto .canhoto-via-dev{font-size:10px;line-height:1.15;padding:2.5mm 0;}
+ #vias-canhoto .canhoto-cab-dev{padding-bottom:1mm;margin-bottom:1mm;}
+ #vias-canhoto .canhoto-dados-dev{font-size:10px;margin-bottom:1mm;}
+ #vias-canhoto .canhoto-bloco-dev{font-size:10px;margin:2px 0;padding:2px 4px;}
+ #vias-canhoto .canhoto-bloco-dev h4{font-size:10px;}
+ #vias-canhoto .canhoto-tabela-dev{margin:1mm 0;}
+ #vias-canhoto .canhoto-tabela-dev :is(th,td){padding:2px 3px;}
+ #vias-canhoto .canhoto-assinaturas-dev{padding-top:3mm;margin-bottom:1mm;}
+}

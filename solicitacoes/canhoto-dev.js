@@ -22,7 +22,9 @@ function devCanhotoMontar(o){
 function devCanhotoRenderizar(doc,m){
   const el=(tag,txt,cls)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
   const grupos=[];for(let i=0;i<Math.max(1,m.produtos.length);i+=5)grupos.push(m.produtos.slice(i,i+5));
-  return grupos.flatMap((grupo,i)=>m.vias.map(v=>{
+  return grupos.map((grupo,i)=>{
+    const folha=el('div',undefined,'canhoto-folha-dev');
+    for(const v of m.vias){
     const via=el('article',undefined,'canhoto-via-dev '+(v===m.vias[0]?'canhoto-primeira-dev':'canhoto-segunda-dev')),cab=el('div',undefined,'canhoto-cab-dev');
     cab.append(el('div',v.rotulo+(grupos.length>1?' — Folha '+(i+1)+' de '+grupos.length:''),'canhoto-rotulo-dev'),el('h3','BIGMAIS EM CASA — '+v.titulo),el('p',devCanhotoAviso,'canhoto-aviso-dev'));
     if(comprovanteEnsaio())cab.append(el('p',avisoEnsaioComprovante,'canhoto-ensaio-rc2'));
@@ -31,10 +33,12 @@ function devCanhotoRenderizar(doc,m){
     via.append(bloco('Dados do cliente',m.cliente),bloco(m.loja?'Modalidade de entrega e motivo':'Endereço de coleta e motivo',m.endereco+' | Motivo: '+m.motivo+' | Obs.: '+m.observacao));
     if(m.compraInteira)via.append(bloco(m.acao.toUpperCase()+' TOTAL — COMPRA INTEIRA',m.produtos.length?'Itens discriminados na conferência gravada.':'Conferir volumes e itens conforme cupom/nota do pedido.'));
     if(grupo.length){const table=el('table',undefined,'canhoto-tabela-dev'),head=el('thead'),tr=el('tr');for(const t of ['OK','SKU','EAN','Descrição do produto',m.concluida?'Qtd. gravada':'Qtd. solic.','Qtd. conf.'])tr.append(el('th',t));head.append(tr);table.append(head);const body=el('tbody');for(const p of grupo){const r=el('tr');for(const t of ['☐',p.sku,p.ean,p.descricao,p.quantidade,''])r.append(el('td',t));body.append(r);}table.append(body);via.append(table);}
-    if(grupos.length>1){via.className+=' canhoto-multiplo-dev';if(i>0&&v===m.vias[0])via.className+=' canhoto-nova-folha-dev';}
+    if(grupos.length>1)via.className+=' canhoto-multiplo-dev';
     via.append(el('p',v.termo+(comprovanteEnsaio()?' Apenas demonstração, sem confirmação real de recebimento.':''),'canhoto-termo-dev'),el('p',m.dataOperacao+': ____/____/20____ às ____:____.','canhoto-data-dev'));
-    const ass=el('div',undefined,'canhoto-assinaturas-dev');for(const t of m.assinaturas)ass.append(el('div',t));via.append(ass,el('p','Confira os dados antes de assinar','canhoto-aviso-dev'));return via;
-  }));
+    const ass=el('div',undefined,'canhoto-assinaturas-dev');for(const t of m.assinaturas)ass.append(el('div',t));via.append(ass,el('p','Confira os dados antes de assinar','canhoto-aviso-dev'));folha.append(via);
+    }
+    return folha;
+  });
 }
 
 // Comprovante documental, sem inferir que houve pagamento. Dados inseridos exclusivamente por textContent.

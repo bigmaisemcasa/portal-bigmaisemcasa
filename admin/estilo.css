@@ -3,3 +3,24 @@
 #editor{background:#f8fafc}#editor fieldset{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#editor label{display:flex;flex-direction:column;gap:5px;font-weight:600}#editor input:not([type=checkbox]),#editor select{font:inherit;width:100%;padding:8px;border:1px solid #9ca3af;border-radius:6px;background:white;color:#1f2937}#editor input[readonly]{background:#e5e7eb}#editor select[multiple]{min-height:100px}td .actions{gap:6px}#editor .check{flex-direction:row;align-items:center}
 
 #admin-kpis{display:grid}.filtros-original-dev label{display:flex;flex-direction:column;gap:5px}.filtros-original-dev input,.filtros-original-dev select{width:100%;min-width:0;font:inherit;padding:8px;border:1px solid #9ca3af;border-radius:6px;background:white;color:#1f2937}#usuarios-pagina{align-self:center}
+
+/* v5.0.9 — organização das permissões em toda a largura. */
+@media screen {
+ .visual-original-dev.admin-original-dev #editor .sol-permissoes-admin-dev{display:block;grid-column:1/-1;min-width:0;border:1px solid #dce5ed;border-radius:18px;padding:16px;margin:4px 0;background:#fff;}
+ #editor .sol-permissoes-admin-dev legend{padding:0 8px;font-weight:700;color:#a31230;}
+ #editor .sol-permissoes-admin-dev > .note{margin:0 0 16px;line-height:1.5;max-width:none;}
+ #editor .sol-permissoes-grupos{display:grid;gap:18px;}
+ #editor .sol-permissoes-subgrupo{min-width:0;}
+ #editor .sol-permissoes-subgrupo h3{font-size:14px;color:#334155;margin:0 0 9px;font-weight:700;}
+ #editor .sol-permissoes-subgrupo+.sol-permissoes-subgrupo{padding-top:14px;border-top:1px solid #dce5ed;}
+ #editor .sol-permissoes-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-rows:1fr;}
+ .visual-original-dev.admin-original-dev #editor .sol-permissoes-grade label{min-width:0;min-height:64px;border-radius:14px;padding:12px;line-height:1.4;overflow-wrap:anywhere;}
+ #editor .sol-permissoes-grade label:has(input:disabled){opacity:.65;cursor:not-allowed;}
+ #editor .sol-permissoes-ajuda{margin:0;font-size:12px;}
+ .resumo-permissoes-admin-dev{display:block;margin-top:7px;line-height:1.5;color:#475569;max-width:45ch;}
+ @media(max-width:520px){#editor .sol-permissoes-grade{grid-template-columns:1fr;grid-auto-rows:auto;}.visual-original-dev.admin-original-dev #editor .sol-permissoes-admin-dev{padding:12px;}}
+}
+@media screen {
+ .visual-original-dev.admin-original-dev #editor .modal-botoes-admin-dev{position:sticky;bottom:-26px;z-index:2;background:#fff;padding:12px 0 10px;box-shadow:0 -8px 12px #ffffffed;}
+ @media(max-width:600px){.visual-original-dev.admin-original-dev #editor .modal-botoes-admin-dev{bottom:-18px;}}
+}

@@ -89,3 +89,33 @@
 
 /* Consulta individual RC3 */
 .visual-original-dev.motorista-dev #sim-login{gap:8px}.visual-original-dev.motorista-dev #sim-login label{margin:8px 0 0}.visual-original-dev.motorista-dev #sim-consultar{margin-top:12px;width:100%;background:#b31532;color:#fff;border-color:#b31532}.visual-original-dev.motorista-dev #sim-login select,.visual-original-dev.motorista-dev #sim-login input{min-height:46px}.visual-original-dev.motorista-dev #lista{padding:0;list-style:none}
+
+/* v5.0.9 — ritmo visual uniforme, sem afetar os documentos impressos. */
+@media screen {
+ .visual-original-dev :is(.kpis-dev,.indicadores-sol){gap:18px;margin-bottom:24px;}
+ .visual-original-dev :is(.kpis-dev,.indicadores-sol)>div{border-radius:22px;padding:18px 20px;min-width:0;}
+ .visual-original-dev :is(.actions,.acoes-linha,.acoes-cabecalho){gap:10px;}
+ .visual-original-dev .acoes-linha{align-items:center;}
+ .visual-original-dev :is(.modal-operacional-dev,.cartao-modal-admin-dev){border-radius:22px;padding:clamp(16px,3vw,26px);}
+ .visual-original-dev.admin-original-dev #editor.cartao-modal-admin-dev{width:min(820px,calc(100% - 24px));border-radius:22px;}
+ .visual-original-dev .modal-operacional-dev :is(.actions,.modal-botoes-admin-dev){gap:12px;margin-top:18px;flex-wrap:wrap;}
+ .visual-original-dev .modal-operacional-dev .modal-status-dev:not(:empty){border-radius:10px;padding:12px 14px;margin:0 0 16px;background:#eef4fb;border-left:3px solid #2866b6;}
+ .visual-original-dev .modal-operacional-dev :is(.campo-admin-dev,.est-grid label,.grade-cadastro-entregador-dev label){gap:8px;}
+ .visual-original-dev.admin-original-dev #editor :is(input:not([type=checkbox]),select){min-height:44px;border-radius:12px;}
+ .visual-original-dev.admin-original-dev #editor .grade-form-admin-dev{gap:16px 18px;}
+ .visual-original-dev.admin-original-dev #editor .check-permissao-admin-dev,.visual-original-dev .lojas-check-admin-dev label{border-radius:14px;min-height:48px;gap:12px;}
+ .visual-original-dev .lojas-check-admin-dev{gap:12px;}
+ .visual-original-dev .modal-operacional-dev button:not(.fechar-modal-dev){min-height:40px;}
+ .visual-original-dev .modal-operacional-dev :is(input[type=checkbox],input[type=radio]){accent-color:#008a32;flex-shrink:0;}
+ .visual-original-dev .modal-operacional-dev > .fechar-modal-dev{border-radius:12px;}
+ .visual-original-dev .table-scroll :is(th,td){padding:11px 12px;}
+ .visual-original-dev td .situacao-dev{max-width:100%;white-space:normal;}
+ body:has(.card-login) .card-login :is(input,select){min-height:44px;border-radius:13px;}
+ body:has(.card-login) .card-login label{margin-bottom:6px;}
+ body:has(.card-login) .card-login :is(.btn-entrar,.btn-reset-login){min-height:44px;margin-top:10px;}
+ body:has(.grade-modulos) .grade-modulos{gap:18px;}
+ body:has(.grade-modulos) .card-modulo{padding:22px;border-radius:22px;}
+ .visual-original-dev #comunicacao #texto-comunicacao{margin:12px 0 18px;padding:14px;border-radius:12px;}
+ .visual-original-dev #comunicacao .actions{gap:12px;}
+ @media(max-width:600px){.visual-original-dev :is(.kpis-dev,.indicadores-sol){gap:12px;}.visual-original-dev :is(.kpis-dev,.indicadores-sol)>div{padding:14px;}.visual-original-dev.admin-original-dev #editor .grade-form-admin-dev{grid-template-columns:minmax(0,1fr);}.visual-original-dev .table-scroll :is(th,td){padding:9px;}}
+}
