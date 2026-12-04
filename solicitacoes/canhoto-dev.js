@@ -3,9 +3,10 @@ const devCanhotoAviso='PORTAL BIGMAIS EM CASA — CONFERIR NO RECEBIMENTO';
 const comprovanteEnsaio=()=>typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO;
 const avisoEnsaioComprovante='VALIDAÇÃO — CÓPIA DE ENSAIO — SEM VALIDADE OPERACIONAL';
 function devCanhotoMontar(o){
-  if(!o||!['DEV','TRC'].includes(o.tipo)||!['Em andamento','Concluída'].includes(o.status)||!portalDocumentosLiberados(o)||!/^\d{1,20}$/.test(o.numeroPedido||'')||typeof o.entregueEmLoja!=='boolean'||!o.cliente?.nome||o.exigeRevisao)return null;
+  if(!o||!['DEV','TRC'].includes(o.tipo)||!['Em andamento','Concluída'].includes(o.status)||!(o.canhotoLiberado===true||o.canhotoLiberado===undefined&&portalDocumentosLiberados(o))||!/^\d{1,20}$/.test(o.numeroPedido||'')||typeof o.entregueEmLoja!=='boolean'||!o.cliente?.nome )return null;
   if(!Array.isArray(o.produtos)||typeof o.compraInteira!=='boolean'||(!o.compraInteira&&!o.produtos.length)||o.produtos.length>20)return null;
-  if(o.produtos.some(p=>!p||typeof p.sku!=='string'||!p.sku||typeof p.descricao!=='string'||!p.descricao||!['Kg','Un'].includes(p.unidade)||typeof p.quantidade!=='string'||!(p.unidade==='Kg'?/^\d{1,6},\d{3}$/:/^\d{1,6}$/).test(p.quantidade)||Number(p.quantidade.replace(',','.'))<=0))return null;
+  const normalizados=o.produtos.map(p=>{if(!p||!['string','number'].includes(typeof p.sku)||!String(p.sku).trim()||typeof p.descricao!=='string'||!p.descricao.trim())return null;const u=String(p.unidade).trim().toLowerCase(),unidade=u==='kg'?'Kg':u==='un'?'Un':null;const q=String(p.quantidade??'').trim();if(!unidade||!/^\d{1,6}(?:[,.]\d{1,3})?$/.test(q))return null;const n=Number(q.replace(',','.'));if(n<=0||unidade==='Un'&&!Number.isInteger(n))return null;return {...p,sku:String(p.sku),unidade,quantidade:unidade==='Kg'?n.toFixed(3).replace('.',','):String(n)};});
+  if(normalizados.some(p=>!p))return null;o={...o,produtos:normalizados};
   const loja=o.entregueEmLoja===true,troca=o.tipo==='TRC',acao=troca?'troca':'devolução',texto=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim()||'—';
   const produtos=o.produtos.map(p=>({sku:texto(p.sku),ean:texto(p.ean),descricao:texto(p.descricao),quantidade:texto(p.quantidade)+' '+p.unidade}));
   const dados=[['Protocolo',texto(o.protocolo)],['Pedido',texto(o.numeroPedido)],['Loja',texto(o.loja)],['Data da solicitação',texto(o.dataSolicitacao)],['Status',o.status],['Atendente',texto(o.solicitante)]];

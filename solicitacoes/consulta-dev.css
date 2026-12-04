@@ -148,3 +148,11 @@ body:has(#comprovante:not([hidden]))>.aviso-ensaio-rc2{display:none!important;}
 }
 
 @media print{#texto-comprovante.texto-simples-rc2{white-space:pre-wrap;}}
+
+/* v5.0.4 — formulário de cancelamento */
+.visual-original-dev #cancelamento{width:min(560px,calc(100% - 24px));}
+.visual-original-dev #cancelamento form{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:16px;margin:0;}
+.visual-original-dev #cancelamento label{display:grid;gap:8px;font-weight:600;margin:0;}
+.visual-original-dev #motivo-cancelamento{box-sizing:border-box;width:100%;min-height:112px;resize:vertical;padding:12px;font:inherit;}
+.visual-original-dev #cancelamento .cancelamento-explica{margin:0;color:#475569;line-height:1.5;}
+.visual-original-dev #cancelamento .actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:0;padding-top:4px;}
