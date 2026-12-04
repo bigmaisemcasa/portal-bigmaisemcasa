@@ -1,0 +1,7 @@
+Portal v5.0.8 - Desenvolvimento
+Extraia em pasta nova. Execute ABRIR-PORTAL.bat apos preparar e implantar o Apps Script.
+API real da planilha de desenvolvimento, nao simulada. Nao insira dados reais.
+Se o navegador abrir antes do servidor, atualize a pagina.
+Git e automacoes de publicacao nao incluidos.
+
+Atualização 5.0.8: substitua o código do Apps Script de desenvolvimento pelo arquivo Codigo-desenvolvimento-v5.0.8.gs e atualize a implantação existente (Nova versão). NÃO execute prepararDesenvolvimento novamente. As permissões são armazenadas nas propriedades do Apps Script de desenvolvimento, sem mudar as abas. Abra o novo ZIP e configure os perfis em Usuários (Admin). Novos perfis iniciam sem permissões de escrita; os existentes preservam os acessos anteriores até edição. O administrador mantém todas.

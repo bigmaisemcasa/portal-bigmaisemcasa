@@ -1,6 +1,6 @@
 // Transporte exclusivo da autenticação DEV. Não habilita o transporte legado.
 const DEV_AUTH_URL = URL_API_PLANILHA;
-const DEV_AUTH_STORAGE = "bigmais-producao-v5:auth-token-v1";
+const DEV_AUTH_STORAGE = "bigmais-desenvolvimento-v5:auth-token-v1";
 const DEV_AUTH_ROTAS = Object.freeze(["login", "definirSenha", "sessaoAtual", "logout", "listarUsuarios", "emitirCodigoAcesso", "salvarUsuarioAdmin", "salvarPerfil", "excluirPerfil", "salvarLoja", "excluirLoja", "listarSolicitacoes", "buscarProduto", "criar", "editar", "atualizarStatus", "criarEstorno", "editarEstorno", "statusEstorno", "listarEntregadoresDev", "salvarEntregadorDev", "listarLancamentosDev", "salvarLancamentoDev", "editarLancamentoDev", "excluirLancamentoDev", "emitirCodigoMotoristaDev", "revogarMotoristaDev", "definirSenhaMotoristaDev", "loginMotoristaDev", "consultarMotoristaDev", "logoutMotoristaDev", "solicitarRedefinicaoDev", "listarRedefinicoesDev", "encerrarRedefinicaoDev", "confirmarComunicacaoTeste", "fecharCompetenciaDev", "listarNomesMotoristasTesteDev", "consultarEntregasSimuladasDev", "listarNomesEntregadoresV5", "consultarComissoesV5"]);
 const devAuthTokenValido = v => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
 const devAuthSenhaValida = v => typeof v === "string" && Array.from(v).length >= 6 && new TextEncoder().encode(v).length <= 256;
