@@ -1,4 +1,4 @@
-const CACHE_NAME = "bigmais-em-casa-v5.0.5";
+const CACHE_NAME = "bigmais-em-casa-v5.0.6";
 const ARQUIVOS_CACHE = [
   "./index.html",
   "./home.html",
@@ -114,7 +114,7 @@ self.addEventListener("fetch", (event) => {
   url.hash = "";
   const relativo = url.pathname.slice(ESCOPO_PORTAL.pathname.length);
   if (relativo.startsWith("solicitacoes/js/") || relativo.startsWith("entregas/js/") || ["solicitacoes/painel.js", "solicitacoes/devolucao/devolucao.js", "solicitacoes/estorno/estorno.js", "entregas/entregas.js", "producao/producao.js"].includes(relativo)) {
-    event.respondWith(Promise.resolve(new Response("Recurso legado desativado no DEV.", {status:410,headers:{"Content-Type":"text/plain;charset=utf-8","Cache-Control":"no-store"}})));
+    event.respondWith(Promise.resolve(new Response("Recurso legado desativado. Utilize a versão atual do portal.", {status:410,headers:{"Content-Type":"text/plain;charset=utf-8","Cache-Control":"no-store"}})));
     return;
   }
   const recurso = RECURSOS_PUBLICOS.get(url.href);

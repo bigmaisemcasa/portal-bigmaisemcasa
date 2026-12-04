@@ -17,7 +17,7 @@ function obterSessaoAtual() {
 
 function salvarSessaoAtual(usuario, lembrarDispositivo = true) {
   if (typeof API_DEV_LIBERADA === "undefined" || !API_DEV_LIBERADA) {
-    throw new Error("Sessão DEV indisponível durante a integração segura.");
+    throw new Error("Sessão indisponível. Entre pela página de login atual.");
   }
   const payload = JSON.stringify({
     id: usuario.id,

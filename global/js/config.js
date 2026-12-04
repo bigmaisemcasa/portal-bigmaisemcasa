@@ -1,4 +1,4 @@
-const VERSAO_PORTAL = "v5.0.5";
+const VERSAO_PORTAL = "v5.0.6";
 
 // A URL deve ser preenchida apenas com o endpoint v5 autorizado.
 const AMBIENTE_PORTAL = "producao";
@@ -7,7 +7,7 @@ const URL_API_PLANILHA = "https://script.google.com/macros/s/AKfycbxe7TJI58XLcxZ
 
 // Transporte legado permanece desativado. A API nova utiliza auth-dev.js.
 async function portalFetchApi() {
-  throw new Error("API DEV bloqueada durante a integração segura.");
+  throw new Error("Recurso legado indisponível. Utilize a versão atual do portal.");
 }
 
 const CARGOS_HIERARQUIA = [

@@ -502,7 +502,7 @@
 .visual-original-dev #comunicacao #texto-comunicacao{width:100%;margin:0 0 14px;}
 .visual-original-dev #comunicacao .actions{gap:12px;flex-wrap:wrap;margin:0 0 12px;}
 .visual-original-dev #copiar-comunicacao{background:#0066cc;border-color:#0066cc;color:#fff;}
-.visual-original-dev #confirmar-comunicacao-teste{background:#008a32;border-color:#008a32;color:#fff;}
+
 .visual-original-dev #fechar-comunicacao,.visual-original-dev #voltar-estorno{background:#f1f5f9;border-color:#cbd5e1;color:#334155;}
 .visual-original-dev.motorista-dev .instalar-faixa-dev{align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap;}
 .visual-original-dev.motorista-dev .instalar-faixa-dev p{margin:0;flex:1 1 200px;}

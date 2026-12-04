@@ -1,4 +1,4 @@
-// 10.14C1 — exportação local de comissões fictícias, sem rede ou bibliotecas externas.
+// 10.14C1 — exportação local de comissões, sem rede ou bibliotecas externas.
 const devRH=(()=>{
  const aviso='RELATÓRIO DE CONFERÊNCIA — VALIDAR ANTES DO PAGAMENTO';
  const resumoCab=['Competencia','Loja','CHAPA','Nome','Funcao','CPF','Qtd_Entregas','Tarifa_Unitaria','Valor_Comissao','Lancado_Por','Conferencia'];
@@ -17,7 +17,7 @@ const devRH=(()=>{
   const grupos=new Map(),lojas=new Map(),ids=new Set();let total=0,motoristas=0,ajudantes=0;
   const diario=[diarioCab];
   for(const r of itens){
-   if(!historico&&(!/^DEV\d{6}$/.test(r.chapa)||!/^DEV Teste\s+\S/.test(r.nome)||!['Motorista','Ajudante'].includes(r.funcao)||!Number.isSafeInteger(r.quantidade)||r.quantidade<1||typeof r.lancadoPor!=='string'||!r.lancadoPor.trim()||r.observacao!=='Registro fictício de desenvolvimento'||ids.has(r.id)))throw Error('Dados incompletos ou incompatíveis com DEV. Atualize a API.');
+   if(!historico&&(!/^DEV\d{6}$/.test(r.chapa)||!/^DEV Teste\s+\S/.test(r.nome)||!['Motorista','Ajudante'].includes(r.funcao)||!Number.isSafeInteger(r.quantidade)||r.quantidade<1||typeof r.lancadoPor!=='string'||!r.lancadoPor.trim()||r.observacao!=='Registro fictício de desenvolvimento'||ids.has(r.id)))throw Error('Dados incompletos ou incompatíveis com a exportação. Atualize os lançamentos.');
    ids.add(r.id);const c=cent(r.comissao),t=cent(r.tarifa);if(!historico&&c!==t*r.quantidade)throw Error('Comissão histórica inconsistente.');
    const chave=JSON.stringify([r.loja,historico?r.entregadorId:r.chapa,r.nome,r.funcao]);if(!grupos.has(chave))grupos.set(chave,{r,q:0,c:0,tarifas:new Set(),autores:new Set()});const g=grupos.get(chave);g.q=somaQ(g.q,r.quantidade);g.c=soma(g.c,c);g.tarifas.add(t);g.autores.add(r.lancadoPor);
    if(!lojas.has(r.loja))lojas.set(r.loja,{motoristas:0,ajudantes:0,c:0});const l=lojas.get(r.loja),k=r.funcao==='Motorista'?'motoristas':'ajudantes';l[k]=somaQ(l[k],r.quantidade);l.c=soma(l.c,c);total=soma(total,c);if(k==='motoristas')motoristas=somaQ(motoristas,r.quantidade);else ajudantes=somaQ(ajudantes,r.quantidade);
@@ -25,7 +25,7 @@ const devRH=(()=>{
   }
   const resumo=[resumoCab,...Array.from(grupos.values(),g=>[mes,g.r.loja,g.r.chapa,g.r.nome,g.r.funcao,'',g.q,g.tarifas.size===1?[...g.tarifas][0]/100:'Variável',g.c/100,[...g.autores].sort(ordem).join(', '),aviso]),['TOTAL GERAL',loja||'Todas autorizadas','','','','',null,null,total/100,'Quantidades por função: motoristas '+motoristas+'; ajudantes '+ajudantes,aviso]];
   const assunto=(historico?'[CONFERÊNCIA]':'[CONFERÊNCIA]')+' Relatório de Comissão de Entregas (Excel) - '+(loja||'Todas as lojas autorizadas')+' - Competência '+mes;
-  const corpo=[aviso,'Olá,',(historico?'Relatório de comissões da competência ':'Prévia do relatório mensal de comissões fictícias da competência ')+mes+'. Confira os valores antes do pagamento.','Registros consolidados: '+grupos.size,'Quantidade motoristas: '+motoristas,'Quantidade ajudantes: '+ajudantes,'Comissão total: '+dinheiro(total/100),...Array.from(lojas,([n,l])=>n+': motoristas '+l.motoristas+' | ajudantes '+l.ajudantes+' | '+dinheiro(l.c/100)),'Atenciosamente,',aviso].join('\n');
+  const corpo=[aviso,'Olá,',(historico?'Relatório de comissões da competência ':'Prévia do relatório mensal de comissões da competência ')+mes+'. Confira os valores antes do pagamento.','Registros consolidados: '+grupos.size,'Quantidade motoristas: '+motoristas,'Quantidade ajudantes: '+ajudantes,'Comissão total: '+dinheiro(total/100),...Array.from(lojas,([n,l])=>n+': motoristas '+l.motoristas+' | ajudantes '+l.ajudantes+' | '+dinheiro(l.c/100)),'Atenciosamente,',aviso].join('\n');
   return {resumo,diario,assunto,corpo,total,motoristas,ajudantes,registros:itens.length,grupos:grupos.size};
  }
  // OOXML mínimo: células de texto inline, sem fórmulas, macros, links ou conexões externas.
