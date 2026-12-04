@@ -19,7 +19,7 @@
     }
     $('aviso-home-dev').textContent='Acesso conforme seu perfil e suas lojas autorizadas.';grade.hidden=false;
   }
-  function sairDoModulo(){const f=quadros.get(ativo);if(f){try{f.contentWindow.dispatchEvent(new Event('dev-modulo-oculto'));}catch(_){}f.hidden=true;}}
+  function sairDoModulo(){const f=quadros.get(ativo);if(f)f.hidden=true;}
   function abrirDireto(id){if(permitido(id)&&valida())location.assign(rotas[id]);else abrir('',true);}
   function abrir(id,registrar=false){
     if(!valida()){irLogin();return;}if(id&&!permitido(id))id='';if(id===ativo)return;
@@ -40,14 +40,14 @@
     if(consultando||encerrando)return;const s=devAuthLer();if(!s){irLogin();return;}consultando=true;
     try{const d=await devAuthConsultar();if(encerrando)return;if(!d||devAuthLer()?.token!==s.token){irLogin();return;}
       const mudou=!!sessao&&(token!==s.token||assinatura(sessao)!==assinatura(d));if(mudou)limparQuadros();sessao=d;token=s.token;ultima=Date.now();render(d);if(mudou||!ativo){const destino=location.hash.slice(1);if(permitido(destino))abrir(destino);}
-    }catch(_){limparQuadros();sessao=null;token=null;grade.hidden=true;$('aviso-home-dev').textContent='Não foi possível confirmar a sessão. Recarregue para tentar novamente.';}
+    }catch(_){if(sessao&&valida()){ultima=Date.now()-270000;$('aviso-home-dev').textContent='Não foi possível reconferir a sessão. Nova tentativa em 30 s; operações continuam sujeitas à autorização do servidor.';}else{limparQuadros();sessao=null;token=null;grade.hidden=true;$('aviso-home-dev').textContent='Não foi possível confirmar a sessão. Recarregue para tentar novamente.';}}
     finally{consultando=false;if(!encerrando)sair.disabled=false;}
   }
   sair.addEventListener('click',async()=>{if(encerrando)return;encerrando=true;sair.disabled=true;limparQuadros();grade.hidden=true;const ok=await devAuthSair();location.replace(ok?'index.html':'index.html?saida=local');});
   window.addEventListener('popstate',()=>{if(sessao)abrir(location.hash.slice(1));});
   window.addEventListener('pagehide',()=>{limparQuadros();sessao=null;token=null;grade.hidden=true;});
   window.addEventListener('pageshow',e=>{if(e.persisted)conferir();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const f of quadros.values())try{f.contentWindow.dispatchEvent(new Event('dev-modulo-oculto'));}catch(_){}return;}if(!devAuthLer()){irLogin();return;}if(!sessao||Date.now()-ultima>=300000)conferir();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!devAuthLer()){irLogin();return;}if(!sessao||Date.now()-ultima>=300000)conferir();});
   setInterval(()=>{if(!devAuthLer()||token&&!valida()){irLogin();return;}if(!document.hidden&&sessao&&Date.now()-ultima>=300000)conferir();},1000);
   $('versao-home').textContent=`Portal Bigmais em Casa • ${VERSAO_PORTAL}`;conferir();
 })();

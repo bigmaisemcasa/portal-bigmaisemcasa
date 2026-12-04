@@ -59,7 +59,7 @@ async function devAuthSair() {
 
 // A tela não persiste registros. O host mantém módulos abertos apenas em RAM.
 function devAuthRetemTela() {
-  try { return window.parent!==window && window.parent.devPortalRetencao(window)===true && !!devAuthLer(); }
+  try { return !!devAuthLer() && (window.parent===window || window.parent.devPortalRetencao(window)===true); }
   catch (_) {return false;}
 }
 
