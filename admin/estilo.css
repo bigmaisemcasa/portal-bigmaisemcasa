@@ -3,12 +3,3 @@
 #editor{background:#f8fafc}#editor fieldset{border:0;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#editor label{display:flex;flex-direction:column;gap:5px;font-weight:600}#editor input:not([type=checkbox]),#editor select{font:inherit;width:100%;padding:8px;border:1px solid #9ca3af;border-radius:6px;background:white;color:#1f2937}#editor input[readonly]{background:#e5e7eb}#editor select[multiple]{min-height:100px}td .actions{gap:6px}#editor .check{flex-direction:row;align-items:center}
 
 #admin-kpis{display:grid}.filtros-original-dev label{display:flex;flex-direction:column;gap:5px}.filtros-original-dev input,.filtros-original-dev select{width:100%;min-width:0;font:inherit;padding:8px;border:1px solid #9ca3af;border-radius:6px;background:white;color:#1f2937}#usuarios-pagina{align-self:center}
-
-/* v5.0.8 — permissões por operação */
-#editor .sol-permissoes-admin-dev{min-width:0;border:1px solid #dce5ed;border-radius:12px;padding:14px;margin:4px 0;}
-#editor .sol-permissoes-admin-dev legend{padding:0 7px;font-weight:700;}
-#editor .sol-permissoes-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-#editor .sol-permissoes-grade[hidden]{display:none!important;}
-#editor .sol-permissoes-grade label{min-width:0;line-height:1.4;}
-.resumo-permissoes-admin-dev{display:block;margin-top:7px;line-height:1.5;color:#475569;max-width:45ch;}
-@media(max-width:600px){#editor .sol-permissoes-grade{grid-template-columns:1fr;}}

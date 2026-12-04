@@ -1,9 +1,9 @@
-const VERSAO_PORTAL = "v5.0.8";
+const VERSAO_PORTAL = "v5.0.7";
 
 // A URL deve ser preenchida apenas com o endpoint v5 autorizado.
-const AMBIENTE_PORTAL = "desenvolvimento";
+const AMBIENTE_PORTAL = "producao";
 const API_DEV_LIBERADA = false;
-const URL_API_PLANILHA = "https://script.google.com/macros/s/AKfycbxZl8aQvqx-Gu56XpWPRhXTnnwvmI6-kJVLK2Uwp4cEWRxW-UmGQ-FqbLTMFn4V82Lt3w/exec";
+const URL_API_PLANILHA = "https://script.google.com/macros/s/AKfycbxe7TJI58XLcxZweDXV2glQsju7yTU5dIos-3LMHdpqiTq79uGa-h5lOOu3nGgsHoRZ/exec";
 
 // Transporte legado permanece desativado. A API nova utiliza auth-dev.js.
 async function portalFetchApi() {
@@ -24,8 +24,8 @@ const CARGOS_HIERARQUIA = [
 ];
 
 const LOJAS_DISPONIVEIS = [
-  "Loja 901 - Teste A",
-  "Loja 902 - Teste B",
+  "Loja 8 - Bigmais Vila Isa",
+  "Loja 9 - Bigmais São Pedro",
 ];
 
 const PERMISSOES_POR_CARGO = {
@@ -115,7 +115,7 @@ const PERMISSOES_POR_CARGO = {
 const USUARIOS_PREDEFINIDOS = [];
 
 // A configuração de ensaio usa este marcador; a interface nunca pressupõe que os dados de ensaio sejam operacionais.
-const PORTAL_ENSAIO = true;
+const PORTAL_ENSAIO = false;
 if(PORTAL_ENSAIO)document.addEventListener("DOMContentLoaded",()=>{const aviso=document.createElement("div");aviso.className="aviso-ensaio-rc2";aviso.textContent="VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO UTILIZAR PARA PAGAMENTOS OU COMUNICAÇÕES";aviso.style.cssText="position:relative;background:#fff0ba;color:#602e00;font-weight:700;padding:10px;text-align:center;z-index:1000";document.body.prepend(aviso);});
 
 // Mesma equivalência de rótulos que a API: número E nome, com/sem marca Bigmais.
