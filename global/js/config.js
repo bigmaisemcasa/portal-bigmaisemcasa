@@ -1,4 +1,4 @@
-const VERSAO_PORTAL = "v5.0.2";
+const VERSAO_PORTAL = "v5.0.3";
 
 // A URL deve ser preenchida apenas com o endpoint v5 autorizado.
 const AMBIENTE_PORTAL = "producao";

@@ -3,7 +3,7 @@ const devCanhotoAviso='PORTAL BIGMAIS EM CASA — CONFERIR NO RECEBIMENTO';
 const comprovanteEnsaio=()=>typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO;
 const avisoEnsaioComprovante='VALIDAÇÃO — CÓPIA DE ENSAIO — SEM VALIDADE OPERACIONAL';
 function devCanhotoMontar(o){
-  if(!o||!['DEV','TRC'].includes(o.tipo)||!['Em andamento','Concluída'].includes(o.status)||!devAuthTokenValido(o.revisao)||!/^\d{1,20}$/.test(o.numeroPedido||'')||typeof o.entregueEmLoja!=='boolean'||!o.cliente?.nome||o.exigeRevisao)return null;
+  if(!o||!['DEV','TRC'].includes(o.tipo)||!['Em andamento','Concluída'].includes(o.status)||!portalDocumentosLiberados(o)||!/^\d{1,20}$/.test(o.numeroPedido||'')||typeof o.entregueEmLoja!=='boolean'||!o.cliente?.nome||o.exigeRevisao)return null;
   if(!Array.isArray(o.produtos)||typeof o.compraInteira!=='boolean'||(!o.compraInteira&&!o.produtos.length)||o.produtos.length>20)return null;
   if(o.produtos.some(p=>!p||typeof p.sku!=='string'||!p.sku||typeof p.descricao!=='string'||!p.descricao||!['Kg','Un'].includes(p.unidade)||typeof p.quantidade!=='string'||!(p.unidade==='Kg'?/^\d{1,6},\d{3}$/:/^\d{1,6}$/).test(p.quantidade)||Number(p.quantidade.replace(',','.'))<=0))return null;
   const loja=o.entregueEmLoja===true,troca=o.tipo==='TRC',acao=troca?'troca':'devolução',texto=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim()||'—';

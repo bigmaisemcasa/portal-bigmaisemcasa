@@ -1,4 +1,4 @@
-const CACHE_NAME = "bigmais-em-casa-v5.0.2";
+const CACHE_NAME = "bigmais-em-casa-v5.0.3";
 const ARQUIVOS_CACHE = [
   "./index.html",
   "./home.html",
