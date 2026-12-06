@@ -1,0 +1,49 @@
+/* DEV7 — one vertical scroll surface, original visual language, compact paginated tables. */
+@media screen {
+  html:has(dialog:modal), body:has(dialog:modal){overflow:hidden!important;overscroll-behavior:none;}
+  dialog:modal:not(.inline57){position:fixed!important;inset:0!important;margin:auto!important;max-height:calc(100dvh - 40px)!important;max-width:calc(100vw - 32px)!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:auto;box-sizing:border-box;}
+  dialog:modal .table-scroll, dialog:modal .catLista, dialog:modal .tabela-wrapper{max-height:none!important;overflow:visible!important;}
+  #portal :is(.table-scroll,.tabela-wrapper,.catLista),#portal #func48Lista,#portal #func48AvulsosListaDev3,#portal #modelosLista,#escolherEstDev6 .table-scroll{max-height:none!important;height:auto!important;overflow:visible!important;scrollbar-gutter:auto!important;}
+  #portal .table-scroll table,#portal .tabela-wrapper table,#escolherEstDev6 table{width:100%;max-width:100%;min-width:0!important;table-layout:auto;border-collapse:separate;border-spacing:0;}
+  #portal .table-scroll :is(th,td),#portal .tabela-wrapper :is(th,td){white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.45;min-width:0;}
+  #portal .table-scroll thead th,#portal .tabela-wrapper thead th,#escolherEstDev6 thead th{position:sticky;top:0;z-index:2;}
+  #portal .table-scroll thead th:first-child,#portal .tabela-wrapper thead th:first-child{border-top-left-radius:15px;}
+  #portal .table-scroll thead th:last-child,#portal .tabela-wrapper thead th:last-child{border-top-right-radius:15px;}
+  #portal .table-scroll tbody tr:last-child td:first-child{border-bottom-left-radius:15px;}
+  #portal .table-scroll tbody tr:last-child td:last-child{border-bottom-right-radius:15px;}
+  #painelAcessos #func48Lista{display:block;}
+  #painelAcessos .perfil-resumo-dev3{min-width:0;max-width:none;line-height:1.5;}
+  .perfil-grupo-dev7{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:4px 0;}
+  .perfil-grupo-dev7 .tag-admin-original{white-space:normal;display:inline-flex;border-radius:99px;padding:3px 9px;}
+  #painelAcessos #modelosLista th:first-child{width:19%;}#painelAcessos #modelosLista th:nth-child(2){width:57%;}
+  #painelAcessos #modelosLista th:nth-child(3){width:11%;}#painelAcessos #modelosLista th:last-child{width:13%;}
+  #painelAcessos td:last-child{white-space:normal!important;}
+  #portal #entTabela :is(th,td):is(:nth-child(1),:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(8)){white-space:nowrap;overflow-wrap:normal;}
+  #portal #entTabela th:last-child{width:19%;}#portal #entTabela td:last-child button{margin:3px;}
+  #entEditor .dialogAcoes{justify-content:flex-end!important;}#entEditor .dialogAcoes #entEdSalvar{order:1;}
+  #entNovoFuncionarioDev3.btn-cabecalho-primario{border:1px solid #fff!important;border-radius:14px!important;background:#fff!important;color:#ce003b!important;margin:0!important;padding:12px 16px!important;min-height:40px;font-weight:700;}
+  .perfil-selecao-dev7{border:1px solid #d4dfe7;border-radius:14px;padding:14px;margin:15px 0;background:#f8fbfd;}
+  .perfil-selecao-dev7 label{display:block;font-weight:700;margin:0 0 6px;}.perfil-selecao-dev7 select{width:100%;}
+  .acGroups .acCheck.permissao-base-dev7{background:#e0f7eb!important;border-color:#94cfad!important;opacity:1!important;color:#1e6240!important;}
+  .acGroups .acCheck.permissao-base-dev7 input{accent-color:#008d48;}
+  #codigo51StatusDev7:not(:empty){background:#e9f5ee;border:1px solid #a7d4b9;border-radius:10px;padding:9px 12px;}
+  #linhas .protocolo-dev4 small,#linhas .protocolo-dev4 .vinculo-dev5{display:block!important;width:fit-content;max-width:100%;margin:6px 0 0!important;padding:4px 9px!important;border-radius:999px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:break-word!important;box-sizing:border-box!important;}
+  #linhas .protocolo-dev4 .vinculo-dev5{background:#fff1cf!important;color:#79500d!important;border:1px solid #e4bc77!important;}
+  #comDev4Dados .detalhe-bloco-dev7{border:1px solid #d7dfe6;border-radius:15px;padding:13px 16px;margin:12px 0;background:white;}
+  #comDev4Dados .detalhe-bloco-dev7 h3{margin:0 0 10px;color:#a90032;font-size:14px;border-bottom:1px solid #e6ebef;padding-bottom:8px;}
+  #comDev4Dados .detalhe-bloco-dev7 dl{margin:0;grid-template-columns:minmax(130px,155px) minmax(0,1fr);gap:8px 12px;}
+  #comDev4Dados .detalhe-bloco-dev7 p{line-height:1.4;margin:7px 0;}
+  .situacao-dev,.tag-admin-original,.badge-versao-cabecalho{white-space:normal!important;max-width:100%;line-height:1.35!important;overflow-wrap:break-word;box-sizing:border-box;}
+  @media(max-width:900px){#portal :is(.table-scroll,.tabela-wrapper),#escolherEstDev6 .table-scroll{overflow-x:auto!important;overflow-y:auto!important;max-height:none!important;overscroll-behavior-x:contain;}#portal .table-scroll table,#portal .tabela-wrapper table{min-width:720px!important;}#portal .table-scroll thead th,#portal .tabela-wrapper thead th{position:static;}#painelAcessos #modelosLista .table-scroll table{min-width:580px!important;}}
+  @media(max-width:550px){dialog:modal:not(.inline57){max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;}#comDev4Dados .detalhe-bloco-dev7 dl{grid-template-columns:110px minmax(0,1fr);gap:8px;}#entNovoFuncionarioDev3{font-size:12px;}}
+}
+@media screen{
+  body[data-vista59="modulo"] header .acoes-cabecalho #sair{display:none!important;}
+  #acDialog:modal,#modeloEditor:modal,#conta46Dialog:modal{width:min(1080px,calc(100vw - 32px));}
+  :is(#acGrupos,#modeloGrupos,#contaExtrasDev7){align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  :is(#acGrupos,#modeloGrupos,#contaExtrasDev7) fieldset{min-width:0;}
+  :is(#acGrupos,#modeloGrupos,#contaExtrasDev7) .acCheck{min-height:36px;padding:7px 9px;margin:5px 0;gap:8px;}
+  :is(#acGrupos,#modeloGrupos,#contaExtrasDev7) .acCheck span{min-width:0;overflow-wrap:break-word;}
+  @media(max-width:900px){:is(#acGrupos,#modeloGrupos,#contaExtrasDev7){grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:580px){:is(#acGrupos,#modeloGrupos,#contaExtrasDev7){grid-template-columns:1fr;}}
+}

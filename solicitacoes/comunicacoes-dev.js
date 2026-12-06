@@ -51,7 +51,7 @@ function devComMontar(o,canal){
   if(o.status==='Em andamento')a.push('',o.entregueEmLoja?'Conforme combinado, aguardamos a entrega do(s) produto(s) na unidade '+t(o.loja)+'.':'Nossa equipe entrará em contato para dar seguimento à solicitação.');
  }
  a.push('','Qualquer dúvida, estamos à disposição para te ajudar!','','Bigmais em Casa, é diferente!');
- if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)a.unshift('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR','');
+ if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)a.unshift('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR A CLIENTES','');
  return {titulo:'Mensagem WhatsApp',texto:a.join('\n')};
 }
 

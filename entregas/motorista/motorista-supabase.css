@@ -1,0 +1,11 @@
+#periodo-resultado{margin:0 0 20px;align-items:end}#periodo-resultado button{grid-column:1/-1;width:100%;background:#d0003a;color:white}#sim-senha{width:100%}.motorista-dev #painel{padding:22px;background:white}.motorista-dev #mensagem{overflow-wrap:anywhere}.motorista-dev #sim-acesso .motorista-link-dev{display:block;text-align:center;margin-top:10px} .motorista-dev #sim-consultar{background:#d0003a!important;border-color:#d0003a!important}.motorista-dev #sim-acesso h2{color:#1e293b!important}.motorista-dev #sim-acesso .note{margin-bottom:12px}.motorista-dev .cabecalho-dev{background:linear-gradient(110deg,#c6003a,#ff003c)!important} @media(max-width:520px){.motorista-dev .cabecalho-dev{margin:8px}.motorista-dev #painel,.motorista-dev #sim-acesso{padding:16px}.motorista-dev #periodo-resultado{grid-template-columns:1fr 1fr}}
+.motorista-dev #sim-acesso select{width:100%;min-height:44px;border:1px solid #9ca3af;border-radius:12px;background:#fff;color:#172333}.motorista-dev #pwa-controles{background:transparent;box-shadow:none;border:none;padding:0;margin:18px 0 0;text-align:center}.motorista-dev #pwa-controles button{background:#eaf1f6!important;color:#334155!important;border:1px solid #c3d0dc!important;border-radius:10px;padding:8px 14px;font-size:13px}.motorista-dev #mensagem:empty{display:none}
+
+/* DEV 8.16 — indicadores individuais */
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev>div{border-radius:14px;gap:6px;padding:13px 14px;border:1px solid #d3dfe9;border-left:4px solid #64748b;background:#f1f5f9;box-shadow:none}
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev>div:nth-child(1){background:#e9f2fb;border-color:#c8ddee;border-left-color:#2872b5}
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev>div:nth-child(2){background:#e8f5ee;border-color:#c6e4d3;border-left-color:#21834c}
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev>div:nth-child(3){background:#f1f5f9;border-color:#d3dfe9;border-left-color:#64748b}
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev small{color:#425569;font-weight:700}
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev strong{color:#203349;font-variant-numeric:tabular-nums}
+.visual-original-dev.motorista-dev #painel .resumo-motorista-dev>div:nth-child(2) strong{color:#166534}

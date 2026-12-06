@@ -2,13 +2,16 @@
 (() => {
   if (typeof PORTAL_ENSAIO !== "undefined" && PORTAL_ENSAIO) return;
   const origemScript = document.currentScript?.src;
-  if (!origemScript || !("serviceWorker" in navigator) || !window.isSecureContext) return;
+  if (!origemScript || !window.isSecureContext) return;
 
   const urlWorker = new URL("../../sw.js", origemScript).href;
   const escopoPortal = new URL("./", urlWorker).href;
   const escopoLegado = new URL("entregas/", escopoPortal).href;
   const workerLegado = new URL("sw.js", escopoLegado).href;
-  let controladorAnterior = navigator.serviceWorker.controller;
+  let controladorAnterior = navigator.serviceWorker?.controller;
+  let registroPortal = null, versaoDisponivel = null, versaoAdiada = null, adiadoAte = 0, verificandoVersao = false, ultimaVerificacao = 0, formularioAlterado = false;
+  const versaoLocal = document.querySelector('meta[name="portal-versao"]')?.content;
+  const urlVersao = new URL('versao.json', escopoPortal).href;
   let solicitouAtualizacao = false;
   let recarregando = false;
   let cancelarEspera = null;
@@ -26,10 +29,14 @@
     if (recarregando) return;
     recarregando = true;
     encerrarEspera();
-    window.location.reload();
+    // Uma navegação com URL inédita evita que HTML antigo permaneça em cache.
+    const destino = new URL(window.location.href);
+    destino.searchParams.set('_portal', versaoDisponivel || versaoLocal || 'atualizar');
+    destino.searchParams.set('_at', String(Date.now()));
+    window.location.replace(destino.href);
   }
 
-  function mostrarBanner(texto, acao, atualizar = false) {
+  function mostrarBanner(texto, acao, atualizar = false, adiar = null) {
     let banner = document.getElementById("banner-atualizacao-portal");
     if (!banner) {
       banner = document.createElement("div");
@@ -39,15 +46,19 @@
       const botao = document.createElement("button");
       botao.type = "button";
       botao.id = "btn-aplicar-atualizacao";
-      banner.append(mensagem, botao);
+      const depois = document.createElement('button');
+      depois.type = 'button'; depois.id = 'btn-adiar-atualizacao'; depois.textContent = 'Mais tarde';
+      banner.append(mensagem, depois, botao);
       document.body.appendChild(banner);
     }
     const mensagem = banner.querySelector("span");
-    const botao = banner.querySelector("button");
+    const botao = banner.querySelector("#btn-aplicar-atualizacao");
+    const depois = banner.querySelector("#btn-adiar-atualizacao");
+    depois.hidden = !adiar; depois.onclick = adiar || null; banner.hidden = false;
     mensagem.textContent = texto;
     botao.disabled = false;
-    botao.textContent = atualizar ? "Atualizar" : "Recarregar";
-    botao.onclick = () => acao(botao);
+    botao.textContent = atualizar ? "Atualizar portal" : "Recarregar";
+    botao.onclick = () => { if (autorizarRecarga()) acao(botao); };
   }
 
   function oferecerRecuperacao(reg, texto) {
@@ -98,14 +109,98 @@
     }
   }
 
+
+  // Verificação independente do Service Worker. Nenhuma recarga automática.
+  function autorizarRecarga() {
+    if ((typeof busy !== 'undefined' && busy) || window.bigmaisConsultaOcupada6?.()) {
+      window.alert('Há uma operação em andamento. Conclua antes de atualizar.');
+      return false;
+    }
+    const consulta = document.getElementById('painel');
+    if (formularioAlterado || document.querySelector('dialog[open]') ||
+        (consulta && document.getElementById('sim-acesso') && !consulta.hidden)) {
+      return window.confirm('A atualização recarrega esta página. Salve as alterações pendentes. Em Minhas Entregas, pode ser necessário consultar novamente. Continuar?');
+    }
+    return true;
+  }
+  function apresentarVersao(reg = registroPortal) {
+    if (!versaoDisponivel || solicitouAtualizacao || recarregando) return false;
+    if (versaoAdiada === versaoDisponivel && Date.now() < adiadoAte) return true;
+    mostrarBanner('Nova versão do portal disponível! (' + versaoDisponivel + ')', botao => {
+      if (reg?.waiting) aplicarAtualizacao(reg, botao);
+      else recarregar();
+    }, true, () => {
+      versaoAdiada = versaoDisponivel;
+      adiadoAte = Date.now() + 15 * 60 * 1000;
+      const banner = document.getElementById('banner-atualizacao-portal');
+      if (banner) banner.hidden = true;
+    });
+    return true;
+  }
+  // Versões oficiais usam vMAJOR.MINOR.PATCH; revisões Supabase-r são anteriores à v6.0.0.
+  function compararVersoes(remota, local) {
+    const parse = v => {
+      const oficial = /^v?(\d+)\.(\d+)\.(\d+)$/i.exec(v);
+      if (oficial) return oficial.slice(1).map(Number);
+      const revisao = /^Supabase-r(\d+(?:\.\d+)*)$/i.exec(v);
+      if (revisao) return [5, 1, ...revisao[1].split('.').map(Number)];
+      return null;
+    };
+    if (remota === local) return 0;
+    const a = parse(remota), b = parse(local);
+    if (!a || !b) return 1;
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const dif = (a[i] || 0) - (b[i] || 0);
+      if (dif) return Math.sign(dif);
+    }
+    return 0;
+  }
+  async function verificarVersao(forcar = false) {
+    if (!versaoLocal || verificandoVersao || recarregando || (forcar !== true && Date.now() - ultimaVerificacao < 15000)) return null;
+    verificandoVersao = true; ultimaVerificacao = Date.now();
+    const controle = new AbortController();
+    const limite = setTimeout(() => controle.abort(), 8000);
+    try {
+      const url = new URL(urlVersao); url.searchParams.set('_', String(Date.now()));
+      const r = await fetch(url.href, {cache:'no-store', credentials:'omit', redirect:'error', signal:controle.signal});
+      if (!r.ok) return null;
+      const d = await r.json();
+      if (!d || typeof d.versao !== 'string' || !/^[A-Za-z0-9 ._-]{1,80}$/.test(d.versao)) return null;
+      if (compararVersoes(d.versao, versaoLocal) <= 0) {
+        versaoDisponivel = null;
+        const banner = document.getElementById('banner-atualizacao-portal');
+        if (banner && !solicitouAtualizacao) banner.hidden = true;
+        return false;
+      }
+      versaoDisponivel = d.versao; if(forcar === true){versaoAdiada=null;adiadoAte=0;} apresentarVersao();return true;
+    } catch (_) { return null; /* Sem conexão: preserve a página atual. */ }
+    finally { clearTimeout(limite); verificandoVersao = false; }
+  }
+  function iniciarVerificacaoVersao() {
+    // Standalone calculator inside the portal inherits its parent's update controls.
+    if(window.parent!==window)return;
+    const cab=document.querySelector('.acoes-cabecalho')||document.querySelector('footer');
+    if(cab&&versaoLocal){
+      const b=document.createElement('button');b.type='button';b.className='btn-cabecalho-secundario';b.textContent='Verificar versão';b.id='verificarVersao6';b.title='Verificar atualização do sistema (não dos dados)';
+      const estado=document.createElement('span');estado.className='nota';estado.setAttribute('role','status');estado.id='estadoVersao6';
+      cab.append(b,estado);b.addEventListener('click',async()=>{b.disabled=true;estado.textContent='Verificando…';try{const r=await verificarVersao(true);estado.textContent=r===true?'Nova versão disponível.':r===false?'Portal atualizado.':'Não foi possível verificar agora. Tente novamente.';}finally{b.disabled=false;}});
+    }
+    const marcar = e => { if (e.isTrusted && e.target?.matches?.('input,select,textarea')) formularioAlterado = true; };
+    document.addEventListener('input', marcar, true);
+    document.addEventListener('change', marcar, true);
+    verificarVersao();
+
+  }
+
   function oferecerAtualizacao(reg) {
-    if (!reg.waiting || solicitouAtualizacao || recarregando) return;
-    mostrarBanner("Nova versão do portal disponível!", (botao) => aplicarAtualizacao(reg, botao), true);
+    if (!reg.waiting || solicitouAtualizacao || recarregando || apresentarVersao(reg)) return;
+    // Só o manifesto de versão determina se há código novo.
+    verificarVersao(true);
   }
 
   function oferecerRecarga() {
-    if (recarregando) return;
-    mostrarBanner("Portal atualizado. Salve seu trabalho e recarregue esta página.", recarregar);
+    if (recarregando || apresentarVersao()) return;
+    verificarVersao(true);
   }
 
   async function removerRegistroLegado(reg) {
@@ -126,6 +221,9 @@
   }
 
   async function iniciar() {
+    if(window.parent!==window)return;
+    iniciarVerificacaoVersao();
+    if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       const atual = navigator.serviceWorker.controller;
       const haviaControlador = !!controladorAnterior;
@@ -140,6 +238,7 @@
 
     try {
       const reg = await navigator.serviceWorker.register(urlWorker, { updateViaCache: "none" });
+      registroPortal = reg;
       let migracaoEmCurso = null;
       const migrar = () => {
         if (!migracaoEmCurso) migracaoEmCurso = removerRegistroLegado(reg).catch((erro) => {
@@ -162,14 +261,7 @@
       oferecerAtualizacao(reg);
       await migrar();
 
-      const verificar = () => reg.update().catch((erro) => {
-        // Desconexão temporária não impede o uso da interface em cache.
-        console.warn("Não foi possível verificar atualização do portal:", erro);
-      });
-      setInterval(verificar, 5 * 60 * 1000);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") verificar();
-      });
+
     } catch (erro) {
       console.warn("Falha ao registrar o Service Worker do portal:", erro);
     }
@@ -187,14 +279,15 @@
   if (typeof PORTAL_ENSAIO !== "undefined" && PORTAL_ENSAIO) return;
   let pedido = null;
   let instalado = false;
-  const modoApp = () => instalado || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const modosApp = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'].map(modo => window.matchMedia('(display-mode: ' + modo + ')'));
+  const modoApp = () => instalado || navigator.standalone === true || modosApp.some(media => media.matches);
   const elementos = () => [document.getElementById('pwa-instalar'), document.getElementById('pwa-ajuda'), document.getElementById('pwa-controles')];
   const atualizar = () => {
     const [botao, ajuda, controles] = elementos();
     if (!botao || !ajuda || !controles) return;
-    controles.hidden = modoApp();
+    controles.hidden = modoApp() || !pedido;
     botao.textContent = 'Instalar aplicativo';
-    if (modoApp()) ajuda.hidden = true;
+    if (controles.hidden) ajuda.hidden = true;
   };
   window.addEventListener('beforeinstallprompt', (evento) => {
     if (!document.getElementById('pwa-instalar')) return;
@@ -209,22 +302,23 @@
     atualizar();
     botao.addEventListener('click', async () => {
       if (modoApp()) return atualizar();
-      if (!pedido) {
-        ajuda.hidden = !ajuda.hidden;
-        return;
-      }
+      if (!pedido) return atualizar();
       const evento = pedido;
       pedido = null;
       botao.disabled = true;
       try {
         await evento.prompt();
         const escolha = await evento.userChoice;
-        if (escolha?.outcome !== 'accepted') ajuda.hidden = false;
+        if (escolha?.outcome === 'accepted') instalado = true;
       } catch (_) { ajuda.hidden = false; }
       finally { botao.disabled = false; atualizar(); }
     });
-    const media = window.matchMedia('(display-mode: standalone)');
-    if (media.addEventListener) media.addEventListener('change', atualizar);
+    for (const media of modosApp) {
+      if (media.addEventListener) media.addEventListener('change', atualizar);
+      else if (media.addListener) media.addListener(atualizar);
+    }
+    window.addEventListener('pageshow', atualizar);
+    document.addEventListener('visibilitychange', atualizar);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar, {once:true});
   else iniciar();

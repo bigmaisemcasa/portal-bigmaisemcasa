@@ -1,0 +1,54 @@
+/* Original v5.0.9: compact form, independent report panels, and layout corrections. */
+#mensagem:empty,#cadMsg:empty,#acMsg:empty,#entEdMsg:empty,#entEditorRegistro:empty{display:none!important}
+.legado-dev2{display:none!important}
+#entEditor #entEditorCampos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start;padding:0;border:0}
+#entInline57 #entEditorCampos{grid-template-columns:repeat(6,minmax(0,1fr));align-items:start}
+#entEditor #entEditorCampos>.campo-lanc-dev2{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;grid-column:auto;align-self:start}
+#entEditor #entEditorCampos>.campo-lanc-dev2 input,#entEditor #entEditorCampos>.campo-lanc-dev2 select{margin:0;width:100%;min-width:0}
+#entEditor #entEditorCampos>.seletor59{grid-column:span 2;grid-row:auto;position:relative;margin:0;min-width:0}
+#entEditor #entEditorCampos>.campo-duplo-dev{grid-column:span 2}
+#entEditor .seletor-topo-dev{margin:0 0 5px;justify-content:space-between;gap:5px}
+#entEditor .pills-funcao-dev{display:inline-flex;width:auto;gap:4px;padding:2px;margin:0;background:#edf1f6;border:1px solid #dae2ee;flex-wrap:wrap}
+#entEditor .pills-funcao-dev button{min-height:28px;padding:4px 9px;font-size:11.5px}
+#entEditor .seletor-input-dev{display:flex;gap:4px;align-items:center}
+#entEditor .seletor-input-dev input{margin:0;flex:1;width:0;min-width:0}
+#entEditor .seletor-input-dev button{min-height:40px;padding:5px 9px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+#entEditor .sugestoes-entregador-dev{position:absolute;top:auto;left:0;right:0;max-height:250px;z-index:20;overflow:auto;background:white;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 28px #0f172a2e}
+#entEditor .sugestao-entregador-dev{display:block;width:100%;text-align:left;background:#fff;color:#26354c;border:0;border-bottom:1px solid #e2e8f0;border-radius:0;padding:9px 12px;font-size:13px;white-space:normal}
+#entEditor .sugestao-entregador-dev:hover{background:#fbe9ef;color:#b00032}
+#entEditor .resumo-entregador-dev{margin:6px 0 0;padding:6px 10px;font-size:12px;line-height:1.3;background:#f2f5f9;border-radius:9px;border-left:3px solid #16834b;color:#334155}
+#entEditor .dialogAcoes{justify-content:flex-start!important;flex-wrap:wrap}
+#entEditor .dialogAcoes #entEdSalvar{order:-1}
+#entEditor .obrigatorios-nota-dev{margin:0 0 12px}
+#pdfSetorDev2,#rh,#relatorio{background:white;border:1px solid #cbd4df;border-radius:22px;padding:20px;margin:18px 0;box-shadow:0 3px 12px #202b3e0a}
+#pdfSetorDev2 .filtros-dev{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+#pdfSetorDev2 label,#rh label{margin:0;display:flex;flex-direction:column;gap:6px}
+#pdfSetorDev2 .filtros-dev button{align-self:start;font-size:12px;min-height:30px;padding:4px 8px;margin-top:4px}
+#rh .rh-linha-original{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:end}
+#rh .rh-linha-original button{min-height:40px;margin:0}
+#rh #rh-fechamento{margin-top:18px;border-top:1px solid #dae2e9;padding-top:14px}
+#rh #rh-fechamento summary{cursor:pointer;font-weight:600;color:#26354c}
+#rh #rh-fechamento button{margin-top:8px}
+#painelEntregas #entForm .entFiltros{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+#painelEntregas #entForm .entFiltros button{width:auto;justify-self:start;min-height:38px}
+#painelCadastros .titulo{flex-wrap:wrap}#painelCadastros .titulo>div{flex:1 1 50%}
+#painelCadastros #cadNovo,#painelAcessos #acCriarConta46,#painelAcessos #acAtualizar,#pdf-gerar,#relatorio53,#abrir-rh{background:#0068c5;border-color:#0068c5;color:white}
+#painelAcessos .acSearch{align-items:end}#painelAcessos .acTop{flex-wrap:wrap}
+#painelAcessos #admin-kpis>div:nth-child(2){background:#a6e8d3;border-left-color:#008459}#painelAcessos #admin-kpis>div:nth-child(3){background:#f9b5c8;border-left-color:#d4144b}#painelAcessos #admin-kpis>div:nth-child(4){background:#f8dfa3;border-left-color:#a46b08}
+#painelAcessos .painel .acSearch{margin-top:10px}
+body[data-vista59="modulo"] .acCheck{display:flex;align-items:center;min-height:40px;gap:10px;margin:3px 0;white-space:normal}
+body[data-vista59="modulo"] .acCheck input{flex:0 0 auto;width:18px;height:18px;min-height:18px;margin:0}
+@media(max-width:1150px){#entInline57 #entEditorCampos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){#entInline57 #entEditorCampos,#painelEntregas #entForm .entFiltros,#pdfSetorDev2 .filtros-dev,#rh .rh-linha-original{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#entInline57 #entEditorCampos,#entEditor #entEditorCampos,#painelEntregas #entForm .entFiltros,#pdfSetorDev2 .filtros-dev,#rh .rh-linha-original{grid-template-columns:minmax(0,1fr)}#entEditor #entEditorCampos>.seletor59,#entEditor #entEditorCampos>.campo-duplo-dev{grid-column:1}#entEditor .sugestoes-entregador-dev{position:static}}
+@media print{body:has(#relatorio:not([hidden])):not(.print53Ativo) main>*:not(#portal){display:none!important}body:has(#relatorio:not([hidden])):not(.print53Ativo) main>#portal{display:block!important}body:has(#relatorio:not([hidden])):not(.print53Ativo) #portal>*:not(#painelEntregas){display:none!important}body:has(#relatorio:not([hidden])):not(.print53Ativo) #painelEntregas>*:not(#relatorio){display:none!important}body:has(#relatorio:not([hidden])):not(.print53Ativo) :is(main,#portal,#painelEntregas,#relatorio){margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:white!important;border:0!important;box-shadow:none!important}body:has(#relatorio:not([hidden])):not(.print53Ativo)>.aviso{display:none!important}}
+#entInline57 #entEditorCampos>.campo-lanc-dev2{align-self:start!important;display:flex!important;flex-direction:column;gap:6px}
+#entInline57 #entEditorCampos>.campo-lanc-dev2>input{margin:0!important}
+#entNova:not([hidden]){margin:0 0 12px;background:#0068c5;color:white}
+#painelAcessos .cabecalho-secao-dev{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#painelAcessos .cabecalho-secao-dev h2{margin:0;color:#b10032;font-size:17px}
+#painelAcessos .cabecalho-secao-dev .actions{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#painelAcessos .admin-filtro-limpar{display:flex;align-items:center;gap:10px}
+#painelAcessos #acTotalFiltroDev2{font-size:13px}
+#rh #rh-excel{background:#008b34;color:#fff;border-color:#008b34}
+@media print{@page relatorioDev2{size:A4 landscape;margin:10mm}#relatorio{page:relatorioDev2}}

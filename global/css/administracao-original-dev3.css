@@ -1,0 +1,62 @@
+/* DEV 3 — organização de administração baseada no HTML e acabamento v5.0.9.
+   Exclusivo de tela; mantém CSS de impressão e relatórios. */
+@media screen {
+ :root{--dev3-azul:#0068c5;--dev3-fundo:#e8edf0;--dev3-texto:#26364f;--dev3-borda:#cbd4df;}
+ body[data-vista59="modulo"]{background:var(--dev3-fundo);color:var(--dev3-texto);}
+ body[data-vista59="modulo"]>header.cabecalho-portal{margin:10px 12px 14px;padding:15px 24px;border-radius:24px;background:linear-gradient(112deg,#c50035,#ed003e);}
+ body[data-vista59="modulo"]>main{margin:0 12px 14px;}
+ body[data-vista59="modulo"] .secao-original-dev{border-radius:22px;padding:20px;margin:0 0 18px;box-shadow:0 3px 12px #202b3e0a;}
+ body[data-vista59="modulo"] .aviso{font-size:11px;padding:4px 12px;border-radius:0;line-height:1.4;}
+ body[data-vista59="home"] .aviso{padding:4px 8px;margin:0 0 8px;font-size:11px;}
+ body[data-vista59="home"] #homeCards54{grid-template-columns:repeat(4,minmax(0,1fr));max-width:960px;}
+ body[data-vista59="home"] #homeCards54 .card-modulo{background:#ce003b;border-color:#b50033;border-left-color:#a80030;min-height:108px;}
+ body[data-vista59="home"] #homeCards54 a.card-modulo{order:1;}body[data-vista59="home"] #homeCards54 button[data-admin-dev3]{order:2;}
+ body[data-vista59="modulo"] #painelAcessos{margin:0;padding:0;}
+ #painelAcessos #admin-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:16px 0 24px;}
+ #painelAcessos #admin-kpis>div{border-radius:20px;padding:18px 20px;border-left-width:4px;}
+ #painelAcessos #admin-kpis>div:nth-child(1){background:#b7d6f6;border-left-color:#2866b6;}
+ #painelAcessos #admin-kpis>div:nth-child(2){background:#a6ebd3;border-left-color:#008459;}
+ #painelAcessos #admin-kpis>div:nth-child(3){background:#f9b5c8;border-left-color:#c50035;}
+ #painelAcessos #admin-kpis>div:nth-child(4){background:#f9dfa3;border-left-color:#a46b08;}
+ #painelAcessos #admin-kpis>div:nth-child(5){background:#dfc3f0;border-left-color:#8227a7;}
+ #painelAcessos .notice{padding:7px 12px;font-size:12px;margin:0;}
+ #painelAcessos .cabecalho-secao-dev{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+ #painelAcessos .cabecalho-secao-dev h2{font-size:16px;margin:0;color:#b00032;}
+ #painelAcessos .cabecalho-secao-dev>div:first-child h2{margin:0;}
+ #painelAcessos .cabecalho-secao-dev .actions{margin:0;}
+ #painelAcessos .acSearch{grid-template-columns:minmax(140px,1fr) minmax(150px,1.2fr) 5fr;}
+ #painelAcessos .cadFiltros{grid-template-columns:minmax(0,1fr) auto;}
+ #painelAcessos .cadFiltros:has(#cadTipoWrapDev3:not([hidden])){grid-template-columns:1fr 2fr auto;}
+ #painelAcessos .table-scroll{margin:12px 0 0;border-radius:15px;max-width:100%;overflow:auto;}
+ #painelAcessos table{white-space:normal;min-width:720px;font-size:13px;}
+ #painelAcessos :is(th,td){padding:10px 11px;vertical-align:middle;}
+ #painelAcessos th{background:#dce5f1;color:#26364f;text-transform:uppercase;font-size:12px;white-space:nowrap;}
+ #painelAcessos tbody tr:nth-child(even){background:#eef3f7;}
+ #painelAcessos td:last-child{min-width:110px;text-align:right;}
+ #painelAcessos .acao-auxiliar-dev,#painelAcessos #cadNovo,#painelAcessos #acCriarConta46,#painelAcessos #acAtualizar,#painelAcessos #acNovo{background:var(--dev3-azul);border-color:var(--dev3-azul);color:white;border-radius:13px;min-height:40px;padding:9px 14px;}
+ #painelAcessos td button{background:var(--dev3-azul);border:1px solid var(--dev3-azul);color:white;border-radius:5px;padding:6px 9px;font-size:12px;min-height:30px;margin:3px 2px;}
+ #painelAcessos td button:hover:not(:disabled){background:#0054a0;}
+ #painelAcessos .paginacao{justify-content:center;}
+ #painelAcessos .perfil-resumo-dev3{min-width:240px;max-width:620px;line-height:1.55;color:#475569;}
+ #painelAcessos .func-detalhe-dev3{display:block;font-size:11px;color:#526071;margin-top:4px;}
+ #painelAcessos #func48Busca{max-width:480px;}
+ #painelAcessos #modelosLista{display:block;max-height:none;overflow:visible;}
+ #painelAcessos #func48TotalDev3{margin:8px 0 0;font-size:12px;}
+ #painelAcessos #func48AvulsosDev3 h3{font-size:14px;color:#a31230;}
+ #painelAcessos :is(#func48Msg,#modelosMsg,#acMsg,#cadMsg):empty,#painelAcessos .acTop:empty,p[role="status"]:empty,p.confirmRegistro:empty,p.acMsg:empty{display:none!important;}
+ #painelAcessos #cadTipoWrapDev3[hidden]{display:none!important;}
+ #painelAcessos .legado-dev2{display:none!important;}
+ #entNovoFuncionarioDev3{margin:8px 0 0;background:var(--dev3-azul);color:white;border-color:var(--dev3-azul);min-height:32px;padding:5px 10px;font-size:12px;}
+ #entEditor #entEditorCampos .seletor59{align-self:start;}
+ body[data-vista59="modulo"] dialog.modal-operacional-dev:not(.inline57){border-radius:22px;padding:clamp(16px,3vw,26px);}
+ .acGroups .acCheck{min-height:48px;padding:10px 12px;border:1px solid #dce5ed;background:#f1f5f9;border-radius:14px;gap:12px;line-height:1.35;}
+ .acGroups .acCheck:has(input:disabled){opacity:.65;cursor:not-allowed;}
+ @media(max-width:1050px){#painelAcessos #admin-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}body[data-vista59="home"] #homeCards54{grid-template-columns:repeat(2,minmax(0,1fr));}}
+ @media(max-width:600px){body[data-vista59="modulo"]>header.cabecalho-portal{margin:8px;border-radius:18px;padding:10px 12px;}body[data-vista59="modulo"]>main{margin:0 8px 12px;}#painelAcessos #admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}#painelAcessos #admin-kpis>div{padding:12px;}#painelAcessos .acSearch,#painelAcessos .cadFiltros,#painelAcessos .cadFiltros:has(#cadTipoWrapDev3:not([hidden])){grid-template-columns:1fr;}#painelAcessos .secao-original-dev{padding:14px;}body[data-vista59="home"] #homeCards54{grid-template-columns:1fr;}.acGroups{grid-template-columns:1fr;}}
+}
+@media screen{
+ body[data-vista59="modulo"] #portal{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;}
+ #painelAcessos #funcPagDev3{margin:10px 0 0;}
+ #painelAcessos #func48AvulsosDev3{margin:20px 0 0;}
+ #painelAcessos .cabecalho-secao-dev #acNovo[disabled]{display:none!important;}
+}

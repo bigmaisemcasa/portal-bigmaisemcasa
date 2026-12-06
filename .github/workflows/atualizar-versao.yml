@@ -13,11 +13,23 @@ jobs:
       - name: Conferir pacote configurado para produção
         run: |
           python3 - <<'PY_CHECK'
-          import pathlib,re
-          c=pathlib.Path('global/js/config.js').read_text()
-          assert re.search(r'const VERSAO_PORTAL = "v[0-9]+\.[0-9]+\.[0-9]+";',c)
-          assert re.search(r'const URL_API_PLANILHA = "https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec";',c)
-          assert 'const PORTAL_ENSAIO = false;' in c
-          assert pathlib.Path('sw.js').is_file()
-          print('Configuração de versão conferida.')
+          import json, pathlib, re
+          root = pathlib.Path('.')
+          c = (root / 'global/js/config.js').read_text(encoding='utf-8')
+          m = re.search(r'const VERSAO_PORTAL\s*=\s*"(v[0-9]+\.[0-9]+\.[0-9]+)";', c)
+          assert m, 'Versão inválida em config.js'
+          version = m.group(1)
+          assert re.search(r'const AMBIENTE_PORTAL\s*=\s*"producao";', c), 'Ambiente não é produção'
+          assert json.loads((root / 'versao.json').read_text(encoding='utf-8'))['versao'] == version, 'Manifesto de versão divergente'
+          for path in ('index.html', 'horas/index.html', 'entregas/motorista/index.html'):
+              html = (root / path).read_text(encoding='utf-8')
+              assert re.search(r'<meta\s+name="portal-versao"\s+content="' + re.escape(version) + r'"', html), f'Versão divergente em {path}'
+          for path in ('global/js/portal-supabase.js', 'entregas/motorista/motorista.js'):
+              js = (root / path).read_text(encoding='utf-8')
+              hosts = set(re.findall(r'https://([a-z0-9]+)\.supabase\.co', js))
+              assert hosts == {'vhjmucuhtgljqskxuhim'}, f'Projeto Supabase divergente em {path}'
+              assert 'sb_secret_' not in js, f'Chave privada encontrada em {path}'
+          for path in ('sw.js', 'global/js/pwa.js', 'entregas/motorista.html', 'recuperar-senha.html'):
+              assert (root / path).is_file(), f'Arquivo ausente: {path}'
+          print(f'Configuração Supabase de produção conferida: {version}.')
           PY_CHECK

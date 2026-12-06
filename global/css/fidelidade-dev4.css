@@ -1,0 +1,17 @@
+/* Same action dimensions, palette and structure as the active 5.0.9 history. */
+@media screen{
+#linhas td:last-child{width:auto;min-width:122px;text-align:right;overflow:visible}
+#linhas .acoes-linha-dev4{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+#linhas .acoes-linha-dev4>button.btn-acao-tabela{white-space:nowrap;min-height:30px;height:30px;margin:0;border:0;padding:6px 10px;font-size:12px;border-radius:5px;font-weight:700;line-height:1.3}
+#linhas .acoes-linha-dev4>button.btn-canhoto{background:#7800d7;color:#fff}#linhas .acoes-linha-dev4>button.btn-email-fin{background:#0086bc;color:#fff}
+#linhas .menu-acoes58 summary{width:32px;height:30px;border-radius:5px}
+#linhas .menu-acoes58[open] .acoes58{padding:9px;border-radius:12px}
+#linhas .menu-acoes58 .acoes58 button{border:0;border-radius:9px;display:block;width:100%;min-height:34px;margin:0 0 6px;padding:9px 12px;text-align:left;font-size:13px;font-weight:600;line-height:1.35;white-space:normal;background:#e9f4fc;color:#005ca9}
+#linhas .menu-acoes58 .acoes58 button:last-child{margin-bottom:0}#linhas .menu-acoes58 .acoes58 button.acao-whatsapp-dev,#linhas .menu-acoes58 .acoes58 button.acao-confirmar-dev{background:#ccf9e5;color:#086946}#linhas .menu-acoes58 .acoes58 button.acao-risco-dev{background:#fff0f2;color:#b91c1c}#linhas .menu-acoes58 .acoes58 button.acao-comprovante-dev{background:#f4eaff;color:#6b00bc}#linhas .menu-acoes58 .acoes58 button:hover:not(:disabled){filter:brightness(.94)}
+#linhas .protocolo-dev4{font-weight:700}#linhas .protocolo-dev4 small{display:block;font-size:11px;color:#006c9d}#linhas .protocolo-dev4 .entrega-loja-dev4{display:inline-block;color:#7800af;background:#edd3f5;border-radius:999px;padding:5px 10px;margin-top:4px}
+#painelAcessos td:last-child button,#painelAcessos td:last-child .acao-auxiliar-dev,#painelEntregas td:last-child button{font-size:12px!important;line-height:1.3!important;min-height:30px!important;height:30px!important;padding:6px 9px!important;margin:2px!important;border-radius:5px!important;vertical-align:middle;white-space:nowrap}
+#painelAcessos td:last-child .sec{background:#eaf0f6;color:#334155;border-color:#cbd5e1}
+#comDev4Dados dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#comDev4Dados dl>div{background:#f0f4f8;padding:10px 12px;border-radius:10px;overflow-wrap:anywhere}#comDev4Dados dt{font-weight:700;font-size:12px;color:#475569}#comDev4Dados dd{margin:3px 0;font-size:14px}#comDev4Texto{white-space:pre-wrap;line-height:1.4}#comDev4Msg:empty{display:none}
+body[data-vista59=login]{align-items:safe center;padding-block:20px;overflow-y:auto}body[data-vista59=login] #acesso :is(input,select){border-radius:13px;min-height:44px}body[data-vista59=login] #acesso #entrar{border-radius:14px;min-height:44px}body[data-vista59=login] #acesso .card-login{border-radius:28px}
+@media(max-width:600px){#comDev4Dados dl{grid-template-columns:1fr}}
+}
