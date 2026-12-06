@@ -1513,7 +1513,7 @@ function carregarHorasPortal605(){
  $('horasPortalTentar').hidden=true;$('horasPortalFechar').textContent='Cancelar';
  f.setAttribute('aria-hidden','true');f.tabIndex=-1;
  const url=new URL('./horas/index.html',location.href);url.searchParams.set('incorporado','1');
- url.searchParams.set('v',document.querySelector('meta[name="portal-versao"]')?.content||'v6.0.6');
+ url.searchParams.set('v',document.querySelector('meta[name="portal-versao"]')?.content||'v6.0.7');
  url.searchParams.set('abertura',h.abertura);
  const id=h.abertura;h.timer=setTimeout(()=>{if(h.abertura===id)falhaHorasPortal605();},15000);
  f.src=url.href;
