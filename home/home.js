@@ -15,7 +15,7 @@
     for(const id of ['solicitacoes','entregas','horas','admin']){
       if(id==='producao'?!d.permissoes.producao:!permitido(id,d))continue;
       const card=document.createElement(id==='producao'?'div':'a');card.className='card-modulo';if(id==='producao'){card.setAttribute('aria-disabled','true');}else{card.href=rotas[id];card.addEventListener('click',e=>{if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();abrir(id,true);}});}
-      const t=document.createElement('strong'),s=document.createElement('small');t.textContent=titulos[id]||'Produção';s.textContent=descricoes[id]||'Controle e acompanhamento de produção — em breve';card.append(t,s);grade.append(card);
+      const t=document.createElement('strong'),s=document.createElement('small');t.textContent=titulos[id]||'Atividades operacionais';s.textContent=descricoes[id]||'Controle e acompanhamento de atividades operacionais — em breve';card.append(t,s);grade.append(card);
     }
     $('aviso-home-dev').textContent='Acesso conforme seu perfil e suas lojas autorizadas.';grade.hidden=false;
   }

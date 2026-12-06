@@ -29,10 +29,10 @@ const MODULOS_PORTAL = [
   {
     id: "producao",
     permissao: "producao",
-    titulo: "Produção",
-    etiquetaAdmin: "Produção",
-    descricaoAdmin: "Solicitações de Produção",
-    descHome: "Controle e acompanhamento de produção",
+    titulo: "Atividades operacionais",
+    etiquetaAdmin: "Atividades operacionais",
+    descricaoAdmin: "Solicitações operacionais",
+    descHome: "Controle e acompanhamento de atividades operacionais",
     href: "./producao/index.html",
   },
   {
