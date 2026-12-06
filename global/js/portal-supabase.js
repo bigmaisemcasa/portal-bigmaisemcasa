@@ -1199,8 +1199,34 @@ async function adminDev3(){if(busy||!(acAdmin()||cadAdmin()))return;setModule('a
 async function editarLegadoDev3(a){if(busy||!cadCanEdit('entregadores'))return;const t=token;let row;setBusy(true);try{const {data}=await post('/rest/v1/rpc/bigmais_exp_listar_cadastros',{p_tipo:'entregadores'},true);if(t!==token)return;row=cadValidate(data,'entregadores').find(x=>x.id===a.entregador_id);}catch(e){if(t===token)acMessage(e.message,true);}finally{setBusy(false);}if(!row||t!==token)return;if(!['Motorista','Ajudante'].includes(row.funcao)||!(Number(row.tarifa)>0)){acMessage('Este cadastro utiliza as tarifas funcionais. A alteração de situação pelo editor legado não se aplica.',true);return;}cadOpen(row,'entregadores');if(cadCtx){cadCtx.somenteSituacao=true;$('cadTitulo').textContent='Alterar situação do cadastro';for(const [k] of cadFields.entregadores)if(k!=='status'){const field=$('cadF_'+k);field.disabled=true;field.parentElement.hidden=true;}const summary=document.createElement('p');summary.className='confirmRegistro';summary.textContent=a.nome+' · Chapa '+(a.chapa||'—');$('cadCampos').prepend(summary);$('cadNota').textContent='Esta ação altera somente a situação do cadastro de entregas. Inativar revoga o acesso individual sem acesso operacional; reativar não o restabelece. O histórico e o cargo profissional permanecem intactos.';$('cadF_status').disabled=!temAcao('inativar_entregadores');}}
 // Restore stores list after legacy action; keep its existing permissions and server validations.
 // The selected store is prefilled, and only delivery roles can be created from the delivery screen.
-function configContaDev3(fromEnt){const sel=$('conta50Tipo'),cargo=$('conta48Cargo');sel.options[2].disabled=false;sel.options[2].hidden=false;cargo.readOnly=fromEnt;const title=$('conta46Title');if(!fromEnt)return;title.textContent='Novo motorista / ajudante';$('conta50Tipo').value='nenhum';sel.options[2].disabled=true;sel.options[2].hidden=true;$('conta50M').checked=true;$('conta50A').checked=false;cargo.value='Motorista';const id=acData?.lojas.find(l=>l.rotulo===($('entEdLoja').value||$('entLoja').value))?.id;if(id)escopo51Montar('conta',[id]);contaTipo51();}
-for(const id of ['conta50M','conta50A'])$(id).addEventListener('change',()=>{if(!conta46Ctx?.origemEntrega)return;const m=$('conta50M').checked,a=$('conta50A').checked;$('conta48Cargo').value=m&&a?'Motorista e ajudante':m?'Motorista':a?'Ajudante':'';});
+function funcaoEntrega604(){
+ if(!conta46Ctx?.origemEntrega)return;
+ const v=$('conta604Funcao').value,m=v==='Motorista'||v==='Motorista e ajudante',a=v==='Ajudante'||v==='Motorista e ajudante';
+ $('conta48Cargo').value=m||a?v:'';$('conta50M').checked=m;$('conta50A').checked=a;
+ $('conta604Participacao').hidden=!m&&!a;
+ for(const [ativo,campo,rotulo] of [[m,'conta48Motorista','conta604MotoristaLabel'],[a,'conta48Ajudante','conta604AjudanteLabel']]){
+  $(campo).hidden=!ativo;$(rotulo).hidden=!ativo;$(campo).required=ativo;
+ }
+ contaTipo51();
+}
+function configContaDev3(fromEnt){
+ const sel=$('conta50Tipo'),cargo=$('conta48Cargo'),funcao=$('conta604Funcao');
+ sel.options[2].disabled=fromEnt;sel.options[2].hidden=fromEnt;
+ cargo.readOnly=fromEnt;cargo.hidden=fromEnt;$('conta48CargoLabel').hidden=fromEnt;if(fromEnt)cargo.required=false;
+ funcao.hidden=!fromEnt;funcao.disabled=!fromEnt;funcao.required=fromEnt;$('conta604FuncaoLabel').hidden=!fromEnt;
+ $('conta604TarifasTitulo').textContent=fromEnt?'Tarifas por entrega':'Participação em entregas';
+ for(const id of ['conta604MotoristaCheck','conta604AjudanteCheck'])$(id).hidden=fromEnt;
+ if(!fromEnt){
+  $('conta604Participacao').hidden=false;funcao.value='';
+  for(const id of ['conta48Motorista','conta48Ajudante']){$(id).hidden=false;$(id).required=false;}
+  for(const id of ['conta604MotoristaLabel','conta604AjudanteLabel'])$(id).hidden=true;
+  return;
+ }
+ $('conta46Title').textContent='Novo entregador';sel.value='nenhum';funcao.value='';
+ const id=acData?.lojas.find(l=>l.rotulo===($('entEdLoja').value||$('entLoja').value))?.id;
+ if(id)escopo51Montar('conta',[id]);funcaoEntrega604();
+}
+$('conta604Funcao').addEventListener('change',funcaoEntrega604);
 $('entNovoFuncionarioDev3').addEventListener('click',async()=>{if(busy||!podeCadastrarEntDev7()||$('painelEntregas').hidden||entEditor?.original)return;const t=token,ctx=entEditor;if(!await acLoadBaseDev3()||t!==token||ctx!==entEditor)return;openConta46(null,null,true);});
 async function refreshEntregaDev3(res){const ctx=entEditor,t=token;if(ctx){setBusy(true);try{await entLoadCatalog(ctx,res.id||'');if(t===token&&ctx===entEditor)entEdMsg('Funcionário cadastrado. Selecione a atuação para lançar.');}catch(e){if(t===token)entEdMsg('Cadastro realizado. Atualize a lista de entregadores: '+e.message,true);}finally{setBusy(false);}}if(res.codigo&&t===token)mostrarCodigo51(res.login,res.codigo);}
 
