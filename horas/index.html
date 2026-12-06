@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="pt-BR">
-<head><meta name="portal-versao" content="v6.0.4">
+<head><meta name="portal-versao" content="v6.0.5">
 <meta content="connect-src 'self'" http-equiv="Content-Security-Policy"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -9,23 +9,23 @@
 <link href="../manifest.json" rel="manifest"/>
 <meta content="#d32f2f" name="theme-color"/>
 <link href="../global/assets/icon.svg" rel="icon" type="image/svg+xml"/>
-<link href="../global/css/variaveis.css?v=v6.0.4" rel="stylesheet"/>
-<link href="../global/css/base.css?v=v6.0.4" rel="stylesheet"/>
-<link href="../global/css/layout.css?v=v6.0.4" rel="stylesheet"/>
-<link href="../global/css/componentes.css?v=v6.0.4" rel="stylesheet"/>
-<link href="estilo.css?v=v6.0.4" rel="stylesheet"/>
-<link href="../global/css/pwa.css?v=v6.0.4" rel="stylesheet"/>
-<link href="../global/css/acabamento-dev.css?v=v6.0.4" rel="stylesheet"/>
+<link href="../global/css/variaveis.css?v=v6.0.5" rel="stylesheet"/>
+<link href="../global/css/base.css?v=v6.0.5" rel="stylesheet"/>
+<link href="../global/css/layout.css?v=v6.0.5" rel="stylesheet"/>
+<link href="../global/css/componentes.css?v=v6.0.5" rel="stylesheet"/>
+<link href="estilo.css?v=v6.0.5" rel="stylesheet"/>
+<link href="../global/css/pwa.css?v=v6.0.5" rel="stylesheet"/>
+<link href="../global/css/acabamento-dev.css?v=v6.0.5" rel="stylesheet"/>
 </head>
 <body>
-<script src="../global/js/config.js?v=v6.0.4"></script>
+<script src="../global/js/config.js?v=v6.0.5"></script>
 
 
 
 
 <script>/* A página principal já gerencia a atualização PWA quando incorporada. */
 if(window.self!==window.top)window.PORTAL_ENSAIO=true;
-</script><script src="../global/js/pwa.js?v=v6.0.4"></script>
+</script><script src="../global/js/pwa.js?v=v6.0.5"></script>
 <header class="cabecalho-portal">
 <div class="marca-portal">
 <div class="logo-wrapper">
@@ -174,11 +174,18 @@ if(window.self!==window.top)window.PORTAL_ENSAIO=true;
 <span id="versao-sistema"></span>
 </footer>
 <script>if(window.self!==window.top&&new URLSearchParams(location.search).get('incorporado')==='1'){
+ const abertura=new URLSearchParams(location.search).get('abertura');
+ const avisar=tipo=>window.parent.postMessage(abertura?{tipo,abertura}:tipo,location.origin);
  const voltar=document.getElementById('btn-voltar-horas');
- voltar.addEventListener('click',e=>{e.preventDefault();window.parent.postMessage('bigmais:horas:voltar',location.origin);});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();window.parent.postMessage('bigmais:horas:voltar',location.origin);}});
- window.addEventListener('load',()=>window.parent.postMessage('bigmais:horas:pronto',location.origin),{once:true});
-}</script><script src="horas.js?v=v6.0.4"></script>
-<script defer="" src="../global/js/paginacao-dev.js?v=v6.0.4"></script>
+ voltar.addEventListener('click',e=>{e.preventDefault();avisar('bigmais:horas:voltar');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();avisar('bigmais:horas:voltar');}});
+ window.addEventListener('load',()=>{
+  const saida=document.getElementById('kpi-saida-normal')?.textContent.trim();
+  const linhas=document.getElementById('corpo-tabela-faixas-horas')?.rows.length;
+  const estilos=[...document.querySelectorAll('link[rel="stylesheet"]')].every(l=>!!l.sheet);
+  avisar(estilos&&typeof calcularHoras==='function'&&saida&&saida!=='--:--'&&linhas>0?'bigmais:horas:pronto':'bigmais:horas:erro');
+ },{once:true});
+}</script><script src="horas.js?v=v6.0.5"></script>
+<script defer="" src="../global/js/paginacao-dev.js?v=v6.0.5"></script>
 </body>
 </html>

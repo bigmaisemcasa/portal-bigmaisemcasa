@@ -1368,20 +1368,57 @@ window.addEventListener('resize',()=>{for(const d of document.querySelectorAll('
 new MutationObserver(()=>syncEntEditor()).observe($('painelEntregas'),{attributes:true,attributeFilter:['hidden']});
 
 // Calculadora independente incorporada: o portal e seus dados continuam na mesma página.
-function fecharHorasPortal(){const d=$('horasPortalDialog');if(d.open)d.close();$('horasPortalFrame').removeAttribute('src');$('horasPortalBarra').hidden=false;}
-function abrirHorasPortal(){const d=$('horasPortalDialog');if(d.open)return;const url=new URL('./horas/index.html',location.href);url.searchParams.set('incorporado','1');url.searchParams.set('v','fh2');$('horasPortalBarra').hidden=false;$('horasPortalFrame').src=url.href;d.showModal();}
+const horasPortal605={abertura:null,timer:null,origem:null,sequencia:0};
+function fecharHorasPortal(){
+ const d=$('horasPortalDialog'),f=$('horasPortalFrame'),h=horasPortal605;
+ clearTimeout(h.timer);h.timer=null;h.abertura=null;delete d.dataset.horasEstado;d.removeAttribute('aria-busy');
+ if(d.open)d.close();
+ f.removeAttribute('src');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+ const origem=h.origem;h.origem=null;
+ if(origem?.isConnected)origem.focus({preventScroll:true});
+}
+function falhaHorasPortal605(){
+ const d=$('horasPortalDialog'),h=horasPortal605;
+ if(!d.open||d.dataset.horasEstado!=='carregando')return;
+ clearTimeout(h.timer);h.timer=null;h.abertura=null;d.dataset.horasEstado='erro';d.removeAttribute('aria-busy');
+ $('horasPortalEstado').textContent='Não foi possível carregar o Cálculo de Horas. Tente novamente ou volte ao portal.';
+ $('horasPortalTentar').hidden=false;$('horasPortalFechar').textContent='← Voltar ao Portal';
+ $('horasPortalFrame').removeAttribute('src');
+}
+function carregarHorasPortal605(){
+ const d=$('horasPortalDialog'),f=$('horasPortalFrame'),h=horasPortal605;
+ clearTimeout(h.timer);h.abertura=String(++h.sequencia);
+ d.dataset.horasEstado='carregando';d.setAttribute('aria-busy','true');
+ $('horasPortalEstado').textContent='Carregando Cálculo de Horas…';
+ $('horasPortalTentar').hidden=true;$('horasPortalFechar').textContent='Cancelar';
+ f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+ const url=new URL('./horas/index.html',location.href);url.searchParams.set('incorporado','1');
+ url.searchParams.set('v',document.querySelector('meta[name="portal-versao"]')?.content||'v6.0.5');
+ url.searchParams.set('abertura',h.abertura);
+ const id=h.abertura;h.timer=setTimeout(()=>{if(h.abertura===id)falhaHorasPortal605();},15000);
+ f.src=url.href;
+}
+function abrirHorasPortal(origem){
+ const d=$('horasPortalDialog');if(d.open)return;
+ horasPortal605.origem=origem||document.activeElement;carregarHorasPortal605();d.showModal();
+}
 document.addEventListener('click',e=>{
  const a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank')return;
  if(a.href!==new URL('./horas/index.html',location.href).href)return;
  if(typeof $('horasPortalDialog').showModal!=='function')return;
- e.preventDefault();abrirHorasPortal();
+ e.preventDefault();abrirHorasPortal(a);
 });
 $('horasPortalFechar').addEventListener('click',fecharHorasPortal);
+$('horasPortalTentar').addEventListener('click',()=>{if($('horasPortalDialog').open&&$('horasPortalDialog').dataset.horasEstado==='erro')carregarHorasPortal605();});
 $('horasPortalDialog').addEventListener('cancel',e=>{e.preventDefault();fecharHorasPortal();});
 window.addEventListener('message',e=>{
- if(e.origin!==location.origin||e.source!==$('horasPortalFrame').contentWindow||!$('horasPortalDialog').open)return;
- if(e.data==='bigmais:horas:pronto'){$('horasPortalBarra').hidden=true;$('horasPortalFrame').focus();}
- else if(e.data==='bigmais:horas:voltar')fecharHorasPortal();
+ const d=$('horasPortalDialog'),f=$('horasPortalFrame'),h=horasPortal605;
+ if(e.origin!==location.origin||e.source!==f.contentWindow||!d.open||!h.abertura||e.data?.abertura!==h.abertura)return;
+ if(e.data.tipo==='bigmais:horas:pronto'&&d.dataset.horasEstado==='carregando'){
+  clearTimeout(h.timer);h.timer=null;d.dataset.horasEstado='pronto';d.removeAttribute('aria-busy');
+  f.removeAttribute('aria-hidden');f.tabIndex=0;f.focus({preventScroll:true});
+ }else if(e.data.tipo==='bigmais:horas:erro')falhaHorasPortal605();
+ else if(e.data.tipo==='bigmais:horas:voltar')fecharHorasPortal();
 });
 
 // Inicialização dos fluxos operacionais restaurados.
