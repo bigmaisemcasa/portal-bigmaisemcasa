@@ -1131,12 +1131,19 @@ function menus58(){for(const cell of $('linhas').querySelectorAll('td:last-child
 new MutationObserver(menus58).observe($('linhas'),{childList:true});document.addEventListener('click',e=>{if(!e.target.closest('.menu-acoes58'))fecharMenus58();});document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenus58();});window.addEventListener('resize',()=>fecharMenus58());window.addEventListener('scroll',e=>{if(!e.target.closest?.('.acoes58'))fecharMenus58();},true);menus58();
 
 // 59 — original controls bound to the already authorized operations.
-// Busca manual: alterações de filtro não fazem chamadas HTTP.
+// Seleções aplicam imediatamente; texto digitado exige Enter ou Buscar.
 function filtrosPendentes59(){const f=currentFilters();return !!filters&&['p_loja','p_tipo','p_status','p_busca'].some(k=>f[k]!==filters[k]);}
-function syncBuscaManual59(){const pendente=filtrosPendentes59();$('estado-edicao').textContent=pendente?'Filtros alterados. Clique em Buscar para consultar.':'';$('anterior').disabled=busy||pendente||cursors.length<2;$('proxima').disabled=busy||pendente||!next;}
-$('busca-sol').addEventListener('input',syncBuscaManual59);for(const id of ['loja','tipo','status'])$(id).addEventListener('change',syncBuscaManual59);
+function syncBuscaManual59(){const pendente=filtrosPendentes59();$('estado-edicao').textContent=pendente&&!busy?'Pesquisa alterada. Pressione Enter ou clique em Buscar para aplicar.':'';$('anterior').disabled=busy||pendente||cursors.length<2;$('proxima').disabled=busy||pendente||!next;}
+async function aplicarSelecao59(){
+ if(!token||busy||!temAcao('consultar'))return;
+ const active=token,rascunho=$('busca-sol').value,f=currentFilters();
+ f.p_busca=filters?.p_busca||null;
+ try{await runQuery(f,[null]);}
+ finally{if(token===active){$('busca-sol').value=rascunho;syncBuscaManual59();}}
+}
+$('busca-sol').addEventListener('input',syncBuscaManual59);for(const id of ['loja','tipo','status'])$(id).addEventListener('change',aplicarSelecao59);
 $('solAtualizar59').addEventListener('click',()=>atualizarDados6(false));
-$('limpar-filtros').addEventListener('click',()=>{if(!token||busy)return;for(const id of ['busca-sol','loja','tipo','status'])$(id).value='';syncBuscaManual59();});
+$('limpar-filtros').addEventListener('click',()=>{if(!token||busy||!temAcao('consultar'))return;for(const id of ['busca-sol','loja','tipo','status'])$(id).value='';return runQuery(currentFilters(),[null]);});
 $('modo-acesso').addEventListener('change',()=>{if($('modo-acesso').value==='primeiro-acesso'){if(!busy)$('primeiro51').click();$('modo-acesso').value='login';}});
 $('pedir-reset-dev').addEventListener('click',abrirSolicitar819);
 function orientarMigracaoDev811(){const v=$('email').value.trim();$('orientacaoMigracaoDev811').hidden=!v;}
