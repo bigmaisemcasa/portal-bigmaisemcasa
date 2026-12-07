@@ -12,7 +12,7 @@
   };
   let access = '', account = '', login = '', saving = false;
   const clear = () => {
-    access = ''; account = ''; login = '';
+    access = ''; account = ''; login = ''; tokenPendente609 = ''; confirmar.hidden = true; continuar.disabled = true; ocultarSenhas609();
     $('senha').value = ''; $('confirmar').value = ''; $('conta').textContent = '';
     form.hidden = true; $('salvar').disabled = true;
   };
@@ -25,8 +25,41 @@
   const invalid = () => {
     clear(); status('Link inválido ou expirado. Solicite um novo link ao responsável pelo setor.', true);
   };
+  let tokenPendente609 = '';
+  const confirmar = $('confirmarLink609'), continuar = $('continuarLink609');
+  function mostrarConfirmacao609(params) {
+    const valor = params.get('bigmais_recovery') || '';
+    if (params.getAll('bigmais_recovery').length !== 1 || [...params.keys()].some(k => k !== 'bigmais_recovery') || !/^[A-Za-z0-9_-]{16,512}$/.test(valor)) {
+      try { history.replaceState(null, '', location.pathname); } catch {}
+      invalid(); return;
+    }
+    tokenPendente609 = valor;
+    confirmar.hidden = false; continuar.disabled = false;
+    status('Link recebido. Clique em continuar somente se esta autorização foi enviada a você.');
+  }
+  continuar.addEventListener('click', event => {
+    if (!event.isTrusted || !tokenPendente609 || continuar.disabled) return;
+    continuar.disabled = true;
+    const url = new URL(base + '/verify');
+    url.searchParams.set('token', tokenPendente609);
+    url.searchParams.set('type', 'recovery');
+    url.searchParams.set('redirect_to', new URL(location.pathname, location.origin).href);
+    tokenPendente609 = '';
+    status('Validando sua autorização...');
+    location.replace(url.href);
+  });
+  function ocultarSenhas609(){
+    for(const id of ['senha','confirmar'])$(id).type='password';
+    $('mostrarSenhas609').setAttribute('aria-pressed','false');$('mostrarSenhas609').textContent='Mostrar senhas';$('capsRec609').hidden=true;
+  }
+  $('mostrarSenhas609').addEventListener('click',()=>{const mostrar=$('senha').type==='password';for(const id of ['senha','confirmar'])$(id).type=mostrar?'text':'password';$('mostrarSenhas609').setAttribute('aria-pressed',String(mostrar));$('mostrarSenhas609').textContent=mostrar?'Ocultar senhas':'Mostrar senhas';});
+  for(const id of ['senha','confirmar']){
+    for(const evento of ['keydown','keyup'])$(id).addEventListener(evento,e=>{$('capsRec609').hidden=!e.getModifierState?.('CapsLock');});
+    $(id).addEventListener('blur',()=>{$('capsRec609').hidden=true;});
+  }
   async function start() {
     const params = new URLSearchParams(location.hash.slice(1));
+    if (params.has('bigmais_recovery')) { mostrarConfirmacao609(params); return; }
     // O fragmento fica somente em memória e é removido antes de qualquer chamada de rede.
     try { history.replaceState(null, '', location.pathname); } catch { invalid(); return; }
     access = params.get('access_token') || '';
@@ -59,7 +92,7 @@
       return;
     }
     saving = true; $('salvar').disabled = true;
-    $('senha').value = ''; $('confirmar').value = '';
+    $('senha').value = ''; $('confirmar').value = ''; ocultarSenhas609();
     status('Salvando...');
     let changed = false;
     try {
@@ -88,13 +121,15 @@
         return;
       }
       changed = true;
+      const usuarioConfirmado = login || 'sua conta';
       const logout = await request('/logout?scope=global', 'POST');
       clear();
       if (!logout.ok) {
         status('Senha alterada, mas não foi possível confirmar o encerramento das sessões. Entre com a nova senha e avise o responsável.', true);
         return;
       }
-      status('Senha alterada. Faça um novo acesso pelo portal.');
+      $('voltar609').textContent='Entrar no portal';
+      status('Senha alterada com sucesso. Entre com o usuário '+usuarioConfirmado+' e sua nova senha.');
     } catch {
       clear();
       status(changed ? 'Senha alterada, mas o encerramento das sessões não foi confirmado. Avise o responsável.'
@@ -105,5 +140,6 @@
     }
   });
   window.addEventListener('pagehide', clear);
+  window.addEventListener('pageshow', e=>{if(e.persisted)location.reload();});
   start();
 })();
