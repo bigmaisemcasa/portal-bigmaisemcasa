@@ -1,4 +1,5 @@
 // Rascunhos locais: nenhuma mensagem é enviada automaticamente.
+function portalComunicacaoEmEnsaio(){return typeof PORTAL_COMUNICACAO_PRODUCAO!=='undefined'&&PORTAL_COMUNICACAO_PRODUCAO===true?false:typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO;}
 function portalDocumentosLiberados(o){return !!o&&!o.exigeRevisao&&(o.documentosLiberados===true||o.documentosLiberados===undefined&&devAuthTokenValido(o.revisao));}
 function devComMontar(o,canal){
  if(!portalDocumentosLiberados(o)||!['DEV','TRC','EST'].includes(o.tipo)||!['whatsapp','email'].includes(canal)||canal==='email'&&o.tipo!=='EST')return null;
@@ -14,7 +15,7 @@ function devComMontar(o,canal){
   const cpf=t(portalFormatarDocumento(o.cliente?.cpf));
   const telefone=t(o.cliente?.telefone).replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
   const pedido=t(o.numeroPedido), a=[];
-  if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)a.push('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR','');
+  if(portalComunicacaoEmEnsaio())a.push('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR','');
   if(o.status==='Cancelada')a.push('ATENÇÃO — SOLICITAÇÃO CANCELADA. NÃO EFETUAR ESTORNO.','');
   else if(o.status==='Concluída'&&!devAuthTokenValido(o.revisao))a.push('REGISTRO HISTÓRICO CONCLUÍDO — NÃO SOLICITAR NOVO PAGAMENTO.','');
   a.push('Olá,','','Segue solicitação de estorno cliente E-Commerce (Bigmais em Casa):','',
@@ -51,12 +52,12 @@ function devComMontar(o,canal){
   if(o.status==='Em andamento')a.push('',o.entregueEmLoja?'Conforme combinado, aguardamos a entrega do(s) produto(s) na unidade '+t(o.loja)+'.':'Nossa equipe entrará em contato para dar seguimento à solicitação.');
  }
  a.push('','Qualquer dúvida, estamos à disposição para te ajudar!','','Bigmais em Casa, é diferente!');
- if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)a.unshift('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR A CLIENTES','');
+ if(portalComunicacaoEmEnsaio())a.unshift('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR A CLIENTES','');
  return {titulo:'Mensagem WhatsApp',texto:a.join('\n')};
 }
 
 function portalWhatsAppLink(o, texto) {
- if(typeof PORTAL_ENSAIO!=='undefined'&&PORTAL_ENSAIO)return null;
+ if(portalComunicacaoEmEnsaio())return null;
  if(!portalDocumentosLiberados(o)||!texto)return null;
  let n=String(o.cliente?.telefone??'').trim();
  if(!/^[+0-9() .-]+$/.test(n))return null;
