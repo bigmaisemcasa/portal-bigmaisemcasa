@@ -235,22 +235,91 @@ function portalValidarRelatorioFerias(d, contexto, pessoa = null) {
       i.dias !== (Date.parse(i.fim)-Date.parse(i.inicio))/86400000+1)) throw Error('Relatório de férias inválido ou fora do escopo.');
   return d.itens;
 }
-function portalImprimirFerias(itens, titulo, detalhe, janela = null) {
-  if (!itens.length) throw Error('Nenhuma férias cadastrada para imprimir.');
-  const w = janela || window.open('', '_blank');
-  if (!w) throw Error('Permita a abertura de janelas para imprimir o relatório.');
-  w.opener = null;
-  const doc = w.document;
-  doc.open(); doc.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de férias</title><style>@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#172333;margin:24px}h1{font-size:20px;margin:0 0 8px}p{margin:6px 0 14px}table{width:100%;border-collapse:collapse}th,td{padding:7px;border:1px solid #b8c0c8;text-align:left}th{background:#e8edf1}thead{display:table-header-group}tr{break-inside:avoid}button{padding:8px 14px;margin-bottom:14px}@media print{body{margin:0}button{display:none}}</style></head><body></body></html>'); doc.close();
-  const criar = (tag, value) => {const n=doc.createElement(tag);n.textContent=value;return n;};
-  const botao = criar('button','Imprimir / salvar PDF'); botao.onclick=()=>w.print();
-  const dt = v => v.split('-').reverse().join('/');
-  doc.body.append(botao,criar('h1',titulo),criar('p','Bigmais em Casa · '+detalhe),
-    criar('p',new Set(itens.map(i=>i.pessoa)).size+' colaborador(es) · '+itens.length+' período(s) · '+itens.filter(i=>i.ferias_marcadas).length+' marcado(s) · Emitido em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})));
-  const t=doc.createElement('table'),head=t.createTHead().insertRow(),body=t.createTBody();
-  for(const nome of ['Colaborador','Chapa','Cargo atual','Loja do registro','Início','Fim','Dias','Confirmação'])head.append(criar('th',nome));
-  for(const i of itens){const tr=body.insertRow();for(const v of [i.nome,i.chapa||'—',i.cargo||'—',i.loja_rotulo,dt(i.inicio),dt(i.fim),i.dias,i.ferias_marcadas?'Marcadas':'Não marcadas'])tr.insertCell().textContent=v;}
-  doc.body.append(t); w.focus();
+function portalImprimirFerias(itens, titulo, detalhe) {
+  if (!itens.length) throw Error('Nenhum registro de férias disponível para impressão.');
+  const individual = titulo === 'Relatório individual de férias';
+  const frame = document.createElement('iframe');
+  frame.title = 'Impressão do relatório de férias';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  document.body.append(frame);
+  const remover = () => frame.remove();
+  try {
+    const w = frame.contentWindow, doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de férias</title></head><body></body></html>');
+    doc.close();
+    const criar = (tag, value, classe) => {
+      const n = doc.createElement(tag);
+      if (value !== undefined) n.textContent = value;
+      if (classe) n.className = classe;
+      return n;
+    };
+    doc.head.append(criar('style', `
+      @page { size: A4 ${individual ? 'portrait' : 'landscape'}; margin: 15mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #172333; font: 10pt/1.45 Arial, sans-serif; }
+      header { border-bottom: 2px solid #b90035; padding-bottom: 12pt; margin-bottom: 16pt; }
+      .marca { color: #b90035; font-size: 12pt; font-weight: bold; letter-spacing: .5pt; }
+      h1 { margin: 5pt 0; font-size: 20pt; }
+      p { margin: 3pt 0; }
+      .meta { color: #475569; font-size: 9pt; }
+      .resumo { display: flex; gap: 10pt; margin: 14pt 0; break-inside: avoid; }
+      .indicador { flex: 1; border: 1px solid #cbd5e1; border-radius: 5pt; padding: 9pt; }
+      .indicador strong { display: block; font-size: 17pt; }
+      .ficha { margin: 10pt 0; padding: 10pt; border: 1px solid #cbd5e1; border-radius: 5pt; break-inside: avoid; }
+      table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+      th { background: #edf1f5; text-align: left; color: #172333; }
+      th, td { border-bottom: 1px solid #cbd5e1; padding: 7pt 5pt; vertical-align: top; overflow-wrap: anywhere; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      .marcada { color: #166534; font-weight: bold; }
+      .pendente { color: #92400e; font-weight: bold; }
+      footer { border-top: 1px solid #cbd5e1; margin-top: 18pt; padding-top: 7pt; font-size: 8pt; color: #475569; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    `));
+    const cab = criar('header');
+    cab.append(criar('div', 'BIGMAIS EM CASA', 'marca'), criar('h1', titulo),
+      criar('p', detalhe, 'meta'), criar('p', 'Emitido em ' + new Date().toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo'}), 'meta'));
+    doc.body.append(cab);
+    if (individual) {
+      const ficha = criar('section', undefined, 'ficha'), i = itens[0];
+      ficha.append(criar('strong', i.nome), criar('p', 'Chapa: ' + (i.chapa || '—') + '  |  Cargo atual: ' + (i.cargo || '—')));
+      doc.body.append(ficha);
+    }
+    const resumo = criar('section', undefined, 'resumo');
+    const marcadas = itens.filter(i => i.ferias_marcadas).length;
+    for (const [rotulo, valor] of [
+      ...(individual ? [] : [['Colaboradores', new Set(itens.map(i => i.pessoa)).size]]),
+      ['Períodos', itens.length], ['Marcados', marcadas], ['Não marcados', itens.length - marcadas]
+    ]) {
+      const bloco = criar('div', undefined, 'indicador');
+      bloco.append(criar('strong', valor), criar('span', rotulo));
+      resumo.append(bloco);
+    }
+    doc.body.append(resumo);
+    const tabela = criar('table'), head = tabela.createTHead().insertRow(), body = tabela.createTBody();
+    const dt = v => v.split('-').reverse().join('/');
+    for (const nome of [...(individual ? [] : ['Colaborador', 'Chapa', 'Cargo atual']), 'Loja do registro', 'Início', 'Fim', 'Dias', 'Confirmação']) {
+      head.append(criar('th', nome));
+    }
+    for (const i of itens) {
+      const tr = body.insertRow();
+      for (const v of [...(individual ? [] : [i.nome, i.chapa || '—', i.cargo || '—']), i.loja_rotulo, dt(i.inicio), dt(i.fim), i.dias]) {
+        tr.insertCell().textContent = v;
+      }
+      const estado = tr.insertCell();
+      estado.textContent = i.ferias_marcadas ? 'Marcadas' : 'Não marcadas';
+      estado.className = i.ferias_marcadas ? 'marcada' : 'pendente';
+    }
+    doc.body.append(tabela, criar('footer', 'Gestão de colaboradores · Relatório de uso interno'));
+    w.addEventListener('afterprint', remover, {once:true});
+    w.focus();
+    w.print();
+  } catch (err) {
+    remover();
+    throw err;
+  }
 }
 
 function portalCriarRegistrosReais({
@@ -542,14 +611,26 @@ function portalCriarRegistrosReais({
   }
   $('colRegistroImprimirFerias').onclick = async () => {
     if (!aberto() || !podeConsultar() || ocupado() || emCurso || !dados?.acoes.includes('consultar_ferias_folgas')) return;
-    const t=sessao(),g=geracao,p=pessoa,w=window.open('','_blank');
-    if (!w) { $('colRegistroMsg').textContent='Permita a abertura de janelas para imprimir.';return; }
-    w.opener=null;w.document.body.textContent='Consultando férias...';
+    const t = sessao(), g = geracao, p = pessoa;
+    emCurso = true;
+    sync();
+    $('colRegistroMsg').textContent = 'Consultando férias...';
     try {
-      const {data}=await post('/rest/v1/rpc/bigmais_exp_colaboradores_ferias_relatorio_v1',{p_pessoa:p.id,p_loja:null},true);
-      if(!vigente(t,g)||pessoa!==p){w.close();return;}
-      portalImprimirFerias(portalValidarRelatorioFerias(data,contexto(),p.id),'Relatório individual de férias',p.nome,w);
-    } catch(err){w.close();if(vigente(t,g))$('colRegistroMsg').textContent=err.message||'Relatório indisponível.';}
+      const { data } = await post('/rest/v1/rpc/bigmais_exp_colaboradores_ferias_relatorio_v1', {p_pessoa:p.id,p_loja:null}, true);
+      if (!vigente(t,g) || pessoa !== p) return;
+      const itens = portalValidarRelatorioFerias(data, contexto(), p.id);
+      if (!itens.length) {
+        $('colRegistroMsg').textContent = 'Nenhum registro de férias disponível para impressão.';
+        return;
+      }
+      $('colRegistroMsg').textContent = '';
+      portalImprimirFerias(itens, 'Relatório individual de férias', p.nome);
+    } catch (err) {
+      if (vigente(t,g)) $('colRegistroMsg').textContent = err.message || 'Relatório indisponível.';
+    } finally {
+      emCurso = false;
+      sync();
+    }
   };
   $('colRegistroNovo').onclick = () => iniciarNovo();
   $('colRegistroNovoEvento').onclick = () => iniciarNovo('evento');
