@@ -58,6 +58,8 @@ const gestaoEquipeColaboradores = portalCriarEquipeColaboradores({
   ocupado: () => busy,
   definirOcupado: setBusy,
   editarEvento: (i, acao, origem) => gestaoAgendaReal.abrirEditorExterno(i, acao, origem),
+  podeEditarCadastro: () => acRoot54() && acCan54('editar_usuarios'),
+  editarCadastro: abrirCadastroColaboradorV1,
   atualizarAgenda: () => {
     if (!$('painelAgendaReal').hidden) gestaoAgendaReal.consultar();
     else if (!$('painelColaboradoresReal').hidden) gestaoEquipeColaboradores.atualizarAgenda();
@@ -6221,6 +6223,25 @@ function atualizarIdentidadeFunc608() {
   campo.value = conta?.nome || '';
 }
 $('func48Conta').addEventListener('change', atualizarIdentidadeFunc608);
+async function abrirCadastroColaboradorV1(id, nav, fechar) {
+  if (busy || !acRoot54() || !acCan54('editar_usuarios') || $('painelColaboradoresReal').hidden) return;
+  const active = token;
+  if (!(await acLoadBaseDev3(true)) || active !== token || $('painelColaboradoresReal').hidden)
+    throw Error('Não foi possível consultar o cadastro funcional.');
+  if (!(await func48Open(true)) || active !== token || $('painelColaboradoresReal').hidden)
+    throw Error('Não foi possível consultar o funcionário.');
+  const a = func48Rows.find(x => x.entregador_id === id);
+  if (!a || !acFuncionario54(a)) throw Error('Cadastro indisponível para edição.');
+  if (!fechar()) return;
+  func48Edit(a);
+  if (!func48Ctx || !$('func48Editor').open) throw Error('Editor indisponível.');
+  func48Ctx.origemColaborador = {nav, token:active};
+  // A ficha oferece edição funcional; credenciais, tarifas e permissões continuam na central.
+  $('funcCentralAcesso').hidden = true;
+  $('func48Conta').disabled = true;
+  $('func48HabilitarAcao').hidden = true;
+  func48Ctx.inicial = assinaturaFunc48();
+}
 function func48Edit(a) {
   if (busy || !acCan54('editar_usuarios') || !acFuncionario54(a)) return;
   func48Ctx = { row: a };
@@ -6349,6 +6370,7 @@ async function alterarSituacao17() {
   }
   if (ok && active === token) {
     func48Back();
+    if (c.origemColaborador) return;
     if (await acLoad()) acMessage('Situação do funcionário atualizada.');
     else acMessage('Situação salva. Atualize a lista.', true);
   }
@@ -6456,9 +6478,14 @@ $('func48HabilitarAcao').addEventListener('click', () =>
 );
 function func48Back() {
   if (busy) return;
+  const origem = func48Ctx?.origemColaborador;
   centralFecharSecoes();
   if ($('func48Editor').open) $('func48Editor').close();
   func48Ctx = null;
+  if (origem && origem.token === token && !$('painelColaboradoresReal').hidden) {
+    gestaoEquipeColaboradores.carregar(origem.nav.situacao,origem.nav);
+    return;
+  }
   if (acAdmin()) $('func48Dialog').hidden = false;
 }
 $('func48Abrir').addEventListener('click', func48Open);
@@ -6612,6 +6639,7 @@ async function salvarCadastro22() {
   }
   if (ok && active === token) {
     func48Back();
+    if (ctx.origemColaborador) return;
     const atualizado = await acLoad();
     if (active === token)
       acMessage(
@@ -6957,7 +6985,7 @@ function protegerLink609(link, callback) {
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(tokenHash))
     throw Error('Link de recuperação inválido. Solicite um novo link.');
   const destino = new URL(callback);
-  destino.searchParams.set('v', 'v7.0.1');
+  destino.searchParams.set('v', 'v7.0.2');
   destino.hash = 'bigmais_recovery=' + encodeURIComponent(tokenHash);
   return destino.href;
 }

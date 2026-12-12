@@ -211,6 +211,8 @@ function portalCriarEquipeColaboradores({
   ocupado,
   definirOcupado,
   editarEvento,
+  podeEditarCadastro,
+  editarCadastro,
   atualizarAgenda,
 }) {
   const $ = (id) => document.getElementById(id);
@@ -537,6 +539,23 @@ function portalCriarEquipeColaboradores({
     vinculos.className = 'col-equipe-vinculos';
     for (const f of p.finalidades || ['setor']) vinculos.append(badge(labelsVinculo[f], f));
     box.append(vinculos);
+    if (dados.pode_vincular && podeEditarCadastro?.())
+      acoes.append(botao('Editar cadastro', () => abrirCadastroDaFicha(p)));
+    if (dados.pode_vincular && p.situacao === 'Ativo' && !p.fim && p.inicio <= dados.hoje &&
+        Array.isArray(p.lojas_edicao) && p.lojas_edicao.includes(p.loja))
+      acoes.append(botao('Editar vínculo', () => abrirEditorVinculo(p)));
+    if (dados.pode_vincular && Array.isArray(p.entregas_historicas) && p.entregas_historicas.length) {
+      const titulo = document.createElement('h4');
+      titulo.textContent = 'Histórico de atuações em entregas';
+      box.append(titulo);
+      for (const item of p.entregas_historicas) {
+        if (typeof item.funcao !== 'string' || !Number.isSafeInteger(item.total) || item.total < 1) continue;
+        const linha = document.createElement('p');
+        linha.className = 'nota';
+        linha.textContent = item.funcao + ' · ' + item.total + ' lançamento(s) histórico(s)';
+        box.append(linha);
+      }
+    }
     $('colFichaAbas').querySelector('[data-ficha-aba="jornada"]').hidden =
       !jornadas.podeConsultar();
     $('colFichaAbas').querySelector('[data-ficha-aba="registros"]').hidden =
@@ -562,7 +581,7 @@ function portalCriarEquipeColaboradores({
         const l = document.createElement('p');
         l.className = 'nota';
         l.textContent =
-          formatar(v.inicio) +
+          (typeof v.loja === 'string' ? rotulo(v.loja) + ' · ' : '') + formatar(v.inicio) +
           ' a ' +
           formatar(v.fim) +
           ' · encerrado em ' +
@@ -572,6 +591,90 @@ function portalCriarEquipeColaboradores({
     } else hist.textContent = 'Nenhum encerramento anterior registrado.';
     ficha.showModal();
     selecionarFicha(abaInicial, categoria);
+  }
+  function navegacaoFicha(p) {
+    return { aba, situacao: $('colRealSituacao').value, loja: filtro.value,
+      vinculo: $('colRealTipoVinculo').value, ...(aba === 'pessoas' ? estadoPessoas() : {}),
+      fichaId: p.id, fichaAba };
+  }
+  async function abrirCadastroDaFicha(p) {
+    if (!podeEditarCadastro?.() || ocupado() || emCurso || fichaPessoa !== p) return;
+    const t = sessao(), g = geracao, nav = navegacaoFicha(p);
+    try {
+      await editarCadastro(p.id, nav, () => {
+        if (!vigente(t,g) || fichaPessoa !== p) return false;
+        fecharFicha();
+        return true;
+      });
+    } catch (err) {
+      if (vigente(t,g)) {
+        if (fichaPessoa === p) {
+          const aviso = document.createElement('p');
+          aviso.className = 'nota';
+          aviso.textContent = err.message || 'Cadastro indisponível.';
+          $('colFichaAcoes').append(aviso);
+        } else {
+          mensagem.textContent = err.message || 'Cadastro indisponível.';
+        }
+      }
+    }
+  }
+  function abrirEditorVinculo(p) {
+    if (!dados?.pode_vincular || fichaPessoa !== p || ocupado() || emCurso || p.fim ||
+        p.situacao !== 'Ativo' || !Array.isArray(p.lojas_edicao)) return;
+    const acoes = $('colFichaAcoes');
+    if (acoes.querySelector('form')) return;
+    const form = document.createElement('form');
+    form.className = 'painel';
+    const titulo = document.createElement('h3'); titulo.textContent = 'Editar vínculo setorial';
+    const loja = document.createElement('select'); loja.required = true;
+    for (const l of dados.lojas.filter(l => p.lojas_edicao.includes(l.id)))
+      loja.add(new Option(l.rotulo,l.id));
+    loja.value = p.loja;
+    const inicio = document.createElement('input'); inicio.type = 'date'; inicio.required = true;
+    inicio.max = dados.hoje; inicio.min = '1900-01-01'; inicio.value = p.inicio;
+    const motivo = document.createElement('textarea'); motivo.required = true;
+    motivo.minLength = 10; motivo.maxLength = 500; motivo.rows = 3;
+    const label = (nome, campo) => { const l = document.createElement('label'); l.textContent = nome; l.append(campo); return l; };
+    const nota = document.createElement('p'); nota.className = 'nota';
+    nota.textContent = 'Corrija a data inicial ou transfira para uma loja já habilitada no cadastro. A transferência abre novo ciclo a partir de hoje e preserva o anterior.';
+    const aviso = document.createElement('p'); aviso.setAttribute('role','status');
+    const salvar = document.createElement('button'); salvar.type = 'submit'; salvar.textContent = 'Salvar vínculo';
+    const cancelar = botao('Cancelar', () => { if (!emCurso && !ocupado()) form.remove(); });
+    loja.onchange = () => { inicio.readOnly = loja.value !== p.loja; inicio.value = inicio.readOnly ? dados.hoje : p.inicio; };
+    form.append(titulo,nota,label('Loja do setor',loja),label('Início do vínculo',inicio),
+      label('Justificativa',motivo),aviso,salvar,cancelar);
+    acoes.append(form);
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      if (!dados?.pode_vincular || fichaPessoa !== p || ocupado() || emCurso || !form.isConnected ||
+          !p.lojas_edicao.includes(loja.value) || !form.reportValidity()) return;
+      if (loja.value === p.loja && inicio.value === p.inicio) { aviso.textContent='Nenhuma alteração informada.'; return; }
+      if (!confirm(loja.value !== p.loja ? 'Transferir a partir de hoje, preservando o ciclo anterior?' : 'Corrigir a data inicial do vínculo?')) return;
+      const t = sessao(), g = geracao, nav = navegacaoFicha(p);
+      const payload = {p_pessoa:p.id,p_revisao:p.revisao,p_loja:loja.value,p_inicio:inicio.value,p_motivo:motivo.value.trim()};
+      emCurso = true; definirOcupado(true);
+      for (const x of [loja,inicio,motivo,salvar,cancelar]) x.disabled = true;
+      aviso.textContent = 'Salvando vínculo...';
+      let ok = false;
+      try {
+        const {data} = await post('/rest/v1/rpc/bigmais_exp_colaboradores_editar_vinculo_v1',payload,true);
+        if (!vigente(t,g)) return;
+        if (data?.id !== p.id || data.loja !== payload.p_loja || data.inicio !== payload.p_inicio) throw Error('Gravação não confirmada.');
+        ok = true;
+      } catch (err) {
+        if (vigente(t,g)) aviso.textContent = (err.message || 'Não foi possível salvar.') + ' Atualize a ficha se houver divergência.';
+      } finally {
+        emCurso = false; definirOcupado(false);
+        for (const x of [loja,inicio,motivo,salvar,cancelar]) x.disabled = false;
+        sync();
+      }
+      if (ok && vigente(t,g)) {
+        await carregar(nav.situacao,nav);
+        mensagem.textContent = 'Vínculo atualizado.';
+        atualizarAgenda?.();
+      }
+    };
   }
   function limparResumo() {
     geracaoResumo++;
