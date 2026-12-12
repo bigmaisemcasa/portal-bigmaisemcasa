@@ -551,3 +551,72 @@
     flex: 1;
   }
 }
+
+/* Confirmações de status são interfaces operacionais, não folhas de impressão. */
+@media screen {
+  #doc53[data-acao='status'] {
+    width: min(640px, calc(100vw - 32px));
+  }
+  #doc53[data-acao='status'] #doc53Conteudo {
+    max-width: none;
+    margin: 0;
+    background: transparent;
+    color: var(--conforto-texto, #223044);
+    padding: 0;
+  }
+  #doc53[data-acao='status'] .confIdentDev814 {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 12px 18px;
+    background: var(--conforto-campo, #f5f6f7);
+    border: 1px solid var(--conforto-borda, #b2becb);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 8px 0 14px;
+  }
+  #doc53[data-acao='status'] #doc53Conteudo ul {
+    margin: 0 0 14px;
+    padding: 12px 16px 12px 30px;
+    background: var(--conforto-secundario, #e5eaf0);
+    border: 1px solid var(--conforto-borda, #b2becb);
+    border-radius: 10px;
+  }
+  #doc53[data-acao='status'] #doc53Campos {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  #doc53[data-acao='status'] .acCheck {
+    margin: 14px 0;
+    padding: 10px;
+    background: var(--conforto-secundario, #e5eaf0);
+    border-radius: 8px;
+  }
+  #doc53[data-acao='status'] .confAcoesDev814 {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--conforto-borda, #b2becb);
+  }
+  #doc53[data-acao='status'] > [data-rodape-fixo-dev23] {
+    background: var(--conforto-painel, #eef1f4) !important;
+  }
+  @media (max-width: 480px) {
+    #doc53[data-acao='status'] .confIdentDev814 { grid-template-columns: 1fr; }
+    #doc53[data-acao='status'] .confAcoesDev814 > button { flex: 1 1 auto; }
+  }
+}
+
+@media screen {
+  #doc53[data-acao='conferencia'] #doc53Conteudo {
+    background: transparent;
+    color: var(--conforto-texto, #223044);
+  }
+  #doc53[data-acao='conferencia'] .confIdentDev814 {
+    background: var(--conforto-campo, #f5f6f7);
+    border-color: var(--conforto-borda, #b2becb);
+  }
+}
