@@ -7106,11 +7106,10 @@ $('ativar51Form').addEventListener('submit', async (e) => {
     ![
       'https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html',
       'https://paixa-o.github.io/portal-bigmaisemcasa/recuperar-senha.html',
-      'http://127.0.0.1:8765/recuperar-senha.html',
     ].includes(callback)
   ) {
     $('ativar51Msg').textContent =
-      'Primeiro acesso disponível no endereço oficial ou na homologação local autorizada.';
+      'Primeiro acesso disponível no endereço oficial autorizado.';
     return;
   }
   setBusy(true);
@@ -9485,8 +9484,8 @@ async function openComDev4(r, mode) {
     setBusy(false);
   }
 }
-const PORTAL_COMUNICACAO_PRODUCAO = false;
-const PORTAL_ENSAIO = true;
+const PORTAL_COMUNICACAO_PRODUCAO = document.querySelector('meta[name="portal-comunicacao"]')?.content === 'producao';
+const PORTAL_ENSAIO = !PORTAL_COMUNICACAO_PRODUCAO;
 $('comDev4Fechar').onclick = clearComDev4;
 $('comDev4').addEventListener('cancel', (e) => {
   e.preventDefault();
