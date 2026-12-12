@@ -1,6 +1,6 @@
 {
   "name": "Minhas Entregas — Bigmais em Casa",
-  "short_name": "Minhas Entregas",
+  "short_name": "Entregas",
   "description": "Consulta individual de entregas e comissões por nome e chapa.",
   "start_url": "./index.html",
   "scope": "./",

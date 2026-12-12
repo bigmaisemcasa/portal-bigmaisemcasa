@@ -30,19 +30,102 @@
   opacity: 0.75;
   cursor: wait;
 }
-
 /* Instalação em login, início e Minhas Entregas. */
-.pwa-controles { margin: 12px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.pwa-controles[hidden], #pwa-ajuda[hidden] { display: none !important; }
-#pwa-instalar { background: #006acb; color: #fff; border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; font-weight: 700; cursor: pointer; }
-#pwa-instalar:disabled { opacity: .65; cursor: wait; }
-#pwa-ajuda { margin: 0; padding: 10px 12px; width: 100%; background: #eef4fa; color: #26354c; border-radius: 8px; font-size: 13px; line-height: 1.5; text-align: left; }
-@media print { .pwa-controles, #banner-atualizacao-portal { display: none !important; } }
-
+.pwa-controles {
+  margin: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.pwa-controles[hidden],
+#pwa-ajuda[hidden] {
+  display: none !important;
+}
+#pwa-instalar {
+  background: #006acb;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#pwa-instalar:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+#pwa-ajuda {
+  margin: 0;
+  padding: 10px 12px;
+  width: 100%;
+  background: #eef4fa;
+  color: #26354c;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+@media print {
+  .pwa-controles,
+  #banner-atualizacao-portal {
+    display: none !important;
+  }
+}
 /* DEV 8.16 — aviso de versão */
-#banner-atualizacao-portal{background:#fff;color:#24364a;border:1px solid #d4e0ea;border-left:4px solid #006bc5;box-shadow:0 5px 24px #24364a26;border-radius:14px;padding:14px 16px;max-width:min(460px,calc(100vw - 32px));box-sizing:border-box;gap:10px;justify-content:flex-end}
-#banner-atualizacao-portal[hidden],#btn-adiar-atualizacao[hidden]{display:none!important}
-#banner-atualizacao-portal>span{flex:1 0 100%;line-height:1.45;font-weight:600}
-#banner-atualizacao-portal #btn-aplicar-atualizacao{background:#006bc5;color:#fff;border:1px solid #006bc5;border-radius:10px;padding:9px 13px;min-height:38px;margin:0;width:auto;font:inherit;font-weight:700}
-#banner-atualizacao-portal #btn-adiar-atualizacao{background:#f4f7fa;color:#34475a;border:1px solid #c9d5e0;border-radius:10px;padding:9px 13px;min-height:38px;margin:0;width:auto;font:inherit;font-weight:600;cursor:pointer}
-@media(max-width:520px){#banner-atualizacao-portal{left:12px;right:12px;bottom:12px;max-width:none}}
+#banner-atualizacao-portal {
+  background: #fff;
+  color: #24364a;
+  border: 1px solid #d4e0ea;
+  border-left: 4px solid #006bc5;
+  box-shadow: 0 5px 24px #24364a26;
+  border-radius: 14px;
+  padding: 14px 16px;
+  max-width: min(460px, calc(100vw - 32px));
+  box-sizing: border-box;
+  gap: 10px;
+  justify-content: flex-end;
+}
+#banner-atualizacao-portal[hidden],
+#btn-adiar-atualizacao[hidden] {
+  display: none !important;
+}
+#banner-atualizacao-portal > span {
+  flex: 1 0 100%;
+  line-height: 1.45;
+  font-weight: 600;
+}
+#banner-atualizacao-portal #btn-aplicar-atualizacao {
+  background: #006bc5;
+  color: #fff;
+  border: 1px solid #006bc5;
+  border-radius: 10px;
+  padding: 9px 13px;
+  min-height: 38px;
+  margin: 0;
+  width: auto;
+  font: inherit;
+  font-weight: 700;
+}
+#banner-atualizacao-portal #btn-adiar-atualizacao {
+  background: #f4f7fa;
+  color: #34475a;
+  border: 1px solid #c9d5e0;
+  border-radius: 10px;
+  padding: 9px 13px;
+  min-height: 38px;
+  margin: 0;
+  width: auto;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  #banner-atualizacao-portal {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+}

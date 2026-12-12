@@ -1,0 +1,1141 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: #1f2937;
+  background: #f4f5f7;
+}
+header {
+  background: #b71c1c;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px clamp(16px, 4vw, 48px);
+  flex-wrap: wrap;
+}
+header div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  background: white;
+  border-radius: 8px;
+  padding: 5px;
+}
+h1 {
+  font-size: clamp(20px, 3vw, 26px);
+  margin: 0;
+}
+header a {
+  color: white;
+  font-weight: 600;
+}
+main {
+  max-width: 1280px;
+  margin: 22px auto;
+  padding: 0 18px;
+}
+h2 {
+  font-size: 19px;
+  margin: 22px 0 10px;
+}
+section {
+  background: white;
+  padding: 20px;
+  border: 1px solid #dce1e7;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+button {
+  font: inherit;
+  background: #b71c1c;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+.table-scroll {
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th,
+td {
+  padding: 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: normal;
+}
+th {
+  background: #f1f3f5;
+  white-space: nowrap;
+}
+td button {
+  white-space: nowrap;
+}
+tr:last-child td {
+  border: 0;
+}
+.notice {
+  background: #fff3e0;
+  border-left: 4px solid #d97706;
+  padding: 12px;
+}
+.note {
+  font-size: 13px;
+  color: #526070;
+}
+#status {
+  font-weight: 600;
+}
+#codigo-valor {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font: 15px monospace;
+  margin: 8px 0;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 18px;
+}
+#editor {
+  background: #f8fafc;
+}
+#editor fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+#editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 600;
+}
+#editor input:not([type='checkbox']),
+#editor select {
+  font: inherit;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  background: white;
+  color: #1f2937;
+}
+#editor input[readonly] {
+  background: #e5e7eb;
+}
+#editor select[multiple] {
+  min-height: 100px;
+}
+td .actions {
+  gap: 6px;
+}
+#editor .check {
+  flex-direction: row;
+  align-items: center;
+}
+.actions label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+select,
+input {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  max-width: 100%;
+}
+#produtos li {
+  margin: 8px 0;
+}
+#produtos button {
+  margin-left: 12px;
+}
+#painel td {
+  overflow-wrap: anywhere;
+}
+#editor .actions {
+  align-items: flex-end;
+}
+#produtos label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#produtos input {
+  max-width: 100px;
+}
+#cancelamento form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+#cancelamento label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#editor,
+#cancelamento {
+  scroll-margin-top: 12px;
+}
+#lista td:last-child .actions {
+  min-width: 130px;
+  gap: 5px;
+}
+#lista td:last-child button {
+  font-size: 13px;
+  padding: 6px 9px;
+}
+.est-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.est-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#texto-comprovante {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media print {
+  body:has(#comprovante:not([hidden])) header,
+  body:has(#comprovante:not([hidden])) footer,
+  body:has(#comprovante:not([hidden])) main > *:not(#comprovante),
+  #comprovante .actions,
+  #comprovante .note {
+    display: none !important;
+  }
+  #comprovante {
+    border: 0;
+    color: black;
+    background: white;
+  }
+}
+#texto-comunicacao {
+  display: block;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+  color: #1f2937;
+  background: #f8fafc;
+}
+#comunicacao {
+  scroll-margin-top: 12px;
+}
+#texto-comunicacao:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+@media print {
+  #comunicacao {
+    display: none !important;
+  }
+}
+@media screen {
+  .indicadores-sol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 14px 0 20px;
+  }
+  .indicadores-sol > div {
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #64748b;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .indicadores-sol span {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 600;
+  }
+  .indicadores-sol strong {
+    font-size: 26px;
+  }
+  .indicadores-sol [data-situacao='Em andamento'] {
+    border-left-color: #d97706;
+  }
+  .indicadores-sol [data-situacao='Aguardando Financeiro'] {
+    border-left-color: #0284c7;
+  }
+  .indicadores-sol [data-situacao='Concluída'] {
+    border-left-color: #15803d;
+  }
+  .indicadores-sol [data-situacao='Cancelada'] {
+    border-left-color: #b91c1c;
+  }
+  .paginacao-sol {
+    margin-top: 16px;
+    align-items: center !important;
+    justify-content: flex-end;
+  }
+  .paginacao-sol span {
+    font-size: 14px;
+  }
+  .painel-dev :is(#anterior-sol, #proxima-sol, #limpar-filtros, #fechar-detalhes-sol) {
+    background: #fff;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+  .painel-dev
+    :is(#anterior-sol, #proxima-sol, #limpar-filtros, #fechar-detalhes-sol):hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  #conteudo-detalhes-sol {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr);
+    gap: 9px 16px;
+  }
+  #conteudo-detalhes-sol dt {
+    font-weight: 600;
+    color: #475569;
+  }
+  #conteudo-detalhes-sol dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 480px) {
+    .indicadores-sol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    #conteudo-detalhes-sol {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    #conteudo-detalhes-sol dd {
+      margin-bottom: 8px;
+    }
+  }
+}
+@media print {
+  #detalhes-sol {
+    display: none !important;
+  }
+}
+@media screen {
+  .form-bloco,
+  #editor fieldset {
+    border: 1px solid #dce1e7;
+    border-radius: 8px;
+    padding: 14px;
+    margin: 12px 0;
+    background: #fff;
+  }
+  .form-bloco h3,
+  #editor legend {
+    font-size: 16px;
+    color: #991b1b;
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .resumo-editor {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
+    gap: 6px 12px;
+    margin: 0;
+  }
+  .resumo-editor dt {
+    font-weight: 600;
+    color: #475569;
+  }
+  .resumo-editor dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  #produtos input {
+    min-width: 85px;
+    max-width: 120px;
+  }
+  #produtos button {
+    margin: 0;
+  }
+  #previa-estorno {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #334155;
+  }
+  #editor #limpar-editor {
+    background: #fff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+  }
+  @media (max-width: 480px) {
+    .resumo-editor {
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
+    .resumo-editor dd {
+      margin-bottom: 6px;
+    }
+  }
+}
+/* 10.14B2 — controles operacionais do visual original, sem rotas legadas. */
+@media screen {
+  .visual-original-dev .modal-operacional-dev {
+    box-sizing: border-box;
+    width: min(820px, calc(100% - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    margin: auto;
+    padding: clamp(16px, 3vw, 26px);
+    border: 1px solid #dce1e7;
+    border-radius: 10px;
+    background: #fff;
+    color: #263238;
+    box-shadow: 0 12px 48px #0004;
+  }
+  .visual-original-dev .modal-operacional-dev::backdrop {
+    background: rgb(15 23 42 / 52%);
+  }
+  .visual-original-dev .modal-operacional-dev > h2:first-child {
+    margin: 0 0 16px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    color: #b71c1c;
+  }
+  .visual-original-dev #detalhes-sol {
+    width: min(650px, calc(100% - 24px));
+  }
+  .visual-original-dev #cancelamento {
+    width: min(480px, calc(100% - 24px));
+  }
+  .visual-original-dev #comunicacao {
+    width: min(700px, calc(100% - 24px));
+  }
+  .modal-status-dev {
+    color: #334155;
+    background: #f1f5f9;
+    border-left: 3px solid #1976d2;
+    padding: 8px 12px;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+  }
+  .modal-status-dev:empty {
+    display: none;
+  }
+  .visual-original-dev #painel table:has(#lista) td:last-child {
+    min-width: 138px;
+  }
+  .menu-acoes-dev {
+    min-width: 108px;
+  }
+  .menu-acoes-dev summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    border: 1px solid #1976d2;
+    color: #fff;
+    background: #1976d2;
+    border-radius: 5px;
+    padding: 7px 12px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .menu-acoes-dev summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-acoes-dev summary::after {
+    content: '▾';
+  }
+  .menu-acoes-dev[open] summary::after {
+    content: '▴';
+  }
+  .menu-acoes-dev summary[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .menu-acoes-dev summary:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+  }
+  .visual-original-dev #lista td:last-child .menu-acoes-dev .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    margin-top: 6px;
+    gap: 4px;
+  }
+  .visual-original-dev #lista td:last-child .menu-acoes-dev button {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+}
+@media print {
+  .modal-operacional-dev {
+    display: none !important;
+  }
+}
+@media screen {
+  .visual-original-dev .modal-operacional-dev > h2:first-child {
+    padding-right: 42px;
+  }
+  .visual-original-dev .modal-operacional-dev > h2:focus {
+    outline: none;
+  }
+  .visual-original-dev .modal-operacional-dev > .fechar-modal-dev {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    line-height: 1;
+    color: #475569;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+  .visual-original-dev .modal-operacional-dev > .fechar-modal-dev:hover:not(:disabled) {
+    color: #b71c1c;
+    background: #fff5f5;
+  }
+}
+/* 10.14C2 — duas vias A4, sem reativar a impressão legada. */
+#vias-canhoto {
+  max-width: 190mm;
+  margin: 0 auto;
+  color: #111;
+  background: white;
+  font:
+    12px/1.3 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.canhoto-via-dev {
+  padding: 3mm 0 4mm;
+  border-bottom: 1px dashed #666;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.canhoto-via-dev:last-child {
+  border-bottom: 0;
+}
+.canhoto-cab-dev {
+  border-bottom: 2px solid #333;
+  padding-bottom: 1.5mm;
+  margin-bottom: 2mm;
+}
+.canhoto-rotulo-dev {
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.canhoto-via-dev h3 {
+  font-size: 14px;
+  margin: 2px 0;
+  line-height: 1.2;
+}
+.canhoto-via-dev p {
+  margin: 2px 0;
+}
+.canhoto-aviso-dev {
+  font-size: 10px;
+  font-weight: 800;
+  color: #991b1b;
+  text-align: center;
+  border: 1px solid currentColor;
+  padding: 2px;
+  line-height: 1.2;
+}
+.canhoto-dados-dev {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  font-size: 11px;
+  margin-bottom: 1.5mm;
+}
+.canhoto-bloco-dev {
+  border: 1px solid #999;
+  padding: 3px 5px;
+  margin: 3px 0;
+  font-size: 11px;
+}
+.canhoto-bloco-dev h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  margin: 0;
+  font-weight: 700;
+}
+.canhoto-tabela-dev {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 10px;
+  line-height: 1.15;
+  margin: 2mm 0;
+  border-collapse: collapse;
+}
+.canhoto-tabela-dev th,
+.canhoto-tabela-dev td {
+  border: 1px solid #888 !important;
+  padding: 3px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.canhoto-tabela-dev th:nth-child(1) {
+  width: 6%;
+}
+.canhoto-tabela-dev th:nth-child(2) {
+  width: 13%;
+}
+.canhoto-tabela-dev th:nth-child(3) {
+  width: 19%;
+}
+.canhoto-tabela-dev th:nth-child(5),
+.canhoto-tabela-dev th:nth-child(6) {
+  width: 14%;
+}
+.canhoto-termo-dev,
+.canhoto-data-dev {
+  font-size: 10px;
+}
+.canhoto-assinaturas-dev {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3mm;
+  margin: 8mm 0 2mm;
+  text-align: center;
+  font-size: 10px;
+}
+.canhoto-assinaturas-dev div {
+  border-top: 1px solid #333;
+  padding-top: 2px;
+}
+@media screen and (max-width: 500px) {
+  #vias-canhoto {
+    font-size: 11px;
+  }
+  .canhoto-tabela-dev {
+    font-size: 9px;
+  }
+  .canhoto-tabela-dev th,
+  .canhoto-tabela-dev td {
+    padding: 2px;
+  }
+  .canhoto-assinaturas-dev {
+    gap: 2mm;
+    font-size: 9px;
+  }
+}
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+@media print {
+  body {
+    background: white !important;
+    margin: 0 !important;
+    color: black !important;
+  }
+  body:has(#comprovante:not([hidden])) header,
+  body:has(#comprovante:not([hidden])) footer,
+  body:has(#comprovante:not([hidden])) main > *:not(#comprovante),
+  #comprovante > h2,
+  #comprovante .actions,
+  #comprovante .note {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #comprovante {
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  #vias-canhoto {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .canhoto-aviso-dev {
+    color: black;
+  }
+}
+@media print {
+  .canhoto-nova-folha-dev {
+    break-before: page;
+    page-break-before: always;
+  }
+}
+/* Menu de três pontos: medidas e cores de global/estilo.css original. */
+@media screen {
+  .visual-original-dev #lista td:last-child {
+    width: 48px;
+    min-width: 48px;
+    text-align: center;
+    overflow: visible;
+  }
+  .visual-original-dev #lista .menu-acoes-dev {
+    min-width: 0;
+    display: inline-block;
+  }
+  .visual-original-dev #lista .menu-acoes-dev summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border-radius: 5px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .visual-original-dev #lista .menu-acoes-dev summary::after {
+    content: none;
+  }
+  .visual-original-dev #lista .menu-acoes-dev summary:hover {
+    background: #e2e8f0;
+  }
+  .visual-original-dev #lista td:last-child .menu-acoes-dev:not([open]) .actions {
+    display: none;
+  }
+  .visual-original-dev #lista td:last-child .menu-acoes-dev[open] .actions {
+    position: fixed;
+    display: block;
+    left: 8px;
+    top: 8px;
+    width: 225px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    z-index: 9999;
+    margin: 0;
+    padding: 6px 0;
+    text-align: left;
+  }
+  .visual-original-dev #lista td:last-child .menu-acoes-dev .actions button {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    background: none;
+    color: #1e293b;
+    border: 0;
+    border-radius: 0;
+    padding: 9px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .visual-original-dev #lista td:last-child .menu-acoes-dev .actions button:hover:not(:disabled) {
+    background: #f1f5f9;
+    color: #1e293b;
+  }
+}
+/* Cada folha A4: duas metades iguais da área imprimível (277mm). */
+@media print {
+  .canhoto-via-dev {
+    box-sizing: border-box;
+    min-height: 138mm;
+    display: flex;
+    flex-direction: column;
+    padding: 3mm 0 4mm;
+    border: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .canhoto-primeira-dev {
+    border-bottom: 1px dashed #666;
+  }
+  .canhoto-segunda-dev {
+    border-bottom: 0;
+  }
+  .canhoto-via-dev .canhoto-assinaturas-dev {
+    margin-top: auto;
+    padding-top: 6mm;
+  }
+  .canhoto-via-dev .canhoto-cab-dev,
+  .canhoto-via-dev .canhoto-bloco-dev,
+  .canhoto-via-dev .canhoto-tabela-dev {
+    flex-shrink: 0;
+  }
+}
+/* O comprovante existe no DOM apenas para impressão direta. */
+@media screen {
+  #comprovante {
+    display: none !important;
+  }
+}
+/* Consequência da ação financeira, sem janela de confirmação redundante. */
+.nota-acao-financeira-dev {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #475569;
+  padding: 0 0.45rem 0.35rem;
+  white-space: normal;
+}
+/* RC2: edição operacional, campos condicionais e comprovantes. */
+@media screen {
+  .visual-original-dev #editor.modal-operacional-dev {
+    width: min(1000px, calc(100% - 32px));
+  }
+  .visual-original-dev #editor #cliente-campos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .visual-original-dev #editor #coleta-campos {
+    gap: 14px;
+  }
+  .visual-original-dev #editor .dados-coleta-original {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 18px;
+  }
+  .visual-original-dev #editor #itens .actions {
+    gap: 12px;
+    align-items: end;
+    margin: 0 0 12px;
+  }
+  .visual-original-dev #editor #itens .actions label {
+    min-width: 0;
+    flex: 0 1 240px;
+  }
+  .visual-original-dev #editor #itens .actions label:first-child:has(select) {
+    flex: 0 0 100px;
+  }
+  .visual-original-dev #editor #itens .actions button {
+    margin: 0;
+    white-space: normal;
+    min-height: 42px;
+  }
+  .visual-original-dev #editor #itens .table-scroll {
+    margin-top: 16px;
+  }
+  .visual-original-dev #editor #produto-info {
+    margin: 8px 0 14px;
+    min-height: 1.3em;
+  }
+  .visual-original-dev #editor #coleta-endereco {
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .visual-original-dev #editor .cep-linha-rc2 {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .visual-original-dev #editor .cep-linha-rc2 button {
+    margin: 0;
+    min-height: 42px;
+  }
+  .visual-original-dev #editor .cep-retorno-rc2 {
+    grid-column: 1/-1;
+    margin: 0;
+    min-height: 1.3em;
+  }
+  .visual-original-dev #editor .est-grid label {
+    gap: 6px;
+  }
+  .visual-original-dev #editor input:user-invalid {
+    border-color: #b31532;
+  }
+  @media (max-width: 900px) {
+    .visual-original-dev #editor .dados-coleta-original {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .visual-original-dev #editor .cep-linha-rc2 {
+      grid-template-columns: 1fr;
+    }
+    .visual-original-dev #editor #itens .actions label {
+      flex: 1 1 100%;
+    }
+  }
+}
+@media print {
+  /* A faixa global ocupava espaço adicional e empurrava a segunda via para outra página. */
+  body:has(#comprovante:not([hidden])) > .aviso-ensaio-rc2 {
+    display: none !important;
+  }
+  #comprovante,
+  #vias-canhoto {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .canhoto-via-dev {
+    min-height: 134mm;
+    padding: 2mm 0 3mm;
+  }
+  .canhoto-via-dev .canhoto-assinaturas-dev {
+    padding-top: 4mm;
+    margin-bottom: 2mm;
+  }
+  .canhoto-ensaio-rc2 {
+    font-size: 9px;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid #444;
+    padding: 2px;
+    margin: 2px 0;
+  }
+  #texto-comprovante {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .estorno-impresso-rc2 {
+    font:
+      12px/1.35 Arial,
+      sans-serif;
+    color: #111;
+    max-width: 190mm;
+    margin: 0 auto;
+    padding: 3mm 0;
+  }
+  .estorno-impresso-rc2 h3 {
+    font-size: 19px;
+    margin: 4px 0;
+    text-align: center;
+  }
+  .estorno-marca-rc2 {
+    text-align: center;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin: 0;
+  }
+  .estorno-nota-rc2 {
+    text-align: center;
+    margin: 0 0 4mm;
+    font-size: 11px;
+  }
+  .estorno-impresso-rc2 .estorno-bloco-rc2 {
+    border: 1px solid #777;
+    border-radius: 0;
+    padding: 3mm;
+    margin: 3mm 0;
+    break-inside: avoid;
+  }
+  .estorno-bloco-rc2 h4 {
+    font-size: 12px;
+    margin: 0 0 2mm;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 1mm;
+    text-transform: uppercase;
+  }
+  .estorno-bloco-rc2 dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2mm 4mm;
+    margin: 0;
+  }
+  .estorno-bloco-rc2 dt {
+    font-size: 10px;
+    font-weight: bold;
+    color: #444;
+  }
+  .estorno-bloco-rc2 dd {
+    margin: 1px 0 0;
+    white-space: pre-wrap;
+  }
+  .estorno-assinatura-rc2 {
+    display: flex;
+    justify-content: space-between;
+    gap: 12mm;
+    margin: 13mm 0 0;
+    break-inside: avoid;
+  }
+  .estorno-assinatura-rc2 span {
+    flex: 1;
+    border-top: 1px solid #555;
+    padding: 2mm 0;
+    text-align: center;
+  }
+}
+@media print {
+  #texto-comprovante.texto-simples-rc2 {
+    white-space: pre-wrap;
+  }
+}
+/* v5.0.4 — formulário de cancelamento */
+.visual-original-dev #cancelamento {
+  width: min(560px, calc(100% - 24px));
+}
+.visual-original-dev #cancelamento form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  margin: 0;
+}
+.visual-original-dev #cancelamento label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+  margin: 0;
+}
+.visual-original-dev #motivo-cancelamento {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+  padding: 12px;
+  font: inherit;
+}
+.visual-original-dev #cancelamento .cancelamento-explica {
+  margin: 0;
+  color: #475569;
+  line-height: 1.5;
+}
+.visual-original-dev #cancelamento .actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding-top: 4px;
+}
+/* v5.0.9 — folha A4 (277 mm úteis), duas vias de mesma altura.
+   Conteúdo excepcionalmente longo pode expandir; não ocultar dados. */
+#vias-canhoto .canhoto-folha-dev {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  min-height: 276mm;
+}
+#vias-canhoto .canhoto-via-dev {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 3mm 0;
+  border: 0;
+}
+#vias-canhoto .canhoto-primeira-dev {
+  border-bottom: 1px dashed #666;
+}
+#vias-canhoto .canhoto-assinaturas-dev {
+  margin-top: auto;
+  padding-top: 4mm;
+}
+@media print {
+  #vias-canhoto .canhoto-folha-dev {
+    min-height: 276mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #vias-canhoto .canhoto-folha-dev + .canhoto-folha-dev {
+    break-before: page;
+    page-break-before: always;
+  }
+  #vias-canhoto .canhoto-via-dev {
+    font-size: 10px;
+    line-height: 1.15;
+    padding: 2.5mm 0;
+  }
+  #vias-canhoto .canhoto-cab-dev {
+    padding-bottom: 1mm;
+    margin-bottom: 1mm;
+  }
+  #vias-canhoto .canhoto-dados-dev {
+    font-size: 10px;
+    margin-bottom: 1mm;
+  }
+  #vias-canhoto .canhoto-bloco-dev {
+    font-size: 10px;
+    margin: 2px 0;
+    padding: 2px 4px;
+  }
+  #vias-canhoto .canhoto-bloco-dev h4 {
+    font-size: 10px;
+  }
+  #vias-canhoto .canhoto-tabela-dev {
+    margin: 1mm 0;
+  }
+  #vias-canhoto .canhoto-tabela-dev :is(th, td) {
+    padding: 2px 3px;
+  }
+  #vias-canhoto .canhoto-assinaturas-dev {
+    padding-top: 3mm;
+    margin-bottom: 1mm;
+  }
+}

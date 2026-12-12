@@ -1,0 +1,211 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #24342b;
+  background: #f3f6f3;
+  line-height: 1.5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 620px;
+  margin: auto;
+  padding: 20px 16px 32px;
+}
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+header img {
+  max-width: 180px;
+  max-height: 85px;
+  object-fit: contain;
+}
+header p,
+footer {
+  font-size: 0.88rem;
+  color: #53675b;
+  text-align: center;
+}
+h1 {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+h2 {
+  font-size: 1.2rem;
+  margin: 20px 0 8px;
+}
+p {
+  margin: 8px 0 16px;
+}
+.painel {
+  background: white;
+  border: 1px solid #dbe5db;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 6px 24px #1f482b0b;
+}
+label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+input,
+button {
+  font: inherit;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+input {
+  border: 1px solid #879c8d;
+  background: #fff;
+  font-size: 16px;
+}
+button {
+  border: 0;
+  background: #17683a;
+  color: white;
+  font-weight: 700;
+  margin-top: 12px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.65;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #eead36;
+  outline-offset: 2px;
+}
+.ensaio {
+  background: #fff3d6;
+  color: #765200;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+#aviso:not(:empty) {
+  background: #f1f5f1;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 16px 0 0;
+}
+#resultado {
+  border-top: 1px solid #dbe5db;
+  margin-top: 20px;
+  padding-top: 8px;
+}
+.estado {
+  display: inline-block;
+  border-radius: 20px;
+  background: #e1f1e5;
+  color: #17683a;
+  padding: 5px 12px;
+  font-weight: 700;
+}
+.estado.pendente {
+  background: #fff1cf;
+  color: #765200;
+}
+.estado.cancelada {
+  background: #fce8e8;
+  color: #a62929;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+dl div {
+  background: #f5f7f5;
+  border-radius: 8px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+dt {
+  font-size: 0.8rem;
+  color: #52665a;
+}
+dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.etapas {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+.etapas li {
+  position: relative;
+  padding: 0 0 18px 30px;
+  border-left: 2px solid #d9e2da;
+  margin-left: 8px;
+  color: #66756a;
+}
+.etapas li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 4px;
+}
+.etapas li::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #d9e2da;
+}
+.etapas li.feita,
+.etapas li.atual {
+  color: #24342b;
+  font-weight: 650;
+}
+.etapas li.feita::before {
+  background: #17683a;
+}
+.etapas li.atual::before {
+  background: #d99a25;
+}
+.produtos {
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.produtos li {
+  margin: 8px 0;
+}
+footer {
+  padding: 18px 8px;
+}
+.secundario {
+  background: #e9f0e9;
+  color: #17683a;
+}
+@media (max-width: 350px) {
+  main {
+    padding: 12px 8px;
+  }
+  .painel {
+    padding: 14px;
+  }
+  dl {
+    grid-template-columns: 1fr;
+  }
+}
+.etapas .momento {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: #52665a;
+  margin-top: 3px;
+  line-height: 1.4;
+}

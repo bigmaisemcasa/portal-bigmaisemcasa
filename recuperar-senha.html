@@ -1,36 +1,165 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://vhjmucuhtgljqskxuhim.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <meta name="theme-color" content="#ce003b">
-  <title>Nova senha | Bigmais em Casa</title>
-  <link rel="icon" href="global/assets/icon.svg">
-  <style>
-    *{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#262c35;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:min(100%,440px);background:#fff;border:1px solid #e2e5e9;border-radius:18px;padding:28px;box-shadow:0 8px 28px #18243712}img{display:block;max-width:150px;max-height:100px;object-fit:contain;margin:0 auto 20px}h1{font-size:24px;line-height:1.25;margin:0 0 12px}p{margin:0 0 16px;color:#49525e}label{display:block;font-weight:600;margin:14px 0 6px}input{width:100%;padding:12px;border:1px solid #b8c0ca;border-radius:9px;font:inherit}button{width:100%;padding:13px;background:#ce003b;color:white;border:0;border-radius:9px;font:inherit;font-weight:650;margin:20px 0 0;cursor:pointer}button:disabled{opacity:.6;cursor:default}a{color:#a80030;display:inline-block;margin-top:14px}#status{padding:10px 12px;border-radius:8px;background:#f2f4f6;overflow-wrap:anywhere}#status[data-error="true"]{background:#fff1f1;color:#8b1630}#conta{overflow-wrap:anywhere;font-weight:600}small{color:#626b76}*:focus-visible{outline:3px solid #285ba1;outline-offset:3px}[hidden]{display:none!important}
-  </style>
-  <script src="global/js/recuperar-senha-nativo.js?v=v6.0.10" defer></script>
-</head>
-<body>
-  <main>
-    <img src="global/assets/logo-bigmais.png" alt="Bigmais em Casa">
-    <h1>Crie sua nova senha</h1>
-    <p id="status" role="status" aria-live="polite">Verificando o link de recuperação...</p>
-    <section id="confirmarLink609" hidden><p>Esta autorização é pessoal. A validação só será feita quando você clicar no botão abaixo.</p><button type="button" id="continuarLink609">Continuar para cadastrar senha</button></section><form id="novaSenha" hidden autocomplete="off">
-      <p>Conta: <span id="conta"></span></p>
-      <p>Continue apenas se esta for a sua conta. Escolha uma senha que só você conheça.</p>
-      <label for="senha">Nova senha</label>
-      <input id="senha" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
-      <label for="confirmar">Confirme a nova senha</label>
-      <input id="confirmar" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
-      <button type="button" id="mostrarSenhas609" aria-pressed="false" style="background:#f2f4f6;color:#344259;margin:12px 0">Mostrar senhas</button><small id="capsRec609" role="status" hidden>Caps Lock ativado.</small><small>No mínimo 6 caracteres.</small>
-      <button id="salvar" type="submit">Salvar nova senha</button>
-    </form>
-    <a id="voltar609" href="./index.html">Voltar ao portal</a>
-    <noscript><p>Ative o JavaScript para usar a recuperação.</p></noscript>
-  </main>
-</body>
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; worker-src 'none'">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://vhjmucuhtgljqskxuhim.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="theme-color" content="#ce003b" />
+    <title>Nova senha | Bigmais em Casa</title>
+    <link rel="icon" href="global/assets/icon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f6f8;
+        color: #262c35;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      main {
+        width: min(100%, 440px);
+        background: #fff;
+        border: 1px solid #e2e5e9;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 8px 28px #18243712;
+      }
+      img {
+        display: block;
+        max-width: 150px;
+        max-height: 100px;
+        object-fit: contain;
+        margin: 0 auto 20px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.25;
+        margin: 0 0 12px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #49525e;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 14px 0 6px;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #b8c0ca;
+        border-radius: 9px;
+        font: inherit;
+      }
+      button {
+        width: 100%;
+        padding: 13px;
+        background: #ce003b;
+        color: white;
+        border: 0;
+        border-radius: 9px;
+        font: inherit;
+        font-weight: 650;
+        margin: 20px 0 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      a {
+        color: #a80030;
+        display: inline-block;
+        margin-top: 14px;
+      }
+      #status {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #f2f4f6;
+        overflow-wrap: anywhere;
+      }
+      #status[data-error='true'] {
+        background: #fff1f1;
+        color: #8b1630;
+      }
+      #conta {
+        overflow-wrap: anywhere;
+        font-weight: 600;
+      }
+      small {
+        color: #626b76;
+      }
+      *:focus-visible {
+        outline: 3px solid #285ba1;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <script src="global/js/recuperar-senha-nativo.js?v=v7.0.0" defer></script>
+    <link rel="stylesheet" href="global/css/foco-formularios.css?v=v7.0.0" />
+    <link rel="stylesheet" href="global/css/conforto-visual.css?v=v7.0.0" />
+  </head>
+  <body>
+    <main>
+      <img src="global/assets/logo-bigmais.png" alt="Bigmais em Casa" />
+      <h1>Crie sua nova senha</h1>
+      <p id="status" role="status" aria-live="polite">Verificando o link de recuperação...</p>
+      <section id="confirmarLink609" hidden>
+        <p>
+          Esta autorização é pessoal. A validação só será feita quando você clicar no botão abaixo.
+        </p>
+        <button type="button" id="continuarLink609">Continuar para cadastrar senha</button>
+      </section>
+      <form id="novaSenha" hidden autocomplete="off">
+        <p>Conta: <span id="conta"></span></p>
+        <p>Continue apenas se esta for a sua conta. Escolha uma senha que só você conheça.</p>
+        <label for="senha">Nova senha</label>
+        <input
+          id="senha"
+          type="password"
+          autocomplete="new-password"
+          minlength="6"
+          maxlength="72"
+          required
+        />
+        <label for="confirmar">Confirme a nova senha</label>
+        <input
+          id="confirmar"
+          type="password"
+          autocomplete="new-password"
+          minlength="6"
+          maxlength="72"
+          required
+        />
+        <button
+          type="button"
+          id="mostrarSenhas609"
+          aria-pressed="false"
+          style="background: #f2f4f6; color: #344259; margin: 12px 0"
+        >
+          Mostrar senhas</button
+        ><small id="capsRec609" role="status" hidden>Caps Lock ativado.</small
+        ><small>No mínimo 6 caracteres.</small>
+        <button id="salvar" type="submit">Salvar nova senha</button>
+      </form>
+      <a id="voltar609" href="./index.html">Voltar ao portal</a>
+      <noscript><p>Ative o JavaScript para usar a recuperação.</p></noscript>
+    </main>
+  </body>
 </html>

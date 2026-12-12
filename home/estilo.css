@@ -4,9 +4,8 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-
 body {
   min-height: 100vh;
   background: radial-gradient(circle at top, #273449 0%, #0f172a 100%);
@@ -16,7 +15,6 @@ body {
   justify-content: space-between;
   padding: 20px;
 }
-
 .barra-topo-home {
   display: flex;
   justify-content: space-between;
@@ -29,23 +27,19 @@ body {
   padding: 12px 18px;
   border-radius: 10px;
 }
-
 .info-usuario-home {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-
 .info-usuario-home strong {
   font-size: 14px;
   color: #ffffff;
 }
-
 .info-usuario-home span {
   font-size: 12px;
   color: #cbd5e1;
 }
-
 .btn-sair-home {
   background-color: rgba(211, 47, 47, 0.9);
   color: #ffffff;
@@ -57,11 +51,9 @@ body {
   cursor: pointer;
   transition: background-color 0.2s;
 }
-
 .btn-sair-home:hover {
   background-color: #b71c1c;
 }
-
 .centro-setor {
   flex: 1;
   display: flex;
@@ -72,7 +64,6 @@ body {
   padding: 36px 16px;
   gap: 28px;
 }
-
 .painel-logo-setor {
   background-color: #ffffff;
   padding: 24px 36px;
@@ -85,7 +76,6 @@ body {
   align-items: center;
   gap: 10px;
 }
-
 .painel-logo-setor img {
   max-height: 92px;
   width: auto;
@@ -93,7 +83,6 @@ body {
   object-fit: contain;
   display: block;
 }
-
 .painel-logo-setor span {
   font-size: 12.5px;
   font-weight: 700;
@@ -101,7 +90,6 @@ body {
   text-transform: uppercase;
   color: #b71c1c;
 }
-
 .grade-modulos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -109,7 +97,6 @@ body {
   max-width: 960px;
   width: 100%;
 }
-
 .card-modulo {
   text-decoration: none;
   background: rgba(255, 255, 255, 0.09);
@@ -127,35 +114,52 @@ body {
     background-color 0.18s,
     border-color 0.18s;
 }
-
 .card-modulo:hover {
   transform: translateY(-3px);
   background: rgba(255, 255, 255, 0.16);
   border-color: #f87171;
 }
-
 .card-modulo strong {
   font-size: 17px;
   color: #ffffff;
 }
-
 .card-modulo small {
   font-size: 13px;
   color: #cbd5e1;
   line-height: 1.4;
 }
-
 .rodape-home {
   text-align: center;
   font-size: 12px;
   color: #94a3b8;
 }
-
-[hidden] {display:none !important;}
-.card-modulo[aria-disabled="true"] {opacity:.7; cursor:default; transform:none;}
-
+[hidden] {
+  display: none !important;
+}
+.card-modulo[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: default;
+  transform: none;
+}
 /* A estrutura original permanece; os módulos abertos são mantidos em memória. */
-#modulos-abertos{position:fixed;inset:0;z-index:10;background:#f4f6f9}
-.modulo-retido-dev{display:block;width:100%;height:100%;border:0;background:#f4f6f9}
-body.modulo-aberto-dev{overflow:hidden}
-#aviso-home-dev{font-size:12px;color:#cbd5e1;margin-top:-14px}
+#modulos-abertos {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #f4f6f9;
+}
+.modulo-retido-dev {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f4f6f9;
+}
+body.modulo-aberto-dev {
+  overflow: hidden;
+}
+#aviso-home-dev {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: -14px;
+}

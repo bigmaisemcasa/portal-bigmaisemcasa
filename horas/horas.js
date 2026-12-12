@@ -1,14 +1,14 @@
 const JORNADA_NORMAL_MIN = 7 * 60 + 20; // 440 min (07h20)
-const ALMOCO_MINIMO_MIN = 60;           // 01h00
-const ALMOCO_MAXIMO_MIN = 120;          // 02h00
-const EXTRA_MAXIMA_MIN = 120;           // 02h00
-const MINUTOS_DIA = 24 * 60;            // 1440 min
+const ALMOCO_MINIMO_MIN = 60; // 01h00
+const ALMOCO_MAXIMO_MIN = 120; // 02h00
+const EXTRA_MAXIMA_MIN = 120; // 02h00
+const MINUTOS_DIA = 24 * 60; // 1440 min
 
 let intervaloAtalhoSelecionado = 60;
 
 function parseHoraParaMinutos(valor) {
-  if (!valor || !valor.includes(":")) return null;
-  const [hStr, mStr] = valor.split(":");
+  if (!valor || !valor.includes(':')) return null;
+  const [hStr, mStr] = valor.split(':');
   const h = parseInt(hStr, 10);
   const m = parseInt(mStr, 10);
   if (isNaN(h) || isNaN(m)) return null;
@@ -17,26 +17,24 @@ function parseHoraParaMinutos(valor) {
 
 function formatarMinutosParaRelogio(totalMin, incluirSufixoDia = true) {
   if (totalMin === null || totalMin === undefined || isNaN(totalMin)) {
-    return "--:--";
+    return '--:--';
   }
-  const ajustado =
-    ((Math.round(totalMin) % MINUTOS_DIA) + MINUTOS_DIA) % MINUTOS_DIA;
+  const ajustado = ((Math.round(totalMin) % MINUTOS_DIA) + MINUTOS_DIA) % MINUTOS_DIA;
   const h = Math.floor(ajustado / 60);
   const m = ajustado % 60;
-  const sufixoDia =
-    incluirSufixoDia && totalMin >= MINUTOS_DIA ? " (+1d)" : "";
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}${sufixoDia}`;
+  const sufixoDia = incluirSufixoDia && totalMin >= MINUTOS_DIA ? ' (+1d)' : '';
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}${sufixoDia}`;
 }
 
 function formatarDuracao(minutos, mostrarSinal = false) {
   if (minutos === null || minutos === undefined || isNaN(minutos)) {
-    return "00h00";
+    return '00h00';
   }
-  const sinal = minutos < 0 ? "-" : mostrarSinal && minutos > 0 ? "+" : "";
+  const sinal = minutos < 0 ? '-' : mostrarSinal && minutos > 0 ? '+' : '';
   const abs = Math.abs(Math.round(minutos));
   const h = Math.floor(abs / 60);
   const m = abs % 60;
-  return `${sinal}${String(h).padStart(2, "0")}h${String(m).padStart(2, "0")}`;
+  return `${sinal}${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}`;
 }
 
 function diferencaMinutos(inicioMin, fimMin) {
@@ -47,13 +45,13 @@ function diferencaMinutos(inicioMin, fimMin) {
 }
 
 function atualizarBotoesAtalhoAlmoco(duracaoMin) {
-  const botoes = document.querySelectorAll(".btn-atalho-almoco");
+  const botoes = document.querySelectorAll('.btn-atalho-almoco');
   botoes.forEach((btn) => {
-    const val = parseInt(btn.getAttribute("data-intervalo"), 10);
+    const val = parseInt(btn.getAttribute('data-intervalo'), 10);
     if (duracaoMin !== null && val === duracaoMin) {
-      btn.classList.add("ativo");
+      btn.classList.add('ativo');
     } else {
-      btn.classList.remove("ativo");
+      btn.classList.remove('ativo');
     }
   });
 }
@@ -63,13 +61,13 @@ function preencherHoraAtual(idCampo) {
   if (!campo) return;
 
   const agora = new Date();
-  const hh = String(agora.getHours()).padStart(2, "0");
-  const mm = String(agora.getMinutes()).padStart(2, "0");
+  const hh = String(agora.getHours()).padStart(2, '0');
+  const mm = String(agora.getMinutes()).padStart(2, '0');
   campo.value = `${hh}:${mm}`;
 
-  if (idCampo === "hora-saida-almoco") {
+  if (idCampo === 'hora-saida-almoco') {
     aoAlterarSaidaAlmoco();
-  } else if (idCampo === "hora-volta-almoco") {
+  } else if (idCampo === 'hora-volta-almoco') {
     aoAlterarVoltaAlmocoManual();
   } else {
     calcularHoras();
@@ -80,40 +78,33 @@ function aplicarIntervaloAlmoco(duracaoMin) {
   intervaloAtalhoSelecionado = duracaoMin;
   atualizarBotoesAtalhoAlmoco(duracaoMin);
 
-  const saidaAlmocoMin = parseHoraParaMinutos(
-    document.getElementById("hora-saida-almoco").value
-  );
+  const saidaAlmocoMin = parseHoraParaMinutos(document.getElementById('hora-saida-almoco').value);
   if (saidaAlmocoMin === null) {
-    alert("Informe primeiro o horário de saída para o almoço.");
+    alert('Informe primeiro o horário de saída para o almoço.');
     return;
   }
 
   const voltaMin = saidaAlmocoMin + duracaoMin;
-  document.getElementById("hora-volta-almoco").value =
-    formatarMinutosParaRelogio(voltaMin, false);
+  document.getElementById('hora-volta-almoco').value = formatarMinutosParaRelogio(voltaMin, false);
 
   calcularHoras();
 }
 
 function aoAlterarSaidaAlmoco() {
-  const saidaAlmocoMin = parseHoraParaMinutos(
-    document.getElementById("hora-saida-almoco").value
-  );
+  const saidaAlmocoMin = parseHoraParaMinutos(document.getElementById('hora-saida-almoco').value);
   if (saidaAlmocoMin !== null && intervaloAtalhoSelecionado !== null) {
     const voltaMin = saidaAlmocoMin + intervaloAtalhoSelecionado;
-    document.getElementById("hora-volta-almoco").value =
-      formatarMinutosParaRelogio(voltaMin, false);
+    document.getElementById('hora-volta-almoco').value = formatarMinutosParaRelogio(
+      voltaMin,
+      false
+    );
   }
   calcularHoras();
 }
 
 function aoAlterarVoltaAlmocoManual() {
-  const saidaAlmocoMin = parseHoraParaMinutos(
-    document.getElementById("hora-saida-almoco").value
-  );
-  const voltaAlmocoMin = parseHoraParaMinutos(
-    document.getElementById("hora-volta-almoco").value
-  );
+  const saidaAlmocoMin = parseHoraParaMinutos(document.getElementById('hora-saida-almoco').value);
+  const voltaAlmocoMin = parseHoraParaMinutos(document.getElementById('hora-volta-almoco').value);
   const duracao = diferencaMinutos(saidaAlmocoMin, voltaAlmocoMin);
   if (duracao === 60 || duracao === 90 || duracao === 120) {
     intervaloAtalhoSelecionado = duracao;
@@ -129,53 +120,45 @@ function aoAlterarEntradaOuSaida() {
 }
 
 function limparCamposHoras() {
-  document.getElementById("hora-entrada").value = "";
-  document.getElementById("hora-saida-almoco").value = "";
-  document.getElementById("hora-volta-almoco").value = "";
-  document.getElementById("hora-saida-real").value = "";
+  document.getElementById('hora-entrada').value = '';
+  document.getElementById('hora-saida-almoco').value = '';
+  document.getElementById('hora-volta-almoco').value = '';
+  document.getElementById('hora-saida-real').value = '';
   intervaloAtalhoSelecionado = 60;
   atualizarBotoesAtalhoAlmoco(60);
   calcularHoras();
 }
 
 function exibirAlertaHoras(tipo, mensagem) {
-  const box = document.getElementById("alerta-regra-horas");
+  const box = document.getElementById('alerta-regra-horas');
   if (!box) return;
 
   if (!mensagem) {
-    box.style.display = "none";
-    box.className = "alerta-horas";
-    box.innerHTML = "";
+    box.style.display = 'none';
+    box.className = 'alerta-horas';
+    box.innerHTML = '';
     return;
   }
 
-  box.style.display = "block";
+  box.style.display = 'block';
   box.className = `alerta-horas ${tipo}`;
   box.innerHTML = mensagem;
 }
 
 function calcularHoras() {
-  const entradaMin = parseHoraParaMinutos(
-    document.getElementById("hora-entrada").value
-  );
-  const saidaAlmocoMin = parseHoraParaMinutos(
-    document.getElementById("hora-saida-almoco").value
-  );
-  const voltaAlmocoMin = parseHoraParaMinutos(
-    document.getElementById("hora-volta-almoco").value
-  );
-  const saidaRealMin = parseHoraParaMinutos(
-    document.getElementById("hora-saida-real").value
-  );
+  const entradaMin = parseHoraParaMinutos(document.getElementById('hora-entrada').value);
+  const saidaAlmocoMin = parseHoraParaMinutos(document.getElementById('hora-saida-almoco').value);
+  const voltaAlmocoMin = parseHoraParaMinutos(document.getElementById('hora-volta-almoco').value);
+  const saidaRealMin = parseHoraParaMinutos(document.getElementById('hora-saida-real').value);
 
-  const elAlmoco = document.getElementById("kpi-almoco");
-  const elAlmocoStatus = document.getElementById("kpi-almoco-status");
-  const elSaidaNormal = document.getElementById("kpi-saida-normal");
-  const elSaidaMaxima = document.getElementById("kpi-saida-maxima");
-  const elSaldo = document.getElementById("kpi-saldo-extra");
-  const elSaldoStatus = document.getElementById("kpi-saldo-status");
-  const cardSaldo = document.getElementById("card-kpi-saldo");
-  const tbody = document.getElementById("corpo-tabela-faixas-horas");
+  const elAlmoco = document.getElementById('kpi-almoco');
+  const elAlmocoStatus = document.getElementById('kpi-almoco-status');
+  const elSaidaNormal = document.getElementById('kpi-saida-normal');
+  const elSaidaMaxima = document.getElementById('kpi-saida-maxima');
+  const elSaldo = document.getElementById('kpi-saldo-extra');
+  const elSaldoStatus = document.getElementById('kpi-saldo-status');
+  const cardSaldo = document.getElementById('card-kpi-saldo');
+  const tbody = document.getElementById('corpo-tabela-faixas-horas');
 
   const duracaoAlmoco = diferencaMinutos(saidaAlmocoMin, voltaAlmocoMin);
   const alertas = [];
@@ -183,25 +166,25 @@ function calcularHoras() {
   if (duracaoAlmoco !== null) {
     elAlmoco.textContent = formatarDuracao(duracaoAlmoco);
     if (duracaoAlmoco < ALMOCO_MINIMO_MIN) {
-      elAlmocoStatus.textContent = "Abaixo do mínimo (01h00)";
+      elAlmocoStatus.textContent = 'Abaixo do mínimo (01h00)';
       alertas.push(
         `<strong>Intervalo abaixo do permitido:</strong> O almoço está em <strong>${formatarDuracao(
           duracaoAlmoco
         )}</strong>. O mínimo obrigatório é <strong>01h00</strong>.`
       );
     } else if (duracaoAlmoco > ALMOCO_MAXIMO_MIN) {
-      elAlmocoStatus.textContent = "Acima do máximo (02h00)";
+      elAlmocoStatus.textContent = 'Acima do máximo (02h00)';
       alertas.push(
         `<strong>Intervalo acima do permitido:</strong> O almoço está em <strong>${formatarDuracao(
           duracaoAlmoco
         )}</strong>. O máximo permitido é <strong>02h00</strong>.`
       );
     } else {
-      elAlmocoStatus.textContent = "Dentro do padrão (01h00 a 02h00)";
+      elAlmocoStatus.textContent = 'Dentro do padrão (01h00 a 02h00)';
     }
   } else {
-    elAlmoco.textContent = "--h--";
-    elAlmocoStatus.textContent = "Mín. 01h00 • Máx. 02h00";
+    elAlmoco.textContent = '--h--';
+    elAlmocoStatus.textContent = 'Mín. 01h00 • Máx. 02h00';
   }
 
   if (entradaMin !== null && saidaAlmocoMin !== null) {
@@ -216,11 +199,11 @@ function calcularHoras() {
   }
 
   if (entradaMin === null || duracaoAlmoco === null) {
-    elSaidaNormal.textContent = "--:--";
-    elSaidaMaxima.textContent = "--:--";
-    elSaldo.textContent = "00h00";
-    elSaldoStatus.textContent = "Preencha entrada e almoço";
-    cardSaldo.className = "card-kpi";
+    elSaidaNormal.textContent = '--:--';
+    elSaidaMaxima.textContent = '--:--';
+    elSaldo.textContent = '00h00';
+    elSaldoStatus.textContent = 'Preencha entrada e almoço';
+    cardSaldo.className = 'card-kpi';
     tbody.innerHTML = `
       <tr>
         <td colspan="5" style="text-align: center; color: #64748b; padding: 16px;">
@@ -228,7 +211,7 @@ function calcularHoras() {
         </td>
       </tr>
     `;
-    exibirAlertaHoras(alertas.length ? "aviso" : "", alertas.join("<br>"));
+    exibirAlertaHoras(alertas.length ? 'aviso' : '', alertas.join('<br>'));
     return;
   }
 
@@ -241,7 +224,7 @@ function calcularHoras() {
   elSaidaNormal.textContent = formatarMinutosParaRelogio(saidaNormalMin);
   elSaidaMaxima.textContent = formatarMinutosParaRelogio(saidaMaximaMin);
 
-  let linhaSimuladaHtml = "";
+  let linhaSimuladaHtml = '';
 
   if (saidaRealMin !== null) {
     const tempoTotalPresenca = diferencaMinutos(entradaMin, saidaRealMin);
@@ -249,38 +232,36 @@ function calcularHoras() {
     const saldoMin = trabalhadoMin - JORNADA_NORMAL_MIN;
 
     if (trabalhadoMin <= 0) {
-      elSaldo.textContent = "Inválido";
-      elSaldoStatus.textContent = "Saída antes da volta do almoço";
-      cardSaldo.className = "card-kpi kpi-cancelada";
+      elSaldo.textContent = 'Inválido';
+      elSaldoStatus.textContent = 'Saída antes da volta do almoço';
+      cardSaldo.className = 'card-kpi kpi-cancelada';
       alertas.push(
-        "<strong>Horário de saída inválido:</strong> A saída simulada resulta em tempo trabalhado menor ou igual a zero."
+        '<strong>Horário de saída inválido:</strong> A saída simulada resulta em tempo trabalhado menor ou igual a zero.'
       );
     } else if (saldoMin < 0) {
       elSaldo.textContent = formatarDuracao(saldoMin, true);
       elSaldoStatus.textContent = `Trabalhado: ${formatarDuracao(
         trabalhadoMin
       )} (falta ${formatarDuracao(Math.abs(saldoMin))})`;
-      cardSaldo.className = "card-kpi kpi-cancelada";
+      cardSaldo.className = 'card-kpi kpi-cancelada';
       alertas.push(
         `<strong>Jornada incompleta:</strong> Faltam <strong>${formatarDuracao(
           Math.abs(saldoMin)
         )}</strong> para completar as <strong>07h20</strong> diárias.`
       );
     } else if (saldoMin === 0) {
-      elSaldo.textContent = "00h00";
-      elSaldoStatus.textContent = "Jornada exata (07h20)";
-      cardSaldo.className = "card-kpi kpi-concluida";
+      elSaldo.textContent = '00h00';
+      elSaldoStatus.textContent = 'Jornada exata (07h20)';
+      cardSaldo.className = 'card-kpi kpi-concluida';
     } else if (saldoMin <= EXTRA_MAXIMA_MIN) {
       elSaldo.textContent = formatarDuracao(saldoMin, true);
-      elSaldoStatus.textContent = `Válida • Trabalhado: ${formatarDuracao(
-        trabalhadoMin
-      )}`;
-      cardSaldo.className = "card-kpi kpi-andamento";
+      elSaldoStatus.textContent = `Válida • Trabalhado: ${formatarDuracao(trabalhadoMin)}`;
+      cardSaldo.className = 'card-kpi kpi-andamento';
     } else {
       const excedente = saldoMin - EXTRA_MAXIMA_MIN;
       elSaldo.textContent = formatarDuracao(saldoMin, true);
       elSaldoStatus.textContent = `Excedeu ${formatarDuracao(excedente)} do máx.`;
-      cardSaldo.className = "card-kpi kpi-cancelada";
+      cardSaldo.className = 'card-kpi kpi-cancelada';
       alertas.push(
         `<strong>Limite de hora extra ultrapassado!</strong> Total extra de <strong>${formatarDuracao(
           saldoMin
@@ -307,52 +288,50 @@ function calcularHoras() {
           <td><strong>Saída Simulada</strong></td>
           <td>${formatarDuracao(trabalhadoMin)}</td>
           <td><strong>${formatarDuracao(saldoMin, true)}</strong></td>
-          <td class="celula-saida-destaque">${formatarMinutosParaRelogio(
-            saidaRealMin
-          )}</td>
+          <td class="celula-saida-destaque">${formatarMinutosParaRelogio(saidaRealMin)}</td>
           <td>${badgeSimulado}</td>
         </tr>
       `;
     }
   } else {
-    elSaldo.textContent = "00h00";
-    elSaldoStatus.textContent = "Opcional: informe a saída";
-    cardSaldo.className = "card-kpi";
+    elSaldo.textContent = '00h00';
+    elSaldoStatus.textContent = 'Opcional: informe a saída';
+    cardSaldo.className = 'card-kpi';
   }
 
   const cenarios = [
     {
-      titulo: "Saída Normal",
-      trabalhado: "07h20",
-      extra: "00h00",
+      titulo: 'Saída Normal',
+      trabalhado: '07h20',
+      extra: '00h00',
       saida: formatarMinutosParaRelogio(saidaNormalMin),
       obs: `<span class="badge badge-concluida">Sem hora extra</span>`,
     },
     {
-      titulo: "+30 min Extra",
-      trabalhado: "07h50",
-      extra: "+00h30",
+      titulo: '+30 min Extra',
+      trabalhado: '07h50',
+      extra: '+00h30',
       saida: formatarMinutosParaRelogio(saidaExtra30Min),
       obs: `<span class="texto-obs-hora">30 min extras</span>`,
     },
     {
-      titulo: "+1h00 Extra",
-      trabalhado: "08h20",
-      extra: "+01h00",
+      titulo: '+1h00 Extra',
+      trabalhado: '08h20',
+      extra: '+01h00',
       saida: formatarMinutosParaRelogio(saidaExtra1hMin),
       obs: `<span class="texto-obs-hora">1 hora extra</span>`,
     },
     {
-      titulo: "+1h30 Extra",
-      trabalhado: "08h50",
-      extra: "+01h30",
+      titulo: '+1h30 Extra',
+      trabalhado: '08h50',
+      extra: '+01h30',
       saida: formatarMinutosParaRelogio(saidaExtra1h30Min),
       obs: `<span class="texto-obs-hora">1h30 extra</span>`,
     },
     {
-      titulo: "Saída Máxima (+2h00)",
-      trabalhado: "09h20",
-      extra: "+02h00",
+      titulo: 'Saída Máxima (+2h00)',
+      trabalhado: '09h20',
+      extra: '+02h00',
       saida: formatarMinutosParaRelogio(saidaMaximaMin),
       obs: `<span class="badge badge-andamento">Limite diário</span>`,
     },
@@ -372,35 +351,30 @@ function calcularHoras() {
         </tr>
       `
       )
-      .join("");
+      .join('');
 
   const temErroGrave = alertas.some(
     (a) =>
-      a.includes("ultrapassado") ||
-      a.includes("abaixo do permitido") ||
-      a.includes("acima do permitido") ||
-      a.includes("inválido")
+      a.includes('ultrapassado') ||
+      a.includes('abaixo do permitido') ||
+      a.includes('acima do permitido') ||
+      a.includes('inválido')
   );
-  exibirAlertaHoras(
-    alertas.length ? (temErroGrave ? "erro" : "aviso") : "",
-    alertas.join("<br>")
-  );
+  exibirAlertaHoras(alertas.length ? (temErroGrave ? 'erro' : 'aviso') : '', alertas.join('<br>'));
 }
 
 async function copiarResumoHoras() {
-  const entrada = document.getElementById("hora-entrada").value || "--:--";
-  const saidaAlm =
-    document.getElementById("hora-saida-almoco").value || "--:--";
-  const voltaAlm =
-    document.getElementById("hora-volta-almoco").value || "--:--";
-  const almoco = document.getElementById("kpi-almoco").textContent;
-  const saidaNormal = document.getElementById("kpi-saida-normal").textContent;
-  const saidaMaxima = document.getElementById("kpi-saida-maxima").textContent;
-  const saidaReal = document.getElementById("hora-saida-real").value;
-  const saldo = document.getElementById("kpi-saldo-extra").textContent;
+  const entrada = document.getElementById('hora-entrada').value || '--:--';
+  const saidaAlm = document.getElementById('hora-saida-almoco').value || '--:--';
+  const voltaAlm = document.getElementById('hora-volta-almoco').value || '--:--';
+  const almoco = document.getElementById('kpi-almoco').textContent;
+  const saidaNormal = document.getElementById('kpi-saida-normal').textContent;
+  const saidaMaxima = document.getElementById('kpi-saida-maxima').textContent;
+  const saidaReal = document.getElementById('hora-saida-real').value;
+  const saldo = document.getElementById('kpi-saldo-extra').textContent;
 
   const linhas = [
-    "Cálculo de Horas - Bigmais em Casa",
+    'Cálculo de Horas - Bigmais em Casa',
     `Entrada: ${entrada} | Almoço: ${saidaAlm} às ${voltaAlm} (${almoco})`,
     `Saída Normal (07h20): ${saidaNormal}`,
     `Saída Máxima (+02h00 extra): ${saidaMaxima}`,
@@ -410,14 +384,14 @@ async function copiarResumoHoras() {
     linhas.push(`Saída Simulada: ${saidaReal} (Saldo: ${saldo})`);
   }
 
-  const texto = linhas.join("\n");
-  const btn = document.getElementById("btn-copiar-resumo");
+  const texto = linhas.join('\n');
+  const btn = document.getElementById('btn-copiar-resumo');
 
   try {
     await navigator.clipboard.writeText(texto);
     if (btn) {
       const original = btn.textContent;
-      btn.textContent = "✓ Copiado!";
+      btn.textContent = '✓ Copiado!';
       setTimeout(() => {
         btn.textContent = original;
       }, 2000);
@@ -428,9 +402,9 @@ async function copiarResumoHoras() {
 }
 
 function iniciarModuloHoras() {
-  if (typeof VERSAO_PORTAL !== "undefined") {
-    const badge = document.getElementById("badge-versao-portal");
-    const rodape = document.getElementById("versao-sistema");
+  if (typeof VERSAO_PORTAL !== 'undefined') {
+    const badge = document.getElementById('badge-versao-portal');
+    const rodape = document.getElementById('versao-sistema');
     if (badge) badge.textContent = VERSAO_PORTAL;
     if (rodape) rodape.textContent = `Versão ${VERSAO_PORTAL}`;
   }
@@ -439,8 +413,8 @@ function iniciarModuloHoras() {
   calcularHoras();
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", iniciarModuloHoras);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', iniciarModuloHoras);
 } else {
   iniciarModuloHoras();
 }

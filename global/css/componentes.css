@@ -9,7 +9,6 @@
   gap: 15px;
   margin-bottom: 20px;
 }
-
 .card-kpi {
   background-color: #ffffff;
   padding: 16px 20px;
@@ -20,32 +19,26 @@
   flex-direction: column;
   gap: 6px;
 }
-
 .card-kpi.kpi-andamento {
   border-left-color: #f59e0b;
 }
-
 .card-kpi.kpi-concluida {
   border-left-color: #16a34a;
 }
-
 .card-kpi.kpi-cancelada {
   border-left-color: #dc2626;
 }
-
 .kpi-titulo {
   font-size: 12.5px;
   font-weight: 600;
   color: #64748b;
   text-transform: uppercase;
 }
-
 .kpi-valor {
   font-size: 26px;
   font-weight: 700;
   color: #1e293b;
 }
-
 .cabecalho-tabela {
   display: flex;
   justify-content: space-between;
@@ -54,26 +47,22 @@
   gap: 10px;
   margin-bottom: 12px;
 }
-
 .barra-filtros {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
   margin-bottom: 15px;
 }
-
 .tabela-wrapper {
   width: 100%;
   overflow-x: auto;
   padding-bottom: 12px;
 }
-
 .tabela-solicitacoes {
   width: 100%;
   border-collapse: collapse;
   font-size: 13.5px;
 }
-
 .tabela-solicitacoes th,
 .tabela-solicitacoes td {
   padding: 12px 10px;
@@ -81,7 +70,6 @@
   border-bottom: 1px solid #e2e8f0;
   vertical-align: middle;
 }
-
 .tabela-solicitacoes th {
   background-color: #f8fafc;
   color: #475569;
@@ -90,11 +78,9 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-
 .tabela-solicitacoes tbody tr:hover {
   background-color: #f8fafc;
 }
-
 /* Badges de Status e Tipo */
 .badge {
   display: inline-block;
@@ -104,22 +90,18 @@
   font-weight: 700;
   white-space: nowrap;
 }
-
 .badge-andamento {
   background-color: #fef3c7;
   color: #b45309;
 }
-
 .badge-concluida {
   background-color: #dcfce7;
   color: #15803d;
 }
-
 .badge-cancelada {
   background-color: #fee2e2;
   color: #b91c1c;
 }
-
 .secao {
   background-color: #ffffff;
   padding: 20px;
@@ -128,7 +110,6 @@
   margin-bottom: 20px;
   min-width: 0;
 }
-
 .secao h3 {
   font-size: 16px;
   color: #d32f2f;
@@ -136,36 +117,31 @@
   padding-bottom: 8px;
   border-bottom: 1px solid #eeeeee;
 }
-
 .linha-campo {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 15px;
 }
-
 .campo {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-
 label {
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 6px;
   color: #444444;
 }
-
 .obrigatorio::after {
-  content: " *";
+  content: ' *';
   color: #d32f2f;
 }
-
-input[type="text"],
-input[type="number"],
-input[type="date"],
-input[type="month"],
+input[type='text'],
+input[type='number'],
+input[type='date'],
+input[type='month'],
 select,
 textarea {
   width: 100%;
@@ -178,71 +154,66 @@ textarea {
   font-size: 14px;
   color: #333333;
   background-color: #ffffff;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
-
 textarea {
   height: auto;
   min-height: 84px;
   resize: vertical;
 }
-
-input[type="date"],
-input[type="month"] {
+input[type='date'],
+input[type='month'] {
   color: #1e293b;
   color-scheme: light;
   cursor: pointer;
 }
-
-input[type="date"]:hover,
-input[type="month"]:hover {
+input[type='date']:hover,
+input[type='month']:hover {
   border-color: #94a3b8;
 }
-
-input[type="date"]::-webkit-datetime-edit-text,
-input[type="month"]::-webkit-datetime-edit-text {
+input[type='date']::-webkit-datetime-edit-text,
+input[type='month']::-webkit-datetime-edit-text {
   color: #64748b;
   padding: 0 2px;
 }
-
-input[type="date"]::-webkit-datetime-edit-month-field,
-input[type="date"]::-webkit-datetime-edit-day-field,
-input[type="date"]::-webkit-datetime-edit-year-field,
-input[type="month"]::-webkit-datetime-edit-month-field,
-input[type="month"]::-webkit-datetime-edit-year-field {
+input[type='date']::-webkit-datetime-edit-month-field,
+input[type='date']::-webkit-datetime-edit-day-field,
+input[type='date']::-webkit-datetime-edit-year-field,
+input[type='month']::-webkit-datetime-edit-month-field,
+input[type='month']::-webkit-datetime-edit-year-field {
   color: #1e293b;
   font-weight: 600;
   border-radius: 3px;
   padding: 1px 2px;
 }
-
-input[type="date"]::-webkit-datetime-edit-month-field:focus,
-input[type="date"]::-webkit-datetime-edit-day-field:focus,
-input[type="date"]::-webkit-datetime-edit-year-field:focus,
-input[type="month"]::-webkit-datetime-edit-month-field:focus,
-input[type="month"]::-webkit-datetime-edit-year-field:focus {
+input[type='date']::-webkit-datetime-edit-month-field:focus,
+input[type='date']::-webkit-datetime-edit-day-field:focus,
+input[type='date']::-webkit-datetime-edit-year-field:focus,
+input[type='month']::-webkit-datetime-edit-month-field:focus,
+input[type='month']::-webkit-datetime-edit-year-field:focus {
   background-color: #fee2e2;
   color: #b71c1c;
   outline: none;
 }
-
-input[type="date"]::-webkit-calendar-picker-indicator,
-input[type="month"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='month']::-webkit-calendar-picker-indicator {
   cursor: pointer;
   width: 18px;
   height: 18px;
   padding: 2px;
   border-radius: 4px;
   opacity: 0.75;
-  transition: opacity 0.2s, background-color 0.2s;
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
 }
-
-input[type="date"]::-webkit-calendar-picker-indicator:hover,
-input[type="month"]::-webkit-calendar-picker-indicator:hover {
+input[type='date']::-webkit-calendar-picker-indicator:hover,
+input[type='month']::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
   background-color: #ffebee;
 }
-
 input:focus,
 select:focus,
 textarea:focus {
@@ -250,7 +221,6 @@ textarea:focus {
   border-color: #d32f2f;
   box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.12);
 }
-
 input:disabled,
 select:disabled,
 textarea:disabled {
@@ -258,7 +228,6 @@ textarea:disabled {
   color: #94a3b8;
   cursor: not-allowed;
 }
-
 .campo-automatico {
   background-color: #f1f3f5 !important;
   color: #555555;
@@ -266,7 +235,6 @@ textarea:disabled {
   border-color: #dce1e7;
   cursor: not-allowed;
 }
-
 /* Checkbox Entregue em Loja */
 
 .cabecalho-produtos {
@@ -280,13 +248,11 @@ textarea:disabled {
   padding-bottom: 8px;
   border-bottom: 1px solid #eeeeee;
 }
-
 .cabecalho-produtos h3 {
   border-bottom: none;
   margin-bottom: 0;
   padding-bottom: 0;
 }
-
 .btn-azul {
   background-color: #1976d2;
   color: #ffffff;
@@ -298,11 +264,9 @@ textarea:disabled {
   cursor: pointer;
   transition: background-color 0.2s;
 }
-
 .btn-azul:hover {
   background-color: #1565c0;
 }
-
 .btn-remover {
   background-color: #ffebee;
   color: #d32f2f;
@@ -314,11 +278,9 @@ textarea:disabled {
   font-weight: 700;
   flex-shrink: 0;
 }
-
 .btn-remover:hover {
   background-color: #ffcdd2;
 }
-
 .btn-salvar-principal {
   background-color: #2e7d32;
   color: #ffffff;
@@ -331,17 +293,14 @@ textarea:disabled {
   box-shadow: 0 2px 5px rgba(46, 125, 50, 0.3);
   transition: background-color 0.2s;
 }
-
 .btn-salvar-principal:hover {
   background-color: #1b5e20;
 }
-
 .btn-salvar-principal:disabled {
   background-color: #9ca3af;
   cursor: not-allowed;
   box-shadow: none;
 }
-
 .modal-botoes {
   display: flex;
   justify-content: flex-end;
@@ -349,7 +308,6 @@ textarea:disabled {
   margin-top: 15px;
   flex-wrap: wrap;
 }
-
 .btn-cancelar {
   background-color: #e0e0e0;
   color: #333333;
@@ -359,7 +317,6 @@ textarea:disabled {
   cursor: pointer;
   font-weight: 600;
 }
-
 .btn-limpar-modal {
   background-color: #fff3e0;
   color: #e65100;

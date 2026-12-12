@@ -1,0 +1,231 @@
+/* DEV24 — conteúdo e rodapé em áreas distintas, sem sobreposição.
+ * Fora dos modais (formulários embutidos) e na impressão, os wrappers
+ * não criam caixas de layout. Os botões permanecem no formulário original.
+ */
+[data-modal-body-dev24] {
+  display: contents;
+}
+@media screen {
+  dialog:modal:not(.inline57)[data-modal-layout-dev24] {
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+    min-height: 0;
+    background-color: #fff;
+    scroll-padding-bottom: 0;
+  }
+  dialog:modal:not(.inline57)[data-modal-layout-dev24]
+    > :not([data-modal-body-dev24]):not([data-modal-frame-dev24]) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  dialog:modal:not(.inline57)[data-modal-layout-dev24] > [data-modal-frame-dev24] {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  dialog:modal:not(.inline57)[data-modal-layout-dev24] > [data-modal-body-dev24],
+  dialog:modal:not(.inline57)[data-modal-layout-dev24]
+    > [data-modal-frame-dev24]
+    > [data-modal-body-dev24] {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding: 12px;
+    padding: 3px 3px 12px;
+    box-sizing: border-box;
+  }
+  dialog:modal:not(.inline57)[data-modal-layout-dev24] .dialogAcoes:not([data-rodape-fixo-dev23]) {
+    position: static !important;
+    bottom: auto;
+    box-shadow: none;
+  }
+  dialog:modal:not(.inline57)[data-modal-layout-dev24] > [data-rodape-fixo-dev23],
+  dialog:modal:not(.inline57)[data-modal-layout-dev24]
+    > [data-modal-frame-dev24]
+    > [data-rodape-fixo-dev23] {
+    position: static !important;
+    flex: 0 0 auto;
+    min-width: 0;
+    bottom: auto !important;
+    z-index: auto;
+    box-sizing: border-box;
+    background: #fff !important;
+    border-top: 1px solid #dce1e7;
+    margin: 0 !important;
+    padding: 12px 0 clamp(16px, 3vw, 26px) !important;
+    box-shadow: none !important;
+  }
+  dialog:modal:not(.inline57) [data-rodape-fixo-dev23][hidden] {
+    display: none !important;
+  }
+  #func48Editor .func22-footer > .dialogAcoes {
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  #rh-email .rh-previa-dev811 > [data-modal-body-dev24] {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  #portal .table-scroll thead th,
+  #portal .tabela-wrapper thead th,
+  #escolherEstDev6 thead th {
+    background-color: #d9e4f0;
+    background-clip: border-box;
+  }
+  .sugestoes-entregador-dev .paginacao-dev {
+    background-color: #fff;
+    z-index: 2;
+    margin-bottom: 0;
+  }
+  /* Alturas muito pequenas (teclado virtual/paisagem): rolagem de toda a
+     janela, com o rodapé estático no fluxo, nunca sobreposto ao conteúdo. */
+  @media (max-height: 340px) {
+    dialog:modal:not(.inline57)[data-modal-layout-dev24] {
+      display: block !important;
+      overflow: auto !important;
+    }
+    dialog:modal:not(.inline57)[data-modal-layout-dev24] > [data-modal-frame-dev24] {
+      display: block !important;
+      overflow: visible;
+    }
+    dialog:modal:not(.inline57)[data-modal-layout-dev24] > [data-modal-body-dev24],
+    dialog:modal:not(.inline57)[data-modal-layout-dev24]
+      > [data-modal-frame-dev24]
+      > [data-modal-body-dev24] {
+      overflow: visible;
+    }
+  }
+}
+
+/* Homologação: contenção de largura e área de rolagem dos estornos.
+ * Escopo exclusivo dos diálogos de seleção e cadastro/edição de estorno.
+ */
+@media screen {
+  dialog:modal:is(#estorno, #escolherEstDev6) {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #estorno :is(.est-bloco-dev6, .est-grid-dev6, #estMotivoGridDev6),
+  #estorno :is(.est-grid-dev6, #estMotivoGridDev6) > div {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #estorno :is(.est-grid-dev6, #estMotivoGridDev6) :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #estorno #estMotivoGridDev6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  #estorno .est-bloco-dev6:first-child {
+    margin-top: 0;
+  }
+  #estorno :is(#estRegistro, #estNotaDev815, #estPreviaDev6, #estMsg, label) {
+    overflow-wrap: anywhere;
+  }
+  #estorno .est-nao-pago-dev6 > input {
+    flex: 0 0 18px;
+    min-width: 18px;
+    width: 18px !important;
+  }
+  #estorno .est-nao-pago-dev6 > span {
+    min-width: 0;
+  }
+  #estorno .est-integral-dev6 {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #escolherEstDev6 .busca-est-dev6 > input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #escolherEstDev6 .table-scroll {
+    max-width: 100%;
+    min-width: 0;
+  }
+  #escolherEstDev6 table :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  #escolherEstDev6 .paginacao-dev {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 12px 0 0;
+    position: static !important;
+  }
+  #escolherEstDev6 .paginacao-dev > span {
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 901px) {
+    #escolherEstDev6 .table-scroll {
+      overflow: visible !important;
+    }
+  }
+  @media (max-width: 900px) {
+    #estorno .est-grid-dev6 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #estorno .est-integral-dev6 {
+      grid-column: 1 / -1;
+    }
+    #escolherEstDev6 .table-scroll {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+    }
+    #escolherEstDev6 table {
+      min-width: 480px !important;
+    }
+    #escolherEstDev6 thead th {
+      position: static;
+    }
+  }
+  @media (max-width: 600px) {
+    #estorno .est-grid-dev6,
+    #estorno #estMotivoGridDev6 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #estorno .est-bloco-dev6 {
+      padding: 12px;
+    }
+    #escolherEstDev6 .busca-est-dev6 {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #escolherEstDev6 .busca-est-dev6 > input {
+      flex: none;
+    }
+    :is(#estorno, #escolherEstDev6) [data-rodape-fixo-dev23] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    :is(#estorno, #escolherEstDev6) [data-rodape-fixo-dev23] > button {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "status": "BLOQUEADO_PARA_PUBLICACAO",
+  "versao": "v7.0.0",
+  "fonteDev": "3bdc539af2a678df5565a594ac802ec867838274",
+  "baseOficial": "8d7208536be86b2fa7d935dae517d2cf75227a46",
+  "pendencias": [
+    "configuração Edge e modo SQL",
+    "reconciliação de hotfixes oficiais",
+    "retirar CSP de ensaio e liberar comunicação somente no candidato final",
+    "validação de recursos e homologação"
+  ]
+}

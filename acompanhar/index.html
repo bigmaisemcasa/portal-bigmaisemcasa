@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; worker-src 'none'">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://vhjmucuhtgljqskxuhim.supabase.co; base-uri 'none'; form-action 'none'"
+    />
+    <title>Acompanhe sua solicitação | Bigmais em Casa</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="../global/assets/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="../global/assets/icon.svg" />
+    <link rel="apple-touch-icon" href="../global/assets/icon-192.png" />
+    <link rel="stylesheet" href="estilo.css?v=v7.0.0" />
+    <link rel="stylesheet" href="../global/css/foco-formularios.css?v=v7.0.0" />
+    <link rel="stylesheet" href="../global/css/conforto-visual.css?v=v7.0.0" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../global/assets/logo-bigmais.png" alt="Bigmais em Casa" />
+        <p>Central de atendimento ao cliente</p>
+      </header>
+      <p class="ensaio">Ambiente de homologação — não compartilhar com clientes.</p>
+      <section class="painel">
+        <h1>Acompanhe sua solicitação</h1>
+        <p>Informe o número do protocolo recebido no atendimento.</p>
+        <form id="consulta">
+          <label for="codigo">Número do protocolo</label
+          ><input
+            id="codigo"
+            name="codigo"
+            placeholder="Ex.: EST-261209-0001"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="48"
+            required
+          /><button id="buscar" type="submit">Consultar solicitação</button>
+        </form>
+        <p id="aviso" role="status" aria-live="polite"></p>
+        <div id="resultado" hidden></div>
+      </section>
+      <footer>
+        Para proteger seus dados, os detalhes pessoais ficam disponíveis somente pelo link
+        individual recebido no atendimento.
+      </footer>
+    </main>
+    <script type="module" src="consulta.mjs?v=v7.0.0"></script>
+  </body>
+</html>

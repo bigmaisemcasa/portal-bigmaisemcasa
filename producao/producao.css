@@ -1,0 +1,1064 @@
+/* Exclusivo à área integral de Produção; não altera o CSS dos outros módulos. */
+#painelProducao {
+  min-width: 0;
+}
+#painelProducao .producao-topo-v615 {
+  margin-bottom: 14px;
+}
+#painelProducao .producao-topo-v615 h2 {
+  margin: 0 0 4px;
+}
+#painelProducao .producao-nav-v615 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#painelProducao .producao-nav-v615 button {
+  flex: 0 1 auto;
+  min-height: 42px;
+}
+#painelProducao .producao-nav-v615 button[aria-pressed='true'] {
+  background: #a8102b;
+  color: #fff;
+  border-color: #a8102b;
+}
+#painelProducao .producao-pagina-v615 {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+#painelProducao .producao-pagina-v615 > h2 {
+  font-size: 19px;
+  color: #a8102b;
+  margin: 0;
+}
+#painelProducao .producao-pagina-v615 > p {
+  margin: 0;
+}
+#painelProducao .producao-pagina-v615 .producao-filtros-v615 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+}
+#painelProducao .producao-filtros-v615 label {
+  min-width: 0;
+  margin: 0;
+}
+#painelProducao .producao-filtros-v615 :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  margin: 5px 0 0;
+}
+#painelProducao .producao-bloco-v615 {
+  min-width: 0;
+  margin: 0;
+}
+#painelProducao .producao-bloco-v615 h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+#painelProducao .producao-bloco-v615 > button {
+  margin: 4px 8px 4px 0;
+}
+#painelProducao .producao-bloco-v615 > label {
+  max-width: 460px;
+}
+#painelProducao .producao-bloco-v615 table {
+  width: 100%;
+}
+#painelProducao table input[type='checkbox'] {
+  width: 18px;
+  min-height: 18px;
+  accent-color: #a8102b;
+}
+#painelProducao .producao-acoes-v615 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#painelProducao .producao-acoes-v615 button {
+  flex: 0 1 auto;
+}
+#painelProducao .producao-pagina-v615 .indicadores {
+  margin: 0;
+}
+#painelProducao .producao-pagina-v615 [role='status']:empty,
+#producaoStatus615:empty {
+  display: none;
+}
+#painelProducao .producao-pagina-v615 [role='status'] {
+  overflow-wrap: anywhere;
+}
+#painelProducao .producao-pagina-v615 > section {
+  padding: 18px 20px;
+  background: white;
+  border-radius: 22px;
+}
+#painelProducao .producao-pagina-v615 .producao-filtros-card-v615 {
+  padding: 18px 20px;
+}
+#painelProducao .producao-pagina-v615 .producao-filtros-card-v615 > button {
+  margin-top: 12px;
+}
+#painelProducao .producao-pagina-v615 .table-scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+#painelProducao .producao-pagina-v615 .producao-mapa-v615 section {
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+@media (max-width: 900px) {
+  #painelProducao .producao-pagina-v615 .producao-filtros-v615 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  #painelProducao .producao-nav-v615 button {
+    flex: 1 1 42%;
+    font-size: 13px;
+  }
+  #painelProducao .producao-pagina-v615 .producao-filtros-v615 {
+    grid-template-columns: 1fr;
+  }
+  #painelProducao .producao-pagina-v615 > section,
+  #painelProducao .producao-pagina-v615 .producao-filtros-card-v615 {
+    padding: 14px;
+  }
+  #painelProducao .producao-acoes-v615 button {
+    flex: 1 1 auto;
+  }
+}
+/* Execução manual: um cartão por item, com os controles acessíveis em telas pequenas. */
+#painelProducao .producao-execucao-v617 {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+#painelProducao .producao-exec-card-v617 {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+#painelProducao .producao-exec-card-v617 p {
+  margin: 6px 0;
+}
+#painelProducao .producao-exec-campos-v617 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 12px;
+}
+#painelProducao .producao-exec-campos-v617 label {
+  margin: 0;
+  min-width: 0;
+}
+#painelProducao .producao-exec-campos-v617 input {
+  margin-top: 5px;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  #painelProducao .producao-exec-campos-v617 {
+    grid-template-columns: 1fr;
+  }
+}
+/* Rótulos e campos da Central de Produção: padrão da Central de Solicitações.
+   O seletor continua nativo; a margem e a área de foco não encostam no rótulo. */
+#painelProducao
+  .producao-pagina-v615
+  label:has(> :is(select, input:not([type='checkbox']), textarea)) {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  line-height: 1.45;
+  min-width: 0;
+  margin: 0 0 8px;
+  overflow: visible;
+}
+#painelProducao .producao-pagina-v615 label > :is(select, input:not([type='checkbox']), textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  min-height: 44px;
+  line-height: 1.4;
+  border-radius: 12px;
+}
+#painelProducao
+  .producao-pagina-v615
+  label
+  > :is(select, input:not([type='checkbox']), textarea):focus-visible {
+  outline: 2px solid #244d9c;
+  outline-offset: 2px;
+}
+#painelProducao .producao-pagina-v615 .producao-filtros-v615 {
+  row-gap: 16px;
+}
+#painelProducao #producaoContextoDesignacao {
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+/* Seletores múltiplos de pedidos e produtos: compactos, com pesquisa e lista rolável. */
+#painelProducao .producao-multi-filtro {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 8px;
+  align-self: end;
+}
+#painelProducao .producao-multi-filtro[hidden] {
+  display: none !important;
+}
+#painelProducao .producao-multi-filtro summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--conforto-borda-campo, #77879a);
+  border-radius: 12px;
+  background: var(--conforto-campo, #f5f6f7);
+  color: var(--conforto-texto, #223044);
+  font-weight: 600;
+  list-style: none;
+}
+#painelProducao .producao-multi-filtro summary::-webkit-details-marker {
+  display: none;
+}
+#painelProducao .producao-multi-filtro summary::after {
+  content: '⌄';
+  font-size: 17px;
+}
+#painelProducao .producao-multi-filtro[open] summary::after {
+  content: '⌃';
+}
+#painelProducao .producao-multi-filtro summary:focus-visible {
+  outline: 2px solid #325bb7;
+  outline-offset: -2px;
+}
+#painelProducao .producao-multi-filtro summary[aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: default;
+}
+#painelProducao .producao-multi-filtro[open] {
+  z-index: 15;
+}
+#painelProducao .producao-filtros-card-v615:has(.producao-multi-filtro[open]) {
+  overflow: visible;
+}
+#painelProducao .producao-multi-corpo {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: max(100%, 340px);
+  max-width: calc(100vw - 44px);
+  z-index: 16;
+  box-sizing: border-box;
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  background: var(--conforto-painel, #eef1f4);
+  border: 1px solid var(--conforto-borda, #b2becb);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #22304426;
+}
+#painelProducao .producao-multi-filtro:nth-last-child(1) .producao-multi-corpo {
+  left: auto;
+  right: 0;
+}
+#painelProducao .producao-multi-corpo p {
+  margin: 0;
+}
+#painelProducao .producao-multi-acoes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#painelProducao .producao-multi-acoes button {
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: 12px;
+  margin: 0;
+}
+#painelProducao .producao-multi-lista {
+  max-height: 250px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 3px;
+  padding: 2px;
+}
+#painelProducao .producao-multi-opcao {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 7px;
+  padding: 8px;
+  margin: 0;
+  background: var(--conforto-campo, #f5f6f7);
+}
+#painelProducao .producao-multi-opcao:hover,
+#painelProducao .producao-multi-opcao:has(input:checked) {
+  background: var(--conforto-hover, #dce6f1);
+}
+#painelProducao .producao-multi-opcao input[type='checkbox'] {
+  appearance: auto !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  flex: 0 0 18px;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: #a8102b;
+}
+#painelProducao .producao-multi-opcao span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#painelProducao .producao-multi-opcao strong {
+  font-size: 13px;
+  color: var(--conforto-texto, #223044);
+}
+#painelProducao .producao-multi-opcao small {
+  display: block;
+  font-size: 11px;
+  color: var(--conforto-apoio, #46566a);
+  margin-top: 3px;
+}
+@media (max-width: 900px) {
+  #painelProducao .producao-multi-corpo {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 5px;
+    box-shadow: none;
+  }
+}
+/* Relatório operacional de conferência, com cabeçalho por separador/rota/dia. */
+#painelProducao .producao-conferencia-grupo {
+  margin: 16px 0;
+  min-width: 0;
+}
+#painelProducao .producao-conferencia-grid {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1000px;
+  white-space: normal;
+}
+#painelProducao .producao-conferencia-grid :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+#painelProducao .producao-conferencia-grid td:last-child {
+  min-width: 0;
+}
+#painelProducao .producao-conferencia-grid .producao-conferencia-cabecalho {
+  background: #fff;
+  color: #202b3e;
+  text-transform: none;
+  padding: 12px 14px;
+}
+#painelProducao .producao-conferencia-meta h3 {
+  margin: 0 0 8px;
+  color: #a31230;
+}
+#painelProducao .producao-conferencia-meta p {
+  margin: 4px 0;
+  font-size: 13px;
+  font-weight: normal;
+}
+#painelProducao .producao-conferencia-divergencia {
+  font-weight: 700;
+  color: #a31230;
+}
+/* Conferência na própria página: somente o documento selecionado vai à impressão. */
+#producaoConferenciaImpressao {
+  display: none;
+}
+#painelProducao #departamentosProducaoV1 .producao-bloco-v615 .painel > button {
+  margin: 4px 8px 4px 0;
+}
+@page producaoConferenciaA4 {
+  size: A4 landscape;
+  margin: 8mm;
+}
+@media print {
+  html:has(body.producaoConferenciaImprimindo) {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body.producaoConferenciaImprimindo {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+  body.producaoConferenciaImprimindo > :not(#producaoConferenciaImpressao) {
+    display: none !important;
+  }
+  body.producaoConferenciaImprimindo > #producaoConferenciaImpressao {
+    display: block !important;
+    position: static !important;
+    page: producaoConferenciaA4;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #111 !important;
+    background: white !important;
+    font:
+      11px/1.25 Arial,
+      sans-serif;
+  }
+  #producaoConferenciaImpressao * {
+    box-sizing: border-box;
+  }
+  #producaoConferenciaImpressao :is(.producao-conferencia-grupo, .table-scroll) {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-inside: auto !important;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-grupo + .producao-conferencia-grupo {
+    break-before: page;
+    page-break-before: always;
+  }
+  #producaoConferenciaImpressao table {
+    display: table !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    font:
+      11px/1.25 Arial,
+      sans-serif;
+    white-space: normal !important;
+  }
+  #producaoConferenciaImpressao thead {
+    display: table-header-group !important;
+  }
+  #producaoConferenciaImpressao tbody {
+    display: table-row-group !important;
+  }
+  #producaoConferenciaImpressao tr {
+    display: table-row !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #producaoConferenciaImpressao :is(th, td) {
+    display: table-cell !important;
+    border: 1px solid #888 !important;
+    padding: 5px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    min-width: 0 !important;
+    vertical-align: top;
+    text-align: left;
+    font:
+      11px/1.25 Arial,
+      sans-serif;
+    color: #111 !important;
+  }
+  #producaoConferenciaImpressao th {
+    font-weight: 700;
+    background: #eee !important;
+    text-transform: none !important;
+  }
+  #producaoConferenciaImpressao td {
+    height: 30px;
+    background: #fff !important;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-cabecalho {
+    border: 0 !important;
+    background: #fff !important;
+    padding: 0 0 8px !important;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-meta h3 {
+    font:
+      bold 15px Arial,
+      sans-serif;
+    margin: 0 0 7px;
+    color: #111;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-meta p {
+    font:
+      12px Arial,
+      sans-serif;
+    margin: 3px 0;
+    color: #111;
+  }
+  #producaoConferenciaImpressao td.producao-conferencia-divergencia {
+    font-weight: bold;
+  }
+  #producaoConferenciaImpressao button {
+    display: none !important;
+  }
+}
+/* Conferência A4 paisagem: descrição, sugestão e observação em colunas próprias. */
+@media print {
+  #producaoConferenciaImpressao .producao-conferencia-grid :is(th, td) {
+    padding: 3px 5px !important;
+    font:
+      10pt/1.2 Arial,
+      sans-serif !important;
+    vertical-align: middle;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-grid td {
+    height: 22px;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-grid th {
+    font-weight: 700 !important;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-grid td.producao-conferencia-divergencia {
+    font-weight: 700 !important;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-grid .producao-conferencia-cabecalho {
+    padding: 0 0 5px !important;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-meta h3 {
+    margin: 0 0 4px;
+  }
+  #producaoConferenciaImpressao .producao-conferencia-meta p {
+    margin: 1px 0;
+  }
+}
+/* Consulta auxiliar em janela modal nativa, sem trocar os filtros da lista. */
+#painelProducao .producao-detalhe-dialog {
+  box-sizing: border-box;
+  width: min(1120px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid #cbd4df;
+  border-radius: 20px;
+  padding: 20px;
+  background: #fff;
+  color: #26354c;
+  box-shadow: 0 15px 50px #1e293b33;
+}
+#painelProducao .producao-detalhe-dialog::backdrop {
+  background: #17203388;
+}
+#painelProducao .producao-detalhe-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#painelProducao .producao-detalhe-topo h3 {
+  margin: 0;
+  color: #a31230;
+  font-size: 18px;
+}
+#painelProducao .producao-detalhe-corpo .table-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+#painelProducao .producao-detalhe-corpo table {
+  min-width: 820px;
+}
+#painelProducao .producao-mapa-documento {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+#painelProducao .producao-mapa-grid {
+  table-layout: fixed;
+  min-width: 760px;
+  width: 100%;
+}
+#painelProducao .producao-mapa-grid :is(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+#painelProducao .producao-mapa-grid .producao-mapa-cabecalho {
+  background: #fff;
+  color: #26354c;
+  text-transform: none;
+  padding: 12px;
+}
+#painelProducao .producao-mapa-cabecalho h3 {
+  color: #a31230;
+  margin: 0 0 8px;
+}
+#painelProducao .producao-mapa-cabecalho p {
+  margin: 3px 0;
+  font-weight: normal;
+}
+@page producaoMapaPaisagem {
+  size: A4 landscape;
+  margin: 8mm;
+}
+@page producaoMapaRetrato {
+  size: A4 portrait;
+  margin: 8mm;
+}
+@media print {
+  body.producaoConferenciaImprimindo
+    > #producaoConferenciaImpressao.producao-mapa-impressao[data-orientacao='paisagem'] {
+    page: producaoMapaPaisagem;
+  }
+  body.producaoConferenciaImprimindo
+    > #producaoConferenciaImpressao.producao-mapa-impressao[data-orientacao='retrato'] {
+    page: producaoMapaRetrato;
+  }
+  #producaoConferenciaImpressao .producao-mapa-grupo {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+  }
+  #producaoConferenciaImpressao .producao-mapa-grupo + .producao-mapa-grupo {
+    break-before: page;
+    page-break-before: always;
+  }
+  #producaoConferenciaImpressao .producao-mapa-grid :is(td, th) {
+    font-size: 10.5pt;
+    line-height: 1.2;
+    padding: 3px 4px !important;
+  }
+  #producaoConferenciaImpressao .producao-mapa-grid td {
+    height: 25px;
+  }
+  #producaoConferenciaImpressao .producao-mapa-grid .producao-mapa-cabecalho {
+    background: white !important;
+    border: 0 !important;
+    padding: 0 0 10px !important;
+  }
+  #producaoConferenciaImpressao .producao-mapa-cabecalho h3 {
+    font:
+      bold 15pt Arial,
+      sans-serif;
+    margin: 0 0 6px;
+  }
+  #producaoConferenciaImpressao .producao-mapa-cabecalho p {
+    font:
+      10pt Arial,
+      sans-serif;
+    margin: 3px 0;
+  }
+}
+/* Divisão visual entre pedidos no Detalhado e entre produtos na Produção. */
+#painelProducao .producao-mapa-grid tr.producao-mapa-inicio-grupo td {
+  border-top: 2px solid #8292a6;
+  font-weight: 600;
+}
+@media print {
+  #producaoConferenciaImpressao .producao-mapa-grid tr.producao-mapa-inicio-grupo td {
+    border-top: 2px solid #333 !important;
+    font-weight: 700;
+  }
+}
+#painelProducao .producao-pagina-v615 label[hidden] {
+  display: none !important;
+}
+/* Coletor de homologação: interface touch, leitura por teclado. */
+#painelColetorDev .coletor-dev {
+  max-width: 760px;
+  margin: auto;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+#painelColetorDev h2,
+#painelColetorDev h3 {
+  margin: 0;
+  color: #a31230;
+}
+#painelColetorDev label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.4;
+}
+#painelColetorDev :is(input, select, button) {
+  min-height: 48px;
+  border-radius: 12px;
+}
+#painelColetorDev :is(input, select) {
+  width: 100%;
+  box-sizing: border-box;
+}
+#painelColetorDev .coletor-lista {
+  display: grid;
+  gap: 12px;
+}
+#painelColetorDev .coletor-produto {
+  padding: 16px;
+  border-radius: 16px;
+}
+#painelColetorDev .coletor-item {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin: 10px 0;
+  background: #f5f7fa;
+  border: 1px solid #dce2ea;
+  border-radius: 12px;
+}
+#painelColetorDev p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#painelColetorDev .coletor-item button {
+  width: 100%;
+}
+#painelProducao .producao-designacoes-resumo {
+  display: grid;
+  gap: 12px;
+}
+#painelProducao .producao-designacao-card {
+  padding: 16px;
+  border-radius: 16px;
+  min-width: 0;
+}
+#painelProducao .producao-designacao-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#painelProducao .producao-designacao-status {
+  background: #e4edf7;
+  color: #294967;
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-weight: 600;
+  font-size: 12px;
+}
+#painelProducao .producao-designacao-card progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #197346;
+}
+#painelProducao .producao-designacao-card p {
+  overflow-wrap: anywhere;
+}
+/* Quebra de pedido visível inclusive em impressão monocromática. */
+#painelProducao .producao-conferencia-grid tr.producao-conferencia-inicio-pedido td {
+  border-top: 2px solid #64748b;
+}
+#painelProducao .producao-conferencia-grid tr.producao-conferencia-inicio-pedido td:first-child {
+  font-weight: 700;
+  background: #e6edf4;
+}
+@media print {
+  #producaoConferenciaImpressao
+    .producao-conferencia-grid
+    tr.producao-conferencia-inicio-pedido
+    td {
+    border-top: 2px solid #333 !important;
+  }
+  #producaoConferenciaImpressao
+    .producao-conferencia-grid
+    tr.producao-conferencia-inicio-pedido
+    td:first-child {
+    font-weight: 700 !important;
+    background: #e9e9e9 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+#painelColetorDev .coletor-bipe-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+#painelColetorDev .coletor-bipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#painelColetorDev .coletor-teclado {
+  flex-direction: row;
+  align-items: center;
+}
+#painelColetorDev .coletor-teclado input {
+  width: 18px;
+  min-height: 18px;
+}
+#painelColetorDev .coletor-modal[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+#painelColetorDev .coletor-modal-corpo {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+}
+#painelColetorDev .coletor-modal-rodape {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  padding-top: 8px;
+}
+#painelColetorDev .coletor-escolha-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#painelColetorDev .coletor-escolha-topo h2,
+#painelColetorDev .coletor-escolha-topo p {
+  margin: 0;
+}
+#painelColetorDev .coletor-atualizar-designacoes {
+  min-height: 38px;
+  font-size: 12px;
+  padding: 6px 9px;
+  flex: none;
+}
+#painelColetorDev .coletor-filtros-designacoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+#painelColetorDev .coletor-filtros-designacoes button {
+  font-size: 13px;
+  min-height: 40px;
+}
+#painelColetorDev .coletor-designacoes {
+  display: grid;
+  gap: 7px;
+}
+#painelColetorDev button.coletor-designacao-card {
+  display: grid;
+  text-align: left;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #7195bd;
+  border-radius: 9px;
+  background: #fff;
+  color: #25354b;
+  font-weight: 400;
+  white-space: normal;
+  box-shadow: none;
+}
+#painelColetorDev button.coletor-designacao-card.andamento {
+  border-left-color: #bf780c;
+}
+#painelColetorDev button.coletor-designacao-card.concluidas,
+#painelColetorDev button.coletor-designacao-card.finalizadas {
+  border-left-color: #197346;
+}
+#painelColetorDev button.coletor-designacao-card.sincronizacao {
+  border-left-color: #a85408;
+}
+#painelColetorDev .coletor-designacao-topo,
+#painelColetorDev .coletor-designacao-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#painelColetorDev .coletor-designacao-topo > strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#painelColetorDev .coletor-designacao-situacao {
+  font-size: 11px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #edf2f8;
+  color: #334155;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#painelColetorDev .andamento .coletor-designacao-situacao,
+#painelColetorDev .sincronizacao .coletor-designacao-situacao {
+  background: #fff0d4;
+  color: #825000;
+}
+#painelColetorDev .concluidas .coletor-designacao-situacao,
+#painelColetorDev .finalizadas .coletor-designacao-situacao {
+  background: #dcefe2;
+  color: #195c37;
+}
+#painelColetorDev .coletor-designacao-rota,
+#painelColetorDev .coletor-designacao-rodape {
+  font-size: 12px;
+  color: #475569;
+}
+#painelColetorDev .coletor-designacao-rodape strong {
+  font-weight: 700;
+  color: #25354b;
+}
+#painelColetorDev .coletor-designacao-card progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: #197346;
+}
+#painelColetorDev .coletor-designacao-card:focus-visible {
+  outline: 3px solid #285bb0;
+  outline-offset: 2px;
+}
+#painelColetorDev .coletor-designacao-vazio {
+  padding: 10px;
+  text-align: center;
+  color: #475569;
+  font-size: 13px;
+}
+
+/* Importação CSV: controles nativos com a paleta compartilhada e ações legíveis. */
+@media screen {
+  #previaProducaoV1 .producao-importar-form {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  #previaProducaoV1 .producao-importar-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  #previaProducaoV1 .producao-importar-campos label {
+    margin: 0;
+  }
+  #previaProducaoV1 .producao-importar-campos input[type='file'] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 5px 8px;
+    background: var(--conforto-campo, #f5f6f7) !important;
+    border: 1px solid var(--conforto-borda-campo, #77879a);
+    color: var(--conforto-texto, #223044) !important;
+    font: inherit;
+    text-overflow: ellipsis;
+  }
+  #previaProducaoV1 input[type='file']::file-selector-button {
+    margin: 0 10px 0 0;
+    padding: 7px 12px;
+    border: 1px solid var(--conforto-borda, #b2becb);
+    border-radius: 7px;
+    background: var(--conforto-secundario, #e5eaf0);
+    color: var(--conforto-texto, #223044);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #previaProducaoV1 input[type='file']:not(:disabled)::file-selector-button:hover {
+    background: var(--conforto-hover, #dce6f1);
+  }
+  #previaProducaoV1 .producao-importar-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  #previaProducaoV1 .producao-importar-acoes button {
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 16px;
+  }
+  #previaProducaoV1 .producao-importar-acoes button.sec:not(:disabled) {
+    background: var(--conforto-campo, #f5f6f7) !important;
+    color: var(--conforto-texto, #223044) !important;
+    border: 1px solid var(--conforto-borda-campo, #77879a) !important;
+  }
+  #previaProducaoV1 button:disabled {
+    opacity: 1 !important;
+    background: #dce2e9 !important;
+    color: #526071 !important;
+    border: 1px solid #aebac8 !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+    -webkit-text-fill-color: #526071;
+  }
+  #previaProducaoV1 input[type='file']:disabled {
+    opacity: 1;
+    background: var(--conforto-secundario, #e5eaf0) !important;
+    color: #526071 !important;
+    cursor: not-allowed;
+  }
+  #previaProducaoV1 input[type='file']:disabled::file-selector-button {
+    background: #dce2e9;
+    color: #526071;
+    cursor: not-allowed;
+  }
+  @media (max-width: 650px) {
+    #previaProducaoV1 .producao-importar-campos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #previaProducaoV1 .producao-importar-acoes button {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+/* Atalhos do período operacional de três dias. */
+#painelProducao .producao-periodo-rapido {
+  grid-column: span 2;
+  min-width: 0;
+}
+#painelProducao .producao-periodo-opcoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 5px;
+}
+#painelProducao .producao-periodo-opcoes button {
+  min-width: 0;
+  padding: 8px 6px;
+  margin: 0;
+  min-height: 44px;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.35;
+}
+@media (max-width: 720px) {
+  #painelProducao .producao-periodo-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  #painelProducao .producao-periodo-rapido { grid-column: span 1; }
+}

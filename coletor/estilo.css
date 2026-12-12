@@ -1,0 +1,982 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  color: #27354a;
+  background: #f4f6f9;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #dce2ea;
+}
+header img {
+  width: 92px;
+  max-width: 25vw;
+}
+header div {
+  flex: 1;
+}
+header strong,
+header small {
+  display: block;
+}
+header small,
+.nota {
+  font-size: 12px;
+  color: #536174;
+}
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 16px;
+}
+h1,
+h2,
+h3 {
+  color: #a31230;
+  margin: 0 0 8px;
+}
+h1,
+h2 {
+  font-size: 22px;
+}
+h3 {
+  font-size: 19px;
+}
+p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.painel {
+  background: white;
+  border: 1px solid #dce2ea;
+  border-radius: 16px;
+  padding: 16px;
+}
+form,
+.coletor-dev,
+.coletor-lista,
+.coletor-item {
+  display: grid;
+  gap: 12px;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+select,
+button {
+  font: inherit;
+  min-height: 48px;
+  border: 1px solid #a7b2c0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+input,
+select {
+  width: 100%;
+  background: white;
+  color: #27354a;
+}
+button {
+  background: #bd0035;
+  color: white;
+  border-color: #bd0035;
+  font-weight: 650;
+  cursor: pointer;
+}
+button.sec {
+  background: white;
+  color: #27354a;
+  border-color: #a7b2c0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #285bb0;
+  outline-offset: 2px;
+}
+.coletor-item {
+  background: #f5f7fa;
+  border: 1px solid #dce2ea;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.coletor-item button {
+  width: 100%;
+}
+#instalar {
+  margin-top: 16px;
+  width: 100%;
+}
+/* Protótipo operacional: contraste alto, área de bipes e botões grandes. */
+html {
+  background: #111827;
+  color: #e8edf5;
+  color-scheme: dark;
+}
+header {
+  background: #0d1422;
+  border-color: #354154;
+}
+header img {
+  background: #fff;
+  border-radius: 8px;
+  padding: 5px;
+}
+header small,
+.nota {
+  color: #a6b7cc;
+}
+h1,
+h2,
+h3 {
+  color: #f1f5f9;
+}
+a {
+  color: #93c5fd;
+}
+#status {
+  color: #cbd5e1;
+}
+.painel {
+  background: #1e293b;
+  border-color: #435066;
+}
+input,
+select {
+  background: #111827;
+  color: #f1f5f9;
+  border-color: #526078;
+}
+button.sec {
+  background: #253245;
+  color: #f1f5f9;
+  border-color: #536278;
+}
+button.primario {
+  background: #387ce5;
+  border-color: #387ce5;
+  color: #fff;
+}
+button.verde {
+  background: #16873e;
+  border-color: #16873e;
+  color: white;
+}
+button.laranja {
+  background: #b96505;
+  border-color: #b96505;
+  color: white;
+}
+.coletor-escolha,
+.coletor-trabalho,
+.coletor-bipe,
+.coletor-rodape {
+  display: grid;
+  gap: 10px;
+}
+.coletor-resumo,
+.coletor-sugestao {
+  background: #111827;
+  border: 1px solid #536278;
+  border-radius: 10px;
+  padding: 12px;
+}
+.coletor-resumo p {
+  margin: 5px 0;
+}
+.coletor-acoes,
+.coletor-abas {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.coletor-acoes button,
+.coletor-abas button {
+  flex: 1;
+  min-width: 95px;
+}
+.coletor-bipe {
+  border-color: #3b82f6;
+}
+.coletor-bipe label:has(input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+}
+.coletor-bipe input[type='checkbox'] {
+  width: 20px;
+  min-height: 20px;
+}
+.coletor-produto {
+  border-left: 4px solid #3b82f6;
+}
+.coletor-produto.coletor-parcial {
+  border-left-color: #eab308;
+}
+.coletor-produto.coletor-concluido {
+  border-left-color: #16a34a;
+}
+.coletor-produto-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.coletor-total {
+  background: #101827;
+  border: 1px solid #526078;
+  border-radius: 8px;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.coletor-pedido {
+  background: #111827;
+  border-radius: 8px;
+  padding: 9px;
+  margin: 8px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+}
+.coletor-pedido p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.coletor-situacao {
+  font-size: 11px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: #374151;
+  align-self: start;
+}
+.coletor-situacao.ok {
+  background: #14532d;
+  color: #dcfce7;
+}
+.coletor-situacao.divergencia {
+  background: #7f1d1d;
+  color: #fee2e2;
+}
+.coletor-msg:not(:empty) {
+  background: #12422a;
+  border: 1px solid #21834e;
+  border-radius: 9px;
+  padding: 10px;
+  color: #dcfce7;
+}
+.coletor-msg.erro:not(:empty) {
+  background: #512020;
+  border-color: #b45353;
+  color: #fee2e2;
+}
+.coletor-modal {
+  background: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #3b82f6;
+  border-radius: 14px;
+  padding: 16px;
+  width: min(520px, calc(100% - 24px));
+  max-height: 90dvh;
+  overflow: auto;
+}
+.coletor-modal[open] {
+  display: grid;
+  gap: 10px;
+}
+.coletor-modal::backdrop {
+  background: #020617bf;
+}
+.coletor-sugestao {
+  display: grid;
+  gap: 8px;
+  border: 1px dashed #d9a927;
+}
+.coletor-rodape {
+  padding: 12px;
+  border: 1px solid #435066;
+  border-radius: 12px;
+  background: #111827;
+}
+@media (max-width: 360px) {
+  main {
+    padding: 8px;
+  }
+  .painel {
+    padding: 10px;
+  }
+  .coletor-acoes button {
+    min-width: 80px;
+    padding: 8px 5px;
+    font-size: 13px;
+  }
+}
+/* Identidade visual Bigmais, fundo neutro e contraste confortável. */
+html {
+  background: #edf0f3;
+  color: #25354b;
+  color-scheme: light;
+}
+header {
+  background: #fff;
+  border-color: #d5dce5;
+}
+header small,
+.nota {
+  color: #536174;
+}
+h1,
+h2,
+h3 {
+  color: #25354b;
+}
+a {
+  color: #a31230;
+}
+#status {
+  color: #374151;
+}
+.painel {
+  background: #fff;
+  border-color: #cbd5e1;
+}
+input,
+select {
+  background: #fff;
+  color: #25354b;
+  border-color: #a5b1bf;
+}
+button.sec,
+button.coletor-editar {
+  background: #fff;
+  color: #25354b;
+  border-color: #a5b1bf;
+}
+button.primario {
+  background: #bd0035;
+  border-color: #bd0035;
+  color: #fff;
+}
+button.verde {
+  background: #197346;
+  border-color: #197346;
+}
+button.laranja {
+  background: #a85408;
+  border-color: #a85408;
+}
+.coletor-resumo,
+.coletor-rodape {
+  background: #f5f7fa;
+  border-color: #cbd5e1;
+}
+.coletor-sugestao {
+  background: #fff9ec;
+  border-color: #b88c34;
+}
+.coletor-bipe {
+  border-color: #94a9c3;
+}
+.coletor-produto {
+  border-left-color: #7195bd;
+}
+.coletor-produto.coletor-parcial {
+  border-left-color: #c38a23;
+}
+.coletor-produto.coletor-concluido {
+  border-left-color: #197346;
+}
+.coletor-total {
+  background: #edf2f8;
+  color: #25354b;
+  border-color: #cbd5e1;
+}
+.coletor-pedido {
+  background: #f2f5f8;
+}
+.coletor-situacao {
+  background: #dce4ed;
+  color: #334155;
+}
+.coletor-situacao.ok {
+  background: #d6efdf;
+  color: #14532d;
+}
+.coletor-situacao.divergencia {
+  background: #fce8cf;
+  color: #78350f;
+}
+.coletor-msg:not(:empty) {
+  background: #e2f3e8;
+  color: #14532d;
+  border-color: #97c9a9;
+}
+.coletor-msg.erro:not(:empty) {
+  background: #fce5e5;
+  color: #912b2b;
+  border-color: #e3a5a5;
+}
+.coletor-modal {
+  background: #fff;
+  color: #25354b;
+  border-color: #9aabc0;
+}
+.coletor-modal::backdrop {
+  background: #17203399;
+}
+.coletor-estados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.coletor-estados button {
+  font-size: 14px;
+  white-space: normal;
+}
+.coletor-editar {
+  grid-column: 1/-1;
+  justify-self: start;
+  min-height: 40px;
+  font-size: 14px;
+}
+.coletor-acoes button {
+  font-size: 14px;
+}
+.coletor-sugestao .coletor-acoes {
+  flex-wrap: nowrap;
+}
+.coletor-sugestao .coletor-acoes button {
+  min-width: 0;
+}
+.coletor-bipe {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.coletor-substituto {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 4px;
+  background: #f5f7fa;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+.coletor-substituto.registrado {
+  background: #e8f3eb;
+  border-color: #a9cfb4;
+  color: #254b32;
+}
+.coletor-substituto strong {
+  font-size: 17px;
+  color: #203e2c;
+  line-height: 1.3;
+}
+.coletor-substituto small {
+  font-size: 12px;
+  font-weight: 650;
+}
+.coletor-unidades {
+  background: #edf3fa;
+  color: #26496c;
+  border-radius: 8px;
+  padding: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  grid-column: 1/-1;
+}
+/* Uso com teclado físico e telas industriais pequenas. */
+.coletor-bipe-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.coletor-bipe-linha input {
+  min-width: 0;
+}
+.coletor-bipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: #475569;
+}
+.coletor-teclado {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  min-height: 28px;
+}
+.coletor-teclado input {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+}
+.coletor-modal {
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 0;
+  overflow: hidden;
+}
+.coletor-modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.coletor-modal-cabecalho {
+  flex: none;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.coletor-modal-corpo {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.coletor-modal-rodape {
+  flex: none;
+  background: #fff;
+  padding: 8px;
+  border-top: 1px solid #cbd5e1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.coletor-modal-rodape button {
+  min-width: 0;
+  font-size: 13px;
+  padding: 7px 4px;
+  overflow-wrap: anywhere;
+}
+.coletor-modal h3 {
+  margin: 0 0 3px;
+}
+.coletor-modal p {
+  margin: 0;
+}
+.coletor-pedido {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.coletor-pedido strong {
+  overflow-wrap: anywhere;
+}
+.coletor-pedido .coletor-situacao {
+  max-width: 112px;
+  text-align: center;
+}
+.coletor-dev .coletor-msg:empty,
+#status:empty {
+  display: none;
+}
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  header {
+    padding: 6px 9px;
+    gap: 8px;
+  }
+  header img {
+    width: 62px;
+    padding: 2px;
+  }
+  header strong {
+    font-size: 14px;
+  }
+  header small {
+    font-size: 10px;
+  }
+  header button {
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+  main {
+    padding: 7px;
+  }
+  .painel {
+    padding: 9px;
+    border-radius: 10px;
+  }
+  h1,
+  h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  h3 {
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+  .coletor-dev,
+  .coletor-escolha,
+  .coletor-trabalho,
+  .coletor-lista,
+  .coletor-bipe,
+  .coletor-rodape {
+    gap: 6px;
+  }
+  label {
+    font-size: 13px;
+    gap: 4px;
+  }
+  input,
+  select,
+  button {
+    min-height: 44px;
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+  .coletor-estados {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .coletor-estados button {
+    font-size: 11px;
+    padding: 5px 3px;
+    min-height: 42px;
+  }
+  .coletor-resumo,
+  .coletor-rodape {
+    padding: 7px;
+  }
+  .coletor-resumo p {
+    margin: 3px 0;
+  }
+  .coletor-bipe {
+    padding: 6px;
+    top: 0;
+  }
+  .coletor-bipe-linha button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .coletor-bipe-linha input {
+    font-size: 13px;
+  }
+  .coletor-bipe-meta {
+    font-size: 11px;
+    gap: 2px 5px;
+  }
+  .coletor-teclado {
+    font-size: 11px;
+    min-height: 24px;
+  }
+  .coletor-acoes,
+  .coletor-abas {
+    gap: 4px;
+  }
+  .coletor-acoes button,
+  .coletor-abas button {
+    min-width: 0;
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+  .coletor-abas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .coletor-pedido {
+    padding: 6px;
+    margin: 5px 0;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .coletor-situacao {
+    font-size: 10px;
+    padding: 3px 4px;
+  }
+  .coletor-editar {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .coletor-produto-topo .nota,
+  .coletor-produto > .nota {
+    font-size: 11px;
+    margin: 2px 0;
+  }
+  .coletor-total {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  .coletor-modal {
+    width: calc(100% - 12px);
+    border-radius: 10px;
+  }
+  .coletor-modal-cabecalho {
+    padding: 8px;
+  }
+  .coletor-modal-corpo {
+    padding: 8px;
+    gap: 6px;
+  }
+  .coletor-modal-rodape {
+    padding: 6px;
+    gap: 4px;
+  }
+  .coletor-substituto,
+  .coletor-sugestao,
+  .coletor-unidades {
+    padding: 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .coletor-substituto strong {
+    font-size: 15px;
+  }
+}
+#conexao {
+  padding: 7px 9px;
+  margin: 0 0 6px;
+  border-radius: 7px;
+  background: #e8f3eb;
+  color: #234e32;
+  font-size: 12px;
+}
+#conexao.pendente {
+  background: #fff1d6;
+  color: #704600;
+}
+.coletor-sync {
+  font-size: 11px;
+  color: #855500;
+  font-weight: 600;
+}
+/* Seleção direta: cartões com áreas de toque completas e histórico separado. */
+.coletor-escolha-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.coletor-escolha-topo h2,
+.coletor-escolha-topo p {
+  margin: 0;
+}
+.coletor-atualizar-designacoes {
+  min-height: 38px;
+  font-size: 12px;
+  padding: 6px 9px;
+  flex: none;
+}
+.coletor-filtros-designacoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.coletor-filtros-designacoes button {
+  font-size: 13px;
+  min-height: 40px;
+}
+.coletor-designacoes {
+  display: grid;
+  gap: 7px;
+}
+button.coletor-designacao-card {
+  display: grid;
+  text-align: left;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #7195bd;
+  border-radius: 9px;
+  background: #fff;
+  color: #25354b;
+  font-weight: 400;
+  white-space: normal;
+  box-shadow: none;
+}
+button.coletor-designacao-card.andamento {
+  border-left-color: #bf780c;
+}
+button.coletor-designacao-card.concluidas,
+button.coletor-designacao-card.finalizadas {
+  border-left-color: #197346;
+}
+button.coletor-designacao-card.sincronizacao {
+  border-left-color: #a85408;
+}
+.coletor-designacao-topo,
+.coletor-designacao-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.coletor-designacao-topo > strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.coletor-designacao-situacao {
+  font-size: 11px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #edf2f8;
+  color: #334155;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.andamento .coletor-designacao-situacao,
+.sincronizacao .coletor-designacao-situacao {
+  background: #fff0d4;
+  color: #825000;
+}
+.concluidas .coletor-designacao-situacao,
+.finalizadas .coletor-designacao-situacao {
+  background: #dcefe2;
+  color: #195c37;
+}
+.coletor-designacao-rota,
+.coletor-designacao-rodape {
+  font-size: 12px;
+  color: #475569;
+}
+.coletor-designacao-rodape strong {
+  font-weight: 700;
+  color: #25354b;
+}
+.coletor-designacao-card progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: #197346;
+}
+.coletor-designacao-card:focus-visible {
+  outline: 3px solid #285bb0;
+  outline-offset: 2px;
+}
+.coletor-designacao-vazio {
+  padding: 10px;
+  text-align: center;
+  color: #475569;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .coletor-escolha-topo {
+    gap: 4px;
+  }
+  .coletor-atualizar-designacoes {
+    min-height: 38px;
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .coletor-designacao-topo > strong {
+    font-size: 13px;
+  }
+  .coletor-filtros-designacoes button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .coletor-designacao-card {
+    font-size: 13px;
+  }
+}
+
+/* Referência operacional de peças de produtos pesáveis. */
+.coletor-pecas {
+  background: #e7f4e9;
+  color: #20582b;
+  border-left: 4px solid #328344;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Aviso de leitura inválida: centralizado inclusive em telas estreitas. */
+.coletor-modal.coletor-aviso-leitura[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90vw, 420px);
+  height: fit-content;
+  max-height: 85vh;
+  border: 2px solid #b91c1c;
+  border-radius: 14px;
+  background: #fff;
+  color: #222;
+}
+.coletor-aviso-leitura .coletor-modal-cabecalho {
+  background: #b91c1c;
+  color: #fff;
+}
+.coletor-aviso-leitura .coletor-modal-cabecalho h3 {
+  color: #fff;
+}
+.coletor-aviso-leitura .coletor-modal-corpo {
+  overflow-wrap: anywhere;
+}
+.coletor-aviso-leitura .coletor-modal-rodape button {
+  width: 100%;
+  min-height: 48px;
+}
+.coletor-aviso-leitura::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+/* Filtros e teste de retorno: contraste e toque no coletor instalado. */
+.coletor-dev :is(.coletor-abas, .coletor-filtros-designacoes) button[aria-pressed='true'] {
+  background: #bd0035;
+  border-color: #bd0035;
+  color: #fff;
+}
+.coletor-dev :is(.coletor-abas, .coletor-filtros-designacoes) button[aria-pressed='false'] {
+  color: #25354b;
+}
+.coletor-dev .coletor-bipe-meta button.coletor-teste-retorno {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #25354b;
+}
+.coletor-bipe-meta .coletor-teclado input[type='checkbox'] {
+  accent-color: #bd0035;
+}
+@media (max-width: 480px) {
+  .coletor-bipe-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .coletor-bipe-meta .coletor-teste-retorno {
+    width: 100%;
+    white-space: normal;
+  }
+}

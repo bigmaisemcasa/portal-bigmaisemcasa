@@ -1,0 +1,103 @@
+/* Contém a largura das tabelas de produtos nos diálogos DEV/TRC. */
+@media screen and (max-width: 900px) {
+  dialog:modal:is(#nova, #ed_nova) {
+    overflow-x: hidden !important;
+    min-width: 0 !important;
+  }
+  dialog:modal:is(#nova, #ed_nova)
+    :is(
+      form,
+      fieldset,
+      .catPainel,
+      .catOriginalDev810,
+      #novoItens,
+      #ed_novoItens,
+      .campos2,
+      .campos2 > div
+    ) {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810.table-scroll {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+    overscroll-behavior-x: contain;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 table {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 tbody {
+    display: grid;
+    gap: 10px;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    border: 1px solid #dce1e7;
+    border-radius: 12px;
+    padding: 10px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 td {
+    display: block;
+    padding: 4px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
+    border: 0 !important;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 td:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 1;
+    font-weight: 600;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 td:nth-child(1)::before {
+    content: 'SKU: ';
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 td:nth-child(3)::before {
+    content: 'Unidade: ';
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 td:nth-child(4)::before {
+    content: 'Quantidade';
+    display: block;
+    font-size: 12px;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 input.catQtdTabelaDev810 {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catTabelaDev810 button.catRemoverDev810 {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catLista {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catBuscaDev810 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  dialog:modal:is(#nova, #ed_nova) .catBuscaDev810 > div {
+    min-width: 0;
+  }
+}

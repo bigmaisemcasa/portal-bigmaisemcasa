@@ -1,0 +1,553 @@
+/* Operational dialogs and print, preserving original visual language. */
+@media screen {
+  dialog:modal .dialogAcoes,
+  dialog:modal .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  dialog:modal .dialogAcoes button,
+  dialog:modal .actions button {
+    border-radius: 12px;
+    min-height: 40px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  dialog:modal .dialogAcoes button.sec,
+  dialog:modal .actions button.sec {
+    border: 1px solid #c8d3dd;
+    background: #f5f8fa;
+    color: #334155;
+  }
+  dialog:modal > button.fechar-modal-dev {
+    display: none !important;
+  }
+  #doc53:not([hidden]) {
+    max-width: calc(100vw - 32px);
+  }
+  #pdfDialog {
+    width: min(720px, calc(100vw - 32px));
+  }
+  #pdfForm,
+  #pdfResultado {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #pdfForm[hidden],
+  #pdfResultado[hidden],
+  .whats-dev8[hidden],
+  button[hidden] {
+    display: none !important;
+  }
+  #pdfResultado textarea,
+  #comDev4Texto {
+    width: 100%;
+    font:
+      14px/1.55 Arial,
+      sans-serif;
+    min-height: 130px;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid #b4c2cf;
+    border-radius: 12px;
+  }
+  #pdfResultado #pdfLink {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .aviso-irreversivel-dev8 {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e6bb65;
+    border-left: 4px solid #d38a16;
+    background: #fff6dd;
+    border-radius: 12px;
+    line-height: 1.5;
+    color: #664415;
+    margin: 8px 0;
+  }
+  .aviso-irreversivel-dev8 input,
+  .confirm-whats-dev8 input {
+    width: 18px !important;
+    height: 18px !important;
+    flex: 0 0 18px;
+    accent-color: #008f42;
+    margin: 3px 0 0 !important;
+  }
+  .aviso-irreversivel-dev8 small {
+    display: block;
+    font-weight: 400;
+    margin-top: 4px;
+  }
+  #pdfSalvar {
+    background: #008b3a !important;
+    border-color: #008b3a !important;
+  }
+  .whats-dev8 {
+    border: 1px solid #c5ded2;
+    border-radius: 14px;
+    padding: 14px;
+    background: #f4fbf7;
+    margin-top: 12px;
+  }
+  .whats-dev8 h3 {
+    color: #087b45;
+    margin: 0 0 10px;
+  }
+  .whats-dev8 input[type='tel'] {
+    width: 100%;
+    margin: 4px 0 10px;
+  }
+  .whats-btn-dev8 {
+    background: #008d49 !important;
+    color: #fff !important;
+    border: 1px solid #00743e !important;
+    border-radius: 12px !important;
+  }
+  .whats-dev8 .confirm-whats-dev8 {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+    white-space: normal;
+    margin: 8px 0;
+  }
+  .cep-linha-dev8 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cep-linha-dev8 input {
+    min-width: 0;
+    flex: 1;
+  }
+  .cep-linha-dev8 button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    border-radius: 10px !important;
+  }
+  .cep-retorno-dev8 {
+    margin: 6px 0 0;
+    line-height: 1.4;
+  }
+  .cep-retorno-dev8:empty {
+    display: none;
+  }
+  .canhoto-folha-dev {
+    border-radius: 15px !important;
+    padding: 12px !important;
+  }
+  .canhoto-via-dev {
+    padding: 12px 0 !important;
+  }
+}
+.canhoto-bloco-dev,
+.canhoto-aviso-dev,
+.estorno-bloco-rc2 {
+  border-radius: 7px;
+}
+.canhoto-bloco-dev {
+  border-color: #a8b3bd;
+  padding: 5px 8px;
+}
+.canhoto-aviso-dev {
+  padding: 3px 6px;
+}
+.canhoto-cab-dev h3 {
+  color: #a90032;
+}
+.estorno-impresso-rc2 {
+  border: 1px solid #bfcad3;
+  border-radius: 13px;
+  padding: 14px;
+}
+.estorno-bloco-rc2 {
+  border: 1px solid #c6d0d8;
+  padding: 10px;
+  margin: 12px 0;
+}
+.estorno-bloco-rc2 h4 {
+  color: #a90032;
+  margin: 0 0 8px;
+}
+.estorno-bloco-rc2 dl {
+  margin: 0;
+}
+@page canhotoDev8 {
+  size: A4 portrait;
+  margin: 9mm 10mm;
+}
+@media print {
+  body.print53Ativo > #print53 {
+    display: block !important;
+    visibility: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.print53Ativo > #print53 .canhoto-folha-dev {
+    page: canhotoDev8;
+    box-sizing: border-box;
+    height: 278mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: grid !important;
+    grid-template-rows: 1fr 1fr;
+    gap: 0;
+    border: 0 !important;
+  }
+  #print53 .canhoto-via-dev {
+    padding: 2mm 0 !important;
+    min-height: 0;
+    line-height: 1.15;
+  }
+  #print53 .canhoto-bloco-dev {
+    padding: 1mm 2mm;
+    margin: 1mm 0;
+    border-radius: 2mm;
+  }
+  #print53 .canhoto-aviso-dev {
+    border-radius: 1.5mm;
+    padding: 1mm 2mm;
+  }
+  #print53 .canhoto-dados-dev {
+    gap: 1mm 3mm;
+  }
+  #print53 .canhoto-assinaturas-dev {
+    margin-top: auto;
+  }
+  #print53 .estorno-impresso-rc2 {
+    page: canhotoDev8;
+    padding: 3mm;
+    border-radius: 3mm;
+  }
+  #print53 .estorno-bloco-rc2 {
+    break-inside: avoid;
+  }
+}
+@media screen {
+  #pdfResultado {
+    padding: 14px !important;
+    gap: 8px;
+  }
+  #pdfResultado .dialogAcoes,
+  .whats-dev8 .dialogAcoes {
+    margin-top: 6px;
+  }
+  #pdfResultado textarea,
+  #comDev4Texto {
+    font-weight: 400 !important;
+    font-family: Arial, sans-serif !important;
+    line-height: 1.45;
+  }
+  .whats-dev8 {
+    margin-top: 8px;
+    padding: 12px;
+  }
+  #pdfDialog .pdf-footer-dev8,
+  #comDev4 > .dialogAcoes,
+  #doc53 > .actions {
+    position: sticky;
+    bottom: -1px;
+    background: #fff;
+    padding: 10px 0 4px;
+    margin-top: 12px;
+    border-top: 1px solid #e4e9ed;
+    z-index: 3;
+  }
+}
+@media print {
+  html:has(body.print53Ativo),
+  body.print53Ativo,
+  body.print53Ativo > #print53 {
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+}
+/* DEV 8.10: catálogo operacional compacto e tabela de produtos. */
+.modal-operacional-dev .catOriginalDev810 {
+  background: #fff;
+  border: 1px solid #dce1e7;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.modal-operacional-dev .catOriginalDev810 h3 {
+  color: #c41138;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 9px;
+  margin: 0 0 12px;
+}
+.modal-operacional-dev .catBuscaDev810 {
+  display: grid;
+  grid-template-columns: minmax(100px, 120px) minmax(140px, 260px) max-content;
+  gap: 10px;
+  align-items: end;
+}
+.modal-operacional-dev .catQtdDev810 {
+  display: grid;
+  grid-template-columns: minmax(140px, 250px) max-content;
+  gap: 10px;
+  align-items: end;
+}
+.modal-operacional-dev .catOriginalDev810 :is(.catBuscaDev810, .catQtdDev810) > button,
+.modal-operacional-dev #contaVincularDev810 {
+  background: #006bc5;
+  color: #fff;
+  border-color: #006bc5;
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 9px 14px;
+}
+.modal-operacional-dev .catOriginalDev810 .catDetalhe {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+  background: transparent;
+}
+.modal-operacional-dev .catOriginalDev810 .catTabelaDev810 {
+  overflow: auto;
+  border: 1px solid #dce1e7;
+  border-radius: 12px;
+  margin-top: 16px;
+}
+.modal-operacional-dev .catTabelaDev810 table {
+  width: 100%;
+  min-width: 530px;
+  border-collapse: collapse;
+}
+.modal-operacional-dev .catTabelaDev810 th {
+  background: #d8e3f0;
+  color: #24364b;
+  text-align: left;
+}
+.modal-operacional-dev .catTabelaDev810 :is(th, td) {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+.modal-operacional-dev .catTabelaDev810 input.catQtdTabelaDev810 {
+  width: 112px;
+  min-height: 38px;
+}
+.modal-operacional-dev .catTabelaDev810 button.catRemoverDev810 {
+  color: #b20b39;
+  background: #fff0f3;
+  border: 1px solid #d82255;
+  border-radius: 10px;
+}
+.modal-operacional-dev .catContagemDev810 {
+  margin: 10px 0 0;
+}
+.modal-operacional-dev .contaVinculoDev810 {
+  background: #f1f6fb;
+  border: 1px solid #c7d7e5;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 8px 0;
+}
+.modal-operacional-dev .contaVinculoDev810 p {
+  margin: 0 0 8px;
+}
+@media (max-width: 600px) {
+  .modal-operacional-dev .catBuscaDev810 {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+  .modal-operacional-dev .catBuscaDev810 > button {
+    grid-column: 1/-1;
+  }
+  .modal-operacional-dev .catQtdDev810 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#rh-email.modal-operacional-dev {
+  width: min(760px, calc(100vw - 28px));
+  max-width: 760px;
+  padding: 24px !important;
+  border-radius: 22px;
+  box-sizing: border-box;
+}
+#rh-email .rh-previa-dev811 {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+#rh-email .rh-previa-dev811 h2 {
+  margin: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #dce1e7;
+}
+#rh-email .rh-previa-dev811 p {
+  margin: 0;
+  line-height: 1.45;
+}
+#rh-email .rh-campo-dev811 {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+#rh-email .rh-label-dev811 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#rh-email .rh-label-dev811 label {
+  margin: 0;
+}
+#rh-email textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400 !important;
+  line-height: 1.55;
+  padding: 12px;
+  border: 1px solid #c3ccd6;
+  border-radius: 9px;
+  background: #fff;
+  color: #26364a;
+  resize: vertical;
+}
+#rh-email #rh-corpo {
+  min-height: 190px;
+  max-height: 42vh;
+}
+#rh-email .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+#rh-email #rh-copiar {
+  background: #006bc5;
+  color: #fff;
+  border-color: #006bc5;
+  border-radius: 10px;
+}
+#rh-email :is(#rh-fechar, #rh-copiar-assunto-dev811) {
+  background: #fff;
+  color: #24364a;
+  border: 1px solid #c3ccd6;
+  border-radius: 10px;
+}
+#rh-email #rh-copia-status-dev811:empty {
+  display: none;
+}
+.orientacao-migracao-dev811 {
+  border: 1px solid #d7e2ee;
+  border-radius: 10px;
+  background: #f3f7fb;
+  padding: 12px;
+  text-align: left;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.orientacao-migracao-dev811 p {
+  margin: 5px 0;
+  line-height: 1.45;
+}
+.orientacao-migracao-dev811 button {
+  margin: 0 !important;
+}
+@media (max-width: 600px) {
+  #rh-email.modal-operacional-dev {
+    padding: 16px !important;
+  }
+  #rh-email .actions > button {
+    flex: 1;
+  }
+}
+/* DEV 8.14 — conferência de produtos, usando o catálogo operacional existente. */
+#doc53[data-acao='conferencia'] {
+  width: min(960px, calc(100vw - 32px));
+  max-width: 960px;
+  box-sizing: border-box;
+}
+#doc53[data-acao='conferencia'] .confIdentDev814 {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px 18px;
+  background: #f0f5f9;
+  border: 1px solid #dce5ee;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 8px 0 16px;
+}
+#doc53 .confIdentDev814 > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+#doc53 .confIdentDev814 span {
+  font-size: 12px;
+  color: #526477;
+}
+#doc53 .confIdentDev814 strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: #26364a;
+}
+#doc53[data-acao='conferencia'] #doc53Conteudo {
+  padding: 0;
+}
+#doc53[data-acao='conferencia'] #doc53Campos {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+#doc53 .confNotaDev814 {
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+#doc53[data-acao='conferencia'] .catOriginalDev810 {
+  margin: 0 0 14px;
+}
+#doc53[data-acao='conferencia'] .acCheck {
+  margin: 12px 0;
+  padding: 10px;
+  line-height: 1.4;
+}
+#doc53[data-acao='conferencia'] .confAcoesDev814 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #dce5ee;
+}
+#doc53[data-acao='conferencia'] #doc53Salvar {
+  background: #008744;
+  border-color: #008744;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+#doc53[data-acao='conferencia'] #doc53Salvar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#doc53 .catQtdTabelaDev810[aria-invalid='true'] {
+  border-color: #c41138;
+}
+#doc53 #doc53Itens[hidden] {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  #doc53[data-acao='conferencia'] .confIdentDev814 {
+    grid-template-columns: 1fr;
+  }
+  #doc53[data-acao='conferencia'] .confAcoesDev814 > button {
+    flex: 1;
+  }
+}

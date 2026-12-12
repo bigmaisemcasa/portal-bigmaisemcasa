@@ -1,5 +1,5 @@
 function portalValidarCPFReal(cpf) {
-  const numeros = cpf.replace(/\D/g, "");
+  const numeros = cpf.replace(/\D/g, '');
   if (numeros.length !== 11 || /^(\d)\1{10}$/.test(numeros)) return false;
 
   let soma = 0;
@@ -16,19 +16,19 @@ function portalValidarCPFReal(cpf) {
 }
 
 function portalValidarTelefoneReal(telefone) {
-  const numeros = telefone.replace(/\D/g, "");
+  const numeros = telefone.replace(/\D/g, '');
   if (numeros.length < 10 || numeros.length > 11 || /^(\d)\1+$/.test(numeros)) {
     return false;
   }
-  if (numeros.startsWith("0")) return false;
-  if (numeros.length === 11 && numeros.charAt(2) !== "9") return false;
-  if (numeros.length === 10 && numeros.charAt(2) === "9") return false;
+  if (numeros.startsWith('0')) return false;
+  if (numeros.length === 11 && numeros.charAt(2) !== '9') return false;
+  if (numeros.length === 10 && numeros.charAt(2) === '9') return false;
 
   return true;
 }
 
 // Mesma verificação de formato anterior à consulta de CEP do portal original.
 function portalValidarCEP(cep) {
-  const numeros = String(cep).replace(/\D/g, "");
+  const numeros = String(cep).replace(/\D/g, '');
   return numeros.length === 8 && !/^(\d)\1{7}$/.test(numeros);
 }
