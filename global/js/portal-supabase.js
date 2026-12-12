@@ -414,6 +414,12 @@ function render(data, ms) {
           }
         }
       }
+      if (field === 'status' && r.motorista_em_rota === true) {
+        const rota = document.createElement('small');
+        rota.className = 'rota-solicitacao';
+        rota.textContent = 'Motorista a caminho';
+        td.append(rota);
+      }
       tr.append(td);
     }
     const td = document.createElement('td');
@@ -462,6 +468,17 @@ function render(data, ms) {
       b.addEventListener('click', () => openPdf(r));
       td.append(b);
     }
+    if (['DEV', 'TRC'].includes(r.tipo) && r.status === 'Em andamento' &&
+        !r.entregue_em_loja && typeof r.motorista_em_rota === 'boolean' &&
+        podeLoja('consultar', r.loja) && podeLoja('editar_dev_trc', r.loja)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sec acao53';
+      b.textContent = r.motorista_em_rota ? 'Desfazer saída do motorista' : 'Motorista a caminho';
+      b.disabled = busy;
+      b.onclick = () => registrarMotoristaRota(r);
+      td.append(b);
+    }
     appendActions53(td, r);
     appendComDev4(td, r);
     if (!td.hasChildNodes()) td.textContent = '—';
@@ -481,12 +498,45 @@ async function page(newFilters, newCursors) {
   );
   if (!token || token !== activeToken) throw Error('Sessão encerrada. Entre novamente.');
   portalValidarHistoricoSolicitacoes(data);
+  const protocolosRota = data.registros.filter(r => ['DEV','TRC'].includes(r.tipo) && r.status === 'Em andamento').map(r => r.protocolo);
+  if (protocolosRota.length) {
+    const { data: rotas } = await post('/rest/v1/rpc/bigmais_exp_motorista_rota_lista_v1', {p_protocolos: protocolosRota}, true);
+    if (token !== activeToken) throw Error('Sessão encerrada. Entre novamente.');
+    if (!rotas || typeof rotas !== 'object' || Array.isArray(rotas)) throw Error('Consulta de rota inválida.');
+    for (const r of data.registros) {
+      if (Object.hasOwn(rotas, r.protocolo) && typeof rotas[r.protocolo] === 'boolean')
+        r.motorista_em_rota = rotas[r.protocolo];
+    }
+  }
   filters = f;
   cursors = newCursors;
   next = data.proximo_cursor;
   portalAplicarFiltrosSolicitacoes($, filters);
   render(data, ms);
   registrarAtualizacao6('sol');
+}
+async function registrarMotoristaRota(r) {
+  if (busy || !token || !podeLoja('consultar',r.loja) || !podeLoja('editar_dev_trc',r.loja) ||
+      !['DEV','TRC'].includes(r.tipo) || r.status !== 'Em andamento' || r.entregue_em_loja ||
+      typeof r.motorista_em_rota !== 'boolean') return;
+  const ativo = !r.motorista_em_rota;
+  if (!confirm((ativo ? 'Registrar que o motorista está a caminho?' : 'Desfazer o registro de saída do motorista?') + '\n' + r.protocolo)) return;
+  const sessao = token;
+  let abrirPrevia = false;
+  setBusy(true);
+  try {
+    const {data} = await post('/rest/v1/rpc/bigmais_exp_motorista_rota_v1', {p_protocolo:r.protocolo,p_ativo:ativo}, true);
+    if (token !== sessao) return;
+    if (data?.sucesso !== true || data.protocolo !== r.protocolo || data.em_rota !== ativo) throw Error('Registro de rota não confirmado.');
+    abrirPrevia = ativo;
+    await page(filters,cursors);
+    if (token === sessao) msg(ativo ? 'Motorista a caminho registrado.' : 'Saída do motorista desfeita.');
+  } catch (err) {
+    if (token === sessao) msg(err.message || 'Não foi possível atualizar a rota. Consulte novamente.',true);
+  } finally {
+    setBusy(false);
+  }
+  if (abrirPrevia && token === sessao) await openComDev4(r, 'rota');
 }
 async function runQuery(f, c) {
   if (busy || !token) return;
@@ -8377,7 +8427,9 @@ function portalGrupoAcao(b) {
 function portalIconeAcao(b) {
   if (b.querySelector('svg')) return;
   const t = b.textContent.trim();
-  const formas = /whatsapp|mensagem/i.test(t)
+  const formas = /motorista/i.test(t)
+    ? ['M3 5h12v13H3zM15 9h4l3 4v5h-7M6 18a2 2 0 1 0 4 0M17 18a2 2 0 1 0 4 0']
+    : /whatsapp|mensagem/i.test(t)
     ? [
         'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a8.5 8.5 0 1 1 16.1-4Z',
         'M8 11h8M8 14h5',
@@ -9393,7 +9445,7 @@ function appendComDev4(td, r) {
   if (!podeLoja('consultar', r.loja)) return;
   for (const [label, mode] of [
     ['Detalhes', 'detalhes'],
-    ['Prévia WhatsApp', 'whatsapp'],
+    ['Prévia WhatsApp', r.motorista_em_rota === true ? 'rota' : 'whatsapp'],
     ...(r.tipo === 'EST' ? [['E-mail Fin.', 'email']] : []),
   ]) {
     const b = document.createElement('button');
@@ -9478,7 +9530,7 @@ async function openComDev4(r, mode) {
       ? 'Detalhes da solicitação'
       : mode === 'email'
         ? 'Rascunho para o Financeiro'
-        : 'Prévia WhatsApp';
+        : mode === 'rota' ? 'Prévia WhatsApp — Motorista a caminho' : 'Prévia WhatsApp';
   $('comDev4Campos').hidden = true;
   $('comDev4Msg').textContent = 'Consultando...';
   d.showModal();
@@ -9502,7 +9554,14 @@ async function openComDev4(r, mode) {
       organizarDetalhesDev7(root, dl, o);
       await portalAcaoConsultaCliente(root, r, active, d);
     } else {
-      const m = devComMontar({ ...o, bloqueadaPorEstorno: r.dev_vinculada === true }, mode);
+      let emRota = false;
+      if (mode === 'rota') {
+        const { data: rotas } = await post('/rest/v1/rpc/bigmais_exp_motorista_rota_lista_v1', { p_protocolos: [r.protocolo] }, true);
+        if (token !== active || !d.open) return;
+        if (rotas?.[r.protocolo] !== true) throw Error('O motorista não está mais em rota. Atualize a lista.');
+        emRota = true;
+      }
+      const m = devComMontar({ ...o, motorista_em_rota: emRota, bloqueadaPorEstorno: r.dev_vinculada === true }, mode);
       if (!m) throw Error('Dados insuficientes para gerar a prévia. Confira os detalhes.');
       $('comDev4Campos').hidden = false;
       $('comDev4Campos').querySelector('.notice').textContent = portalComunicacaoEmEnsaio()
@@ -9517,13 +9576,13 @@ async function openComDev4(r, mode) {
       $('comDev4Copiar').hidden = false;
       $('comDev4Copiar').textContent =
         mode === 'email' ? 'Copiar assunto e e-mail' : 'Copiar mensagem';
-      if (mode === 'whatsapp') {
+      if (mode === 'whatsapp' || mode === 'rota') {
         await portalAcaoConsultaCliente($('comDev4Dados'), r, active, d);
         if (token !== active || !d.open) return;
         prepararWhatsDev8('com', o, active);
       }
     }
-    if (mode !== 'whatsapp' || whatsNumeroDev8(o.cliente?.telefone))
+    if (!['whatsapp', 'rota'].includes(mode) || whatsNumeroDev8(o.cliente?.telefone))
       $('comDev4Msg').textContent = '';
   } catch (e) {
     if (token === active && d.open) $('comDev4Msg').textContent = e.message;

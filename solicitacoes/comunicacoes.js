@@ -16,7 +16,7 @@ function devComMontar(o, canal) {
   if (
     !portalDocumentosLiberados(o) ||
     !['DEV', 'TRC', 'EST'].includes(o.tipo) ||
-    !['whatsapp', 'email'].includes(canal) ||
+    !['whatsapp', 'email', 'rota'].includes(canal) ||
     (canal === 'email' && o.tipo !== 'EST')
   )
     return null;
@@ -24,6 +24,23 @@ function devComMontar(o, canal) {
     String(v ?? '')
       .replace(/[\u0000-\u001f\u007f]/g, ' ')
       .trim() || 'Não informado';
+  // A mensagem de rota é independente da mensagem de abertura ou conclusão.
+  if (canal === 'rota') {
+    if (!['DEV', 'TRC'].includes(o.tipo) || o.status !== 'Em andamento' || o.motorista_em_rota !== true)
+      return null;
+    const nome = String(o.cliente?.nome ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    const tipo = o.tipo === 'TRC' ? 'troca' : 'devolução';
+    const a = [
+      nome ? 'Olá, ' + nome + '! 😊' : 'Olá! 😊',
+      '',
+      'O motorista do Bigmais em Casa já está a caminho para realizar sua ' + tipo + '.',
+      '',
+      'Agradecemos pela atenção!'
+    ];
+    if (portalComunicacaoEmEnsaio())
+      a.unshift('VALIDAÇÃO — CÓPIA DE ENSAIO — NÃO ENVIAR A CLIENTES', '');
+    return { titulo: 'Motorista a caminho', texto: a.join('\n') };
+  }
   // A mensagem financeira segue o modelo operacional do setor. Nenhum envio automático.
   if (canal === 'email') {
     // Histórico sem vínculo pode ser consultado; não gerar pedido financeiro com valores ausentes ou inválidos.

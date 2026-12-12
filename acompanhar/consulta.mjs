@@ -57,8 +57,9 @@ function render(d) {
     Concluída: 'Solicitação concluída',
     Cancelada: 'Solicitação cancelada',
     'Em andamento': 'Solicitação em andamento',
+    'Motorista a caminho': 'Motorista a caminho',
   };
-  function etapa(titulo, quando, classe) {
+  function etapa(titulo, quando, classe, mensagem = '') {
     const li = make('li', titulo, classe);
     li.append(
       make(
@@ -71,20 +72,26 @@ function render(d) {
         'momento'
       )
     );
+    if (mensagem) li.append(make('div', mensagem, 'momento'));
     etapas.append(li);
   }
-  const eventos = Array.isArray(d.eventos) ? d.eventos.filter((e) => rotulos[e.estado]) : [];
+  const eventos = Array.isArray(d.eventos) ? d.eventos.filter((e) =>
+    Object.hasOwn(rotulos,e.estado) && (e.estado !== 'Motorista a caminho' || ['DEV','TRC'].includes(d.tipo))) : [];
+  const emRota = d.status === 'Em andamento' && eventos.at(-1)?.estado === 'Motorista a caminho';
   const aguardandoInicio = d.status === 'Em andamento' && eventos.length === 0;
   etapa('Solicitação registrada', d.registro, aguardandoInicio ? 'atual' : 'feita');
   for (const [i, e] of eventos.entries())
     etapa(
       rotulos[e.estado],
       e.quando,
-      i === eventos.length - 1 && e.estado === d.status && d.status !== 'Concluída'
+      i === eventos.length - 1 && (e.estado === d.status || emRota) && d.status !== 'Concluída'
         ? 'atual'
-        : 'feita'
+        : 'feita',
+      e.estado === 'Motorista a caminho' && emRota && i === eventos.length - 1
+        ? 'O motorista está a caminho para realizar seu atendimento.'
+        : ''
     );
-  if (!aguardandoInicio && eventos.at(-1)?.estado !== d.status)
+  if (!aguardandoInicio && !emRota && eventos.at(-1)?.estado !== d.status)
     etapa(rotulos[d.status] || d.status, null, d.status === 'Concluída' ? 'feita' : 'atual');
   if (!['Concluída', 'Cancelada'].includes(d.status))
     etapas.append(make('li', 'Solicitação concluída'));

@@ -160,3 +160,12 @@
     }
   }
 }
+
+/* Indicador operacional complementar: não substitui o status da solicitação. */
+#linhas .rota-solicitacao {
+  display: block;
+  margin-top: 5px;
+  color: #24516f;
+  font-size: 12px;
+  font-weight: 600;
+}
