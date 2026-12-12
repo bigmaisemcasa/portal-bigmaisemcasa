@@ -4919,14 +4919,17 @@ function acRules() {
     acGrant54
   );
   regrasModeloDev7();
-  const individual = $('acTipo18').value === 'individual';
+  const semAcesso = $('acTipo18').value === 'nenhum';
+  const individual = semAcesso || $('acTipo18').value === 'individual';
   $('acGrupos').hidden = individual;
   $('acModeloWrapDev7').hidden = individual || admin;
   $('acContagem').hidden = individual;
   $('acAtivo').parentElement.hidden = individual;
   $('acAtivo').disabled = individual || !acCan54('inativar_usuarios');
   $('acPadrao').parentElement.hidden = individual;
-  $('acTipoNota18').textContent = individual
+  $('acTipoNota18').textContent = semAcesso
+    ? 'Somente cadastro funcional. O portal, o coletor e a credencial individual serão bloqueados; o cadastro, as atuações e o histórico serão preservados.'
+    : individual
     ? 'Sem acesso ao portal. Ao salvar, o perfil e as permissões do portal serão removidos; atuações individuais e senha do coletor serão preservadas.'
     : admin
       ? 'Acesso global e todas as permissões. Separação exige habilitação própria.'
@@ -4962,7 +4965,8 @@ function acOpenBaseDev7(r = null, central = false) {
   $('acNome').value = r?.nome || '';
   $('acNome').readOnly = !!r;
   $('acPerfil').value = r?.perfil || 'atendimento';
-  $('acTipo18').value = r?.tipo_acesso || 'operacional';
+  $('acTipo18').querySelector('option[value="nenhum"]').disabled = !(acRoot54() && r && func48Rows.some(f => f.auth_id === r.auth_id && f.entregador_id));
+  $('acTipo18').value = r?.sem_acesso ? 'nenhum' : r?.tipo_acesso || 'operacional';
   $('acTipo18').disabled = !acRoot54();
   $('acLoja').replaceChildren(new Option('Selecione uma loja', ''));
   for (const l of acData.lojas) $('acLoja').add(new Option(l.rotulo, l.id));
@@ -5054,7 +5058,10 @@ $('acTipo18').addEventListener('change', () => {
     $('acModeloDev7').value = '';
     acDefault();
   }
-  if (tipo !== 'individual' && acCtx.row?.tipo_acesso === 'individual') $('acAtivo').value = 'true';
+  if (!['nenhum', 'individual'].includes(tipo) && acCtx.row?.tipo_acesso === 'individual') {
+    const pendente = func48Rows.some(f => f.auth_id === acCtx.row.auth_id && f.ativacao_pendente);
+    $('acAtivo').value = pendente ? 'false' : 'true';
+  }
   acRules();
 });
 $('acPerfil').addEventListener('change', () => {
@@ -5094,7 +5101,9 @@ $('acForm').addEventListener('submit', async (e) => {
     return;
   if (
     !confirm(
-      p.p_tipo_acesso === 'individual' && ctx.row?.tipo_acesso !== 'individual'
+      p.p_tipo_acesso === 'nenhum'
+        ? 'Remover todos os acessos? O portal, o coletor e as sessões serão bloqueados. O cadastro funcional permanecerá ativo.'
+        : p.p_tipo_acesso === 'individual' && ctx.row?.tipo_acesso !== 'individual'
         ? 'Alterar para Individual? O perfil e todas as permissões do portal serão removidos. A senha do coletor e as atuações serão preservadas.'
         : 'Confirma salvar estas permissões? As lojas vinculadas serão preservadas.'
     )
@@ -5798,7 +5807,7 @@ function openConta46(r = null, existente = null, origemEntrega = false) {
   $('conta48Ajudante').value = existente?.ajudante ?? '';
   $('conta50M').checked = !!existente?.motorista;
   $('conta50A').checked = !!existente?.ajudante;
-  $('conta50Tipo').value = existente ? 'operacional' : 'individual';
+  $('conta50Tipo').value = existente ? 'operacional' : 'nenhum';
   $('conta50Tipo').options[0].disabled = !!existente;
   escopo51Montar('conta', existente?.lojas || []);
   contaTipo51();
@@ -6146,14 +6155,18 @@ function centralPreparar(r) {
       '. Salve as alterações das duas abas no botão ao final.'
     : 'Complete os dados funcionais e vincule as lojas antes de alterar as atuações. Contas administrativas globais mantêm sua proteção.';
   $('funcCentralPortalStatus').textContent =
-    (r?.tipo_acesso === 'admin'
+    (a?.sem_acesso || r?.sem_acesso || (a?.entregador_id && !a?.auth_id)
+      ? 'Sem acesso'
+      : r?.tipo_acesso === 'admin'
       ? 'Administrador' + (r.ativo ? '' : ' · inativo')
       : r?.tipo_acesso === 'operacional'
         ? 'Operacional · ' + perfilNomeDev7(r) + (r.ativo ? '' : ' · portal inativo')
         : 'Individual · sem portal') + (a?.login ? ' · ' + a.login : '');
   $('funcCentralSepNota18').textContent = !unificado
     ? 'Complete o cadastro funcional e as lojas para habilitar a separação.'
-    : a?.ativacao_pendente
+    : a?.auth_id && (a.sem_acesso || r?.sem_acesso)
+      ? 'Para habilitar a separação, restabeleça o acesso individual ou operacional primeiro.'
+      : a?.ativacao_pendente
       ? 'Primeiro acesso pendente. Conclua a definição da senha.'
       : r?.ativo && (r.perfil === 'admin' || r.acoes.length)
         ? 'Utiliza o mesmo usuário e senha do portal.'
@@ -6180,6 +6193,7 @@ function centralPreparar(r) {
   $('funcCentralSepAcao').hidden = !(
     acRoot54() &&
     a?.entregador_id &&
+    !(a.auth_id && (a.sem_acesso || r?.sem_acesso)) &&
     (a.separador_habilitado || (a.situacao === 'Ativo' && unificado))
   );
   $('funcCentralSepMsg').textContent = '';
@@ -6329,7 +6343,9 @@ function func48Edit(a) {
   $('func48EditMsg').textContent = '';
   const conta = acData?.contas.find((r) => r.auth_id === a.auth_id);
   $('func48SituacaoResumo').textContent = a.situacao || 'Não informada';
-  $('func48AcessoResumo').textContent = conta
+  $('func48AcessoResumo').textContent = a.sem_acesso || conta?.sem_acesso
+    ? 'Sem acesso'
+    : conta
     ? (conta.ativo ? 'Conta ativa · ' : 'Conta inativa · ') + perfilNomeDev7(conta)
     : a.auth_id
       ? 'Conta individual vinculada'
@@ -6642,6 +6658,8 @@ async function salvarCadastro22() {
   const resumo = ['Salvar todas as alterações do cadastro?'];
   if (funcional && JSON.stringify(funcional.p_lojas) !== JSON.stringify(a.lojas || []))
     resumo.push('A mudança de lojas altera o escopo das atuações autorizadas.');
+  if (acesso?.p_tipo_acesso === 'nenhum')
+    resumo.push('Todos os acessos e as sessões serão bloqueados. O cadastro funcional e o histórico permanecerão.');
   if (acesso?.p_tipo_acesso === 'individual' && acCtx?.row?.tipo_acesso !== 'individual')
     resumo.push(
       'A conversão para Individual remove o perfil e as permissões do portal, mantendo a credencial do coletor.'
@@ -6813,7 +6831,9 @@ function contaTipo51() {
   const sep = $('conta17Sep').checked;
   $('conta18TipoNota').textContent = operacional
     ? 'Acesso ao portal com usuário, senha e permissões. Para conceder Administração global, conclua o primeiro acesso e altere o tipo no cadastro existente.'
-    : 'Sem acesso ao portal. A consulta de entregas continua por nome e chapa.';
+    : tipo === 'nenhum'
+      ? 'Somente cadastro funcional, sem criação de credencial. As atuações em entregas podem ser mantidas.'
+      : 'Acesso individual, sem acesso operacional ao portal. Habilite a separação para criar a credencial do coletor.';
   $('conta18SepNota').textContent = operacional
     ? 'Utilizará o mesmo usuário e senha do portal.'
     : sep
@@ -7138,7 +7158,7 @@ async function reemitir51(a) {
     busy ||
     !acCan54('redefinir_senhas') ||
     !acFuncionario54(a) ||
-    !a.ativacao_pendente ||
+    a.sem_acesso || !a.ativacao_pendente ||
     !confirm('Invalidar o código anterior e gerar outro?')
   )
     return;
@@ -9220,7 +9240,7 @@ function funcActionsDev3(a) {
     if (acao === 'editar') f.append(btnDev3('Editar cadastro', () => func48Edit(a)));
     if (acao === 'habilitar')
       f.append(btnDev3('Habilitar acesso operacional', () => openConta46(null, a)));
-    if (acao === 'codigo') f.append(btnDev3('Novo código', () => reemitir51(a)));
+    if (acao === 'codigo' && !a.sem_acesso) f.append(btnDev3('Novo código', () => reemitir51(a)));
     if (acao === 'situacao') f.append(btnDev3('Alterar situação', () => editarLegadoDev3(a)));
   });
   return f;
@@ -9405,7 +9425,7 @@ function configContaDev3(fromEnt) {
     return;
   }
   $('conta46Title').textContent = 'Novo entregador';
-  sel.value = 'individual';
+  sel.value = 'nenhum';
   funcao.value = '';
   const id = acData?.lojas.find(
     (l) => l.rotulo === ($('entEdLoja').value || $('entLoja').value)

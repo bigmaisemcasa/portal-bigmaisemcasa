@@ -105,14 +105,14 @@ function portalRegrasFormularioNovaConta(
 function portalDadosContaAcesso(ctx, obter, selecionar) {
   const tipo = obter('acTipo18').value,
     perfil = obter('acPerfil').value,
-    acoes = tipo === 'individual' ? [] : selecionar(),
+    acoes = ['nenhum', 'individual'].includes(tipo) ? [] : selecionar(),
     loja = perfil === 'admin' ? null : obter('acLoja').value,
     nome = obter('acNome').value.trim();
   if (!nome || (!loja && perfil !== 'admin'))
     throw Error('Informe nome, perfil e loja autorizada.');
   if (tipo === 'operacional' && !acoes.length)
     throw Error('Selecione pelo menos uma permissão operacional.');
-  if (tipo === 'individual' && perfil === 'admin')
+  if (['nenhum', 'individual'].includes(tipo) && perfil === 'admin')
     throw Error('Altere primeiro o perfil administrativo protegido.');
   return {
     p_auth_id: obter('acConta').value,
@@ -121,7 +121,7 @@ function portalDadosContaAcesso(ctx, obter, selecionar) {
     p_perfil: perfil,
     p_loja_id: loja,
     p_acoes: acoes,
-    p_ativo: tipo !== 'individual' && obter('acAtivo').value === 'true',
+    p_ativo: !['nenhum', 'individual'].includes(tipo) && obter('acAtivo').value === 'true',
     p_modelo_id: tipo !== 'operacional' ? null : (ctx.modelo?.id ?? null),
     p_revisao_modelo: tipo !== 'operacional' ? null : (ctx.modelo?.revisao ?? null),
     p_tipo_acesso: tipo,
