@@ -1,10 +1,7 @@
 :root {
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
-  color: #24342b;
-  background: #f3f6f3;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  color: var(--conforto-texto, #223044);
+  background: var(--conforto-fundo, #dfe5eb);
   line-height: 1.5;
 }
 * {
@@ -12,6 +9,8 @@
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  background: var(--conforto-fundo, #dfe5eb);
 }
 main {
   max-width: 620px;
@@ -30,7 +29,7 @@ header img {
 header p,
 footer {
   font-size: 0.88rem;
-  color: #53675b;
+  color: var(--conforto-apoio, #46566a);
   text-align: center;
 }
 h1 {
@@ -46,11 +45,11 @@ p {
   margin: 8px 0 16px;
 }
 .painel {
-  background: white;
-  border: 1px solid #dbe5db;
+  background: var(--conforto-painel, #eef1f4);
+  border: 1px solid var(--conforto-borda, #b2becb);
   border-radius: 18px;
   padding: 20px;
-  box-shadow: 0 6px 24px #1f482b0b;
+  box-shadow: 0 6px 24px #25354a18;
 }
 label {
   display: block;
@@ -66,59 +65,63 @@ button {
   padding: 12px 14px;
 }
 input {
-  border: 1px solid #879c8d;
-  background: #fff;
+  border: 1px solid var(--conforto-borda-campo, #77879a);
+  background: var(--conforto-campo, #f5f6f7);
+  color: var(--conforto-texto, #223044);
   font-size: 16px;
 }
 button {
   border: 0;
-  background: #17683a;
+  background: #bd0036;
   color: white;
   font-weight: 700;
   margin-top: 12px;
   cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: #a70030;
 }
 button:disabled {
   opacity: 0.65;
 }
 input:focus-visible,
 button:focus-visible {
-  outline: 3px solid #eead36;
+  outline: 3px solid #325bb7;
   outline-offset: 2px;
 }
 .ensaio {
-  background: #fff3d6;
-  color: #765200;
+  background: #fff0bd;
+  color: #674400;
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.82rem;
 }
 #aviso:not(:empty) {
-  background: #f1f5f1;
+  background: var(--conforto-secundario, #e5eaf0);
   padding: 12px;
   border-radius: 8px;
   margin: 16px 0 0;
 }
 #resultado {
-  border-top: 1px solid #dbe5db;
+  border-top: 1px solid var(--conforto-borda, #b2becb);
   margin-top: 20px;
   padding-top: 8px;
 }
 .estado {
   display: inline-block;
   border-radius: 20px;
-  background: #e1f1e5;
-  color: #17683a;
+  background: #e2f4e7;
+  color: #166534;
   padding: 5px 12px;
   font-weight: 700;
 }
 .estado.pendente {
-  background: #fff1cf;
-  color: #765200;
+  background: #fff0bd;
+  color: #674400;
 }
 .estado.cancelada {
-  background: #fce8e8;
-  color: #a62929;
+  background: #fbe6e6;
+  color: #8b2525;
 }
 dl {
   display: grid;
@@ -127,14 +130,14 @@ dl {
   margin: 18px 0;
 }
 dl div {
-  background: #f5f7f5;
+  background: var(--conforto-campo, #f5f6f7);
   border-radius: 8px;
   padding: 10px;
   overflow-wrap: anywhere;
 }
 dt {
   font-size: 0.8rem;
-  color: #52665a;
+  color: var(--conforto-apoio, #46566a);
 }
 dd {
   margin: 4px 0 0;
@@ -148,9 +151,9 @@ dd {
 .etapas li {
   position: relative;
   padding: 0 0 18px 30px;
-  border-left: 2px solid #d9e2da;
+  border-left: 2px solid var(--conforto-borda, #b2becb);
   margin-left: 8px;
-  color: #66756a;
+  color: var(--conforto-apoio, #46566a);
 }
 .etapas li:last-child {
   border-left-color: transparent;
@@ -164,18 +167,18 @@ dd {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #d9e2da;
+  background: var(--conforto-borda, #b2becb);
 }
 .etapas li.feita,
 .etapas li.atual {
-  color: #24342b;
+  color: var(--conforto-texto, #223044);
   font-weight: 650;
 }
 .etapas li.feita::before {
-  background: #17683a;
+  background: #166534;
 }
 .etapas li.atual::before {
-  background: #d99a25;
+  background: #a46b08;
 }
 .produtos {
   padding-left: 20px;
@@ -188,8 +191,12 @@ footer {
   padding: 18px 8px;
 }
 .secundario {
-  background: #e9f0e9;
-  color: #17683a;
+  background: var(--conforto-secundario, #e5eaf0);
+  color: var(--conforto-texto, #223044);
+  border: 1px solid var(--conforto-borda, #b2becb);
+}
+.secundario:hover:not(:disabled) {
+  background: var(--conforto-hover, #dce6f1);
 }
 @media (max-width: 350px) {
   main {
@@ -205,7 +212,7 @@ footer {
 .etapas .momento {
   font-size: 0.82rem;
   font-weight: 400;
-  color: #52665a;
+  color: var(--conforto-apoio, #46566a);
   margin-top: 3px;
   line-height: 1.4;
 }
