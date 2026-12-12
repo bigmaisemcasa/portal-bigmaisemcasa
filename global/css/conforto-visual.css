@@ -1303,3 +1303,69 @@
     color: #25354b;
   }
 }
+
+
+/* Editor de vínculo setorial: janela independente, sem alterar o layout da ficha. */
+#colVinculoEditor:modal {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 28px)) !important;
+  max-width: calc(100vw - 28px) !important;
+  min-width: 0 !important;
+  max-height: calc(100dvh - 28px);
+  margin: auto !important;
+  padding: clamp(16px, 3vw, 24px);
+  overflow: auto;
+  border-radius: 18px;
+}
+#colVinculoEditor h2 { margin: 0 0 14px; }
+#colVinculoForm, #colVinculoEditor .col-vinculo-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+}
+#colVinculoEditor .col-vinculo-atual {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--conforto-borda, #dce1e7);
+  background: var(--conforto-painel, #f5f8fa);
+  border-radius: 12px;
+}
+#colVinculoEditor .col-vinculo-atual span { font-size: 0.9rem; }
+#colVinculoEditor .col-vinculo-tipo {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--conforto-borda, #dce1e7);
+  border-radius: 12px;
+  min-width: 0;
+}
+#colVinculoEditor .col-vinculo-tipo legend { font-weight: 600; padding: 0 4px; }
+#colVinculoEditor .col-vinculo-tipo label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+#colVinculoEditor .col-vinculo-tipo input { width: auto !important; min-width: 16px; margin: 0; }
+#colVinculoEditor .col-vinculo-corpo > label { display: grid; gap: 6px; margin: 0; min-width: 0; }
+#colVinculoEditor .col-vinculo-corpo > label :is(input,select,textarea) { width: 100%; min-width: 0; box-sizing: border-box; }
+#colVinculoEditor [hidden] { display: none !important; }
+#colVinculoEditor :is(.nota, #colVinculoMsg) { margin: 0; overflow-wrap: anywhere; }
+#colVinculoEditor #colVinculoMsg:empty { display: none; }
+#colVinculoEditor #colVinculoMsg { color: #a32135; }
+#colVinculoEditor .col-vinculo-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--conforto-borda, #dce1e7);
+  position: static !important;
+}
+@media (max-width: 480px) {
+  #colVinculoEditor .col-vinculo-rodape > button { flex: 1 1 120px; }
+}

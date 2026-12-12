@@ -6985,7 +6985,7 @@ function protegerLink609(link, callback) {
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(tokenHash))
     throw Error('Link de recuperação inválido. Solicite um novo link.');
   const destino = new URL(callback);
-  destino.searchParams.set('v', 'v7.0.2');
+  destino.searchParams.set('v', 'v7.0.3');
   destino.hash = 'bigmais_recovery=' + encodeURIComponent(tokenHash);
   return destino.href;
 }
