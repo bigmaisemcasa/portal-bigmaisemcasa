@@ -3910,14 +3910,19 @@ async function excluirLojaDev88(r) {
     if (token === active) cadMsg('Loja excluída.');
   }
 }
+function motivoExclusaoModelo(r) {
+  if (r.protegido === true) return 'Perfil protegido pelo sistema. Exclusão bloqueada.';
+  if (r.contas_vinculadas > 0)
+    return 'Perfil vinculado a ' + r.contas_vinculadas + ' conta(s). Desvincule antes de excluir.';
+  if (r.protegido !== false || !Number.isSafeInteger(r.contas_vinculadas) || r.contas_vinculadas < 0)
+    return 'Atualize a lista para confirmar se o perfil pode ser excluído.';
+  return '';
+}
 async function excluirModeloDev88(r) {
   if (busy || !acRoot54() || !modelData) return;
-  if (r.contas_vinculadas) {
-    acMessage(
-      'Perfil vinculado a ' + r.contas_vinculadas + ' conta(s). Desvincule antes de excluir.',
-      true,
-      'modelosMsg'
-    );
+  const impedimento = motivoExclusaoModelo(r);
+  if (impedimento) {
+    acMessage(impedimento, true, 'modelosMsg');
     return;
   }
   if (
@@ -3944,7 +3949,13 @@ async function excluirModeloDev88(r) {
       if (e.status === 401) modelError(e, 'modelosMsg');
       else
         acMessage(
-          e.code === '23514' ? 'Perfil em uso ou protegido. Exclusão bloqueada.' : acError(e),
+          e.code === '23514'
+            ? (e.message === 'Perfil protegido. Exclusão bloqueada.' || e.message === 'Perfil de permissões vinculado a uma conta. Remova o vínculo antes de excluir.'
+                ? e.message
+                : 'O perfil está protegido ou passou a ter um vínculo. Atualize a lista.')
+            : e.code === '23503'
+              ? 'O perfil possui um vínculo. Atualize a lista.'
+              : acError(e),
           true,
           'modelosMsg'
         );
@@ -5291,20 +5302,15 @@ function modelRender() {
     if (acRoot54()) {
       const del = btnDev3('Excluir', () => excluirModeloDev88(r));
       del.className = 'sec';
-      del.title = r.contas_vinculadas
-        ? 'Há ' + r.contas_vinculadas + ' conta(s) vinculada(s). Desvincule antes de excluir.'
-        : 'Perfis protegidos não podem ser excluídos';
-      if (r.contas_vinculadas) {
-        del.textContent = 'Em uso';
-        del.setAttribute('aria-disabled', 'true');
-        del.onclick = null;
-        del.addEventListener(
-          'click',
-          (e) => {
-            e.stopImmediatePropagation();
-          },
-          true
-        );
+      const impedimento = motivoExclusaoModelo(r);
+      del.title = impedimento || 'Excluir somente o perfil de permissões, sem alterar cargos funcionais.';
+      del.disabled = !!impedimento;
+      if (impedimento) {
+        del.textContent = r.protegido === true ? 'Protegido' : r.contas_vinculadas > 0 ? 'Em uso' : 'Indisponível';
+        const info = document.createElement('small');
+        info.className = 'func-detalhe-dev3';
+        info.textContent = impedimento;
+        td.append(info);
       }
       td.append(' ', del);
     }
@@ -6951,7 +6957,7 @@ function protegerLink609(link, callback) {
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(tokenHash))
     throw Error('Link de recuperação inválido. Solicite um novo link.');
   const destino = new URL(callback);
-  destino.searchParams.set('v', 'v7.0.0');
+  destino.searchParams.set('v', 'v7.0.1');
   destino.hash = 'bigmais_recovery=' + encodeURIComponent(tokenHash);
   return destino.href;
 }
