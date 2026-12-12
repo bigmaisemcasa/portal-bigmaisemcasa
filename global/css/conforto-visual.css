@@ -1369,3 +1369,12 @@
 @media (max-width: 480px) {
   #colVinculoEditor .col-vinculo-rodape > button { flex: 1 1 120px; }
 }
+
+/* Controle e relatórios de férias. */
+.col-ferias-filtros{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:end;gap:12px}
+.col-ferias-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.col-ferias-filtros .col-ferias-acoes{grid-column:1/-1;justify-content:flex-end}
+.col-ferias-status[data-confirmado="true"]{background:#d9f2e2;color:#176136}
+.col-ferias-status[data-confirmado="false"]{background:#fff2d3;color:#80520b}
+#colRegistroFeriasWrap{gap:10px;align-items:center}
+#colRegistroImprimirFerias:not([hidden]){margin-bottom:12px}

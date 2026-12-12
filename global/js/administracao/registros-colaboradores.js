@@ -125,6 +125,7 @@ function portalPrepararRegistroReal(campos, dados) {
     throw Error('Observação privada exige permissão de registros funcionais.');
   return {
     tipo: campos.tipo,
+    ferias_marcadas: campos.tipo === 'ferias' && campos.ferias_marcadas === true,
     data_inicio: inicio,
     data_fim: fim,
     observacao: obs,
@@ -163,6 +164,7 @@ function portalValidarRegistrosReais(d, p) {
         typeof r.id !== 'string' ||
         !data(r.data_inicio) ||
         (r.data_fim !== null && !data(r.data_fim)) ||
+        (r.ferias_marcadas !== undefined && typeof r.ferias_marcadas !== 'boolean') ||
         typeof r.compartilhar_agenda !== 'boolean' ||
         !d.acoes.includes(portalAcaoRegistroReal(r.tipo, r.compartilhar_agenda, false)) ||
         (r.compartilhar_agenda &&
@@ -219,6 +221,38 @@ function portalPodeAlterarRegistroReal(r, dados) {
     a.includes(portalAcaoRegistroReal(r.tipo, r.compartilhar_agenda, true))
   );
 }
+
+// Relatório exclusivo de férias: somente campos autorizados, sem observações privadas.
+function portalValidarRelatorioFerias(d, contexto, pessoa = null) {
+  const data = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
+  const lojas = new Set((contexto?.lojas || []).map(l => l.id));
+  if (!d || !data(d.hoje) || !Array.isArray(d.itens) || d.itens.length > 5000 ||
+    new Set(d.itens.map(i => i?.id)).size !== d.itens.length || d.itens.some(i =>
+      !i || !['id','pessoa','nome','cargo','loja','loja_rotulo'].every(k => typeof i[k] === 'string') ||
+      (i.chapa !== null && typeof i.chapa !== 'string') || !lojas.has(i.loja) ||
+      (pessoa !== null && i.pessoa !== pessoa) || !data(i.inicio) || !data(i.fim) || i.fim < i.inicio ||
+      typeof i.ferias_marcadas !== 'boolean' || !Number.isSafeInteger(i.dias) || i.dias < 1 ||
+      i.dias !== (Date.parse(i.fim)-Date.parse(i.inicio))/86400000+1)) throw Error('Relatório de férias inválido ou fora do escopo.');
+  return d.itens;
+}
+function portalImprimirFerias(itens, titulo, detalhe, janela = null) {
+  if (!itens.length) throw Error('Nenhuma férias cadastrada para imprimir.');
+  const w = janela || window.open('', '_blank');
+  if (!w) throw Error('Permita a abertura de janelas para imprimir o relatório.');
+  w.opener = null;
+  const doc = w.document;
+  doc.open(); doc.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório de férias</title><style>@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#172333;margin:24px}h1{font-size:20px;margin:0 0 8px}p{margin:6px 0 14px}table{width:100%;border-collapse:collapse}th,td{padding:7px;border:1px solid #b8c0c8;text-align:left}th{background:#e8edf1}thead{display:table-header-group}tr{break-inside:avoid}button{padding:8px 14px;margin-bottom:14px}@media print{body{margin:0}button{display:none}}</style></head><body></body></html>'); doc.close();
+  const criar = (tag, value) => {const n=doc.createElement(tag);n.textContent=value;return n;};
+  const botao = criar('button','Imprimir / salvar PDF'); botao.onclick=()=>w.print();
+  const dt = v => v.split('-').reverse().join('/');
+  doc.body.append(botao,criar('h1',titulo),criar('p','Bigmais em Casa · '+detalhe),
+    criar('p',new Set(itens.map(i=>i.pessoa)).size+' colaborador(es) · '+itens.length+' período(s) · '+itens.filter(i=>i.ferias_marcadas).length+' marcado(s) · Emitido em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})));
+  const t=doc.createElement('table'),head=t.createTHead().insertRow(),body=t.createTBody();
+  for(const nome of ['Colaborador','Chapa','Cargo atual','Loja do registro','Início','Fim','Dias','Confirmação'])head.append(criar('th',nome));
+  for(const i of itens){const tr=body.insertRow();for(const v of [i.nome,i.chapa||'—',i.cargo||'—',i.loja_rotulo,dt(i.inicio),dt(i.fim),i.dias,i.ferias_marcadas?'Marcadas':'Não marcadas'])tr.insertCell().textContent=v;}
+  doc.body.append(t); w.focus();
+}
+
 function portalCriarRegistrosReais({
   post,
   sessao,
@@ -272,6 +306,7 @@ function portalCriarRegistrosReais({
     modoCadastroRapido = '';
     $('colRegistroHistorico').hidden = false;
     $('colRegistroHistoricoTitulo').hidden = false;
+    $('colRegistroImprimirFerias').hidden = true;
     $('colRegistroNovo').hidden = true;
     $('colRegistroNovoEvento').hidden = true;
     $('colRegistroFormTitulo').textContent = 'Novo registro';
@@ -304,6 +339,7 @@ function portalCriarRegistrosReais({
       b.disabled = ocupadoAgora || !dados;
     $('colRegistroCancelarEdicao').disabled = ocupadoAgora;
     $('colRegistroNovo').disabled = ocupadoAgora;
+    $('colRegistroImprimirFerias').disabled = ocupadoAgora;
     $('colRegistroNovoEvento').disabled = ocupadoAgora;
     $('colRegistroFechar').disabled = emCurso;
     if (!bloqueado) {
@@ -340,6 +376,9 @@ function portalCriarRegistrosReais({
     if (!podeAgenda) comp.checked = false;
     if (podeAgenda && !podePrivado) comp.checked = true;
     $('colRegistroEvento').hidden = !evento;
+    $('colRegistroFeriasWrap').hidden = tipo.value !== 'ferias';
+    $('colRegistroFeriasMarcadas').disabled = tipo.value !== 'ferias';
+    if (tipo.value !== 'ferias') $('colRegistroFeriasMarcadas').checked = false;
     $('colRegistroCompartilharWrap').hidden = !podeAgenda;
     comp.disabled = !podeAgenda || !podePrivado;
     $('colRegistroRecorrencia').hidden = !comp.checked;
@@ -366,6 +405,7 @@ function portalCriarRegistrosReais({
     $('colRegistroCancelarEdicao').hidden = true;
     $('colRegistroEdicaoAviso').hidden = true;
     $('colRegistroSalvar').textContent = 'Salvar registro';
+    $('colRegistroImprimirFerias').hidden = !!modoCadastroRapido || !dados.acoes.includes('consultar_ferias_folgas');
     const hist = $('colRegistroHistorico');
     hist.replaceChildren();
     for (const r of dados.registros) {
@@ -388,6 +428,13 @@ function portalCriarRegistrosReais({
         (r.hora_inicio ? ' · ' + r.hora_inicio + ' às ' + r.hora_fim : '') +
         (!r.ciclo_atual ? ' · Vínculo anterior' : '');
       box.append(linha);
+      if (r.tipo === 'ferias') {
+        const estado = document.createElement('span');
+        estado.className = 'col-equipe-badge col-ferias-status';
+        estado.dataset.confirmado = String(r.ferias_marcadas === true);
+        estado.textContent = r.ferias_marcadas === true ? 'Marcadas' : 'Não marcadas';
+        box.append(estado);
+      }
       if (r.compartilhar_agenda) {
         const p = document.createElement('p');
         p.className = 'nota';
@@ -493,6 +540,17 @@ function portalCriarRegistrosReais({
     sync();
     form.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
+  $('colRegistroImprimirFerias').onclick = async () => {
+    if (!aberto() || !podeConsultar() || ocupado() || emCurso || !dados?.acoes.includes('consultar_ferias_folgas')) return;
+    const t=sessao(),g=geracao,p=pessoa,w=window.open('','_blank');
+    if (!w) { $('colRegistroMsg').textContent='Permita a abertura de janelas para imprimir.';return; }
+    w.opener=null;w.document.body.textContent='Consultando férias...';
+    try {
+      const {data}=await post('/rest/v1/rpc/bigmais_exp_colaboradores_ferias_relatorio_v1',{p_pessoa:p.id,p_loja:null},true);
+      if(!vigente(t,g)||pessoa!==p){w.close();return;}
+      portalImprimirFerias(portalValidarRelatorioFerias(data,contexto(),p.id),'Relatório individual de férias',p.nome,w);
+    } catch(err){w.close();if(vigente(t,g))$('colRegistroMsg').textContent=err.message||'Relatório indisponível.';}
+  };
   $('colRegistroNovo').onclick = () => iniciarNovo();
   $('colRegistroNovoEvento').onclick = () => iniciarNovo('evento');
   function iniciarEdicao(r) {
@@ -529,6 +587,7 @@ function portalCriarRegistrosReais({
     $('colRegistroData').min = r.inicio_edicao;
     $('colRegistroData').value = r.data_inicio;
     $('colRegistroFim').value = r.data_fim || '';
+    $('colRegistroFeriasMarcadas').checked = r.tipo === 'ferias' && r.ferias_marcadas === true;
     $('colRegistroTituloEvento').value = r.titulo || '';
     $('colRegistroHoraInicio').value = r.hora_inicio || '';
     $('colRegistroHoraFim').value = r.hora_fim || '';
@@ -700,6 +759,7 @@ function portalCriarRegistrosReais({
       payload = portalPrepararRegistroReal(
         {
           tipo: tipo.value,
+          ferias_marcadas: $('colRegistroFeriasMarcadas').checked,
           data_inicio: $('colRegistroData').value,
           data_fim: $('colRegistroFim').value,
           observacao: $('colRegistroObs').disabled ? '' : $('colRegistroObs').value,
@@ -764,6 +824,7 @@ function portalCriarRegistrosReais({
         limpar();
         aoSalvarEvento?.(modoSalvo);
       } else {
+        aoSalvarEvento?.('registro');
         await abrir(p, '', false, slot, host);
         if (sessao() === t && aberto() && dados)
           $('colRegistroMsg').textContent = alvo

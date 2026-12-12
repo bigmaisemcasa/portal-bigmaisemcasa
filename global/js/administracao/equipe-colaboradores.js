@@ -243,7 +243,10 @@ function portalCriarEquipeColaboradores({
       if (!painel.hidden && modo) mensagem.textContent = modo === 'evento' ? 'Evento salvo.' : 'Registro salvo.';
       if (!painel.hidden && modo === 'registro' && dados) {
         descansos = null;
+        feriasLista = null;
+        feriasConsulta++;
         carregarDescansos(sessao(), geracao);
+        if (aba === 'ferias') consultarFerias();
       }
       atualizarAgenda?.();
     },
@@ -255,6 +258,7 @@ function portalCriarEquipeColaboradores({
     assinatura = '',
     aba = 'equipe',
     descansos = null;
+  let feriasLista = null, feriasConsulta = 0, feriasCarregando = false, feriasErro = '';
   let agendaLista = null,
     agendaGeracao = 0,
     agendaConsultando = false,
@@ -290,6 +294,9 @@ function portalCriarEquipeColaboradores({
     pagina = 0;
     aba = 'equipe';
     descansos = null;
+    feriasLista = null; feriasConsulta++; feriasCarregando=false; feriasErro='';
+    $('colFeriasFiltros').hidden=true; $('colFeriasFiltros').reset();
+    $('colFeriasLoja').replaceChildren();
     fecharFicha();
     agendaGeracao++;
     agendaLista = null;
@@ -385,6 +392,8 @@ function portalCriarEquipeColaboradores({
     for (const el of $('colAgendaFiltros').querySelectorAll('input,select,button'))
       el.disabled = bloqueado || agendaConsultando;
     $('colAgendaNovo').hidden = !podeNovoEvento();
+    for(const el of $('colFeriasFiltros').querySelectorAll('input,select,button')) el.disabled=bloqueado||feriasCarregando;
+    $('colFeriasImprimir').disabled=bloqueado||feriasCarregando||!feriasFiltradas().length;
     for (const b of $('colFichaAcoes').querySelectorAll('button')) b.disabled = bloqueado;
     for (const b of $('colFichaAbas').querySelectorAll('button')) b.disabled = bloqueado;
     $('colFichaFechar').disabled = bloqueado;
@@ -394,9 +403,9 @@ function portalCriarEquipeColaboradores({
     return portalFiltrarPessoasCadastradas(dados?.candidatos || [], $('colPessoasBusca').value,
       $('colPessoasLoja').value, $('colPessoasCargo').value);
   }
-  const tamanhoPagina = () => aba === 'pessoas' ? 10 : aba === 'agenda' ? 20 : 15;
+  const tamanhoPagina = () => ['pessoas','ferias'].includes(aba) ? 10 : aba === 'agenda' ? 20 : 15;
   const totalPaginavel = () => aba === 'pessoas' ? pessoasFiltradas().length :
-    aba === 'agenda' ? agendaLista?.itens.length || 0 : filtrados().length;
+    aba === 'agenda' ? agendaLista?.itens.length || 0 : aba === 'ferias' ? feriasFiltradas().length : filtrados().length;
 
   function filtrados() {
     return (dados?.equipe || []).filter((p) => {
@@ -1153,6 +1162,7 @@ function portalCriarEquipeColaboradores({
     const b = painel.querySelector('[data-col-aba="' + k + '"]');
     if (!b || b.hidden) return;
     if (k === aba) return;
+    if (aba === 'ferias') {feriasConsulta++;feriasLista=null;feriasCarregando=false;feriasErro='';}
     if (aba === 'agenda') {
       agendaGeracao++;
       agendaConsultando = false;
@@ -1161,6 +1171,12 @@ function portalCriarEquipeColaboradores({
     }
     aba = k;
     pagina = 0;
+    if(k==='ferias') {
+      $('colFeriasLoja').replaceChildren(new Option('Todas as lojas autorizadas',''));
+      for(const l of dados.lojas)$('colFeriasLoja').add(new Option(l.rotulo,l.id));
+      $('colFeriasLoja').value=filtro.value;
+      render();return consultarFerias();
+    }
     if (k === 'agenda') {
       if (!$('colAgendaInicio').value) {
         const p = portalMesAgenda(dados.hoje);
@@ -1187,12 +1203,74 @@ function portalCriarEquipeColaboradores({
   }
   for (const b of painel.querySelectorAll('[data-col-aba]'))
     b.onclick = () => selecionarAba(b.dataset.colAba);
+  function feriasFiltradas() {
+    const normal = v => String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const busca=normal($('colFeriasBusca').value.trim()), loja=$('colFeriasLoja').value, status=$('colFeriasStatus').value;
+    const inicio=$('colFeriasInicio').value, fim=$('colFeriasFim').value;
+    return (feriasLista||[]).filter(i=>(!busca||normal(i.nome+' '+(i.chapa||'')).includes(busca))&&
+      (!loja||i.loja===loja)&&(status==='todos'||i.ferias_marcadas===(status==='marcadas'))&&
+      (!inicio||i.fim>=inicio)&&(!fim||i.inicio<=fim));
+  }
+  async function consultarFerias() {
+    if(!dados||aba!=='ferias'||!podeAcessar()||!contexto()?.acoes?.includes('consultar_ferias_folgas'))return;
+    const t=sessao(),g=geracao,n=++feriasConsulta;
+    feriasLista=null;feriasCarregando=true;feriasErro='';render();
+    try{
+      const {data}=await post('/rest/v1/rpc/bigmais_exp_colaboradores_ferias_relatorio_v1',{p_pessoa:null,p_loja:null},true);
+      if(!vigente(t,g)||n!==feriasConsulta||aba!=='ferias')return;
+      feriasLista=portalValidarRelatorioFerias(data,contexto());
+    }catch(err){if(vigente(t,g)&&n===feriasConsulta)feriasErro=err.message||'Consulta indisponível.';}
+    finally{if(vigente(t,g)&&n===feriasConsulta&&aba==='ferias'){feriasCarregando=false;render();}}
+  }
+  function imprimirFerias(itens, titulo, detalhe){
+    if(!podeAcessar()||assinatura!==escopo()||ocupado()||emCurso||aba!=='ferias'||!feriasLista||
+      !contexto()?.acoes?.includes('consultar_ferias_folgas'))return;
+    try{portalImprimirFerias(itens,titulo,detalhe);}catch(err){mensagem.textContent=err.message;}
+  }
+  function renderFerias(){
+    $('colRealFiltros').hidden=true;
+    $('colRealPaginacao').hidden=true;
+    $('colRealResumo').textContent='';
+    if(!contexto()?.acoes?.includes('consultar_ferias_folgas')){lista.textContent='Consulta de férias não autorizada.';sync();return;}
+    if(feriasCarregando||!feriasLista){lista.textContent=feriasErro||(feriasCarregando?'Consultando férias...':'Atualize para consultar as férias.');sync();return;}
+    const inicio=$('colFeriasInicio').value,fim=$('colFeriasFim').value;
+    if(inicio&&fim&&inicio>fim){lista.textContent='A data final deve ser igual ou posterior à inicial.';sync();$('colFeriasImprimir').disabled=true;return;}
+    const itens=feriasFiltradas(),total=itens.length,paginas=Math.max(1,Math.ceil(total/10));
+    pagina=Math.min(pagina,paginas-1);
+    $('colRealResumo').textContent=new Set(itens.map(i=>i.pessoa)).size+' colaborador(es) · '+total+' período(s) · '+itens.filter(i=>i.ferias_marcadas).length+' marcado(s)';
+    $('colRealPagina').textContent='Página '+(pagina+1)+' de '+paginas+' · '+total+' período(s)';
+    $('colRealPaginacao').hidden=total<=10;
+    if(!total){lista.textContent='Nenhum período de férias nos filtros selecionados.';sync();return;}
+    const [t,body]=tabela(['Colaborador / chapa','Loja do registro','Início','Fim','Dias','Confirmação','Ações']);
+    for(const i of itens.slice(pagina*10,(pagina+1)*10)){
+      const tr=body.insertRow();
+      for(const v of [i.nome+(i.chapa?' · '+i.chapa:''),i.loja_rotulo,formatar(i.inicio),formatar(i.fim),i.dias])tr.insertCell().textContent=v;
+      const estado=badge(i.ferias_marcadas?'Marcadas':'Não marcadas','ferias');
+      estado.classList.add('col-ferias-status');estado.dataset.confirmado=String(i.ferias_marcadas);
+      tr.insertCell().append(estado);
+      const td=tr.insertCell();td.className='col-ferias-acoes';
+      td.append(botao('Imprimir individual',()=>imprimirFerias(feriasLista.filter(x=>x.pessoa===i.pessoa),'Relatório individual de férias',i.nome+' · Todos os períodos autorizados')));
+      const p=dados.equipe.find(x=>x.id===i.pessoa&&x.loja===i.loja);
+      if(p&&registros.podeConsultar())td.append(botao('Registros',()=>abrirFicha(p,'registros','descanso')));
+    }
+    lista.append(t);sync();
+  }
+  $('colFeriasFiltros').onsubmit=ev=>{ev.preventDefault();pagina=0;render();};
+  for(const id of ['colFeriasBusca','colFeriasLoja','colFeriasStatus','colFeriasInicio','colFeriasFim'])
+    $(id).addEventListener(id==='colFeriasBusca'?'input':'change',()=>{if(aba==='ferias'){pagina=0;render();}});
+  $('colFeriasAtualizar').onclick=()=>consultarFerias();
+  $('colFeriasImprimir').onclick=()=>{
+    const a=$('colFeriasInicio').value,b=$('colFeriasFim').value;if(a&&b&&a>b)return;
+    imprimirFerias(feriasFiltradas(),'Relatório geral de férias','Todos os períodos que atendem aos filtros selecionados');
+  };
   function render() {
     if (!dados) return;
     lista.replaceChildren();
     indicadores();
     $('colAgendaFiltros').hidden = aba !== 'agenda';
     $('colPessoasFiltros').hidden = aba !== 'pessoas';
+    $('colFeriasFiltros').hidden = aba !== 'ferias';
+    if(aba==='ferias'){renderFerias();return;}
     if (aba === 'agenda') {
       renderAgendaLista();
       return;
