@@ -1444,3 +1444,146 @@
     body[data-vista59='home'] > header .acoes-cabecalho #estadoVersao6 { grid-column: 1 / -1; text-align: left; }
   }
 }
+
+/* Agenda: superfícies neutras e indicadores semânticos discretos.
+ * Escopo restrito à agenda; não altera status de solicitações ou registros privados.
+ */
+@media screen {
+  #homeAgendaBloco, #painelAgendaReal, #painelColaboradoresReal, #colFichaResumo {
+    --agenda-neutro: var(--conforto-campo, #f5f6f7);
+    --agenda-texto: var(--conforto-texto, #223044);
+    --agenda-apoio: var(--conforto-apoio, #46566a);
+    --agenda-separador: #cdd5de;
+  }
+  :is(#homeAgendaBloco, #painelAgendaReal, #painelColaboradoresReal, #colFichaResumo) [data-cor-registro='evento'],
+  #painelAgendaReal [data-categoria='evento'] { --agenda-indicador: #64748b; }
+  :is(#homeAgendaBloco, #painelAgendaReal, #painelColaboradoresReal, #colFichaResumo) [data-cor-registro='ferias'],
+  #painelAgendaReal [data-categoria='ferias'] { --agenda-indicador: #16845b; }
+  :is(#homeAgendaBloco, #painelAgendaReal, #painelColaboradoresReal, #colFichaResumo) [data-cor-registro='folga'],
+  #painelAgendaReal [data-categoria='folga'] { --agenda-indicador: #8b5ca6; }
+  :is(#homeAgendaBloco, #painelAgendaReal, #painelColaboradoresReal, #colFichaResumo) [data-cor-registro='feriado'],
+  #painelAgendaReal [data-categoria='feriado'] { --agenda-indicador: #c8003b; }
+  :is(#homeAgendaBloco, #painelAgendaReal, #painelColaboradoresReal, #colFichaResumo) [data-cor-registro='facultativo'] { --agenda-indicador: #9a741e; }
+  #homeAgendaPrevia .home-agenda-cabecalho {
+    background: transparent;
+    border: 0;
+    padding: 2px 0 8px;
+  }
+  #homeAgendaPrevia #homeAgendaBloco h3 { border-left: 0; padding-left: 0; }
+  #homeAgendaBloco .agenda-legenda { display: none; }
+  #homeAgendaLista:not(:empty) {
+    background: var(--agenda-neutro);
+    border: 1px solid var(--agenda-separador);
+    border-radius: 12px;
+    padding: 0 9px;
+  }
+  #homeAgendaPrevia #homeAgendaLista .home-agenda-linha[data-cor-registro] {
+    display: grid;
+    grid-template-columns: 35px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    margin: 0;
+    padding: 11px 0;
+  }
+  #homeAgendaPrevia #homeAgendaLista .home-agenda-linha + .home-agenda-linha {
+    border-top: 1px solid var(--agenda-separador);
+  }
+  #homeAgendaLista .home-agenda-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    line-height: 1.1;
+    color: var(--agenda-texto);
+    font-variant-numeric: tabular-nums;
+  }
+  #homeAgendaLista .home-agenda-data b { font-size: 22px; font-weight: 700; }
+  #homeAgendaLista .home-agenda-data small { font-size: 10px; color: var(--agenda-apoio); font-weight: 600; }
+  #homeAgendaLista .home-agenda-detalhe {
+    border-left: 3px solid var(--agenda-indicador, #64748b);
+    padding-left: 9px;
+    gap: 3px;
+    line-height: 1.35;
+  }
+  #homeAgendaPrevia #homeAgendaLista .home-agenda-linha[data-cor-registro] strong,
+  #colFichaResumo .col-resumo-compromisso[data-cor-registro] strong { color: var(--agenda-texto); }
+  #homeAgendaLista .home-agenda-detalhe strong { font-size: 13px; }
+  #homeAgendaLista .home-agenda-periodo { font-weight: 600; }
+  #homeAgendaLista .home-agenda-origem { font-size: 10px; color: var(--agenda-apoio); }
+  #agendaCalendario .agenda-dia-evento[data-cor-registro],
+  :is(#painelAgendaReal, #painelColaboradoresReal) .agenda-categoria-tag[data-cor-registro],
+  #painelAgendaReal .agenda-legenda span:is([data-cor-registro],[data-categoria]) {
+    background: transparent;
+    color: var(--agenda-texto);
+    border-left: 3px solid var(--agenda-indicador, #64748b);
+    border-radius: 2px;
+    padding: 2px 6px;
+  }
+  #agendaCalendario .agenda-dia-feriado { border-color: var(--conforto-borda); }
+  #agendaCalendario .agenda-dia-feriado > strong { color: #b90035; }
+  #agendaCalendario .agenda-dia[aria-pressed='true'] {
+    background: var(--conforto-hover);
+    border-color: #b90035;
+    box-shadow: inset 0 0 0 1px #b90035;
+  }
+  #colFichaResumo .col-resumo-compromisso[data-cor-registro] {
+    background: var(--agenda-neutro);
+    border: 1px solid var(--agenda-separador);
+    border-left: 3px solid var(--agenda-indicador, #64748b);
+  }
+  @media (max-width: 600px) {
+    #homeAgendaPrevia #homeAgendaLista .home-agenda-linha[data-cor-registro] { gap: 8px; }
+    #agendaCalendario .agenda-dia-evento { display: none; }
+  }
+}
+
+/* Dia atual: indicação permanente, independente de feriados ou seleção. */
+@media screen {
+  #agendaCalendario .agenda-dia.agenda-dia-hoje {
+    background: #fff2f5;
+    border-color: #bd0036;
+    box-shadow: inset 0 0 0 1px #bd0036;
+  }
+  #agendaCalendario .agenda-dia.agenda-dia-hoje:hover:not(:disabled) {
+    background: #fbe7ed;
+  }
+  #agendaCalendario .agenda-dia.agenda-dia-hoje[aria-pressed='true'] {
+    background: #fbe7ed;
+    border-color: #bd0036;
+    box-shadow: inset 0 0 0 2px #bd0036;
+  }
+  #agendaCalendario .agenda-dia-hoje > strong {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    color: #b90035;
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  #agendaCalendario .agenda-dia-hoje-marcador {
+    background: #bd0036;
+    color: #fff;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    #agendaCalendario .agenda-dia-hoje > strong {
+      flex-direction: column;
+      gap: 2px;
+      font-size: 14px;
+    }
+    #agendaCalendario .agenda-dia-hoje-marcador {
+      padding: 2px 3px;
+      font-size: 9px;
+    }
+  }
+}

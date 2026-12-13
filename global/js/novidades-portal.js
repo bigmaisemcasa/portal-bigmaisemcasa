@@ -3,79 +3,43 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-atualizacao-integrada",
-  "titulo": "O Portal Bigmais em Casa está de cara nova!",
-  "introducao": "Esta atualização reúne melhorias para tornar a rotina mais organizada, rápida e segura. Confira as principais novidades. Os recursos disponíveis dependem do seu perfil e das lojas autorizadas.",
+  "id": "2026-12-v710-agenda",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.1.0",
+  "introducao": "Nesta atualização, a agenda e a gestão de férias receberam melhorias para facilitar o planejamento da equipe. A disponibilidade dos recursos respeita o perfil e as lojas autorizadas.",
   "blocos": [
-    [
-      "Produção e separação",
-      [
-        "Importação de pedidos por CSV, acompanhamento da produção e separação por departamento.",
-        "Designação de itens a diferentes separadores; grupos personalizados de produtos por loja e departamento, como balcão e fatiados.",
-        "Filtros pesquisáveis de pedidos, produtos e grupos, com seleção múltipla; pedidos elegíveis como padrão e atalhos de previsão de ontem, hoje e amanhã.",
-        "Três modelos de mapas (Completo, Detalhado e Produção), relatórios de conferência, acompanhamento das alterações de pedidos e diagnóstico operacional."
-      ]
-    ],
-    [
-      "Coletor",
-      [
-        "Acesso individual e orientação de primeiro acesso; leitura de códigos e etiquetas de produtos de peso.",
-        "Digitação de quantidades fracionadas, indicação de unidades quando informadas, retorno automático do foco à leitura e aviso sonoro.",
-        "Continuidade de trabalho em situações de conexão instável, fila local e sincronização; acompanhamento administrativo da comunicação dos equipamentos."
-      ]
-    ],
-    [
-      "Colaboradores e cargos",
-      [
-        "Gestão integrada de colaboradores, cargos funcionais, vínculos por loja e ficha individual.",
-        "Jornadas semanais com vigência, registros funcionais com histórico, filtros de situação e ações rápidas para cadastrar registros ou eventos.",
-        "Organização da administração e dos perfis, respeitando as permissões e lojas já autorizadas."
-      ]
-    ],
     [
       "Agenda interna",
       [
-        "Agenda mensal e lista de eventos, prévia na página inicial e consulta sem sair da ficha do colaborador.",
-        "Cadastro de eventos recorrentes, edição ou cancelamento de ocorrências e séries, com integração aos registros funcionais."
+        "Novo visual com superfícies neutras, datas destacadas e indicadores discretos por categoria.",
+        "O dia atual tem borda especial e marcador Hoje, no computador e no celular.",
+        "Feriados nacionais e municipais de Governador Valadares, além de pontos facultativos informativos, nos próximos anos."
       ]
     ],
     [
-      "Entregas e fechamento",
+      "Google Agenda",
       [
-        "Seleção pesquisável de entregadores e melhorias nos filtros, relatórios e consultas.",
-        "Fechamento mensal por loja, diagnóstico de inconsistências, preenchimento de chapa ausente quando permitido, reabertura controlada e situação para o RH."
+        "Preparação da integração de convites da agenda pessoal com o portal. A ativação depende da configuração institucional em produção.",
+        "Administradores podem autorizar ou desvincular o e-mail na ficha do colaborador, independentemente da permissão de gerenciar eventos internos.",
+        "Os eventos recebidos são somente para consulta e devem ser alterados na agenda de origem. Somente convites de remetentes autorizados são importados; calendários particulares não são acessados."
       ]
     ],
     [
-      "Solicitações e comunicação",
+      "Férias e colaboradores",
       [
-        "Melhorias nas devoluções, trocas e estornos, horários dos registros, documentos e canhotos.",
-        "Acompanhamento simplificado das solicitações e consulta completa quando disponível; link de acompanhamento separado da mensagem, com opção de copiar.",
-        "Melhorias nos filtros e na comunicação por WhatsApp."
+        "Regras configuráveis de início de férias, repousos, feriados, datas especiais, vigência e histórico de alterações.",
+        "Validação de novos períodos, sugestão de data permitida e cálculo de retorno previsto e prazos de aviso e pagamento. O controle integral de períodos aquisitivos e fracionamento ainda depende de conferência pelo RH.",
+        "Impressão de relatórios de férias e identificação de férias marcadas, conforme permissões existentes."
       ]
     ],
     [
-      "Acesso e segurança",
+      "Jornada e acesso",
       [
-        "Cadastro e recuperação de acesso, renovação de sessão e retorno à área autorizada após recarregar a página.",
-        "Permissões conforme perfil e loja, com proteção dos documentos e registros; novas funcionalidades não concedem acesso automaticamente."
-      ]
-    ],
-    [
-      "Interface e desempenho",
-      [
-        "Melhor organização de telas, menus, janelas, botões, filtros e contraste em computador e celular.",
-        "Consultas e listas otimizadas, pesquisa mais fluida, paginação e reaproveitamento dos dados em memória para reduzir processamento desnecessário."
-      ]
-    ],
-    [
-      "Novidades do portal",
-      [
-        "A partir desta atualização, mudanças significativas serão apresentadas neste aviso. Consulte-o novamente pelo botão Novidades do portal."
+        "Calculadora adequada à jornada semanal de 42 horas, com referência de 8h24 por dia, intervalo de 1h30 e limite de horas extras de 1h36.",
+        "Consulta de dados pelo Meu perfil e acesso ao coletor dentro de Produção."
       ]
     ]
   ],
-  "encerramento": "Obrigado por utilizar o Portal Bigmais em Casa. Em caso de dúvidas ou dificuldades, procure o responsável pelo portal."
+  "encerramento": "Em caso de dúvidas ou dificuldades, procure o responsável pelo portal."
 };
 
 function portalChaveNovidades(ambiente, uid, id) {

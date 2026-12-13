@@ -63,6 +63,7 @@ function portalValidarAgendaReal(d, f, contexto) {
     'repetir_ate',
     'pode_editar',
     'revisao',
+    'pessoa_externa',
   ];
   if (
     !d ||
@@ -86,6 +87,7 @@ function portalValidarAgendaReal(d, f, contexto) {
         !i ||
         Object.keys(i).some((k) => !chaves.includes(k)) ||
         typeof i.registro !== 'string' ||
+        ('pessoa_externa' in i && (typeof i.pessoa_externa !== 'string' || !i.pessoa_externa || i.categoria !== 'evento' || i.pode_editar !== false || !i.registro.startsWith('google:'))) ||
         typeof i.nome !== 'string' ||
         typeof i.titulo !== 'string' ||
         !d.lojas.some((l) => l.id === i.loja) ||
@@ -201,6 +203,36 @@ function portalFeriadosAgenda(inicio, fim) {
     }
   }
   return itens.sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+
+function portalFiltroAgendaServidor(f) {
+  return ['feriado','facultativo'].includes(f.p_categoria) ? {...f,p_categoria:'todos'} : f;
+}
+function portalAgendaExibicao(d,f,contexto) {
+  const validada=portalValidarAgendaReal(d,portalFiltroAgendaServidor(f),contexto);
+  if (!['todos','feriado','facultativo'].includes(f.p_categoria)) return validada;
+  const civis=portalFeriadosAgenda(f.p_inicio,f.p_fim);
+  const itens=f.p_categoria==='todos'?[...validada.itens,...civis]:civis.filter(i=>i.categoria===f.p_categoria);
+  return {...validada,itens:itens.sort((a,b)=>a.inicio.localeCompare(b.inicio)||(a.hora_inicio||'').localeCompare(b.hora_inicio||''))};
+}
+function portalLojaAgenda(i,lojas) {
+  if (['feriado','facultativo'].includes(i.categoria)) return 'Governador Valadares';
+  return lojas.find(l=>l.id===i.loja)?.rotulo || i.loja;
+}
+// Identifica o dia civil atual independentemente do dia selecionado.
+function portalCabecalhoDiaAgenda(botao, dia, hoje) {
+  const numero = document.createElement('strong');
+  numero.textContent = String(Number(dia.slice(-2)));
+  if (dia === hoje) {
+    botao.classList.add('agenda-dia-hoje');
+    botao.setAttribute('aria-current', 'date');
+    const marcador = document.createElement('span');
+    marcador.className = 'agenda-dia-hoje-marcador';
+    marcador.textContent = 'Hoje';
+    marcador.setAttribute('aria-hidden', 'true');
+    numero.append(marcador);
+  }
+  botao.append(numero);
 }
 
 function portalOcorrenciasDia(itens, dia) {
@@ -411,12 +443,10 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
       b.setAttribute(
         'aria-label',
         data(dia) +
+          (dia === dados.hoje ? ' · Hoje' : '') +
           (fora ? ' · fora do período consultado' : ' · ' + itens.length + ' ocorrência(s)')
       );
-      if (dia === dados.hoje) b.classList.add('agenda-dia-hoje');
-      const n = document.createElement('strong');
-      n.textContent = String(d.getUTCDate());
-      b.append(n);
+      portalCabecalhoDiaAgenda(b, dia, dados.hoje);
       if (!fora) {
         for (const i of [...itens].sort((a, b) => Number(['feriado', 'facultativo'].includes(b.categoria)) - Number(['feriado', 'facultativo'].includes(a.categoria))).slice(0, 2)) {
           const el = document.createElement('span');
@@ -861,22 +891,36 @@ function portalCriarPreviaAgenda({ post, sessao, contexto, podeAcessar, abrir })
       const linha = document.createElement('div');
       linha.className = 'home-agenda-linha';
       linha.dataset.corRegistro = i.categoria;
-      const hora = document.createElement('span'),
-        detalhe = document.createElement('div');
-      hora.className = 'home-agenda-hora';
-      hora.textContent = i.hora_inicio || 'Dia inteiro';
+      const dataEvento = document.createElement('span');
+      dataEvento.className = 'home-agenda-data';
+      const referencia = dia || (i.inicio < dados.inicio ? dados.inicio : i.inicio);
+      const [ano, mes, numero] = referencia.split('-');
+      const meses = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+      const diaNumero = document.createElement('b'), mesNome = document.createElement('small');
+      diaNumero.textContent = numero;
+      mesNome.textContent = meses[Number(mes) - 1];
+      dataEvento.setAttribute('aria-label', numero + '/' + mes + '/' + ano);
+      dataEvento.append(diaNumero, mesNome);
+      const detalhe = document.createElement('div');
       detalhe.className = 'home-agenda-detalhe';
-      const titulo = document.createElement('strong'),
-        info = document.createElement('small');
-      titulo.textContent = i.titulo;
-      const data =
-        i.inicio.split('-').reverse().join('/') +
-        (i.fim !== i.inicio ? ' a ' + i.fim.split('-').reverse().join('/') : '');
-      const calendarioCivil = ['feriado', 'facultativo'].includes(i.categoria);
-      const loja = calendarioCivil ? 'Governador Valadares' : dados.lojas.find((l) => l.id === i.loja)?.rotulo;
-      info.textContent = [data, calendarioCivil ? '' : i.nome, loja].filter(Boolean).join(' · ');
-      detalhe.append(titulo, info);
-      linha.append(hora, detalhe);
+      const titulo = document.createElement('strong'), horario = document.createElement('small'), info = document.createElement('small');
+      const externo = typeof i.pessoa_externa === 'string' && i.registro.startsWith('google:');
+      titulo.textContent = externo ? i.titulo.replace(/ · Google Agenda$/, '') : i.titulo;
+      horario.className = 'home-agenda-periodo';
+      const periodo = i.inicio !== i.fim
+        ? i.inicio.split('-').reverse().join('/') + ' a ' + i.fim.split('-').reverse().join('/')
+        : '';
+      horario.textContent = [periodo, i.hora_inicio ? i.hora_inicio + (i.hora_fim ? ' às ' + i.hora_fim : '') : (periodo ? '' : 'Dia inteiro')].filter(Boolean).join(' · ');
+      const loja = portalLojaAgenda(i, dados.lojas);
+      info.textContent = [['feriado','facultativo'].includes(i.categoria) ? '' : i.nome, loja].filter(Boolean).join(' · ');
+      detalhe.append(titulo, horario, info);
+      if (externo) {
+        const origem = document.createElement('small');
+        origem.className = 'home-agenda-origem';
+        origem.textContent = 'Google Agenda';
+        detalhe.append(origem);
+      }
+      linha.append(dataEvento, detalhe);
       lista.append(linha);
     }
   }

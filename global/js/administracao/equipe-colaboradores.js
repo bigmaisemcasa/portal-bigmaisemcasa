@@ -187,7 +187,7 @@ function portalCompromissosResumo(p, registros, itens) {
       .map((r) => r.id)
   );
   return itens
-    .filter((i) => i.categoria === 'evento' && i.loja === p.loja && ids.has(i.registro))
+    .filter((i) => i.categoria === 'evento' && i.loja === p.loja && (ids.has(i.registro) || (i.registro.startsWith('google:') && i.pessoa_externa === p.id)))
     .sort(
       (a, b) =>
         a.inicio.localeCompare(b.inicio) || (a.hora_inicio || '').localeCompare(b.hora_inicio || '')
@@ -331,6 +331,7 @@ function portalCriarEquipeColaboradores({
   }
 
   function sync() {
+    if(agendaExternaDlg.open && (!podeAgendaExterna() || assinatura!==escopo() || painel.hidden))fecharAgendaExterna();
     registros.sync();
     syncRapido();
     const atalho = $('colRegistroRapidoNovo');
@@ -461,7 +462,89 @@ function portalCriarEquipeColaboradores({
     }
     return [t, t.createTBody()];
   }
+
+  // Vínculo de remetente: não conecta nem lê a agenda particular.
+  const agendaExternaDlg = $('colAgendaExternaDialog');
+  const agendaExternaForm = $('colAgendaExternaForm');
+  const agendaExternaMsg = $('colAgendaExternaMsg');
+  let agendaExternaGeracao = 0;
+  const podeAgendaExterna = () => podeAcessar() && contexto()?.perfil === 'admin' &&
+    contexto()?.acoes?.includes('gerenciar_usuarios');
+  function fecharAgendaExterna() {
+    agendaExternaGeracao++;
+    if (agendaExternaDlg.open) agendaExternaDlg.close();
+    agendaExternaForm.reset();
+    $('colAgendaExternaCampos').disabled = true;
+    $('colAgendaExternaDesvincular').hidden = true;
+    $('colAgendaExternaPessoa').textContent = '';
+    agendaExternaMsg.textContent = '';
+  }
+  function agendaExternaVigente(p,t,g) {
+    return g===agendaExternaGeracao && t===sessao() && fichaPessoa===p &&
+      agendaExternaDlg.open && ficha.open && assinatura===escopo() && podeAgendaExterna();
+  }
+  async function abrirAgendaExterna(p) {
+    if (!podeAgendaExterna() || fichaPessoa!==p || ocupado() || emCurso) return;
+    fecharAgendaExterna();
+    const t=sessao(),g=++agendaExternaGeracao;
+    $('colAgendaExternaPessoa').textContent=p.nome+' · '+rotulo(p.loja);
+    agendaExternaMsg.textContent='Consultando vínculo...';
+    agendaExternaDlg.showModal();
+    try {
+      const {data:r}=await post('/rest/v1/rpc/bigmais_exp_agenda_externa_vinculo_ler_v1',{p_pessoa:p.id},true);
+      if(!agendaExternaVigente(p,t,g))return;
+      if(r?.pessoa!==p.id||typeof r.ativo!=='boolean')throw Error('Resposta inválida.');
+      $('colAgendaExternaEmail').value=r.email||'';
+      $('colAgendaExternaAtivo').checked=r.ativo;
+      $('colAgendaExternaConfirmado').checked=false;
+      $('colAgendaExternaCampos').disabled=false;
+      $('colAgendaExternaDesvincular').hidden=!r.email;
+      agendaExternaMsg.textContent=r.ativo?'Remetente autorizado para sincronização.':r.email?'Vínculo desativado.':'Nenhum e-mail vinculado.';
+    }catch(err){if(agendaExternaVigente(p,t,g))agendaExternaMsg.textContent=err.message||'Consulta indisponível.';}
+  }
+  $('colAgendaExternaFechar').onclick=fecharAgendaExterna;
+  agendaExternaDlg.addEventListener('cancel',ev=>{ev.preventDefault();fecharAgendaExterna();});
+  agendaExternaForm.onsubmit=async ev=>{
+    ev.preventDefault();
+    const p=fichaPessoa,t=sessao(),g=agendaExternaGeracao;
+    if(!p||!agendaExternaVigente(p,t,g)||ocupado()||emCurso)return;
+    const email=$('colAgendaExternaEmail').value.trim(),ativo=$('colAgendaExternaAtivo').checked,
+      confirmado=$('colAgendaExternaConfirmado').checked;
+    if(ativo&&!confirmado){agendaExternaMsg.textContent='Confirme a titularidade do e-mail com o colaborador.';return;}
+    $('colAgendaExternaCampos').disabled=true;
+    try {
+      const {data:r}=await post('/rest/v1/rpc/bigmais_exp_agenda_externa_vinculo_salvar_v1',
+        {p_pessoa:p.id,p_email:email,p_ativo:ativo,p_confirmado:confirmado},true);
+      if(!agendaExternaVigente(p,t,g))return;
+      if(r?.pessoa!==p.id||r.ativo!==ativo)throw Error('Gravação não confirmada.');
+      $('colAgendaExternaEmail').value=r.email;
+      $('colAgendaExternaConfirmado').checked=false;
+      $('colAgendaExternaDesvincular').hidden=!r.email;
+      agendaExternaMsg.textContent='Vínculo salvo. A autorização externa não altera as permissões internas.';
+    }catch(err){if(agendaExternaVigente(p,t,g))agendaExternaMsg.textContent=err.message||'Não foi possível salvar.';}
+    finally{if(agendaExternaVigente(p,t,g))$('colAgendaExternaCampos').disabled=false;}
+  };
+
+  $('colAgendaExternaDesvincular').onclick=async()=>{
+    const p=fichaPessoa,t=sessao(),g=agendaExternaGeracao;
+    if(!p||!agendaExternaVigente(p,t,g)||ocupado()||emCurso||$('colAgendaExternaCampos').disabled)return;
+    if(!window.confirm('Desvincular o e-mail deste colaborador? Os eventos externos deixam de aparecer no portal e o endereço poderá ser associado a outra ficha. O Google Agenda não será alterado.'))return;
+    $('colAgendaExternaCampos').disabled=true;
+    try {
+      const {data:r}=await post('/rest/v1/rpc/bigmais_exp_agenda_externa_vinculo_salvar_v1',
+        {p_pessoa:p.id,p_email:null,p_ativo:false,p_confirmado:true},true);
+      if(!agendaExternaVigente(p,t,g))return;
+      if(r?.pessoa!==p.id||r.email!==null||r.ativo!==false)throw Error('Desvinculação não confirmada.');
+      agendaExternaForm.reset();
+      $('colAgendaExternaDesvincular').hidden=true;
+      agendaExternaMsg.textContent='E-mail desvinculado. Agora pode ser associado a outro colaborador.';
+      if(typeof atualizarAgenda==='function') atualizarAgenda();
+    }catch(err){if(agendaExternaVigente(p,t,g))agendaExternaMsg.textContent=err.message||'Não foi possível desvincular.';}
+    finally{if(agendaExternaVigente(p,t,g))$('colAgendaExternaCampos').disabled=false;}
+  };
+
   function fecharFicha() {
+    fecharAgendaExterna();
     fecharEditorVinculo();
     if (fichaPessoa) {
       jornadas.limpar();
@@ -551,6 +634,8 @@ function portalCriarEquipeColaboradores({
     box.append(vinculos);
     if (dados.pode_vincular && podeEditarCadastro?.())
       acoes.append(botao('Editar cadastro', () => abrirCadastroDaFicha(p)));
+    if (podeAgendaExterna() && p.situacao === 'Ativo' && !p.fim)
+      acoes.append(botao('Agenda externa', () => abrirAgendaExterna(p)));
     if (dados.pode_vincular && p.situacao === 'Ativo' && !p.fim && p.inicio <= dados.hoje &&
         Array.isArray(p.lojas_edicao) && p.lojas_edicao.includes(p.loja))
       acoes.append(botao('Editar vínculo', () => abrirEditorVinculo(p)));
@@ -1073,9 +1158,9 @@ function portalCriarEquipeColaboradores({
     agendaConsultando = true;
     render();
     try {
-      const { data } = await post('/rest/v1/rpc/bigmais_exp_agenda_operacional_listar_v1', f, true);
+      const { data } = await post('/rest/v1/rpc/bigmais_exp_agenda_operacional_listar_v1', portalFiltroAgendaServidor(f), true);
       if (!atual()) return;
-      agendaLista = portalValidarAgendaReal(data, f, contexto());
+      agendaLista = portalAgendaExibicao(data, f, contexto());
       const select = $('colAgendaLoja');
       select.replaceChildren(new Option('Todas as lojas habilitadas', ''));
       for (const l of agendaLista.lojas) select.add(new Option(l.rotulo, l.id));
@@ -1140,10 +1225,10 @@ function portalCriarEquipeColaboradores({
       } else {
         const p = document.createElement('p');
         p.className = 'nota';
-        p.textContent = 'Nenhum evento, férias ou folga no período selecionado.';
+        p.textContent = 'Nenhum evento, férias, folga ou feriado no período selecionado.';
         lista.append(p);
       }
-      if (itens.length === 2000) {
+      if (itens.filter(i=>i.categoria !== 'feriado').length === 2000) {
         const p = document.createElement('p');
         p.className = 'nota';
         p.textContent = 'Consulta limitada a 2.000 ocorrências. Reduza o período.';
