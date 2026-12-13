@@ -26,7 +26,7 @@
     <link href="global/css/tabelas-e-protocolos.css?v=v7.0.5" rel="stylesheet" />
     <link href="global/css/janelas-e-tabelas.css?v=v7.0.5" rel="stylesheet" />
     <link href="global/css/documentos-e-dialogos.css?v=v7.0.5-status1" rel="stylesheet" />
-    <link href="producao/producao.css?v=v7.0.5" rel="stylesheet" />
+    <link href="producao/producao.css?v=v7.0.5-coletor1" rel="stylesheet" />
     <style id="estiloInicializacaoDev84">
       /* Estado de inicialização presente no HTML, antes de qualquer script ou requisição. */
       body[data-inicializando]{overflow:hidden!important;background:#ffffff!important;}
@@ -567,6 +567,10 @@
               </button>
               <button type="button" class="sec" id="producaoImportacao615" aria-pressed="false">
                 Importação
+              </button>
+              <button type="button" class="sec" id="producaoColetorAcesso" aria-haspopup="dialog">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7v-4"/></svg>
+                Acesso ao coletor
               </button>
             </nav>
           </div>
@@ -3451,6 +3455,19 @@
     </dialog>
     <script src="global/js/validacoes.js?v=v7.0.5"></script>
     <script src="global/js/documentos-operacionais.js?v=v7.0.5"></script>
+    <dialog id="producaoColetorDialog" class="dialogAmplo modal-operacional-dev" aria-labelledby="producaoColetorTitulo" data-modal-layout-dev24>
+      <h2 id="producaoColetorTitulo">Acesso ao coletor</h2>
+      <div class="coletor-acesso-corpo" data-modal-body-dev24>
+        <p class="nota">Leia o QR Code com o coletor ou com a câmera do celular para abrir a página de acesso.</p>
+        <img class="coletor-acesso-qr" src="coletor/acesso-qr.svg?v=v7.0.5" width="270" height="270" alt="QR Code para abrir o coletor de produção oficial" />
+        <p class="coletor-acesso-endereco">https://bigmaisemcasa.github.io/portal-bigmaisemcasa/coletor/index.html</p>
+        <p class="nota">O código contém somente o endereço. Entre com seu próprio usuário e senha. Se o leitor apenas digitar o código, leia-o no campo de endereço do navegador e confirme.</p>
+        <a class="coletor-acesso-link" href="./coletor/index.html" target="_blank" rel="noopener noreferrer">Abrir coletor neste dispositivo ↗</a>
+      </div>
+      <div class="dialogAcoes" data-rodape-fixo-dev23>
+        <button class="sec" id="producaoColetorFechar" type="button">Fechar</button>
+      </div>
+    </dialog>
     <dialog id="meuPerfilDialog" class="dialogAmplo modal-operacional-dev" aria-labelledby="meuPerfilTitulo" data-modal-layout-dev24>
       <h2 id="meuPerfilTitulo">Meu perfil</h2>
       <div data-modal-body-dev24>
@@ -3820,7 +3837,7 @@
     <script src="global/js/administracao/cargos-funcionais.js?v=v7.0.5"></script>
     <script src="horas/integrado.js?v=v7.0.5-jornada42h1"></script>
     <script src="global/js/novidades-portal.js?v=v7.0.5"></script>
-    <script src="global/js/portal-supabase.js?v=v7.0.5-jornada42h1"></script>
+    <script src="global/js/portal-supabase.js?v=v7.0.5-coletor1"></script>
     <script src="global/js/administracao/navegacao-central.js?v=v7.0.5"></script>
     <script src="global/js/pwa.js?v=v7.0.5"></script>
   </body>

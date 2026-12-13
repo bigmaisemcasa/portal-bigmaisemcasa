@@ -239,6 +239,7 @@ async function post(path, body, auth = false) {
 function clearSession() {
   novidadesPortal.limpar();
   limparMeuPerfil();
+  fecharAcessoColetor();
   $('meuPerfilAbrir').hidden = true;
   previaAgendaHome.limpar();
   gestaoCargos.limpar();
@@ -2456,6 +2457,7 @@ function syncEntControls() {
   syncEnt31();
 }
 function setModule(deliveries) {
+  if (deliveries !== 'producao') fecharAcessoColetor();
   $('painelAgendaReal').hidden = deliveries !== 'agenda' || !temAcao('consultar_agenda');
   $('agendaRealNovo').hidden = !temAcao('gerenciar_eventos') || !temAcao('consultar_colaboradores');
   if ($('painelAgendaReal').hidden) gestaoAgendaReal.limpar();
@@ -7679,6 +7681,16 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
 }
 for (const [m, id] of producaoAbas615)
   $(id).addEventListener('click', () => abrirPreviaProducaoV1(m));
+function fecharAcessoColetor() {
+  const d = $('producaoColetorDialog');
+  if (d.open) d.close();
+}
+$('producaoColetorAcesso').addEventListener('click', () => {
+  if (!token || busy || $('painelProducao').hidden || !producaoAbasPermitidas().length) return;
+  const d = $('producaoColetorDialog');
+  if (!d.open) d.showModal();
+});
+$('producaoColetorFechar').addEventListener('click', fecharAcessoColetor);
 let fecharColetorUI = null,
   geracaoColetor = 0;
 function fecharColetorDev() {
@@ -7798,19 +7810,6 @@ function renderHome54() {
     p.textContent = 'Separação por departamento e mapas de produção';
     b.append(s, p);
     b.addEventListener('click', () => abrirPreviaProducaoV1());
-    root.append(b);
-  }
-  if (permissions) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'card-modulo';
-    b.disabled = busy;
-    const t = document.createElement('strong'),
-      p = document.createElement('small');
-    t.textContent = 'Coletor';
-    p.textContent = 'Minhas separações por produto (teste)';
-    b.append(t, p);
-    b.addEventListener('click', () => location.assign('./coletor/index.html'));
     root.append(b);
   }
   const a = document.createElement('a');

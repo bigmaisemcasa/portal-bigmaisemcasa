@@ -1062,3 +1062,11 @@
 @media (max-width: 540px) {
   #painelProducao .producao-periodo-rapido { grid-column: span 1; }
 }
+
+/* Acesso ao coletor: QR local e endereço público, sem credenciais. */
+#producaoColetorAcesso { display: inline-flex; align-items: center; gap: 7px; }
+#producaoColetorDialog { width: min(480px, calc(100vw - 24px)); }
+#producaoColetorDialog .coletor-acesso-corpo { display: grid; justify-items: center; gap: 12px; text-align: center; }
+#producaoColetorDialog .coletor-acesso-qr { width: min(270px, 100%); height: auto; background: white; border: 1px solid var(--conforto-borda, #b2becb); border-radius: 8px; }
+#producaoColetorDialog .coletor-acesso-endereco { margin: 0; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+#producaoColetorDialog .coletor-acesso-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 14px; border-radius: 10px; background: #bd0036; color: #fff; font-weight: 600; text-decoration: none; }
