@@ -41,6 +41,7 @@ function portalValidarEquipeColaboradores(d, contexto) {
         Object.hasOwn(p, 'cpf') ||
         Object.hasOwn(p, 'telefone') ||
         (p.chapa !== undefined && p.chapa !== null && !texto(p.chapa)) ||
+        (p.tipo_acesso_efetivo !== undefined && !['admin','operacional','individual','sem_acesso'].includes(p.tipo_acesso_efetivo)) ||
         (p.finalidades !== undefined &&
           (!Array.isArray(p.finalidades) ||
             p.finalidades.some(
@@ -98,6 +99,15 @@ function portalValidarEquipeColaboradores(d, contexto) {
   )
     falhar();
   return d;
+}
+
+// Classificação visual: não modifica o cadastro nem concede acesso.
+function portalFinalidadesEfetivas(p) {
+  const atuais = p.finalidades || ['setor'];
+  if (p.tipo_acesso_efetivo === undefined) return atuais;
+  const tipos = {admin:'admin',operacional:'usuario',individual:'consulta',sem_acesso:'sem_acesso'};
+  return [...atuais.filter(f=>!['usuario','consulta'].includes(f) &&
+    !(f==='separacao' && p.tipo_acesso_efetivo==='sem_acesso')), tipos[p.tipo_acesso_efetivo]];
 }
 
 // Filtros da lista autorizada de candidatos; nenhuma consulta ou permissão adicional.
@@ -277,7 +287,9 @@ function portalCriarEquipeColaboradores({
     setor: 'Equipe do setor',
     motorista: 'Motorista',
     ajudante: 'Ajudante',
-    usuario: 'Portal',
+    usuario: 'Acesso operacional',
+    admin: 'Administrador',
+    sem_acesso: 'Sem acesso',
     consulta: 'Consulta individual',
     separacao: 'Separação',
   };
@@ -419,7 +431,7 @@ function portalCriarEquipeColaboradores({
       const busca = normal($('colRealBusca').value.trim());
       if (busca && !normal(p.nome + ' ' + (p.chapa || '')).includes(busca)) return false;
       const vinculo = $('colRealTipoVinculo').value;
-      if (vinculo && !(p.finalidades || ['setor']).includes(vinculo)) return false;
+      if (vinculo && !portalFinalidadesEfetivas(p).includes(vinculo)) return false;
       const ativo =
         p.situacao === 'Ativo' && p.inicio <= dados.hoje && (!p.fim || p.fim > dados.hoje);
       const s = $('colRealSituacao').value;
@@ -630,7 +642,7 @@ function portalCriarEquipeColaboradores({
     box.append(grid);
     const vinculos = document.createElement('div');
     vinculos.className = 'col-equipe-vinculos';
-    for (const f of p.finalidades || ['setor']) vinculos.append(badge(labelsVinculo[f], f));
+    for (const f of portalFinalidadesEfetivas(p)) vinculos.append(badge(labelsVinculo[f], f));
     box.append(vinculos);
     if (dados.pode_vincular && podeEditarCadastro?.())
       acoes.append(botao('Editar cadastro', () => abrirCadastroDaFicha(p)));
@@ -1452,7 +1464,7 @@ function portalCriarEquipeColaboradores({
         tr.insertCell().textContent = p.cargo || '—';
         const vs = document.createElement('div');
         vs.className = 'col-equipe-vinculos';
-        for (const v of p.finalidades || ['setor']) vs.append(badge(labelsVinculo[v], v));
+        for (const v of portalFinalidadesEfetivas(p)) vs.append(badge(labelsVinculo[v], v));
         tr.insertCell().append(vs);
         tr.insertCell().append(badge(situacao(p), ativo(p) ? 'ativo' : 'inativo'));
         tr.insertCell().append(
