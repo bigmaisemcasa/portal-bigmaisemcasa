@@ -238,6 +238,8 @@ async function post(path, body, auth = false) {
 }
 function clearSession() {
   novidadesPortal.limpar();
+  limparMeuPerfil();
+  $('meuPerfilAbrir').hidden = true;
   previaAgendaHome.limpar();
   gestaoCargos.limpar();
   gestaoEquipeColaboradores.limpar();
@@ -887,6 +889,7 @@ async function abrirSessaoDev83(tipo, ms) {
       $('portal').hidden = true;
       $('painelMinhas').hidden = true;
       $('sair').hidden = false;
+      $('meuPerfilAbrir').hidden = false;
       msg('Ainda não existem lançamentos de entregas para sua chapa.');
       return;
     }
@@ -899,6 +902,7 @@ async function abrirSessaoDev83(tipo, ms) {
     $('portal').hidden = true;
     $('painelMinhas').hidden = false;
     $('sair').hidden = false;
+    $('meuPerfilAbrir').hidden = false;
     msg();
     return;
   }
@@ -948,8 +952,61 @@ async function abrirSessaoDev83(tipo, ms) {
   $('acesso').hidden = true;
   $('portal').hidden = false;
   $('sair').hidden = false;
+  $('meuPerfilAbrir').hidden = false;
   msg();
 }
+// Consulta de dados próprios sob demanda, sem armazenar informações pessoais no navegador.
+let meuPerfilGeracao = 0;
+function limparMeuPerfil() {
+  meuPerfilGeracao++;
+  const d = $('meuPerfilDialog');
+  if (d.open) d.close();
+  $('meuPerfilConteudo').replaceChildren();
+  $('meuPerfilMsg').textContent = '';
+}
+function renderMeuPerfil(d) {
+  if (!d || typeof d.nome !== 'string' || !Array.isArray(d.lojas) ||
+      !d.lojas.every(x => typeof x === 'string') ||
+      !['individual', 'operacional', 'admin'].includes(d.tipo_acesso)) throw Error('Dados cadastrais indisponíveis.');
+  const root = $('meuPerfilConteudo');
+  const secoes = [
+    ['Dados pessoais e funcionais', [['Nome completo', d.nome], ['Nome de exibição', d.nome_exibicao], ['Chapa', d.chapa], ['Cargo', d.cargo], ['CPF', d.cpf], ['Telefone', d.telefone], ['Situação', d.situacao]]],
+    ['Acesso e permissões', [['Usuário de acesso', d.login], ['Tipo de acesso', {individual:'Individual',operacional:'Operacional',admin:'Administrador'}[d.tipo_acesso]], ['Perfil de permissões', d.perfil], ['Separação de pedidos', d.separador ? 'Habilitada' : 'Não habilitada'], ['Atuação em entregas', [d.motorista && 'Motorista', d.ajudante && 'Ajudante'].filter(Boolean).join(' / ') || 'Não habilitada']]],
+    ['Lojas autorizadas', [['Lojas', d.lojas.join(' • ') || 'Não informadas']]],
+  ];
+  for (const [titulo, itens] of secoes) {
+    const sec = document.createElement('section'), h = document.createElement('h3'), dl = document.createElement('dl');
+    sec.className = 'meu-perfil-secao';
+    h.textContent = titulo;
+    for (const [rotulo, valor] of itens) {
+      const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = rotulo;
+      dd.textContent = typeof valor === 'string' && valor.trim() ? valor : 'Não informado';
+      box.append(dt, dd); dl.append(box);
+    }
+    sec.append(h, dl); root.append(sec);
+  }
+}
+async function abrirMeuPerfil() {
+  if (!token || $('sair').hidden) return;
+  limparMeuPerfil();
+  const d = $('meuPerfilDialog'), n = meuPerfilGeracao, ativo = token;
+  $('meuPerfilMsg').textContent = 'Consultando cadastro…';
+  d.showModal();
+  try {
+    const { data } = await post('/rest/v1/rpc/bigmais_exp_meu_perfil_v1', {}, true);
+    if (n !== meuPerfilGeracao || !d.open || token !== ativo) return;
+    renderMeuPerfil(data);
+    $('meuPerfilMsg').textContent = '';
+  } catch {
+    if (n === meuPerfilGeracao && d.open && token === ativo)
+      $('meuPerfilMsg').textContent = 'Não foi possível consultar seu cadastro. Feche e tente novamente.';
+  }
+}
+$('meuPerfilAbrir').addEventListener('click', abrirMeuPerfil);
+$('meuPerfilFechar').addEventListener('click', limparMeuPerfil);
+$('meuPerfilDialog').addEventListener('cancel', e => { e.preventDefault(); limparMeuPerfil(); });
+
 function ocultarSenha609() {
   $('senha').type = 'password';
   $('senhaVisivel609').textContent = 'Mostrar senha';
@@ -7055,7 +7112,7 @@ function protegerLink609(link, callback) {
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(tokenHash))
     throw Error('Link de recuperação inválido. Solicite um novo link.');
   const destino = new URL(callback);
-  destino.searchParams.set('v', 'v7.0.4');
+  destino.searchParams.set('v', 'v7.0.5');
   destino.hash = 'bigmais_recovery=' + encodeURIComponent(tokenHash);
   return destino.href;
 }

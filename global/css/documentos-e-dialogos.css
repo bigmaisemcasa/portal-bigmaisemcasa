@@ -620,3 +620,18 @@
     border-color: var(--conforto-borda, #b2becb);
   }
 }
+
+/* Perfil pessoal: consulta sob demanda no cabeçalho, seguindo a paleta do portal. */
+.meu-perfil-atalho:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.meu-perfil-atalho svg { flex: 0 0 auto; }
+#meuPerfilDialog { width: min(640px, calc(100vw - 24px)); }
+#meuPerfilConteudo { display: grid; gap: 12px; }
+#meuPerfilConteudo .meu-perfil-secao { padding: 13px 15px; border: 1px solid var(--conforto-borda, #b2becb); border-radius: 10px; background: var(--conforto-campo, #f5f6f7); }
+#meuPerfilConteudo h3 { margin: 0 0 12px; font-size: 15px; color: var(--conforto-texto, #223044); }
+#meuPerfilConteudo dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 16px; margin: 0; }
+#meuPerfilConteudo dl > div { min-width: 0; }
+#meuPerfilConteudo dt { font-size: 12px; color: var(--conforto-apoio, #46566a); }
+#meuPerfilConteudo dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+#meuPerfilConteudo .meu-perfil-secao:last-child dl { grid-template-columns: 1fr; }
+#meuPerfilDialog .dialogAcoes { background: var(--conforto-painel, #eef1f4) !important; }
+@media (max-width: 480px) { #meuPerfilConteudo dl { grid-template-columns: 1fr; } .meu-perfil-atalho span { display: none; } }

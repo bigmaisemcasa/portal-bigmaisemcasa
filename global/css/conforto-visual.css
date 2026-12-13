@@ -1378,3 +1378,59 @@
 .col-ferias-status[data-confirmado="false"]{background:#fff2d3;color:#80520b}
 #colRegistroFeriasWrap{gap:10px;align-items:center}
 #colRegistroImprimirFerias:not([hidden]){margin-bottom:12px}
+
+/* A home tem cabeçalho claro: ações secundárias exigem texto escuro e borda visível. */
+@media screen {
+  body[data-vista59='home'] > header .acoes-cabecalho {
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  body[data-vista59='home'] > header .acoes-cabecalho :is(#novidadesPortalAbrir, #verificarVersao6, #meuPerfilAbrir) {
+    background: var(--conforto-secundario);
+    color: var(--conforto-texto);
+    border: 1px solid var(--conforto-borda-campo);
+    border-radius: 12px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+  body[data-vista59='home'] > header .acoes-cabecalho :is(#novidadesPortalAbrir, #verificarVersao6, #meuPerfilAbrir):hover:not(:disabled) {
+    background: var(--conforto-hover);
+    color: var(--conforto-texto);
+  }
+  body[data-vista59='home'] > header .acoes-cabecalho #sair {
+    background: #bd0036;
+    border: 1px solid #a70030;
+    color: #fff;
+    border-radius: 12px;
+    min-height: 40px;
+    padding: 8px 16px;
+    order: 4;
+  }
+  body[data-vista59='home'] > header .acoes-cabecalho #novidadesPortalAbrir { order: 1; }
+  body[data-vista59='home'] > header .acoes-cabecalho #verificarVersao6 { order: 2; }
+  body[data-vista59='home'] > header .acoes-cabecalho #meuPerfilAbrir { order: 3; }
+  body[data-vista59='home'] > header .acoes-cabecalho #estadoVersao6 { order: 5; flex-basis: 100%; color: var(--conforto-apoio); text-align: right; }
+  body[data-vista59='home'] > header .acoes-cabecalho #estadoVersao6:empty { display: none; }
+  @media (max-width: 640px) {
+    body[data-vista59='home'] > header .acoes-cabecalho {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+    body[data-vista59='home'] > header .acoes-cabecalho > button:not([hidden]) {
+      width: 100%;
+      margin: 0;
+      min-height: 44px;
+      font-size: 13px;
+      white-space: normal;
+    }
+    body[data-vista59='home'] > header .acoes-cabecalho #meuPerfilAbrir span { display: inline; }
+    body[data-vista59='home'] > header .acoes-cabecalho #meuPerfilAbrir { order: 0; }
+    body[data-vista59='home'] > header .acoes-cabecalho #sair { order: 1; }
+    body[data-vista59='home'] > header .acoes-cabecalho #novidadesPortalAbrir { order: 2; }
+    body[data-vista59='home'] > header .acoes-cabecalho #verificarVersao6 { order: 3; }
+    body[data-vista59='home'] > header .acoes-cabecalho #estadoVersao6 { grid-column: 1 / -1; text-align: left; }
+  }
+}
