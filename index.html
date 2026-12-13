@@ -20,7 +20,7 @@
     />
     <link href="global/css/relatorios-entregas.css?v=v7.0.5" rel="stylesheet" />
     <link href="global/css/formularios-e-relatorios.css?v=v7.0.5" rel="stylesheet" />
-    <link href="global/css/administracao.css?v=v7.0.5" rel="stylesheet" />
+    <link href="global/css/administracao.css?v=v7.0.5-feriados1" rel="stylesheet" />
     <link href="global/css/acoes-solicitacoes.css?v=v7.0.5-rota1" rel="stylesheet" />
     <link href="global/css/menus-acoes.css?v=v7.0.5" rel="stylesheet" />
     <link href="global/css/tabelas-e-protocolos.css?v=v7.0.5" rel="stylesheet" />
@@ -342,7 +342,7 @@
           <div class="painel secao-original-dev producao-topo-v615">
             <h2>Agenda interna</h2>
             <p class="nota">
-              Eventos compartilhados, férias e folgas da equipe vigente nas lojas habilitadas.
+              Eventos, férias e folgas da equipe nas lojas habilitadas, além dos feriados nacionais e de Governador Valadares. Pontos facultativos são referências informativas e não implicam folga automática.
             </p>
             <form id="agendaRealForm">
               <div class="agenda-real-filtros">
@@ -359,6 +359,8 @@
                     <option value="evento">Eventos</option>
                     <option value="ferias">Férias</option>
                     <option value="folga">Folgas</option>
+                    <option value="feriado">Feriados</option>
+                    <option value="facultativo">Pontos facultativos</option>
                   </select></label
                 >
               </div>
@@ -384,6 +386,8 @@
               <span data-cor-registro="evento">Eventos</span
               ><span data-cor-registro="ferias">Férias</span
               ><span data-cor-registro="folga">Folgas</span>
+              <span data-cor-registro="feriado">Feriados</span>
+              <span data-cor-registro="facultativo">Pontos facultativos</span>
             </div>
             <div
               id="agendaCalendario"
@@ -393,6 +397,7 @@
             <p class="nota agenda-legenda">
               <span data-categoria="evento">Eventos</span><span data-categoria="ferias">Férias</span
               ><span data-categoria="folga">Folgas</span>
+              <span data-categoria="feriado">Feriados</span><span data-categoria="facultativo">Pontos facultativos</span>
             </p>
             <div class="agenda-real-toolbar agenda-lista-toolbar">
               <h3 id="agendaListaTitulo">Eventos em lista</h3>
@@ -3833,7 +3838,7 @@
         </div>
       </form>
     </dialog>
-    <script src="global/js/administracao/agenda-real.js?v=v7.0.5"></script>
+    <script src="global/js/administracao/agenda-real.js?v=v7.0.5-feriados1"></script>
     <script src="global/js/administracao/cargos-funcionais.js?v=v7.0.5"></script>
     <script src="horas/integrado.js?v=v7.0.5-jornada42h1"></script>
     <script src="global/js/novidades-portal.js?v=v7.0.5"></script>

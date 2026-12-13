@@ -722,3 +722,7 @@ body[data-vista59='home'] #homeCards54 .card-modulo small {
     padding: 7px 10px;
   }
 }
+
+/* Calendário civil: feriados e pontos facultativos informativos. */
+#painelAgendaReal [data-cor-registro="feriado"], #painelAgendaReal [data-categoria="feriado"] { background: #fee2e2; color: #991b1b; }
+#painelAgendaReal [data-cor-registro="facultativo"], #painelAgendaReal [data-categoria="facultativo"] { background: #fef3c7; color: #92400e; }

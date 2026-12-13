@@ -31,7 +31,7 @@ function portalValidarFiltroAgenda(f, contexto) {
     !portalDataAgendaValida(f.fim) ||
     f.fim < f.inicio ||
     Date.parse(f.fim) - Date.parse(f.inicio) > 366 * 86400000 ||
-    !['todos', 'evento', 'ferias', 'folga'].includes(f.categoria) ||
+    !['todos', 'evento', 'ferias', 'folga', 'feriado', 'facultativo'].includes(f.categoria) ||
     (f.loja && !contexto.lojas.some((l) => l.id === f.loja))
   )
     throw Error('Confira o período (até 367 dias), a loja e a categoria.');
@@ -158,6 +158,51 @@ function portalMesAgenda(data, deslocamento = 0) {
   fim.setUTCDate(0);
   return { inicio, fim: fim.toISOString().slice(0, 10) };
 }
+// Calendário civil de Governador Valadares, calculado localmente em UTC.
+// Não cria registros de colaboradores nem altera regras de jornada.
+function portalFeriadosAgenda(inicio, fim) {
+  const itens = [];
+  for (let ano = Number(inicio.slice(0, 4)); ano <= Number(fim.slice(0, 4)); ano++) {
+    // Algoritmo gregoriano de Meeus/Jones/Butcher.
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    const pascoa = Date.UTC(ano, Math.floor(n / 31) - 1, n % 31 + 1);
+    const movel = (dias) => new Date(pascoa + dias * 86400000).toISOString().slice(0, 10);
+    const fixo = (dia) => ano + '-' + dia;
+    const datas = [
+      ['01-01', 'Confraternização Universal'], ['04-21', 'Tiradentes'],
+      ['05-01', 'Dia do Trabalho'], ['09-07', 'Independência do Brasil'],
+      ['10-12', 'Nossa Senhora Aparecida'], ['11-02', 'Finados'],
+      ['11-15', 'Proclamação da República'], ['11-20', 'Consciência Negra'],
+      ['12-25', 'Natal'],
+    ].map(([dia, titulo]) => [fixo(dia), titulo, 'Nacional']);
+    datas.push(
+      [fixo('01-30'), 'Aniversário de Governador Valadares', 'Municipal'],
+      [fixo('06-13'), 'Santo Antônio — Padroeiro da cidade', 'Municipal'],
+      [movel(-2), 'Sexta-feira da Paixão', 'Municipal'],
+      [movel(60), 'Corpus Christi', 'Municipal'],
+      [movel(-48), 'Segunda-feira de Carnaval', 'Facultativo'],
+      [movel(-47), 'Carnaval', 'Facultativo'],
+      [movel(-46), 'Quarta-feira de Cinzas', 'Facultativo']
+    );
+    for (const [dia, titulo, tipo] of datas) {
+      if (dia < inicio || dia > fim) continue;
+      itens.push({
+        registro: 'calendario-' + dia + '-' + titulo, nome: '—', loja: 'Todas (Governador Valadares)',
+        categoria: tipo === 'Facultativo' ? 'facultativo' : 'feriado',
+        titulo: titulo + ' · ' + (tipo === 'Facultativo' ? 'Referência federal' : tipo),
+        tipo, inicio: dia, fim: dia,
+        hora_inicio: null, hora_fim: null, frequencia: 'unica', repetir_ate: null,
+        pode_editar: false, revisao: null,
+      });
+    }
+  }
+  return itens.sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+
 function portalOcorrenciasDia(itens, dia) {
   return itens.filter((i) => i.inicio <= dia && i.fim >= dia);
 }
@@ -373,7 +418,7 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
       n.textContent = String(d.getUTCDate());
       b.append(n);
       if (!fora) {
-        for (const i of itens.slice(0, 2)) {
+        for (const i of [...itens].sort((a, b) => Number(['feriado', 'facultativo'].includes(b.categoria)) - Number(['feriado', 'facultativo'].includes(a.categoria))).slice(0, 2)) {
           const el = document.createElement('span');
           el.className = 'agenda-dia-evento';
           el.dataset.categoria = i.categoria;
@@ -412,7 +457,7 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
     $('agendaRealPagina').textContent =
       'Página ' + (pagina + 1) + ' de ' + Math.max(1, Math.ceil(itens.length / 20));
     if (!itens.length) {
-      lista.textContent = 'Nenhum evento, férias ou folga no período selecionado.';
+      lista.textContent = 'Nenhuma ocorrência no período selecionado.';
       sync();
       return;
     }
@@ -463,11 +508,20 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
     try {
       const { data: res } = await post(
         '/rest/v1/rpc/bigmais_exp_agenda_operacional_listar_v1',
-        f,
+        { ...f, p_categoria: ['feriado', 'facultativo'].includes(f.p_categoria) ? 'todos' : f.p_categoria },
         true
       );
       if (!vigente(t, g)) return;
-      dados = portalValidarAgendaReal(res, f, contexto());
+      const apenasCalendario = ['feriado', 'facultativo'].includes(f.p_categoria);
+      const filtroServidor = { ...f, p_categoria: apenasCalendario ? 'todos' : f.p_categoria };
+      dados = portalValidarAgendaReal(res, filtroServidor, contexto());
+      if (f.p_categoria === 'todos' || apenasCalendario) {
+        const feriados = portalFeriadosAgenda(f.p_inicio, f.p_fim);
+        dados = { ...dados, itens: [
+          ...(apenasCalendario ? [] : dados.itens),
+          ...feriados.filter(i => !apenasCalendario || i.categoria === f.p_categoria),
+        ].sort((a, b) => a.inicio.localeCompare(b.inicio)) };
+      }
       const select = $('agendaRealLoja');
       select.replaceChildren(new Option('Todas as lojas habilitadas', ''));
       for (const l of dados.lojas) select.add(new Option(l.rotulo, l.id));
@@ -486,7 +540,7 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
   }
   function abrir(categoria = 'todos', retomar = null) {
     limpar();
-    if (['todos', 'evento', 'ferias', 'folga'].includes(categoria))
+    if (['todos', 'evento', 'ferias', 'folga', 'feriado', 'facultativo'].includes(categoria))
       $('agendaRealCategoria').value = categoria;
     const p = portalMesAgenda(portalPeriodoAgendaReal().inicio);
     $('agendaRealInicio').value = p.inicio;
