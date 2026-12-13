@@ -498,7 +498,7 @@
               <label>Confirmação<select id="colFeriasStatus"><option value="todos">Todas as férias</option><option value="marcadas">Marcadas</option><option value="pendentes">Não marcadas</option></select></label>
               <label>De (opcional)<input type="date" id="colFeriasInicio" /></label>
               <label>Até (opcional)<input type="date" id="colFeriasFim" /></label>
-              <div class="col-ferias-acoes"><button type="button" class="sec" id="colFeriasAtualizar">Atualizar férias</button><button type="button" id="colFeriasImprimir">Imprimir relatório geral</button></div>
+              <div class="col-ferias-acoes"><button type="button" class="sec" id="colFeriasRegras">Regras de férias</button><button type="button" class="sec" id="colFeriasAtualizar">Atualizar férias</button><button type="button" id="colFeriasImprimir">Imprimir relatório geral</button></div>
             </form>
             <form id="colAgendaFiltros" class="col-agenda-filtros" hidden>
               <label>Início<input type="date" id="colAgendaInicio" required /></label>
@@ -3768,6 +3768,10 @@
             <label>Data inicial *<input id="colRegistroData" type="date" required /></label>
             <label>Data final<input id="colRegistroFim" type="date" /></label>
           </div>
+          <div id="colRegistroFeriasValidacao" class="painel" hidden>
+            <p id="colRegistroFeriasResumo" class="nota" role="status" aria-live="polite"></p>
+            <button type="button" class="sec" id="colRegistroFeriasSugestao" hidden>Usar próxima data válida</button>
+          </div>
           <div id="colRegistroEvento" hidden>
             <label>Título *<input id="colRegistroTituloEvento" maxlength="120" /></label>
             <div class="fields">
@@ -3807,7 +3811,33 @@
         <button class="sec" type="button" id="colRegistroFechar">Fechar</button>
       </div>
     </dialog>
-    <script src="global/js/administracao/registros-colaboradores.js?v=v7.0.5-ferias-print1"></script>
+    <dialog id="colFeriasRegrasDialog" aria-labelledby="colFeriasRegrasTitulo">
+      <div class="dialogHead"><h2 id="colFeriasRegrasTitulo">Regras de férias</h2><button type="button" class="sec" id="colFeriasRegrasFechar">Fechar</button></div>
+      <p class="nota" id="colFeriasRegrasMsg" role="status"></p>
+      <p class="nota">As regras valem conforme a data de início das férias. Feriados legais e bloqueio mínimo de dois dias são obrigatórios. Datas já cadastradas são preservadas.</p>
+      <form id="colFeriasRegrasForm">
+        <fieldset id="colFeriasRegrasCampos">
+          <legend>Configuração</legend>
+          <label>Vigência a partir de<input id="colFeriasRegraVigencia" type="date" required /></label>
+          <fieldset><legend>Dias permitidos para início</legend><div id="colFeriasRegraDias" class="fields"></div></fieldset>
+          <fieldset><legend>Repousos padrão (sem jornada cadastrada)</legend><div id="colFeriasRegraRepousos" class="fields"></div></fieldset>
+          <label class="acCheck"><input type="checkbox" id="colFeriasRegraJornada" /> Considerar a jornada individual cadastrada</label>
+          <div class="fields">
+            <label>Bloqueio antes de feriados (dias)<input id="colFeriasRegraFeriado" type="number" min="2" max="14" required /></label>
+            <label>Bloqueio antes de repousos (dias)<input id="colFeriasRegraDescanso" type="number" min="2" max="14" required /></label>
+            <label>Prazo de aviso (dias)<input id="colFeriasRegraAviso" type="number" min="30" max="90" required /></label>
+            <label>Prazo de pagamento (dias)<input id="colFeriasRegraPagamento" type="number" min="2" max="30" required /></label>
+            <label>Duração mínima de um período (dias)<input id="colFeriasRegraMinimo" type="number" min="5" max="30" required /></label>
+          </div>
+          <label>Datas especiais bloqueadas (AAAA-MM-DD, uma por linha)<textarea id="colFeriasRegraEspeciais" rows="3" maxlength="4200"></textarea></label>
+          <label>Motivo da alteração<input id="colFeriasRegraMotivo" maxlength="300" required /></label>
+          <p class="nota">Fracionamento e prazos aquisitivos exigem conferência pelo RH. Os prazos de aviso e pagamento são calculados, não comprovados pelo portal.</p>
+          <button type="submit">Salvar nova regra</button>
+        </fieldset>
+      </form>
+      <h3>Histórico e vigências programadas</h3><div id="colFeriasRegraHistorico" class="tableWrap"></div>
+    </dialog>
+    <script src="global/js/administracao/registros-colaboradores.js?v=v7.0.5-ferias-regras1"></script>
     <script src="global/js/administracao/equipe-colaboradores.js?v=v7.0.5"></script>
     <dialog
       id="agendaEditarDialog"

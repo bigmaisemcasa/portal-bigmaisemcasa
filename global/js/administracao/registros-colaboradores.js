@@ -365,7 +365,110 @@ function portalCriarRegistrosReais({
     tipo = $('colRegistroTipo'),
     comp = $('colRegistroCompartilhar'),
     freq = $('colRegistroFreq');
+
+  // Regras compartilhadas, com validação final no servidor.
+  const regrasDlg = $('colFeriasRegrasDialog'), regrasForm = $('colFeriasRegrasForm'), regrasMsg = $('colFeriasRegrasMsg');
+  let regrasSessao = null, regrasEscopo = '', regrasPodeEditar = false, regrasSolicitacao = 0;
+  let validacaoChave = '', validacaoGeracao = 0, sugestaoFerias = null;
+  const diasSemana = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+  const camposRegra = { antes_feriado:'Feriado', antes_repouso:'Descanso', aviso:'Aviso', pagamento:'Pagamento', minimo:'Minimo' };
+  const podeRegras = () => podeAcessar() && (contexto()?.acoes || []).some(a=>['consultar_ferias_folgas','gerenciar_ferias_folgas'].includes(a));
+  function regrasVigentes(t,g) { return regrasDlg.open && t===sessao() && g===regrasSolicitacao && regrasEscopo===escopo() && podeRegras(); }
+  function montarDias(id,selecionados) {
+    const wrap=$(id);wrap.replaceChildren();
+    diasSemana.forEach((nome,i)=>{
+      const label=document.createElement('label'),check=document.createElement('input');
+      label.className='acCheck';check.type='checkbox';check.value=String(i+1);check.checked=selecionados.includes(i+1);
+      label.append(check,document.createTextNode(' '+nome));wrap.append(label);
+    });
+  }
+  const lerDias=id=>[...$(id).querySelectorAll('input:checked')].map(el=>Number(el.value));
+  function preencherRegra(r,hoje) {
+    $('colFeriasRegraVigencia').min=hoje;
+    $('colFeriasRegraVigencia').value=r.vigencia>hoje?r.vigencia:hoje;
+    montarDias('colFeriasRegraDias',r.dias_inicio);montarDias('colFeriasRegraRepousos',r.repouso);
+    $('colFeriasRegraJornada').checked=r.usar_jornada;
+    for(const [key,id] of Object.entries(camposRegra)) $('colFeriasRegra'+id).value=r[key];
+    $('colFeriasRegraEspeciais').value=r.datas_especiais.join('\n');
+    $('colFeriasRegraMotivo').value='';
+  }
+  async function abrirRegras() {
+    if(!podeRegras() || ocupado()) return;
+    const t=sessao(),g=++regrasSolicitacao;regrasSessao=t;regrasEscopo=escopo();regrasPodeEditar=false;
+    $('colFeriasRegrasCampos').disabled=true;$('colFeriasRegraHistorico').replaceChildren();
+    regrasMsg.textContent='Consultando regras...';if(!regrasDlg.open)regrasDlg.showModal();
+    try {
+      const {data:r}=await post('/rest/v1/rpc/bigmais_exp_ferias_regras_listar_v1',{},true);
+      if(!regrasVigentes(t,g))return;
+      if(!r?.atual||!Array.isArray(r.historico))throw Error('Resposta inválida.');
+      regrasPodeEditar=r.editar===true;preencherRegra(r.atual,r.hoje);
+      $('colFeriasRegrasCampos').disabled=!regrasPodeEditar;
+      for(const item of r.historico) {
+        const p=document.createElement('p'),titulo=document.createElement('strong');
+        titulo.textContent=(item.vigencia>r.hoje?'Programada: ':'Vigência: ')+data(item.vigencia);
+        p.append(titulo,document.createTextNode(' · '+item.motivo+' · '+item.dias_inicio.map(i=>diasSemana[i-1]).join(', ')+' · aviso '+item.aviso+'d · pagamento '+item.pagamento+'d'+(item.autor?' · '+item.autor:'')));
+        if(regrasPodeEditar){const b=document.createElement('button');b.type='button';b.className='sec';b.textContent='Usar como base';b.onclick=()=>preencherRegra(item,r.hoje);p.append(' ',b);}
+        $('colFeriasRegraHistorico').append(p);
+      }
+      regrasMsg.textContent=regrasPodeEditar?'Alterações geram uma nova versão das regras.':'Consulta das regras — alteração exclusiva de administradores autorizados.';
+    }catch(err){if(regrasVigentes(t,g))regrasMsg.textContent=err.message||'Consulta indisponível.';}
+  }
+  $('colFeriasRegras').onclick=abrirRegras;
+  $('colFeriasRegrasFechar').onclick=()=>regrasDlg.close();
+  regrasDlg.addEventListener('close',()=>{regrasSolicitacao++;regrasSessao=null;regrasPodeEditar=false;});
+  regrasForm.onsubmit=async ev=>{
+    ev.preventDefault();
+    if(!regrasPodeEditar||!regrasVigentes(regrasSessao,regrasSolicitacao))return;
+    const t=regrasSessao,g=regrasSolicitacao;
+    const p={vigencia:$('colFeriasRegraVigencia').value,dias_inicio:lerDias('colFeriasRegraDias'),repouso:lerDias('colFeriasRegraRepousos'),usar_jornada:$('colFeriasRegraJornada').checked,datas_especiais:$('colFeriasRegraEspeciais').value.split(/\s+/).filter(Boolean),motivo:$('colFeriasRegraMotivo').value.trim()};
+    for(const [key,id] of Object.entries(camposRegra))p[key]=Number($('colFeriasRegra'+id).value);
+    if(!p.dias_inicio.length||!p.repouso.length||p.datas_especiais.some(d=>!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)){regrasMsg.textContent='Confira os dias e as datas especiais.';return;}
+    $('colFeriasRegrasCampos').disabled=true;
+    try {
+      const {data:r}=await post('/rest/v1/rpc/bigmais_exp_ferias_regras_salvar_v1',{p_dados:p},true);
+      if(!regrasVigentes(t,g))return;
+      if(!r?.id)throw Error('Gravação não confirmada.');
+      validacaoChave='';await abrirRegras();
+      if(regrasDlg.open&&sessao()===t&&escopo()===regrasEscopo)regrasMsg.textContent='Nova regra registrada com sucesso.';
+    }catch(err){if(regrasVigentes(t,g)){regrasMsg.textContent=err.message||'Não foi possível salvar.';$('colFeriasRegrasCampos').disabled=false;}}
+  };
+  function feriasInalteradas(inicio,fim){return edicao?.tipo==='ferias'&&edicao.data_inicio===inicio&&(edicao.data_fim||'')===(fim||'');}
+  async function consultarFerias(inicio,fim){
+    const {data:r}=await post('/rest/v1/rpc/bigmais_exp_ferias_validar_v1',{p_pessoa:pessoa.id,p_inicio:inicio,p_fim:fim},true);
+    if(typeof r?.valido!=='boolean')throw Error('Validação de férias indisponível.');
+    return r;
+  }
+  function mostrarValidacao(r){
+    const el=$('colRegistroFeriasResumo'),b=$('colRegistroFeriasSugestao');
+    sugestaoFerias=r.sugestao||null;b.hidden=!sugestaoFerias;
+    el.textContent=(r.valido?'Data válida. ':r.motivo+' ')+(r.sugestao?'Próxima data válida: '+data(r.sugestao)+'. ':'')+(r.dias?'Duração: '+r.dias+' dias corridos. Retorno previsto: '+data(r.retorno)+'. Aviso até '+data(r.aviso_ate)+'. Pagamento até '+data(r.pagamento_ate)+'.':'');
+    el.style.color=r.valido?'#166534':'#b91c1c';
+  }
+  async function preverFerias(){
+    const wrap=$('colRegistroFeriasValidacao'),el=$('colRegistroFeriasResumo'),b=$('colRegistroFeriasSugestao');
+    const ativa=tipo.value==='ferias'&&!!pessoa&&aberto()&&!form.hidden;wrap.hidden=!ativa;
+    if(!ativa){validacaoChave='';validacaoGeracao++;return;}
+    const inicio=$('colRegistroData').value,fim=$('colRegistroFim').value,t=sessao(),key=JSON.stringify([t,pessoa.id,inicio,fim,edicao?.id,geracao]);
+    if(key===validacaoChave)return;
+    validacaoChave=key;const g=++validacaoGeracao;b.hidden=true;sugestaoFerias=null;el.style.color='';
+    if(feriasInalteradas(inicio,fim)){el.textContent='Período já cadastrado. As datas originais serão preservadas.';return;}
+    if(!inicio||!fim){el.textContent='Informe início e término para validar as férias.';return;}
+    if(fim<inicio){el.textContent='A data final não pode anteceder o início.';return;}
+    el.textContent='Validando regras de férias...';
+    try{
+      const r=await consultarFerias(inicio,fim);
+      if(g===validacaoGeracao&&t===sessao()&&aberto()&&assinatura===escopo()&&podeConsultar())mostrarValidacao(r);
+    }catch(err){if(g===validacaoGeracao&&t===sessao()&&aberto()){el.textContent=err.message||'Validação indisponível.';validacaoChave='';}}
+  }
+  $('colRegistroFeriasSugestao').onclick=()=>{
+    if(!sugestaoFerias||tipo.value!=='ferias'||!pessoa||ocupado()||emCurso)return;
+    const i=$('colRegistroData'),f=$('colRegistroFim'),delta=Date.parse(f.value)-Date.parse(i.value);
+    if(!Number.isFinite(delta)||delta<0)return;
+    i.value=sugestaoFerias;f.value=new Date(Date.parse(sugestaoFerias)+delta).toISOString().slice(0,10);preverFerias();
+  };
+
   function limpar() {
+    validacaoGeracao++;validacaoChave='';
     geracao++;
     pessoa = null;
     dados = null;
@@ -396,6 +499,7 @@ function portalCriarRegistrosReais({
     form.hidden = true;
   }
   function sync() {
+    if(regrasDlg.open&&(regrasSessao!==sessao()||regrasEscopo!==escopo()||!podeRegras()))regrasDlg.close();
     if (!aberto()) return;
     if (!podeConsultar() || assinatura !== escopo()) {
       limpar();
@@ -456,6 +560,7 @@ function portalCriarRegistrosReais({
     $('colRegistroObs').disabled = comp.checked && !podePrivado;
     $('colRegistroTituloEvento').required = evento;
     $('colRegistroAte').min = $('colRegistroData').value;
+    preverFerias();
   }
   function montarTipos() {
     tipo.replaceChildren(new Option('Selecione o tipo', ''));
@@ -806,6 +911,7 @@ function portalCriarRegistrosReais({
   comp.onchange = () => atualizarCampos(false);
   freq.onchange = () => atualizarCampos(false);
   $('colRegistroData').onchange = () => atualizarCampos(false);
+  $('colRegistroFim').onchange = () => preverFerias();
   $('colRegistroFechar').onclick = () => {
     if (!emCurso) limpar();
   };
@@ -866,6 +972,14 @@ function portalCriarRegistrosReais({
     $('colRegistroMsg').textContent = 'Salvando registro...';
     const alvo = edicao;
     try {
+      if(payload.tipo==='ferias'&&!feriasInalteradas(payload.data_inicio,payload.data_fim)){
+        try {
+          const r=await consultarFerias(payload.data_inicio,payload.data_fim);
+          if(!vigente(t,g))return;
+          mostrarValidacao(r);
+          if(!r.valido){$('colRegistroMsg').textContent=r.motivo;return;}
+        }catch(err){if(vigente(t,g))$('colRegistroMsg').textContent=err.message||'Não foi possível validar as férias.';return;}
+      }
       const { data } = alvo
         ? await post(
             '/rest/v1/rpc/bigmais_exp_colaboradores_registro_alterar_v1',
