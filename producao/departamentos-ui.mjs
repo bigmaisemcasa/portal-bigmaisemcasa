@@ -149,7 +149,7 @@ export function periodoPrevisaoProducao(hoje, escolha = 'hoje') {
   return { inicio: hoje, fim: hoje };
 }
 
-// Interface provisória de homologação: nenhuma tarefa é enviada ao coletor.
+// Interface de produção por departamento.
 export function abrirDepartamentosProducao({
   validarServidor,
   atual,
@@ -181,7 +181,7 @@ export function abrirDepartamentosProducao({
   const situacao = (s) =>
     ({
       PENDENTE: 'Pendente',
-      DESIGNADO: 'Designado (teste)',
+      DESIGNADO: 'Designado',
       EM_SEPARACAO: 'Em separação',
       SEPARADO: 'Separado',
       DIVERGENCIA: 'Divergência',
@@ -195,7 +195,7 @@ export function abrirDepartamentosProducao({
   title.id = 'departamentosProducaoTitulo';
   const aviso = el(
     'p',
-    'Homologação: designações e execução manual de teste. Nada será enviado ao coletor.',
+    'Organize a separação por departamento, designe itens aos colaboradores autorizados e acompanhe a execução pelo coletor.',
     'nota'
   );
   let abaAtual = abaInicial,
@@ -532,7 +532,7 @@ export function abrirDepartamentosProducao({
     lista = el('section', undefined, 'painel secao-original-dev producao-bloco-v615');
   const design = el('section', undefined, 'painel secao-original-dev producao-bloco-v615');
   design.append(el('h3', 'Designação de separação'));
-  const lsep = el('label', 'Colaborador de teste');
+  const lsep = el('label', 'Colaborador responsável');
   const sep = el('select');
   sep.id = 'producaoColaboradorDesignacao';
   const contextoSep = el(
@@ -560,7 +560,7 @@ export function abrirDepartamentosProducao({
     pendente = null;
     render();
   });
-  const salvar = bot('Salvar designação de teste', () => designar(), '');
+  const salvar = bot('Salvar designação', () => designar(), '');
   design.append(
     selecao,
     marc,
@@ -573,7 +573,6 @@ export function abrirDepartamentosProducao({
     )
   );
   const hist = el('section', undefined, 'painel secao-original-dev producao-bloco-v615');
-  hist.append(el('h3', 'Designações de teste'));
   const histRows = el('div', undefined, 'producao-designacoes-resumo');
   hist.append(
     el(
@@ -717,14 +716,14 @@ export function abrirDepartamentosProducao({
       ]),el('p','Medição local da consulta de produção; não representa latência isolada do banco nem de outros equipamentos.','nota'));
     const m = d.monitoramento_servidor;
     const linhasServidor = linhasMonitoramentoServidor(m);
-    diagnosticoCorpo.append(el('h4','Monitoramento acumulado do servidor DEV'));
+    diagnosticoCorpo.append(el('h4','Monitoramento acumulado do servidor'));
     if (linhasServidor.length) {
       const desde = Number.isFinite(Date.parse(m.desde))
         ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(m.desde))
         : 'período não informado';
       diagnosticoCorpo.append(el('p','Estatísticas acumuladas desde '+desde+'.','nota'),
         table(['Operação','Chamadas','Tempo médio SQL','Maior tempo SQL'],linhasServidor),
-        el('p','Inclui testes e operações anteriores. Não mede falhas de rede, tempos do navegador nem registros offline não enviados. Os tempos máximos não representam o desempenho atual.','nota'));
+        el('p','Inclui operações anteriores. Não mede falhas de rede, tempos do navegador nem registros offline não enviados. Os tempos máximos não representam o desempenho atual.','nota'));
     } else diagnosticoCorpo.append(el('p','Estatísticas do servidor indisponíveis nesta consulta.','nota'));
     const equipamentos=linhasMonitoramentoColetores(d.coletores);
     diagnosticoCorpo.append(el('h4','Coletores com comunicação nas últimas 24 horas'));
@@ -2012,13 +2011,13 @@ export function abrirDepartamentosProducao({
       !window.confirm(
         'Salvar ' +
           itens.length +
-          ' item(ns) em uma designação fictícia? Não será enviado ao coletor.'
+          ' item(ns) nesta designação?'
       )
     )
       return;
     const g = ++geracao;
     travar(true);
-    mensagem('Salvando rascunho…');
+    mensagem('Salvando designação…');
     let sucesso = false;
     try {
       const r = await request('designar', { ...p, chave: pendente.id }, g);
@@ -2039,7 +2038,7 @@ export function abrirDepartamentosProducao({
           selecionados.clear();
           const carregou = await carregar();
           if (carregou && !encerrado && atual())
-            mensagem('Designação de teste salva. Nenhuma tarefa enviada ao coletor.');
+            mensagem('Designação salva com sucesso.');
         }
       }
     }
@@ -2049,7 +2048,7 @@ export function abrirDepartamentosProducao({
       !podeOperar('cancelar_designacao') ||
       ocupado ||
       !atual() ||
-      !window.confirm('Cancelar este rascunho e liberar seus itens?')
+      !window.confirm('Cancelar esta designação e liberar seus itens?')
     )
       return;
     const g = ++geracao;
@@ -2068,7 +2067,7 @@ export function abrirDepartamentosProducao({
         travar(false);
         if (sucesso) {
           const carregou = await carregar();
-          if (carregou && !encerrado && atual()) mensagem('Rascunho cancelado. Itens liberados.');
+          if (carregou && !encerrado && atual()) mensagem('Designação cancelada. Itens liberados.');
         }
       }
     }
@@ -2139,8 +2138,7 @@ export function abrirDepartamentosProducao({
             'Rota: ' +
               (fs.rota.value || 'Todas as selecionadas') +
               ' · Gerado: ' +
-              gerado +
-              ' · Homologação',
+              gerado,
           ],
         ];
         if (modelo === 'analitico') {

@@ -165,11 +165,11 @@ function portalMontarProducaoPendente(root, doc = document, ativas = []) {
   const legend = doc.createElement('legend');
   const nota = doc.createElement('p');
   legend.textContent = ativas.some((k) => portalAcoesProducaoCandidatas.some(([a]) => a === k))
-    ? 'Produção — em integração'
+    ? 'Produção — permissões indisponíveis'
     : 'Produção';
   nota.className = 'nota';
   nota.textContent =
-    'Permissões em integração no ambiente de desenvolvimento. Ainda não disponíveis para concessão.';
+    'Estas permissões ainda não estão disponíveis para concessão.';
   fs.disabled = true;
   fs.append(legend, nota);
   for (const [, nome] of pendentes) {

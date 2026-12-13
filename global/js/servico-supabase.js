@@ -236,7 +236,7 @@ async function portalValidarProducao(base, chave, obterToken, atual, body, signa
   try {
     r = await portalFetchProducao(base, chave, obterToken(), body, signal);
   } catch {
-    throw Error('Não foi possível validar no servidor experimental. Tente novamente.');
+    throw Error('Não foi possível validar no servidor. Tente novamente.');
   }
   if (!atual()) throw Error('Sessão indisponível.');
   let data;

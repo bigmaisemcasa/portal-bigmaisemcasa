@@ -29,7 +29,8 @@ const PORTAL_COMUNICADO_ATUAL = {
         "Regras configuráveis de início de férias, repousos, feriados, datas especiais, vigência e histórico de alterações.",
         "Validação de novos períodos, sugestão de data permitida e cálculo de retorno previsto e prazos de aviso e pagamento. O controle integral de períodos aquisitivos e fracionamento ainda depende de conferência pelo RH.",
         "Impressão de relatórios de férias e identificação de férias marcadas, conforme permissões existentes.",
-        "Correção 7.1.1: a ficha e os filtros de colaboradores agora identificam o acesso efetivamente habilitado, preservando o histórico."
+        "Correção 7.1.1: a ficha e os filtros de colaboradores agora identificam o acesso efetivamente habilitado, preservando o histórico.",
+        "Correção 7.1.2: mensagens da interface oficial revisadas, inclusive em Produção, nos mapas e no coletor."
       ]
     ],
     [

@@ -5,13 +5,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="portal-versao" content="v7.1.1" />
+    <meta name="portal-versao" content="v7.1.2" />
     <meta name="theme-color" content="#ce003b" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' https://vhjmucuhtgljqskxuhim.supabase.co; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'"
     />
-    <title>Bigmais Coletor — DEV</title>
+    <title>Bigmais Coletor</title>
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="../global/assets/icon.svg" />
     <link rel="stylesheet" href="./estilo.css?v=v7.0.0" />
@@ -21,13 +21,13 @@
   <body>
     <header>
       <img src="../global/assets/logo-bigmais.png" alt="Bigmais em Casa" />
-      <div><strong>Coletor de Produção</strong><small>Produção · v7.1.1</small></div>
+      <div><strong>Coletor de Produção</strong><small>Produção · v7.1.2</small></div>
       <button id="sair" type="button" hidden>Sair</button>
     </header>
     <main>
       <section id="acesso" class="painel">
         <h1>Entrar no coletor</h1>
-        <p>Use seu usuário e senha do portal de desenvolvimento.</p>
+        <p>Use seu usuário e senha do portal.</p>
         <form id="login">
           <label
             >Usuário<input id="usuario" autocomplete="username" maxlength="120" required /></label
@@ -77,7 +77,7 @@
       <section id="tarefas" hidden></section>
       <button id="instalar" type="button" class="sec" hidden>Instalar coletor</button>
       <p class="nota">
-        Piloto real no desenvolvimento. Internet necessária para entrar e iniciar novas designações. Após F5, a designação iniciada pode ser retomada localmente durante a validade da sessão.
+        Internet necessária para entrar e iniciar novas designações. Após F5, a designação iniciada pode ser retomada localmente durante a validade da sessão.
       </p>
     </main>
     <script type="module" src="./app.mjs?v=v7.0.0"></script>
