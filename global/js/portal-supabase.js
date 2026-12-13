@@ -7819,7 +7819,7 @@ function renderHome54() {
   const s = document.createElement('strong'),
     p = document.createElement('small');
   s.textContent = 'Cálculo de Horas';
-  p.textContent = 'Simulação de saída, jornada 07h20 e hora extra';
+  p.textContent = 'Simulação de saída, jornada 08h24 e hora extra';
   a.append(s, p);
   root.append(a);
   if (agendaVisivel) {

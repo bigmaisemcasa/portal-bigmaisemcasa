@@ -6,13 +6,13 @@
     getElementById: (id) => root.querySelector('#' + id),
     querySelectorAll: (s) => root.querySelectorAll(s),
   };
-  const JORNADA_NORMAL_MIN = 7 * 60 + 20; // 440 min (07h20)
-  const ALMOCO_MINIMO_MIN = 60; // 01h00
-  const ALMOCO_MAXIMO_MIN = 120; // 02h00
-  const EXTRA_MAXIMA_MIN = 120; // 02h00
+  const JORNADA_NORMAL_MIN = 8 * 60 + 24; // 504 min (08h24)
+  const ALMOCO_MINIMO_MIN = 90; // 01h30
+  const ALMOCO_MAXIMO_MIN = 90; // 01h30
+  const EXTRA_MAXIMA_MIN = 96; // 01h36
   const MINUTOS_DIA = 24 * 60; // 1440 min
 
-  let intervaloAtalhoSelecionado = 60;
+  let intervaloAtalhoSelecionado = 90;
 
   function parseHoraParaMinutos(valor) {
     if (!valor || !valor.includes(':')) return null;
@@ -111,7 +111,7 @@
     const saidaAlmocoMin = parseHoraParaMinutos(doc.getElementById('hora-saida-almoco').value);
     const voltaAlmocoMin = parseHoraParaMinutos(doc.getElementById('hora-volta-almoco').value);
     const duracao = diferencaMinutos(saidaAlmocoMin, voltaAlmocoMin);
-    if (duracao === 60 || duracao === 90 || duracao === 120) {
+    if (duracao === 90) {
       intervaloAtalhoSelecionado = duracao;
     } else {
       intervaloAtalhoSelecionado = null;
@@ -129,8 +129,8 @@
     doc.getElementById('hora-saida-almoco').value = '';
     doc.getElementById('hora-volta-almoco').value = '';
     doc.getElementById('hora-saida-real').value = '';
-    intervaloAtalhoSelecionado = 60;
-    atualizarBotoesAtalhoAlmoco(60);
+    intervaloAtalhoSelecionado = 90;
+    atualizarBotoesAtalhoAlmoco(90);
     calcularHoras();
   }
 
@@ -171,25 +171,25 @@
     if (duracaoAlmoco !== null) {
       elAlmoco.textContent = formatarDuracao(duracaoAlmoco);
       if (duracaoAlmoco < ALMOCO_MINIMO_MIN) {
-        elAlmocoStatus.textContent = 'Abaixo do mínimo (01h00)';
+        elAlmocoStatus.textContent = 'Abaixo do padrão (01h30)';
         alertas.push(
           `<strong>Intervalo abaixo do permitido:</strong> O almoço está em <strong>${formatarDuracao(
             duracaoAlmoco
-          )}</strong>. O mínimo obrigatório é <strong>01h00</strong>.`
+          )}</strong>. O padrão da jornada é <strong>01h30</strong>.`
         );
       } else if (duracaoAlmoco > ALMOCO_MAXIMO_MIN) {
-        elAlmocoStatus.textContent = 'Acima do máximo (02h00)';
+        elAlmocoStatus.textContent = 'Acima do padrão (01h30)';
         alertas.push(
           `<strong>Intervalo acima do permitido:</strong> O almoço está em <strong>${formatarDuracao(
             duracaoAlmoco
-          )}</strong>. O máximo permitido é <strong>02h00</strong>.`
+          )}</strong>. O padrão da jornada é <strong>01h30</strong>.`
         );
       } else {
-        elAlmocoStatus.textContent = 'Dentro do padrão (01h00 a 02h00)';
+        elAlmocoStatus.textContent = 'Dentro do padrão (01h30)';
       }
     } else {
       elAlmoco.textContent = '--h--';
-      elAlmocoStatus.textContent = 'Mín. 01h00 • Máx. 02h00';
+      elAlmocoStatus.textContent = 'Padrão: 01h30';
     }
 
     if (entradaMin !== null && saidaAlmocoMin !== null) {
@@ -252,11 +252,11 @@
         alertas.push(
           `<strong>Jornada incompleta:</strong> Faltam <strong>${formatarDuracao(
             Math.abs(saldoMin)
-          )}</strong> para completar as <strong>07h20</strong> diárias.`
+          )}</strong> para completar as <strong>08h24</strong> diárias.`
         );
       } else if (saldoMin === 0) {
         elSaldo.textContent = '00h00';
-        elSaldoStatus.textContent = 'Jornada exata (07h20)';
+        elSaldoStatus.textContent = 'Jornada exata (08h24)';
         cardSaldo.className = 'card-kpi kpi-concluida';
       } else if (saldoMin <= EXTRA_MAXIMA_MIN) {
         elSaldo.textContent = formatarDuracao(saldoMin, true);
@@ -272,7 +272,7 @@
             saldoMin
           )}</strong> (ultrapassa em <strong>${formatarDuracao(
             excedente
-          )}</strong> o máximo permitido de <strong>02h00</strong> por dia).`
+          )}</strong> o máximo permitido de <strong>01h36</strong> por dia).`
         );
       }
 
@@ -286,7 +286,7 @@
               ? `<span class="badge badge-concluida">Jornada Normal</span>`
               : saldoMin <= EXTRA_MAXIMA_MIN
                 ? `<span class="badge badge-andamento">Extra Permitida</span>`
-                : `<span class="badge badge-cancelada">Acima de 02h00</span>`;
+                : `<span class="badge badge-cancelada">Acima de 01h36</span>`;
 
         linhaSimuladaHtml = `
         <tr class="linha-simulada-destaque">
@@ -307,36 +307,36 @@
     const cenarios = [
       {
         titulo: 'Saída Normal',
-        trabalhado: '07h20',
+        trabalhado: '08h24',
         extra: '00h00',
         saida: formatarMinutosParaRelogio(saidaNormalMin),
         obs: `<span class="badge badge-concluida">Sem hora extra</span>`,
       },
       {
         titulo: '+30 min Extra',
-        trabalhado: '07h50',
+        trabalhado: '08h54',
         extra: '+00h30',
         saida: formatarMinutosParaRelogio(saidaExtra30Min),
         obs: `<span class="texto-obs-hora">30 min extras</span>`,
       },
       {
         titulo: '+1h00 Extra',
-        trabalhado: '08h20',
+        trabalhado: '09h24',
         extra: '+01h00',
         saida: formatarMinutosParaRelogio(saidaExtra1hMin),
         obs: `<span class="texto-obs-hora">1 hora extra</span>`,
       },
       {
         titulo: '+1h30 Extra',
-        trabalhado: '08h50',
+        trabalhado: '09h54',
         extra: '+01h30',
         saida: formatarMinutosParaRelogio(saidaExtra1h30Min),
         obs: `<span class="texto-obs-hora">1h30 extra</span>`,
       },
       {
-        titulo: 'Saída Máxima (+2h00)',
-        trabalhado: '09h20',
-        extra: '+02h00',
+        titulo: 'Saída Máxima (+1h36)',
+        trabalhado: '10h00',
+        extra: '+01h36',
         saida: formatarMinutosParaRelogio(saidaMaximaMin),
         obs: `<span class="badge badge-andamento">Limite diário</span>`,
       },
@@ -383,9 +383,10 @@
 
     const linhas = [
       'Cálculo de Horas - Bigmais em Casa',
+    'Jornada a partir de 14/12/2026: 42h semanais • segunda a sexta • almoço 01h30',
       `Entrada: ${entrada} | Almoço: ${saidaAlm} às ${voltaAlm} (${almoco})`,
-      `Saída Normal (07h20): ${saidaNormal}`,
-      `Saída Máxima (+02h00 extra): ${saidaMaxima}`,
+      `Saída Normal (08h24): ${saidaNormal}`,
+      `Saída Máxima (+01h36 extra): ${saidaMaxima}`,
     ];
 
     if (saidaReal) {
@@ -467,7 +468,7 @@
     [
       'click',
       () => {
-        aplicarIntervaloAlmoco(60);
+        aplicarIntervaloAlmoco(90);
       },
     ],
     [
@@ -479,7 +480,7 @@
     [
       'click',
       () => {
-        aplicarIntervaloAlmoco(120);
+        aplicarIntervaloAlmoco(90);
       },
     ],
     [
@@ -498,7 +499,12 @@
       if (retomar) {
         for (const [id,k] of [['hora-entrada','entrada'],['hora-saida-almoco','saidaAlmoco'],['hora-volta-almoco','voltaAlmoco'],['hora-saida-real','saidaReal']])
           if (retomar[k]==='' || /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(retomar[k] || '')) doc.getElementById(id).value=retomar[k];
-        if (['60','90','120','manual'].includes(retomar.intervalo)) intervaloAtalhoSelecionado=retomar.intervalo==='manual'?null:Number(retomar.intervalo);
+        if (retomar.intervalo === 'manual') intervaloAtalhoSelecionado = null;
+        else {
+          intervaloAtalhoSelecionado = 90;
+          const saida = parseHoraParaMinutos(doc.getElementById('hora-saida-almoco').value);
+          if (saida !== null) doc.getElementById('hora-volta-almoco').value = formatarMinutosParaRelogio(saida + 90, false);
+        }
       }
       atualizarBotoesAtalhoAlmoco(intervaloAtalhoSelecionado);
       calcularHoras();
@@ -511,10 +517,10 @@
     reset() {
       doc.getElementById('hora-entrada').value = '07:00';
       doc.getElementById('hora-saida-almoco').value = '11:30';
-      doc.getElementById('hora-volta-almoco').value = '12:30';
+      doc.getElementById('hora-volta-almoco').value = '13:00';
       doc.getElementById('hora-saida-real').value = '';
-      intervaloAtalhoSelecionado = 60;
-      atualizarBotoesAtalhoAlmoco(60);
+      intervaloAtalhoSelecionado = 90;
+      atualizarBotoesAtalhoAlmoco(90);
       calcularHoras();
     },
   };

@@ -590,19 +590,19 @@
           <!-- KPIs de Resultado Principal -->
           <div class="grid-kpis grid-kpis-horas">
             <div class="card-kpi kpi-concluida">
-              <span class="kpi-titulo">Saída Normal (07h20)</span>
+              <span class="kpi-titulo">Saída Normal (08h24)</span>
               <strong class="kpi-valor valor-relogio" id="kpi-saida-normal">--:--</strong>
               <span class="kpi-subtexto">Sem hora extra</span>
             </div>
             <div class="card-kpi kpi-andamento">
-              <span class="kpi-titulo">Saída Máxima (+02h00)</span>
+              <span class="kpi-titulo">Saída Máxima (+01h36)</span>
               <strong class="kpi-valor valor-relogio" id="kpi-saida-maxima">--:--</strong>
-              <span class="kpi-subtexto">Limite 09h20 trabalhadas</span>
+              <span class="kpi-subtexto">Limite 10h00 trabalhadas</span>
             </div>
             <div class="card-kpi">
               <span class="kpi-titulo">Intervalo Almoço</span>
-              <strong class="kpi-valor valor-relogio" id="kpi-almoco">01h00</strong>
-              <span class="kpi-subtexto" id="kpi-almoco-status"> Padrão (01h00 a 02h00) </span>
+              <strong class="kpi-valor valor-relogio" id="kpi-almoco">01h30</strong>
+              <span class="kpi-subtexto" id="kpi-almoco-status"> Padrão (01h30) </span>
             </div>
             <div class="card-kpi" id="card-kpi-saldo">
               <span class="kpi-titulo">Saldo na Saída Simulada</span>
@@ -684,7 +684,7 @@
                   data-horas-acao="6"
                   required=""
                   type="time"
-                  value="12:30"
+                  value="13:00"
                 />
               </div>
               <div class="campo-hora-card destaque-opcional">
@@ -709,32 +709,18 @@
             </div>
             <!-- Barra de atalhos de intervalo -->
             <div class="barra-atalhos-almoco">
-              <span class="label-atalhos">Duração rápida do almoço:</span>
+              <span class="label-atalhos">Intervalo padrão:</span>
               <div class="grupo-botoes-almoco">
+                
                 <button
                   class="btn-atalho-almoco ativo"
-                  data-intervalo="60"
-                  data-horas-acao="9"
-                  type="button"
-                >
-                  1h00 <small>(Mín.)</small>
-                </button>
-                <button
-                  class="btn-atalho-almoco"
                   data-intervalo="90"
                   data-horas-acao="10"
                   type="button"
                 >
-                  1h30
+                  1h30 <small>(Padrão)</small>
                 </button>
-                <button
-                  class="btn-atalho-almoco"
-                  data-intervalo="120"
-                  data-horas-acao="11"
-                  type="button"
-                >
-                  2h00 <small>(Máx.)</small>
-                </button>
+                
               </div>
             </div>
           </section>
@@ -744,7 +730,8 @@
               <div>
                 <h3>Horários Permitidos de Saída</h3>
                 <span class="subtitulo-secao-horas">
-                  Carga diária: <strong>07h20</strong> • Limite extra: <strong>+02h00</strong>
+                  Carga diária: <strong>08h24</strong> • Limite extra: <strong>+01h36</strong><br />
+                  Jornada de 42h semanais • segunda a sexta • folga sábado e domingo • vigência 14/12/2026
                 </span>
               </div>
               <button
@@ -3831,9 +3818,9 @@
     </dialog>
     <script src="global/js/administracao/agenda-real.js?v=v7.0.5"></script>
     <script src="global/js/administracao/cargos-funcionais.js?v=v7.0.5"></script>
-    <script src="horas/integrado.js?v=v7.0.5"></script>
+    <script src="horas/integrado.js?v=v7.0.5-jornada42h1"></script>
     <script src="global/js/novidades-portal.js?v=v7.0.5"></script>
-    <script src="global/js/portal-supabase.js?v=v7.0.5-sem-acesso1"></script>
+    <script src="global/js/portal-supabase.js?v=v7.0.5-jornada42h1"></script>
     <script src="global/js/administracao/navegacao-central.js?v=v7.0.5"></script>
     <script src="global/js/pwa.js?v=v7.0.5"></script>
   </body>
