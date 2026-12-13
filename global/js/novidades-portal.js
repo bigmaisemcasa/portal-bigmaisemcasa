@@ -3,10 +3,35 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v710-agenda",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.1.0",
-  "introducao": "Nesta atualização, a agenda e a gestão de férias receberam melhorias para facilitar o planejamento da equipe. A disponibilidade dos recursos respeita o perfil e as lojas autorizadas.",
+  "id": "2026-12-v720-base-pedidos",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.2.0",
+  "introducao": "A versão 7.2.0 integra a base de pedidos à Produção e às Solicitações, mantendo as melhorias anteriores da versão 7. Os recursos disponíveis dependem do perfil e das lojas autorizadas.",
   "blocos": [
+    [
+      "Base compartilhada de pedidos",
+      [
+        "Atualize todos os pedidos das lojas autorizadas com os relatórios Completo e Rotas, pela Produção ou pelas Solicitações.",
+        "Pedidos já importados podem ser consultados pelos dois módulos. Reenvios reconhecidos não duplicam pedidos; a ausência em um relatório não exclui registros anteriores.",
+        "As regras de elegibilidade, os mapas e as separações existentes permanecem preservados. Use os relatórios mais atuais da mesma extração."
+      ]
+    ],
+    [
+      "Trocas e devoluções",
+      [
+        "Pesquise pelo número do pedido nas lojas autorizadas, com identificação automática da loja e conferência pelo servidor.",
+        "Preenchimento dos dados disponíveis do cliente, endereço e nota fiscal, seleção dos produtos importados e consulta às solicitações anteriores.",
+        "Documentos incompletos com alternativas de CPF/CNPJ podem ser selecionados após conferência no cadastro de origem, sem confirmação adicional. Notas fiscais zeradas ficam pendentes.",
+        "A janela de nova solicitação abre no início do formulário. O cadastro manual permanece disponível quando não houver dados importados."
+      ]
+    ],
+    [
+      "Melhorias mantidas da versão 7",
+      [
+        "Separação por departamento, grupos personalizados, designações, mapas e relatórios de produção, coletor com leitura de etiquetas e fila de sincronização.",
+        "Gestão integrada de colaboradores, cargos, vínculos por loja, jornadas e registros funcionais.",
+        "Relatórios de entregas e fechamento mensal, consulta individual de motoristas, acompanhamento de solicitações e comunicação por WhatsApp."
+      ]
+    ],
     [
       "Agenda interna",
       [
