@@ -152,7 +152,7 @@ const portalAcoesProducaoCandidatas = Object.freeze(
     ['emitir_mapas_producao', 'Emitir mapas de produção'],
     ['consultar_relatorios_producao', 'Consultar relatórios'],
     ['consultar_pedidos_producao', 'Consultar pedidos'],
-    ['importar_pedidos_producao', 'Importar pedidos'],
+    ['importar_pedidos_producao', 'Atualizar base de pedidos'],
     ['conferir_retiradas_producao', 'Conferir retiradas'],
   ].map(Object.freeze)
 );

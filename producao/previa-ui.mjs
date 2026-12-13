@@ -1,7 +1,7 @@
 import {
   prepararImportacao,
   validarLimitesImportacao,
-} from './importador-csv.mjs?v=v7.0.0';
+} from './importador-csv.mjs?v=v7.2.0';
 
 // Conferência local sem envio; validação e gravação dependem da autorização do servidor.
 export function abrirPreviaProducao({
@@ -22,7 +22,7 @@ export function abrirPreviaProducao({
   const dlg = el('div', undefined, 'producao-pagina-v615');
   dlg.id = 'previaProducaoV1';
   dlg.setAttribute('aria-labelledby', 'previaProducaoTituloV1');
-  const titulo = el('h2', 'Importar pedidos');
+  const titulo = el('h2', 'Atualizar base de pedidos');
   titulo.id = 'previaProducaoTituloV1';
   const intro = el('p', 'Selecione os relatórios Completo e Rotas da mesma extração.', 'nota');
   const aviso = el(
@@ -32,7 +32,7 @@ export function abrirPreviaProducao({
   );
   if (delegado)
     aviso.textContent +=
-      ' A confirmação exige autorização para todas as lojas do lote. O histórico exibe apenas lotes integralmente autorizados.';
+      ' A atualização considera somente as lojas autorizadas. O histórico exibe apenas lotes integralmente autorizados.';
   const form = el('form');
   const campos = el('div', undefined, 'producao-importar-campos');
   const labelFile = (rotulo) => {
@@ -221,6 +221,7 @@ export function abrirPreviaProducao({
     kpi('Pedidos', s.pedidos);
     kpi('Linhas de produtos', s.itens);
     kpi('Pedidos elegíveis à separação', s.elegiveisProducao);
+    if (s.ignorados) kpi('Pedidos ignorados por loja',s.ignorados);
     kpi('Linhas em pedidos elegíveis', s.itensElegiveis);
     if (s.ajustesUnRegularizados > 0)
       kpi('Itens UN regularizados pelo ajuste do CRM', s.ajustesUnRegularizados);
@@ -386,7 +387,8 @@ export function abrirPreviaProducao({
         prepararImportacao(
           a.texto,
           b.texto,
-          modoServidor && !delegado && !pilotoReal ? undefined : ctx.lojas
+          modoServidor && !delegado && !pilotoReal ? undefined : ctx.lojas,
+          false, undefined, pilotoReal
         )
       );
       const permitido = new Set(ctx.lojas.map((l) => l.id));

@@ -1315,7 +1315,7 @@ $('fiscal').addEventListener('cancel', (e) => {
 $('fiscalForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (busy || !token || !fiscalSelected || !canEditFiscal(fiscalSelected.r)) return;
-  const nf = $('nfPedido').value,
+  const nf = $('nfPedido').value.replace(/^0+$/, ''),
     seq = $('seqCliente').value;
   if (!portalValidarNumeroFiscal(nf) || !portalValidarNumeroFiscal(seq)) {
     fiscalMsg('Use somente números, até 12 dígitos por campo.');
@@ -1437,7 +1437,12 @@ function openNew() {
     $('salvarNova').textContent = 'Reenviar com segurança';
   }
   syncNewControls();
-  $('nova').showModal();
+  const dlg = $('nova');
+  dlg.showModal();
+  // Evita que o foco nativo/restaurado desloque a abertura até os produtos.
+  $('novaTitulo').focus({ preventScroll: true });
+  dlg.scrollTop = 0;
+  for (const corpo of dlg.querySelectorAll('[data-modal-body-dev24]')) corpo.scrollTop = 0;
 }
 $('novaSolicitacao').addEventListener('click', openNew);
 $('cancelarNova').addEventListener('click', () => {
@@ -1629,7 +1634,7 @@ $('convForm').addEventListener('submit', async (e) => {
   if (busy || !token || !conversion || !canConvert(conversion.r)) return;
   const { r, revisao, target } = conversion,
     activeToken = token,
-    nf = target === 'DEV' ? $('convNF').value : '',
+    nf = target === 'DEV' ? $('convNF').value.replace(/^0+$/, '') : '',
     seq = target === 'DEV' ? $('convSEQ').value : '';
   if (!portalValidarNumeroFiscal(nf) || !portalValidarNumeroFiscal(seq)) {
     $('convMsg').textContent = 'Informe apenas até 12 dígitos.';
@@ -1991,7 +1996,7 @@ async function askEditEstDev815(r) {
         ? 'O estorno já foi encaminhado. Se alterar os dados, informe o Financeiro e utilize a prévia de e-mail atualizada. O status será mantido.'
         : 'Edite os dados do estorno. O protocolo, a devolução vinculada e o status serão mantidos.';
     for (const [id, v, herdado] of [
-      ['estNF', d.nfPedido, d.nfHerdada],
+      ['estNF', String(d.nfPedido || '').replace(/^0+$/, ''), d.nfHerdada],
       ['estSEQ', d.sequenciaCliente, d.seqHerdada],
     ]) {
       $(id).value = herdado || v || '';
@@ -1999,7 +2004,7 @@ async function askEditEstDev815(r) {
       $(id + 'Nota').textContent = herdado ? 'Importado da devolução — protegido.' : '';
       $(id + 'Nota').classList.remove('pendencia');
     }
-    $('estNFDev').value = d.nfDevolucao || '';
+    $('estNFDev').value = String(d.nfDevolucao || '').replace(/^0+$/, '');
     $('estNaoPago').checked = d.pedidoNaoPago;
     $('estPagamento').value = d.formaPagamento || '';
     $('estValorPedido').value = d.pedidoNaoPago
@@ -3834,6 +3839,36 @@ function catInit(prefix, opts = {}) {
       throw Error('Confira a quantidade dos produtos na tabela.');
     if (selected) throw Error('Adicione o produto pesquisado ou limpe o código antes de salvar.');
   };
+  // Adição de itens previamente validados no catálogo, sem alterar itens já lançados.
+  reset.adicionarImportados = async (skus, vigente) => {
+    if (busy || !available()) return null;
+    const active = token, g = generation, novos = [], avisos = [];
+    const vivo = () => active === token && g === generation && available() && vigente();
+    setBusy(true);
+    try {
+      for (const sku of [...new Set(skus)]) {
+        if (!vivo()) return null;
+        if (items.some(p => p.sku === sku)) { avisos.push(sku + ': já incluído'); continue; }
+        if (items.length + novos.length >= 20) { avisos.push('Limite de 20 produtos atingido.'); break; }
+        const {data: d} = await post('/rest/v1/rpc/bigmais_exp_buscar_produto',
+          {p_tipo:'SKU',p_codigo:sku}, true);
+        if (!vivo()) return null;
+        if (d?.sucesso !== true || d.encontrado !== true || d.ambiguo !== false ||
+            !validProduct(d.produto) || d.produto.sku !== sku) {
+          avisos.push(sku + ': confira no catálogo'); continue;
+        }
+        novos.push({...d.produto, quantidade:''});
+      }
+      if (!vivo()) return null;
+      if (novos.length) {
+        items.push(...novos);
+        clearRows();
+        el('Busca').value = '';
+        renderItems();
+      }
+      return {total:novos.length, avisos};
+    } finally { setBusy(false); }
+  };
   reset.payload = () => {
     reset.validate();
     return items.map((x) => ({ sku: x.sku, quantidade: x.quantidade }));
@@ -3842,6 +3877,337 @@ function catInit(prefix, opts = {}) {
 }
 const catResetNew = catInit(''),
   catResetEdit = catInit('ed_');
+/* Pós-venda: busca de referência; o contrato de gravação permanece inalterado. */
+function iniciarConsultaPedidoPosvendaV1() {
+  const dlg = $('nova'), pedido = $('novoPedido'), loja = $('novaLoja');
+  const criar = (tag, texto = '', classe = '') => {
+    const el = document.createElement(tag);
+    el.textContent = texto;
+    if (classe) el.className = classe;
+    return el;
+  };
+  const botao = (texto, acao) => {
+    const el = criar('button', texto, 'sec');
+    el.type = 'button';
+    el.addEventListener('click', acao);
+    return el;
+  };
+
+  // Primeiro localizar o pedido; os campos do cliente permanecem editáveis.
+  const identificacao = pedido.closest('.campos2');
+  const cliente = criar('div', '', 'campos2');
+  for (const id of ['novoCliente', 'novoCpf', 'novoTelefone']) {
+    cliente.append($(id).parentElement);
+  }
+  const pedidoCampo = pedido.parentElement;
+  const linhaBusca = criar('div', '', 'cep-linha-dev8');
+  const buscarBotao = botao('Buscar pedido', () => buscar(true));
+  linhaBusca.append(pedido, buscarBotao);
+  pedidoCampo.append(linhaBusca);
+  const estado = criar('p', '', 'nota');
+  estado.setAttribute('role', 'status');
+  estado.setAttribute('aria-live', 'polite');
+  const resultados = criar('div');
+  const historico = criar('details');
+  historico.hidden = true;
+  const clienteTitulo = criar('h3', 'Dados do cliente');
+  const clienteNota = criar('p', '', 'nota');
+  const opcoesDocumento = criar('div', '', 'catPainel');
+  opcoesDocumento.hidden = true;
+  opcoesDocumento.setAttribute('aria-label','Conferência de CPF/CNPJ');
+  const importar = criar('details', '', 'catPainel');
+  const podeAtualizarBase = () => !!token && (permissions?.perfil === 'admin' || temAcao('importar_pedidos_producao'));
+  importar.hidden = true;
+  const tituloImportar = criar('summary', 'Atualizar base de pedidos');
+  const arquivo = nome => {
+    const label = criar('label', nome);
+    const input = criar('input'); input.type = 'file'; input.accept = '.csv,text/csv';
+    label.append(input); return {label,input};
+  };
+  const completo = arquivo('Arquivo Completo (CSV)');
+  const rotas = arquivo('Arquivo Rotas (CSV)');
+  const msgImportar = criar('p', '', 'nota');
+  msgImportar.setAttribute('role','status');
+  const confirmarImportacao = botao('Atualizar base de pedidos', () => importarPedido());
+  importar.append(tituloImportar, criar('p','Utilize relatórios atuais da mesma extração. Todos os pedidos das lojas autorizadas serão incluídos ou atualizados na base compartilhada com a Produção. Os demais serão ignorados.','nota'), completo.label, rotas.label, confirmarImportacao, msgImportar);
+  identificacao.after(estado, resultados, importar, historico, clienteTitulo, clienteNota, cliente, opcoesDocumento);
+
+  // A seleção fica junto ao catálogo e à tabela de produtos da solicitação.
+  const produtos = criar('details', '', 'catPainel');
+  produtos.hidden = true;
+  const resumo = criar('summary', 'Selecionar produtos do pedido');
+  const detalhes = criar('div');
+  produtos.append(resumo, detalhes);
+  $('catModo').closest('.catBuscaDev810').before(produtos);
+
+  let geracao = 0, aplicado = null, consultado = null;
+  const preenchidos = new Map();
+  const atual = () => dlg.open && !!token && !pendingCreate && allowedCreationStores().some(l => podeLoja('consultar', l));
+  const identidade = () => pedido.value.trim();
+
+  function limpar(limparCampos = false) {
+    geracao++;
+    aplicado = null;
+    consultado = null;
+    loja.disabled = false;
+    pedido.setCustomValidity('');
+    completo.input.value = '';
+    rotas.input.value = '';
+    msgImportar.textContent = '';
+    importar.open = false;
+    importar.hidden = !podeAtualizarBase();
+    if (limparCampos) {
+      for (const [id, valor] of preenchidos) {
+        if ($(id).value === valor) $(id).value = '';
+      }
+    }
+    preenchidos.clear();
+    opcoesDocumento.replaceChildren();
+    opcoesDocumento.hidden = true;
+    resultados.replaceChildren();
+    historico.replaceChildren();
+    historico.hidden = true;
+    detalhes.replaceChildren();
+    produtos.hidden = true;
+    produtos.open = false;
+    estado.textContent = 'Informe o número do pedido. A busca considera todas as lojas autorizadas. Se não for localizado, selecione a loja manualmente.';
+    clienteNota.textContent = 'Preencha os dados que não estiverem disponíveis na importação.';
+  }
+
+  function preencher(id, valor) {
+    if (typeof valor !== 'string' || !valor.trim() || $(id).value.trim()) return;
+    $(id).value = valor.trim();
+    preenchidos.set(id, $(id).value);
+  }
+
+  function usar(p, g) {
+    if (!atual() || busy || g !== geracao || !/^\d{1,20}$/.test(p.pedido_id) || !allowedCreationStores().includes(p.loja) || !podeLoja('consultar', p.loja)) return;
+    loja.value = p.loja;
+    loja.disabled = true;
+    pedido.setCustomValidity('');
+    pedido.value = p.pedido_id;
+    consultado = identidade();
+    aplicado = p;
+    const cadastro = p.cliente_posvenda || {};
+    preencher('novoCliente', typeof p.nome_cliente === 'string' ? p.nome_cliente.slice(0, 160) : '');
+    preencher('novoCpf', cadastro.cpf);
+    opcoesDocumento.replaceChildren();
+    opcoesDocumento.hidden = true;
+    if (!cadastro.cpf) {
+      const alternativas = [['CPF',cadastro.cpf_sugerido,11],['CNPJ',cadastro.cnpj_sugerido,14]].filter(([,v,n])=>typeof v==='string'&&/^\d+$/.test(v)&&v.length===n);
+      if (alternativas.length) {
+        opcoesDocumento.hidden=false;
+        opcoesDocumento.append(criar('p','Documento incompleto na exportação. Confira o cadastro original antes de utilizar uma das possibilidades. A validação matemática não comprova a identidade.','nota'));
+        for (const [tipo,valor] of alternativas) {
+          const formatado=tipo==='CPF'?valor.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4'):valor.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+          opcoesDocumento.append(botao('Utilizar '+tipo+' '+formatado,()=>{
+            if (!atual()||busy||aplicado!==p||g!==geracao) return;
+            $('novoCpf').value=valor;
+            preenchidos.set('novoCpf',valor);
+            opcoesDocumento.hidden=true;
+            clienteNota.textContent='Documento escolhido após conferência. Revise os demais dados antes de salvar.';
+          }));
+        }
+        opcoesDocumento.append(botao('Informar manualmente',()=>{if(atual()&&!busy){opcoesDocumento.hidden=true;$('novoCpf').focus();}}));
+      }
+    }
+    preencher('novoTelefone', cadastro.telefone);
+    for (const k of addressKeys) preencher('end_' + k, cadastro[k]);
+    if ($('novaTipo').value === 'DEV' && /^\d{1,12}$/.test(p.nota_fiscal || '') && !/^0+$/.test(p.nota_fiscal)) {
+      preencher('novoNF', p.nota_fiscal);
+    }
+    resultados.replaceChildren();
+    detalhes.replaceChildren();
+    const data = p.importado_em
+      ? new Date(p.importado_em).toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo'})
+      : 'não informada';
+    estado.textContent = 'Pedido localizado · ' + p.loja + ' (loja automática) · ' + (p.origem_referencia === 'POS_VENDA' ? 'Referência de pós-venda · ' : '') + (p.status_origem || 'Situação não informada') +
+      ' · Importado em ' + data + '. Confira a referência antes de salvar.';
+    const faltam = [['novoCliente','nome'],['novoCpf','CPF/CNPJ'],['novoTelefone','telefone']].filter(([id]) => !$(id).value.trim()).map(([,rotulo]) => rotulo);
+    clienteNota.textContent = p.cliente_posvenda
+      ? (faltam.length ? 'Confira os dados importados e complete: ' + faltam.join(', ') + '.' : 'Dados recuperados da importação. Confira antes de salvar.')
+      : 'Cadastro ainda não disponível nesta importação. Preencha manualmente ou reimporte os arquivos originais.';
+    historico.replaceChildren();
+    historico.hidden = !p.ocorrencias?.length;
+    historico.open = false;
+    if (!historico.hidden) {
+      historico.append(criar('summary', 'Solicitações anteriores (' + p.ocorrencias.length + ')'));
+      const hist = criar('ul');
+      for (const o of p.ocorrencias) {
+        hist.append(criar('li', [o.protocolo, o.tipo, o.status, o.data_solicitacao].filter(Boolean).join(' · ')));
+      }
+      historico.append(hist);
+    }
+    if (!Array.isArray(p.itens) || !p.itens.length) return;
+    produtos.hidden = false;
+    produtos.open = false;
+    resumo.textContent = 'Selecionar produtos do pedido (' + p.itens_total + ')';
+    const busca = criar('input');
+    busca.type = 'search';
+    busca.placeholder = 'Descrição, SKU ou EAN';
+    busca.setAttribute('aria-label', 'Pesquisar produtos do pedido');
+    busca.addEventListener('keydown', e => {
+      if (e.key === 'Enter') e.preventDefault();
+    });
+    const lista = criar('div'), pag = criar('div', '', 'paginacao'), info = criar('span');
+    const escolhidos = new Set();
+    let pagina = 0;
+    const anterior = botao('Anterior', () => { pagina--; render(); });
+    const seguinte = botao('Próxima', () => { pagina++; render(); });
+    pag.append(anterior, info, seguinte);
+    const selecao = criar('p', '', 'nota');
+    selecao.setAttribute('aria-live', 'polite');
+    const adicionar = botao('Adicionar selecionados (0)', async () => {
+      if (!atual() || busy || aplicado !== p || g !== geracao || !escolhidos.size) return;
+      if ($('compraInteira').checked) return;
+      try {
+        const r = await catResetNew.adicionarImportados([...escolhidos], () => atual() && aplicado === p && g === geracao);
+        if (!r || g !== geracao) return;
+        escolhidos.clear();
+        render();
+        if (r.total) {
+          produtos.open = false;
+          $('catMsg').textContent = r.total + ' produto(s) adicionado(s). Informe a quantidade a devolver ou trocar. ' + r.avisos.join(' · ');
+          const primeiro = [...$('catItensLinhas').querySelectorAll('input')].find(x => !x.value.trim());
+          if (primeiro) primeiro.focus();
+        } else {
+          selecao.textContent = r.avisos.join(' · ') || 'Nenhum produto adicionado.';
+        }
+      } catch {
+        if (g === geracao) selecao.textContent = 'Não foi possível consultar o catálogo. Tente novamente ou use a busca manual.';
+      }
+    });
+    const render = () => {
+      const termo = busca.value.toLocaleLowerCase('pt-BR').trim();
+      const filtrados = p.itens.filter(i => [i.sku, i.ean, i.descricao].some(x => String(x || '').toLocaleLowerCase('pt-BR').includes(termo)));
+      pagina = Math.max(0, Math.min(pagina, Math.ceil(filtrados.length / 10) - 1));
+      lista.replaceChildren();
+      for (const i of filtrados.slice(pagina * 10, pagina * 10 + 10)) {
+        const linha = criar('label', '', 'check'), check = criar('input');
+        check.type = 'checkbox';
+        check.checked = escolhidos.has(i.sku);
+        check.disabled = !i.sku_catalogado || !i.sku;
+        check.addEventListener('change', () => {
+          if (check.checked) escolhidos.add(i.sku);
+          else escolhidos.delete(i.sku);
+          adicionar.textContent = 'Adicionar selecionados (' + escolhidos.size + ')';
+          adicionar.disabled = !escolhidos.size;
+          selecao.textContent = '';
+        });
+        const texto = criar('span');
+        texto.append(criar('strong', i.descricao || i.sku || 'Produto'));
+        texto.append(criar('small', ['SKU ' + (i.sku || '—'), 'Pedido: ' + (i.qtd_origem ?? '—') + ' ' + (i.unidade || ''), i.item_cortado ? 'Cortado — confira' : '', !i.sku_catalogado ? 'Não localizado no catálogo' : ''].filter(Boolean).join(' · '), 'nota'));
+        linha.append(check, texto);
+        lista.append(linha);
+      }
+      if (!filtrados.length) lista.append(criar('p', 'Nenhum produto localizado.', 'nota'));
+      anterior.disabled = pagina === 0;
+      seguinte.disabled = (pagina + 1) * 10 >= filtrados.length;
+      pag.hidden = filtrados.length <= 10;
+      info.textContent = (pagina + 1) + ' / ' + Math.max(1, Math.ceil(filtrados.length / 10));
+      adicionar.textContent = 'Adicionar selecionados (' + escolhidos.size + ')';
+      adicionar.disabled = !escolhidos.size;
+    };
+    busca.addEventListener('input', () => { pagina = 0; render(); });
+    detalhes.append(criar('p', 'Marque os itens e adicione à solicitação. A quantidade será informada na tabela abaixo.', 'nota'),
+      busca, lista, pag, selecao, adicionar);
+    if (Number(p.itens_total) > p.itens.length) {
+      detalhes.append(criar('p', 'A lista está limitada a 500 itens. Use o catálogo para os demais.', 'nota'));
+    }
+    render();
+  }
+
+  async function importarPedido() {
+    if (!atual() || busy || !podeAtualizarBase()) return;
+    const n = pedido.value.trim(), active = token, g = geracao;
+    const a = completo.input.files?.[0], b = rotas.input.files?.[0];
+    if (!a || !b || a.size+b.size > 10*1024*1024 || a.size===0 || b.size===0) {
+      msgImportar.textContent='Selecione os dois CSVs (até 10 MiB no total).'; return;
+    }
+    if (!window.confirm('Atualizar todos os pedidos das lojas autorizadas na base compartilhada? Utilize somente os relatórios mais atuais.')) return;
+    const vigente=()=>atual()&&podeAtualizarBase()&&token===active&&g===geracao;
+    const base64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);};
+    let resultado=null;
+    setBusy(true);
+    msgImportar.textContent='Validando os arquivos e atualizando a base de pedidos...';
+    try {
+      const [ab,bb]=await Promise.all([a.arrayBuffer(),b.arrayBuffer()]);
+      if(!vigente())return;
+      const r=await portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vigente,{op:'base_atualizar',completo:base64(new Uint8Array(ab)),rotas:base64(new Uint8Array(bb))},AbortSignal.timeout(90000));
+      if(!vigente()||r?.modo!=='BASE_ATUALIZADA'||!r.resultado||![r.resultado.pedidos,r.resultado.novos,r.resultado.alterados,r.resultado.inalterados,r.resultado.ignorados].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Atualização não confirmada.');
+      resultado=r.resultado;
+    } catch(e) {
+      if(vigente())msgImportar.textContent=e.message||'Não foi possível atualizar. Confira os arquivos.';
+    } finally {setBusy(false);}
+    if(resultado&&vigente()){
+      const mensagem=resultado.pedidos+' pedidos: '+resultado.novos+' novos, '+resultado.alterados+' atualizados, '+resultado.inalterados+' inalterados; '+resultado.ignorados+' ignorados por loja.';
+      // Não apagar dados já conferidos/editados no formulário; o pedido pode ser consultado novamente.
+      completo.input.value='';rotas.input.value='';
+      if(/^\d{1,20}$/.test(n))await buscar(true);
+      importar.open=true;
+      msgImportar.textContent='Base atualizada. '+mensagem+' Confira os dados da solicitação.';
+    }
+  }
+  async function buscar(forcar = false) {
+    if (!atual() || busy || !/^\d{1,20}$/.test(pedido.value.trim())) return;
+    const n = pedido.value.trim(), active = token, chave = identidade();
+    if (!forcar && consultado === chave) return;
+    const g = ++geracao;
+    aplicado = null;
+    loja.disabled = false;
+    pedido.setCustomValidity('');
+    opcoesDocumento.replaceChildren();
+    opcoesDocumento.hidden = true;
+    resultados.replaceChildren();
+    detalhes.replaceChildren();
+    produtos.hidden = true;
+    produtos.open = false;
+    historico.hidden = true;
+    const vigente = () => atual() && active === token && g === geracao && identidade() === chave;
+    estado.textContent = 'Buscando pedido...';
+    setBusy(true);
+    buscarBotao.disabled = true;
+    let encontrado = null;
+    try {
+      const {data: d} = await post('/rest/v1/rpc/bigmais_exp_posvenda_buscar_pedido_v1', {p_loja: null, p_pedido: n}, true);
+      if (!vigente()) return;
+      if (!Array.isArray(d?.pedidos)) throw Error('Resposta inválida');
+      consultado = chave;
+      if (!d.pedidos.length) {
+        estado.textContent = 'Pedido não localizado nas lojas autorizadas. Selecione a loja correta para preencher manualmente; o servidor conferirá o pedido ao salvar.';
+        return;
+      }
+      if (d.pedidos.length === 1) {
+        encontrado = d.pedidos[0];
+      } else {
+        estado.textContent = 'Mais de um pedido localizado. Selecione o correto.';
+        pedido.setCustomValidity('Selecione um dos pedidos localizados.');
+        for (const p of d.pedidos) {
+          const linha = criar('div', '', 'catLinha');
+          linha.append(criar('div', [p.loja, p.pedido_id, p.pedido_erp ? 'ERP ' + p.pedido_erp : '', p.nome_cliente, p.data_pedido].filter(Boolean).join(' · ')), botao('Utilizar pedido', () => usar(p, g)));
+          resultados.append(linha);
+        }
+      }
+    } catch {
+      if (vigente()) estado.textContent = 'Consulta indisponível. Preencha manualmente ou tente novamente.';
+    } finally {
+      setBusy(false);
+      buscarBotao.disabled = false;
+    }
+    if (encontrado && vigente()) usar(encontrado, g);
+  }
+  pedido.addEventListener('input', () => limpar(true));
+  pedido.addEventListener('change', () => buscar());
+  pedido.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); buscar(); }
+  });
+  loja.addEventListener('change', () => { if (aplicado) loja.value = aplicado.loja; });
+  $('novaForm').addEventListener('reset', () => limpar());
+  dlg.addEventListener('close', () => limpar());
+  limpar();
+}
+iniciarConsultaPedidoPosvendaV1();
+
 const catResetConfDev814 = catInit('conf_', {
   dialog: 'doc53',
   textarea: 'doc53Itens',
@@ -7114,7 +7480,7 @@ function protegerLink609(link, callback) {
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(tokenHash))
     throw Error('Link de recuperação inválido. Solicite um novo link.');
   const destino = new URL(callback);
-  destino.searchParams.set('v', 'v7.1.2');
+  destino.searchParams.set('v', 'v7.2.0');
   destino.hash = 'bigmais_recovery=' + encodeURIComponent(tokenHash);
   return destino.href;
 }
@@ -7640,7 +8006,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       },
     };
     if (modo === 'importacao') {
-      const m = await import('../../producao/previa-ui.mjs?v=v7.1.2');
+      const m = await import('../../producao/previa-ui.mjs?v=v7.2.0');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
         ...opcoes,
@@ -7648,11 +8014,11 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=v7.1.2');
+      const m = await import('../../producao/painel-ui.mjs?v=v7.2.0');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.1.2');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.0');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,

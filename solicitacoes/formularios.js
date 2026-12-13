@@ -82,7 +82,7 @@ function portalLerSolicitacao(
 
   validarClienteDev8(d, prefix);
   if (tipo === 'DEV') {
-    d.nfPedido = val('novoNF');
+    d.nfPedido = val('novoNF').replace(/^0+$/, '');
     d.sequenciaCliente = val('novoSEQ');
     if (!portalValidarNumeroFiscal(d.nfPedido) || !portalValidarNumeroFiscal(d.sequenciaCliente)) {
       throw Error('NF e SEQ devem ter até 12 dígitos.');
