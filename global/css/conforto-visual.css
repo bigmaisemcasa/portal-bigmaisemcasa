@@ -1249,6 +1249,16 @@
     --registro-texto: #166534;
     --registro-borda: #16a34a;
   }
+  [data-cor-registro='feriado'] {
+    --registro-fundo: #fee2e2;
+    --registro-texto: #991b1b;
+    --registro-borda: #dc2626;
+  }
+  [data-cor-registro='facultativo'] {
+    --registro-fundo: #fef3c7;
+    --registro-texto: #92400e;
+    --registro-borda: #d97706;
+  }
   [data-cor-registro='folga'] {
     --registro-fundo: #f3e8ff;
     --registro-texto: #6b21a8;

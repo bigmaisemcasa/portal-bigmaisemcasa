@@ -818,7 +818,10 @@ function portalCriarPreviaAgenda({ post, sessao, contexto, podeAcessar, abrir })
       const { data } = await post('/rest/v1/rpc/bigmais_exp_agenda_operacional_listar_v1', f, true);
       if (!vigente()) return;
       const dados = portalValidarAgendaReal(data, f, contexto());
-      dadosDia = dados;
+      dadosDia = {
+        ...dados,
+        itens: [...dados.itens, ...portalFeriadosAgenda(f.p_inicio, f.p_fim)],
+      };
       renderDia();
     } catch {
       if (vigente()) msg.textContent = 'Prévia indisponível. Consulte a agenda completa.';
@@ -850,10 +853,10 @@ function portalCriarPreviaAgenda({ post, sessao, contexto, podeAcessar, abrir })
     msg.textContent = dia
       ? itens.length
         ? 'Até 5 ocorrências do dia'
-        : 'Nenhum evento, férias ou folga neste dia.'
+        : 'Nenhum evento, férias, folga ou feriado neste dia.'
       : itens.length
         ? 'Próximos 30 dias · até 5 ocorrências'
-        : 'Nenhum evento, férias ou folga nos próximos 30 dias.';
+        : 'Nenhum evento, férias, folga ou feriado nos próximos 30 dias.';
     for (const i of itens) {
       const linha = document.createElement('div');
       linha.className = 'home-agenda-linha';
@@ -869,8 +872,9 @@ function portalCriarPreviaAgenda({ post, sessao, contexto, podeAcessar, abrir })
       const data =
         i.inicio.split('-').reverse().join('/') +
         (i.fim !== i.inicio ? ' a ' + i.fim.split('-').reverse().join('/') : '');
-      const loja = dados.lojas.find((l) => l.id === i.loja).rotulo;
-      info.textContent = [data, i.nome, loja].filter(Boolean).join(' · ');
+      const calendarioCivil = ['feriado', 'facultativo'].includes(i.categoria);
+      const loja = calendarioCivil ? 'Governador Valadares' : dados.lojas.find((l) => l.id === i.loja)?.rotulo;
+      info.textContent = [data, calendarioCivil ? '' : i.nome, loja].filter(Boolean).join(' · ');
       detalhe.append(titulo, info);
       linha.append(hora, detalhe);
       lista.append(linha);
