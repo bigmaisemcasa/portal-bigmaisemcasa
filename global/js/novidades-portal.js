@@ -25,9 +25,15 @@ const PORTAL_COMUNICADO_ATUAL = {
       ]
     ],
     [
-      "Melhorias mantidas da versão 7",
+      "Produção e coletor — melhorias mantidas",
       [
-        "Separação por departamento, grupos personalizados, designações, mapas e relatórios de produção, coletor com leitura de etiquetas e fila de sincronização.",
+        "Separação por departamento, grupos personalizados, designações, mapas e relatórios de produção.",
+        "Coletor com leitura de etiquetas, quantidades fracionadas, retorno automático do foco, aviso sonoro e fila de sincronização."
+      ]
+    ],
+    [
+      "Gestão e operações — melhorias mantidas",
+      [
         "Gestão integrada de colaboradores, cargos, vínculos por loja, jornadas e registros funcionais.",
         "Relatórios de entregas e fechamento mensal, consulta individual de motoristas, acompanhamento de solicitações e comunicação por WhatsApp."
       ]
