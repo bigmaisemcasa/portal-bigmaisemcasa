@@ -69,7 +69,7 @@ test('cache offline localiza EAN equivalente e etiqueta de pesável, sem escolhe
   const q={sku:'35736',ean:'35736',unidade:'KG'};
   const base={'9|38855':p,'9|35736':q};
   assert.equal(sugestaoLocal(base,'9','0618341689275').sku,'38855');
-  const prefix='200357300000';
+  const prefix='203573000000';
   const dv=(10-[...prefix].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10)%10;
   assert.equal(sugestaoLocal(base,'9',prefix+dv).sku,'35736');
   assert.equal(sugestaoLocal({...base,'9|2':{sku:'2',ean:'00618341689275',unidade:'UN'}},'9','0618341689275'),null);
