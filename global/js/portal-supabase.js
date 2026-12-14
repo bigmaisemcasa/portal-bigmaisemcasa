@@ -8018,7 +8018,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.1');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.2');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8026,7 +8026,8 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         navegacaoInicial: navegacao?.aba === modo ? navegacao : null,
         somenteLeitura: delegado,
         operacoesDelegadas,
-        configurarGrupos: !delegado && ['departamentos','designacoes'].includes(modo) ? async (op, dados) => {
+        // A mesma instância é reutilizada ao navegar entre as quatro abas.
+        configurarGrupos: !delegado ? async (op, dados) => {
           if (!atual() || !token || permissions?.perfil !== 'admin') throw Error('Configuração não autorizada.');
           const {data} = await post('/rest/v1/rpc/bigmais_exp_producao_grupos_v1',{p_operacao:op,p_dados:dados},true);
           if (!atual()) throw Error('Sessão alterada.');

@@ -234,7 +234,10 @@ export function abrirDepartamentosProducao({
   const nav = el('div', undefined, 'producao-acoes-v615');
   nav.append(bot('Atualizar dados', () => carregar()));
   let janelaGrupos = null;
-  if (configurarGrupos) nav.append(bot('Grupos de separação', () => janelaGrupos?.abrir()));
+  const gerenciarGrupos = configurarGrupos
+    ? bot('Gerenciar grupos de separação', () => janelaGrupos?.abrir())
+    : null;
+  if (gerenciarGrupos) nav.append(gerenciarGrupos);
   const filtros = el('div', undefined, 'producao-filtros-v615'),
     fs = {};
 
@@ -820,6 +823,7 @@ export function abrirDepartamentosProducao({
           : 'Designações de separação';
     filtroCard.hidden = false;
     indicadores.hidden = !separacao && !mapas;
+    if (gerenciarGrupos) gerenciarGrupos.hidden = !separacao && aba !== 'designacoes';
     design.hidden = !podeOperar('designar') || !separacao;
     lista.hidden = !separacao;
     alteracoes.hidden = !separacao && aba !== 'designacoes';

@@ -21,3 +21,13 @@ test('lojas distintas, duplicidades, dados incompletos e excesso são bloqueados
 test('seleção homogênea continua gerando uma designação',()=>{
   assert.equal(agruparDesignacaoPedidos([item(1,'R'),item(2,'R')]).length,1);
 });
+
+test('gerenciamento de grupos é preparado independentemente da aba inicial e mantém a autorização',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const portal=await readFile(new URL('../global/js/portal-supabase.js',import.meta.url),'utf8');
+  const ui=await readFile(new URL('../producao/departamentos-ui.mjs',import.meta.url),'utf8');
+  assert.match(portal,/configurarGrupos: !delegado \? async/);
+  assert.match(portal,/!atual\(\) \|\| !token \|\| permissions\?\.perfil !== 'admin'/);
+  assert.match(ui,/gerenciarGrupos\.hidden = !separacao && aba !== 'designacoes'/);
+  assert.match(ui,/bot\('Gerenciar grupos de separação'/);
+});

@@ -29,6 +29,7 @@ const PORTAL_COMUNICADO_ATUAL = {
       [
         "Separação por departamento, grupos personalizados, designações, mapas e relatórios de produção.",
         "Correção 7.2.1: separação por pedido permite designar itens de rotas, departamentos e grupos diferentes da mesma loja a um colaborador, em uma única operação na tela.",
+        "Correção 7.2.2: administradores podem acessar Gerenciar grupos de separação nas abas Separação e Designações, inclusive após navegar pelos mapas e relatórios.",
         "Coletor com leitura de etiquetas, quantidades fracionadas, retorno automático do foco, aviso sonoro e fila de sincronização."
       ]
     ],
