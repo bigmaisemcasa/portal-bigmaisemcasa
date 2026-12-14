@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { agruparDesignacaoPedidos } from '../producao/departamentos-ui.mjs';
+import { agruparDesignacaoPedidos, prepararDesignacaoProducao } from '../producao/departamentos-ui.mjs';
 const item = (id, rota, departamento='MERCEARIA', loja='9', revisao='0', chave='geral') => ({
   item_id:String(id), loja_id:loja, loja:'Loja '+loja, rota, departamento,
   grupo_separacao:{chave,nome:'Grupo',revisao}
@@ -30,4 +30,24 @@ test('gerenciamento de grupos é preparado independentemente da aba inicial e ma
   assert.match(portal,/!atual\(\) \|\| !token \|\| permissions\?\.perfil !== 'admin'/);
   assert.match(ui,/gerenciarGrupos\.hidden = !separacao && aba !== 'designacoes'/);
   assert.match(ui,/bot\('Gerenciar grupos de separação'/);
+});
+
+test('modo por pedido produz uma única designação com todos os 39 itens',()=>{
+  const itens=Array.from({length:39},(_,i)=>({...item(i+1,['ROTA 03','ROTA 07','ROTA 10','ROTA 12'][i%4],i%2?'PERECIVEIS':'MERCEARIA'),pedido_id:String(i%6+1)}));
+  const p=prepararDesignacaoProducao(itens,'pedido');
+  assert.equal(p.modo,'PEDIDO');assert.equal(p.pedidos,6);assert.equal(p.rotas,4);
+  assert.deepEqual(p.itens,itens.map(i=>i.item_id).sort());
+  assert.equal(prepararDesignacaoProducao(itens,'departamento'),null);
+});
+test('modo departamento preserva grupo e modo pedido não mistura lojas',()=>{
+  assert.equal(prepararDesignacaoProducao([item(1,'R'),item(2,'R')],'departamento').grupo.chave,'geral');
+  assert.equal(prepararDesignacaoProducao([item(1,'R'),item(2,'R','MERCEARIA','10')],'pedido'),null);
+});
+test('coletor agrupa as rotas no identificador único e fila offline conserva esse identificador',async()=>{
+  const {listarDesignacoes}=await import('../producao/coletor-ui.mjs');
+  const {aplicar}=await import('../coletor/offline.mjs');
+  const rows=Array.from({length:39},(_,i)=>({designacao_id:'123',item_id:String(i+1),pedido_id:String(i%6),rota:['03','07','10','12'][i%4],modo_separacao:'PEDIDO',situacao_separacao:'SEPARADO',quantidade_designada:'1',quantidade_separada:'1',unidade_designada:'UN'}));
+  assert.equal(listarDesignacoes(rows).ativas,1);
+  const depois=aplicar(rows,{op:'coletor_finalizar',dados:{designacao_id:'123'}});
+  assert.ok(depois.every(i=>i.finalizacao_pendente));
 });

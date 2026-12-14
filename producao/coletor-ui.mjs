@@ -724,7 +724,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       b.disabled = ocupado || !listaValida;
       const topo = el('span', null, 'coletor-designacao-topo');
       topo.append(
-        el('strong', i.departamento || 'Departamento'),
+        el('strong', i.modo_separacao === 'PEDIDO' ? 'POR PEDIDO' : i.departamento || 'Departamento'),
         el(
           'span',
           sit === 'finalizadas' && g.some((x) => x.situacao_separacao === 'REVISAR')
@@ -736,7 +736,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       const loja = (String(i.loja || '').match(/^Loja\s+\d+/i) || [])[0] || i.loja || '';
       const linha = el(
         'span',
-        [i.rota || 'Sem rota', loja, i.complemento_de ? 'Complemento #' + i.complemento_de : '']
+        [i.modo_separacao === 'PEDIDO' ? new Set(g.map(x=>x.pedido_id)).size + ' pedido(s)' : i.rota || 'Sem rota', loja, i.complemento_de ? 'Complemento #' + i.complemento_de : '']
           .filter(Boolean)
           .join(' · '),
         'coletor-designacao-rota'

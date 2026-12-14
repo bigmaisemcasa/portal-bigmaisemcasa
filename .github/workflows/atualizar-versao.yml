@@ -39,3 +39,6 @@ jobs:
           node --check producao/departamentos-ui.mjs
           node --check global/js/portal-supabase.js
           node --test tests/producao-designacao-pedidos.test.mjs
+          node --check producao/coletor-ui.mjs
+          node --check coletor/app.mjs
+          node --check coletor/offline.mjs
