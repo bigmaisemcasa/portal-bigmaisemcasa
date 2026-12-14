@@ -78,5 +78,20 @@ test('cache offline localiza EAN equivalente e etiqueta de pesável, sem escolhe
 test('orientação do aplicativo instalado é vertical',async()=>{
   const {readFile}=await import('node:fs/promises');
   const manifest=JSON.parse(await readFile(new URL('../coletor/manifest.json',import.meta.url),'utf8'));
-  assert.equal(manifest.orientation,'portrait');
+  assert.equal(manifest.orientation,'portrait-primary');
+});
+
+test('orientação tenta API moderna, legada e falha sem interromper operação',async()=>{
+  const {bloquearVertical,ativarVertical}=await import('../coletor/orientacao.mjs');
+  let tipo;
+  assert.equal(await bloquearVertical({orientation:{lock:async t=>{tipo=t;}}}),true);
+  assert.equal(tipo,'portrait-primary');
+  assert.equal(await bloquearVertical({lockOrientation:t=>t==='portrait-primary'}),true);
+  assert.equal(await bloquearVertical({orientation:{lock:async()=>{throw Error('indisponível');}}}),false);
+  assert.equal(await bloquearVertical({}),false);
+  let cheia=false;
+  const tela={orientation:{lock:async()=>{if(!cheia)throw Error('requer tela cheia');}}};
+  const doc={documentElement:{requestFullscreen:async()=>{cheia=true;}}};
+  assert.equal(await ativarVertical({tela,doc}),true);
+  assert.equal(await ativarVertical({tela:{},doc:{documentElement:{}}}),false);
 });

@@ -1,3 +1,4 @@
+import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
 import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.4';
 import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel } from './offline.mjs?v=v7.2.4';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
@@ -311,7 +312,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     let r;
     const medir = equipamento && op === 'coletor_listar' && Date.now()-ultimaMedicao >= 30000;
     const falhasSnapshot = falhasMedidas;
-    const enviado = medir ? {monitor:{equipamento,revisao:41,pendentes:pendentesMedidos,falha:falhasSnapshot>falhasEnviadas}} : dados;
+    const enviado = medir ? {monitor:{equipamento,revisao:42,pendentes:pendentesMedidos,falha:falhasSnapshot>falhasEnviadas}} : dados;
     try {
       r = await api('/functions/v1/bigmais-producao', { op, dados:enviado }, t, signal);
     } catch (e) {
@@ -552,4 +553,36 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// Orientação: tentativa silenciosa ao abrir e retornar ao aplicativo.
+const controleVertical=$('fixarVertical');
+const avisoVertical=$('avisoVertical');
+const mobileVertical=()=> /Android|Mobile/i.test(navigator.userAgent) ||
+  window.matchMedia('(display-mode: standalone)').matches;
+let travandoVertical=false;
+async function tentarVertical() {
+  if (!mobileVertical() || travandoVertical || document.visibilityState==='hidden') return;
+  travandoVertical=true;
+  try {
+    const ok=await bloquearVertical();
+    controleVertical.hidden=ok;
+    if (ok) avisoVertical.hidden=true;
+  } finally { travandoVertical=false; }
+}
+controleVertical.hidden=!mobileVertical();
+controleVertical.addEventListener('click',async()=>{
+  if(travandoVertical)return;
+  travandoVertical=true;
+  controleVertical.disabled=true;
+  try {
+    const ok=await ativarVertical();
+    controleVertical.hidden=ok;
+    avisoVertical.hidden=ok;
+    avisoVertical.textContent=ok?'':'O equipamento não permitiu bloquear a tela pelo aplicativo. Desative Rotação automática nas configurações do Android e mantenha a posição vertical.';
+  } finally {controleVertical.disabled=false;travandoVertical=false;}
+});
+document.addEventListener('visibilitychange',()=>{void tentarVertical();});
+document.addEventListener('fullscreenchange',()=>{void tentarVertical();});
+document.addEventListener('webkitfullscreenchange',()=>{void tentarVertical();});
+window.addEventListener('orientationchange',()=>{void tentarVertical();});
+void tentarVertical();
 void restaurarSessao();

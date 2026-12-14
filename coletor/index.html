@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="portal-versao" content="v7.2.4" />
+    <meta name="portal-versao" content="v7.2.5" />
     <meta name="theme-color" content="#ce003b" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -21,7 +21,7 @@
   <body>
     <header>
       <img src="../global/assets/logo-bigmais.png" alt="Bigmais em Casa" />
-      <div><strong>Coletor de Produção</strong><small>Produção · v7.2.4</small></div>
+      <div><strong>Coletor de Produção</strong><small>Produção · v7.2.5</small></div>
       <button id="sair" type="button" hidden>Sair</button>
     </header>
     <main>
@@ -70,6 +70,8 @@
       </section>
       <p id="status" role="status" aria-live="polite"></p>
       <p id="conexao" role="status" aria-live="polite" hidden></p>
+      <button id="fixarVertical" type="button" class="sec" hidden>Fixar tela vertical</button>
+      <p id="avisoVertical" class="nota" role="status" hidden></p>
       <section id="atualizacaoColetor" class="painel" role="status" aria-live="polite" hidden>
         <strong>Atualização do coletor</strong>
         <p id="atualizacaoMensagem"></p>
@@ -80,6 +82,6 @@
         Internet necessária para entrar e iniciar novas designações. Após F5, a designação iniciada pode ser retomada localmente durante a validade da sessão.
       </p>
     </main>
-    <script type="module" src="./app.mjs?v=v7.2.4"></script>
+    <script type="module" src="./app.mjs?v=v7.2.5"></script>
   </body>
 </html>
