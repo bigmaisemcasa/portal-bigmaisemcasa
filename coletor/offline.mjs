@@ -1,13 +1,11 @@
 // Fila persistente por usuário autenticado; sem armazenamento de credenciais.
-import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.3';
+import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.4';
 function cacheProduto(catalogo, loja, codigo, produto) {
   const n = { ...catalogo, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
   if (produto.ean) n[loja + '|' + produto.ean] = produto;
   return n;
 }
-function sugestaoLocal(catalogo, loja, codigo) {
-  const direto = catalogo[loja + '|' + codigo];
-  if (direto) return direto;
+export function sugestaoLocal(catalogo, loja, codigo) {
   const lista = [
     ...new Map(
       Object.entries(catalogo)
@@ -15,7 +13,7 @@ function sugestaoLocal(catalogo, loja, codigo) {
         .map(([, p]) => [p.sku, p])
     ).values(),
   ];
-  const gs = lista.map((p) => [{ ...p, loja_id: loja, unidade_designada: p.unidade }]);
+  const gs = lista.map((p) => [{ ...p, loja_id: loja, unidade_designada: p.unidade, piloto_real: true }]);
   const l = localizarBipe(gs, codigo);
   return l.grupos.length === 1 ? lista.find((p) => p.sku === l.grupos[0][0].sku) : null;
 }
@@ -408,7 +406,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
       const i = item(projetar(s), dados);
       if (!i) throw Error('Item indisponível.');
       const k = i.loja_id + '|' + dados.codigo;
-      if (navigator.onLine && rede) {
+      if (navigator.onLine) {
         try {
           const r = await chamar(op, dados);
           if (r.produto?.sku)
@@ -420,7 +418,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
             );
           return r;
         } catch (e) {
-          if (e.status && e.status < 500) throw e;
+          if (!falhaComunicacaoRetomavel(e)) throw e;
           rede = false;
           aviso();
         }

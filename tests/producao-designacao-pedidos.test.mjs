@@ -51,3 +51,32 @@ test('coletor agrupa as rotas no identificador único e fila offline conserva es
   const depois=aplicar(rows,{op:'coletor_finalizar',dados:{designacao_id:'123'}});
   assert.ok(depois.every(i=>i.finalizacao_pendente));
 });
+
+test('EAN com zero de preenchimento corresponde sem normalizar SKU',async()=>{
+  const {localizarBipe}=await import('../producao/coletor-ui.mjs');
+  const p={sku:'38855',ean:'618341689275',unidade_designada:'UN'};
+  assert.deepEqual(localizarBipe([[p]],'0618341689275').grupos,[[p]]);
+  assert.deepEqual(localizarBipe([[p]],'038855').grupos,[]);
+  const exato={sku:'1',ean:'0618341689275'};
+  assert.deepEqual(localizarBipe([[p],[exato]],'0618341689275').grupos,[[exato]]);
+  const outro={sku:'2',ean:'00618341689275'};
+  assert.equal(localizarBipe([[p],[outro]],'0618341689275').grupos.length,2);
+  assert.equal(localizarBipe([[{sku:'3',ean:'000000000000'}]],'0000000000000').grupos.length,0);
+});
+test('cache offline localiza EAN equivalente e etiqueta de pesável, sem escolher ambíguos',async()=>{
+  const {sugestaoLocal}=await import('../coletor/offline.mjs');
+  const p={sku:'38855',ean:'618341689275',unidade:'UN'};
+  const q={sku:'35736',ean:'35736',unidade:'KG'};
+  const base={'9|38855':p,'9|35736':q};
+  assert.equal(sugestaoLocal(base,'9','0618341689275').sku,'38855');
+  const prefix='200357300000';
+  const dv=(10-[...prefix].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10)%10;
+  assert.equal(sugestaoLocal(base,'9',prefix+dv).sku,'35736');
+  assert.equal(sugestaoLocal({...base,'9|2':{sku:'2',ean:'00618341689275',unidade:'UN'}},'9','0618341689275'),null);
+  assert.equal(sugestaoLocal(base,'10','0618341689275'),null);
+});
+test('orientação do aplicativo instalado é vertical',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const manifest=JSON.parse(await readFile(new URL('../coletor/manifest.json',import.meta.url),'utf8'));
+  assert.equal(manifest.orientation,'portrait');
+});

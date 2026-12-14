@@ -30,9 +30,17 @@ export function eanCurtoCorrespondeEtiqueta(ean, etiqueta) {
     normalizar(ean.slice(0, -1)) === plu
   );
 }
+// EAN/GTIN pode chegar com zeros de preenchimento. Nunca normalizar SKU.
+export function eanEquivalente(a,b) {
+  return typeof a==='string' && typeof b==='string' &&
+    /^[0-9]{8,14}$/.test(a) && /^[0-9]{8,14}$/.test(b) &&
+    a.replace(/^0+/,'')!=='' && a.replace(/^0+/,'')===b.replace(/^0+/,'');
+}
 export function localizarBipe(grupos, codigo) {
   const exatos = grupos.filter((g) => g.some((i) => i.sku === codigo || i.ean === codigo));
   if (exatos.length) return { grupos: exatos, etiqueta: null };
+  const equivalentes=grupos.filter(g=>g.some(i=>eanEquivalente(i.ean,codigo)));
+  if (equivalentes.length) return { grupos: equivalentes, etiqueta: null };
   const etiqueta = interpretarEtiquetaBalanca(codigo);
   if (!etiqueta?.valida)
     return {
@@ -1280,7 +1288,11 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
           confirmada = null;
           mostrarSug(
             null,
-            'Não foi possível consultar a sugestão. Confira a conexão e tente novamente.'
+            e?.status === 401 || e?.status === 403
+              ? 'Consulta não autorizada. Atualize as tarefas e confira a sessão.'
+              : e?.status >= 400 && e?.status < 500
+                ? 'Servidor recusou a consulta. Atualize as tarefas e tente novamente.'
+                : 'Não foi possível consultar a sugestão. Confira a conexão e tente novamente.'
           );
         }
       } finally {

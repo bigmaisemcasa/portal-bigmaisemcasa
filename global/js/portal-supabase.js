@@ -7480,7 +7480,7 @@ function protegerLink609(link, callback) {
   if (!/^[A-Za-z0-9_-]{16,512}$/.test(tokenHash))
     throw Error('Link de recuperação inválido. Solicite um novo link.');
   const destino = new URL(callback);
-  destino.searchParams.set('v', 'v7.2.3');
+  destino.searchParams.set('v', 'v7.2.4');
   destino.hash = 'bigmais_recovery=' + encodeURIComponent(tokenHash);
   return destino.href;
 }
@@ -8018,7 +8018,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.3');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.4');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8092,7 +8092,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=v7.2.3');
+    const m = await import('../../producao/coletor-ui.mjs?v=v7.2.4');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,

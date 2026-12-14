@@ -1,14 +1,14 @@
 // Cache exclusivo dos arquivos estáticos do coletor; nunca cacheia chamadas de autenticação/API.
-const CACHE = 'bigmais-coletor-prod-static-7.2.3';
+const CACHE = 'bigmais-coletor-prod-static-7.2.4';
 const ASSETS = [
   './index.html',
   './manifest.json',
-  './app.mjs?v=v7.2.3',
+  './app.mjs?v=v7.2.4',
   './estilo.css?v=v7.0.0',
   '../global/css/foco-formularios.css?v=v7.0.0',
   '../global/css/conforto-visual.css?v=v7.0.0',
-  './offline.mjs?v=v7.2.3',
-  '../producao/coletor-ui.mjs?v=v7.2.3',
+  './offline.mjs?v=v7.2.4',
+  '../producao/coletor-ui.mjs?v=v7.2.4',
   '../producao/mapas-producao.mjs?v=v7.0.0',
   '../global/assets/logo-bigmais.png',
   '../global/assets/icon.svg',

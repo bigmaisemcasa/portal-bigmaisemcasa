@@ -1,5 +1,5 @@
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.3';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel } from './offline.mjs?v=v7.2.3';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.4';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel } from './offline.mjs?v=v7.2.4';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
@@ -311,7 +311,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     let r;
     const medir = equipamento && op === 'coletor_listar' && Date.now()-ultimaMedicao >= 30000;
     const falhasSnapshot = falhasMedidas;
-    const enviado = medir ? {monitor:{equipamento,revisao:40,pendentes:pendentesMedidos,falha:falhasSnapshot>falhasEnviadas}} : dados;
+    const enviado = medir ? {monitor:{equipamento,revisao:41,pendentes:pendentesMedidos,falha:falhasSnapshot>falhasEnviadas}} : dados;
     try {
       r = await api('/functions/v1/bigmais-producao', { op, dados:enviado }, t, signal);
     } catch (e) {
