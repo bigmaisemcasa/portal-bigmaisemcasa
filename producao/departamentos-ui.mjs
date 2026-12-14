@@ -1,7 +1,24 @@
 import { gerarMapasProducao } from './mapas-producao.mjs?v=v7.0.0';
 import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.0.0';
 
-// Explica as incompatibilidades sem alterar a regra de designação.
+// Agrupa apenas os itens selecionados, preservando o contrato de gravação do servidor.
+export function agruparDesignacaoPedidos(itens, obterGrupo = grupoSeparacao) {
+  if (!itens.length || itens.length > 1000) return [];
+  const loja = itens[0].loja_id;
+  const lotes = new Map(), ids = new Set();
+  for (const i of itens) {
+    if (!loja || i.loja_id !== loja || !i.rota || !i.departamento || !i.item_id ||
+        ids.has(i.item_id)) return [];
+    ids.add(i.item_id);
+    const grupo = obterGrupo(i);
+    const k = JSON.stringify([i.loja_id, i.rota, i.departamento, grupo.chave, grupo.revisao]);
+    if (!lotes.has(k)) lotes.set(k, {loja, rotulo:i.loja, rota:i.rota, departamento:i.departamento, grupo, itens:[]});
+    lotes.get(k).itens.push(i.item_id);
+  }
+  return [...lotes.values()].map(lote=>({...lote,itens:lote.itens.sort()}));
+}
+
+// Explica as incompatibilidades sem alterar a regra de designação por departamento.
 export function diagnosticarDesignacao(itens) {
   if (!itens.length) return '';
   const campos = [
@@ -195,7 +212,7 @@ export function abrirDepartamentosProducao({
   title.id = 'departamentosProducaoTitulo';
   const aviso = el(
     'p',
-    'Organize a separação por departamento, designe itens aos colaboradores autorizados e acompanhe a execução pelo coletor.',
+    'Organize a separação por pedido ou departamento, designe itens aos colaboradores autorizados e acompanhe a execução pelo coletor.',
     'nota'
   );
   let abaAtual = abaInicial,
@@ -547,7 +564,21 @@ export function abrirDepartamentosProducao({
     pendente = null;
     estadoBotoes();
   });
-  design.append(lsep, contextoSep);
+  const modoLabel = el('label', 'Modo de separação');
+  const modoDesignacao = el('select');
+  modoDesignacao.id = 'producaoModoDesignacao';
+  for (const [valor, rotulo] of [['departamento','Por departamento'],['pedido','Por pedido']]) {
+    const opcao = el('option', rotulo);
+    opcao.value = valor;
+    modoDesignacao.append(opcao);
+  }
+  modoLabel.append(modoDesignacao);
+  const notaModo = el('p', '', 'nota');
+  modoDesignacao.addEventListener('change', () => {
+    pendente = null;
+    estadoBotoes();
+  });
+  design.append(modoLabel, lsep, contextoSep);
   const selecao = el('p', 'Nenhum item selecionado.', 'nota');
   const marc = bot('Marcar pendentes visíveis', () => {
     for (const i of visiveis())
@@ -566,11 +597,7 @@ export function abrirDepartamentosProducao({
     marc,
     desmarc,
     salvar,
-    el(
-      'p',
-      'Cada designação reúne itens de uma única loja, rota/retirada, departamento e grupo de separação. Pode incluir vários pedidos. Selecione esses filtros antes de marcar os pendentes visíveis para evitar uma seleção incompatível.',
-      'nota'
-    )
+    notaModo
   );
   const hist = el('section', undefined, 'painel secao-original-dev producao-bloco-v615');
   const histRows = el('div', undefined, 'producao-designacoes-resumo');
@@ -785,7 +812,7 @@ export function abrirDepartamentosProducao({
       mapas = aba === 'mapas',
       rel = aba === 'relatorio';
     title.textContent = separacao
-      ? 'Separação por departamento'
+      ? 'Separação de pedidos e departamentos'
       : mapas
         ? 'Mapas de produção'
         : rel
@@ -1352,16 +1379,9 @@ export function abrirDepartamentosProducao({
     );
   }
   function contextoDesignacao(alvo) {
-    const grupos = new Map();
-    for (const i of alvo) {
-      const k = JSON.stringify([i.loja_id, i.rota, i.departamento, chaveGrupoSeparacao(i)]);
-      grupos.set(k, i);
-    }
-    if (grupos.size !== 1) return null;
-    const i = grupos.values().next().value;
-    if (!i.loja_id || !i.rota || !i.departamento) return null;
-    const grupo = grupoSeparacao(i);
-    return { loja: i.loja_id, rotulo: i.loja, rota: i.rota, departamento: i.departamento, grupo };
+    const lotes = agruparDesignacaoPedidos(alvo);
+    if (!lotes.length || (modoDesignacao.value !== 'pedido' && lotes.length !== 1)) return null;
+    return { ...lotes[0], lotes };
   }
   function lojaParaColaboradores(alvo) {
     if (alvo.length) {
@@ -1398,8 +1418,9 @@ export function abrirDepartamentosProducao({
     const rotulo = dados?.itens.find((i) => i.loja_id === loja)?.loja || loja;
     contextoSep.textContent =
       alvo.length && !ctx
-        ? diagnosticarDesignacao(alvo) ||
-          'Seleção incompatível. Confira a loja, rota/retirada e departamento.'
+        ? (modoDesignacao.value === 'pedido'
+          ? 'Selecione até 1.000 itens pendentes da mesma loja, com rota e departamento válidos.'
+          : diagnosticarDesignacao(alvo) || 'Seleção incompatível. Confira a loja, rota/retirada e departamento.')
         : !loja
           ? 'Selecione uma loja ou marque itens da mesma loja para carregar os colaboradores.'
           : !pessoas.length
@@ -1408,13 +1429,10 @@ export function abrirDepartamentosProducao({
               '. A gestão pode habilitar colaboradores na aba Designações.'
             : ctx
               ? ctx.rotulo +
-                ' · ' +
-                ctx.rota +
-                ' · ' +
-                ctx.departamento + ' — ' + ctx.grupo.nome +
-                ' · ' +
-                pessoas.length +
-                ' colaborador(es) disponível(is).'
+                (modoDesignacao.value === 'pedido'
+                  ? ' · ' + ctx.lotes.length + ' designação(ões) interna(s)'
+                  : ' · ' + ctx.rota + ' · ' + ctx.departamento + ' — ' + ctx.grupo.nome) +
+                ' · ' + pessoas.length + ' colaborador(es) disponível(is).'
               : rotulo + ' · ' + pessoas.length + ' colaborador(es) disponível(is).';
     contextoSep.setAttribute('role', 'status');
     contextoSep.setAttribute('aria-live', 'polite');
@@ -1425,6 +1443,9 @@ export function abrirDepartamentosProducao({
     imprimir.disabled = ocupado || !mapaAtual;
     imprimirRelatorio.disabled = ocupado || abaAtual!=='relatorio' || !dados || !linhasConferencia().length;
     if(abaAtual!=='departamentos')return;
+    notaModo.textContent = modoDesignacao.value === 'pedido'
+      ? 'Selecione os pedidos no filtro Pedidos e marque os pendentes visíveis. Pode reunir rotas, departamentos e grupos diferentes da mesma loja. O portal gera as designações internas para o mesmo separador. Confira se outros filtros não ocultam itens do pedido.'
+      : 'Cada designação reúne itens de uma única loja, rota/retirada, departamento e grupo de separação. Pode incluir vários pedidos.';
     const alvo = alvoDesignacao(),
       { ctx, pessoas } = atualizarColaboradores(alvo);
     selecao.textContent =
@@ -1444,7 +1465,7 @@ export function abrirDepartamentosProducao({
   }
   function travar(v) {
     ocupado = v;
-    for (const f of [...Object.values(fs), sep, tipo, varianteMapa, habilitacoesBusca])
+    for (const f of [...Object.values(fs), sep, modoDesignacao, tipo, varianteMapa, habilitacoesBusca])
       f.disabled = v;
     for (const b of dlg.querySelectorAll('button,input[type=checkbox]'))
       b.disabled = v || b.dataset.indisponivel === 'true';
@@ -1983,62 +2004,57 @@ export function abrirDepartamentosProducao({
   }
   async function designar() {
     if (!podeOperar('designar') || ocupado || !dados || !atual() || salvar.disabled) return;
-    const alvo = alvoDesignacao(),
-      ctx = contextoDesignacao(alvo),
-      itens = alvo.map((i) => i.item_id).sort();
-    if (
-      !ctx ||
-      !itens.length ||
-      itens.length > 1000 ||
-      !dados.colaboradores.some(
-        (c) => c.id === sep.value && Array.isArray(c.lojas) && c.lojas.includes(ctx.loja)
-      )
-    )
-      return;
-    const p = {
+    const alvo = alvoDesignacao(), ctx = contextoDesignacao(alvo);
+    if (!ctx || !alvo.length || alvo.length > 1000 ||
+        !dados.colaboradores.some(c => c.id === sep.value && Array.isArray(c.lojas) && c.lojas.includes(ctx.loja))) return;
+    const operacoes = ctx.lotes.map(lote => ({
       revisao: dados.revisao,
       separador: sep.value,
-      loja: ctx.loja,
-      rota: ctx.rota,
-      departamento: ctx.departamento,
-      grupo: ctx.grupo.chave,
-      revisao_grupo: ctx.grupo.revisao,
-      itens,
-    };
-    const chave = JSON.stringify(p);
-    if (!pendente || pendente.chave !== chave) pendente = { chave, id: crypto.randomUUID() };
-    if (
-      !window.confirm(
-        'Salvar ' +
-          itens.length +
-          ' item(ns) nesta designação?'
-      )
-    )
-      return;
+      loja: lote.loja,
+      rota: lote.rota,
+      departamento: lote.departamento,
+      grupo: lote.grupo.chave,
+      revisao_grupo: lote.grupo.revisao,
+      itens: lote.itens,
+    }));
+    const chave = JSON.stringify(operacoes);
+    if (!pendente || pendente.chave !== chave)
+      pendente = { chave, ids: operacoes.map(() => crypto.randomUUID()) };
+    if (!window.confirm('Salvar ' + alvo.length + ' item(ns) em ' + operacoes.length +
+      ' designação(ões) para o mesmo separador?')) return;
+    const ids = pendente.ids;
     const g = ++geracao;
     travar(true);
-    mensagem('Salvando designação…');
-    let sucesso = false;
+    let confirmadas = 0, itensConfirmados = 0;
     try {
-      const r = await request('designar', { ...p, chave: pendente.id }, g);
-      if (!r) return;
-      if (r.modo !== 'DESIGNACAO' || r.itens !== itens.length) throw Error('Resultado inválido.');
-      sucesso = true;
-      pendente = null;
+      for (let n = 0; n < operacoes.length; n++) {
+        if (!vivo(g)) return;
+        mensagem('Salvando designação ' + (n + 1) + ' de ' + operacoes.length + '…');
+        const p = operacoes[n];
+        const r = await request('designar', { ...p, chave: ids[n] }, g);
+        if (!r) return;
+        if (r.modo !== 'DESIGNACAO' || r.itens !== p.itens.length) throw Error('Resultado inválido.');
+        confirmadas++;
+        itensConfirmados += p.itens.length;
+      }
     } catch (e) {
-      if (vivo(g))
-        mensagem(
-          'Designação não confirmada. Atualize a lista para verificar antes de tentar novamente.',
-          true
-        );
+      // Interrompe no primeiro resultado incerto; a consulta seguinte reconcilia os pendentes.
     } finally {
       if (vivo(g)) {
         travar(false);
-        if (sucesso) {
-          selecionados.clear();
-          const carregou = await carregar();
-          if (carregou && !encerrado && atual())
-            mensagem('Designação salva com sucesso.');
+        selecionados.clear();
+        pendente = null;
+        const carregou = await carregar();
+        if (!encerrado && atual()) {
+          if (confirmadas === operacoes.length) {
+            mensagem('Designação salva com sucesso: ' + itensConfirmados + ' item(ns) em ' +
+              confirmadas + ' designação(ões).' + (carregou ? '' : ' Não foi possível atualizar a lista; clique em Atualizar dados.'), !carregou);
+          } else {
+            mensagem(confirmadas + ' de ' + operacoes.length + ' designação(ões) confirmada(s) (' +
+              itensConfirmados + ' item(ns)). O resultado da última tentativa pode estar pendente de confirmação. ' +
+              (carregou ? 'Lista atualizada; confira as designações e marque somente os itens que continuam pendentes.' :
+              'Não foi possível atualizar a lista. Clique em Atualizar dados antes de tentar novamente.'), true);
+          }
         }
       }
     }

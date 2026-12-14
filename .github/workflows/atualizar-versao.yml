@@ -33,3 +33,9 @@ jobs:
               assert (root / path).is_file(), f'Arquivo ausente: {path}'
           print(f'Configuração Supabase de produção conferida: {version}.')
           PY_CHECK
+
+      - name: Testar designações de produção
+        run: |
+          node --check producao/departamentos-ui.mjs
+          node --check global/js/portal-supabase.js
+          node --test tests/producao-designacao-pedidos.test.mjs
