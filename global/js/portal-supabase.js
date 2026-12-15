@@ -2377,7 +2377,7 @@ $('pdfForm').addEventListener('submit', async (e) => {
       token: active,
       protocolo: r.protocolo,
       revisao: rev,
-      confirmacao: 'EXP',
+      confirmacao: 'PROD',
       pdf: encoded,
     });
     if (token !== active || pdfSelected !== r) return;

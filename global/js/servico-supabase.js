@@ -111,6 +111,25 @@ async function portalEnviarEdge({ base, chave, op, payload }) {
   if (op === 'entrarUsuarioExperimental' && resp.status === 429) {
     throw Error('Muitas tentativas. Aguarde um momento antes de tentar novamente.');
   }
+  // Mensagens controladas da função de comprovantes; não exponha respostas arbitrárias.
+  if (
+    (op === 'concluirPortalExperimental' || op === 'baixarPortalExperimental') &&
+    !resp.ok &&
+    r?.ok === false
+  ) {
+    const mensagens = {
+      400: ['Dados inválidos.', 'Confira a revisão e a confirmação de produção.', 'PDF inválido.'],
+      401: ['Sessão inválida.', 'Sessão inválida ou indisponível.'],
+      403: ['Operação não autorizada ou estorno indisponível.'],
+      413: ['Requisição muito grande.'],
+      502: [
+        'Arquivo não confirmado no Drive. Confira antes de repetir.',
+        'Conclusão não confirmada. Consulte o status antes de repetir.',
+        'Operação não confirmada.',
+      ],
+    };
+    if (mensagens[resp.status]?.includes(r.mensagem)) throw Error(r.mensagem);
+  }
   if (!resp.ok || !r || typeof r.ok !== 'boolean') {
     throw Error('Resposta do servidor não confirmada (HTTP ' + resp.status + ').');
   }

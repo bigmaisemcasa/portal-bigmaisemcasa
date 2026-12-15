@@ -21,7 +21,8 @@ const PORTAL_COMUNICADO_ATUAL = {
         "Pesquise pelo número do pedido nas lojas autorizadas, com identificação automática da loja e conferência pelo servidor.",
         "Preenchimento dos dados disponíveis do cliente, endereço e nota fiscal, seleção dos produtos importados e consulta às solicitações anteriores.",
         "Documentos incompletos com alternativas de CPF/CNPJ podem ser selecionados após conferência no cadastro de origem, sem confirmação adicional. Notas fiscais zeradas ficam pendentes.",
-        "A janela de nova solicitação abre no início do formulário. O cadastro manual permanece disponível quando não houver dados importados."
+        "A janela de nova solicitação abre no início do formulário. O cadastro manual permanece disponível quando não houver dados importados.",
+        "Correção 7.2.9: conclusão de estornos com comprovante PDF no ambiente oficial e mensagens específicas de rejeição do servidor."
       ]
     ],
     [
