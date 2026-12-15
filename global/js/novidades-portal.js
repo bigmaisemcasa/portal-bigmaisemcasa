@@ -3,10 +3,11 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v720-base-pedidos",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.2.0",
-  "introducao": "A versão 7.2.0 integra a base de pedidos à Produção e às Solicitações, mantendo as melhorias anteriores da versão 7. Os recursos disponíveis dependem do perfil e das lojas autorizadas.",
+  "id": "2026-12-v730-acougue",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.0",
+  "introducao": "A versão 7.3.0 inclui a gestão de preparo do açougue e perecíveis de balcão, preservando as melhorias da versão 7.2.18. Os recursos dependem do perfil e das lojas autorizadas.",
   "blocos": [
+    ["Gestão do açougue", ["Acesse Produção > Açougue e use o QR Code para abrir o painel no tablet.", "O tablet apresenta os preparos do dia vigente, na ordem de envio das designações, por pedido e produto.", "Registre faltas com sugestão opcional. A gestão confirma a autorização, quantidade e corte com o cliente antes de liberar a alternativa prioritária.", "Acompanhe faltas, alternativas, contadores diários e histórico. A conclusão automática não finaliza o pedido comercial.", "Designações do coletor convencional e separação por pedido continuam com as regras atuais."]],
     [
       "Base compartilhada de pedidos",
       [

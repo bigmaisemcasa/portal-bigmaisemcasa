@@ -28,3 +28,6 @@ Esta etapa inclui módulos isolados de interface e estilo; não ativa o painel n
 - App oficial preserva orientação vertical do coletor convencional e sua sessão/fila offline. Tablet usa sessão própria e rede obrigatória; a fila local convencional mantém operações convencionais e bloqueia designações com registros pendentes, sem redirecionamento automático.
 - Metadados de canal adicionados às consultas oficiais. Designações iniciadas pelo açougue saem somente da lista convencional de designações, não dos mapas/relatórios.
 - Candidata não publicada; validar testes e revisar SQL antes de ativar.
+
+## Etapa 4 — versão e validações
+Manifesto candidato 7.3.0 e novidades atualizados. Workflow exclusivo da ramificação candidata valida sintaxe e regressões sem publicar. Os testes não criam pedidos nem produtos no banco oficial. SQL/API ainda não aplicados.

@@ -1,0 +1,21 @@
+name: Validar candidata do açougue (sem publicação)
+on:
+  push:
+    branches: ['release/7.3.0-acougue']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxe e regressão de produção
+        run: |
+          node --check global/js/portal-supabase.js
+          node --check global/js/utilitarios.js
+          node --check coletor/app.mjs
+          node --check coletor/offline.mjs
+          node --check producao/acougue-ui.mjs
+          node --check producao/acougue-gestao.mjs
+          node --check supabase/functions/bigmais-producao/handler.mjs
+          node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs
