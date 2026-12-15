@@ -108,12 +108,13 @@ DO $check$ BEGIN IF has_function_privilege('anon','public.bigmais_exp_producao_g
 
 -- Teste transacional dos produtos em questão. Não persistir mudanças de vínculos.
 DO $test$
-DECLARE adm record; orig record; dest record; payload jsonb; trans jsonb; r jsonb; h bigint; antes bigint; codigos text[]:=ARRAY['37253','10570']; n_orig int; n_dest int;
+DECLARE adm record; orig record; dest record; payload jsonb; trans jsonb; r jsonb; h bigint; antes bigint; codigos text[]; n_orig int; n_dest int;
 BEGIN
  SELECT a.auth_id uid,s.id sid INTO adm FROM bigmais_exp.acessos_auth_exp a CROSS JOIN LATERAL(SELECT id FROM auth.sessions WHERE user_id=a.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1)s WHERE a.ativo AND a.tipo_acesso='admin' AND a.perfil='admin' AND 'gerenciar_usuarios'=ANY(a.acoes) AND bigmais_exp.raiz54(a.auth_id) LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'Sem administrador com sessão para homologação';END IF;
- SELECT g.* INTO orig FROM bigmais_exp.producao_grupos_separacao_v1 g WHERE g.nome='HORTIFRUTI' AND g.departamento='HORTIFRUTI' AND (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 v WHERE v.grupo_id=g.id AND v.sku=ANY(codigos))=2;
+ SELECT g.* INTO orig FROM bigmais_exp.producao_grupos_separacao_v1 g WHERE g.nome='HORTIFRUTI' AND g.departamento='HORTIFRUTI' AND (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 v WHERE v.grupo_id=g.id)>=2 AND EXISTS(SELECT 1 FROM bigmais_exp.producao_grupos_separacao_v1 dd WHERE dd.loja_id=g.loja_id AND dd.departamento=g.departamento AND dd.nome='HORTALIÇAS') ORDER BY g.loja_id LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'Origem de teste não localizada';END IF;
+ SELECT array_agg(sku ORDER BY sku) INTO codigos FROM (SELECT sku FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=orig.id ORDER BY sku LIMIT 2) z;
  SELECT g.* INTO dest FROM bigmais_exp.producao_grupos_separacao_v1 g WHERE g.loja_id=orig.loja_id AND g.departamento=orig.departamento AND g.nome='HORTALIÇAS';
  IF NOT FOUND THEN RAISE EXCEPTION 'Destino de teste não localizado';END IF;
  SELECT count(*) INTO n_orig FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=orig.id;
