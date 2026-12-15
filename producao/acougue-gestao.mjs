@@ -63,7 +63,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       if(!vivo()||consulta!==versaoConsulta)return;
       if(r.modo!=='GESTAO_ACOUGUE'||!Array.isArray(r.itens))throw Error('Consulta não confirmada.');
       if(a.modo!=='AVULSAS_ACOUGUE'||!Array.isArray(a.avulsas))throw Error('Consulta de avulsas não confirmada.');rows=r.itens;avulsas=a.avulsas;lojas=a.lojas||[];destinatarios=a.destinatarios||[];podeEnviar=a.pode_enviar===true;nova.hidden=!podeEnviar;filtro=pedido;render();status.textContent='Atualizado · '+new Date().toLocaleTimeString('pt-BR');
-    }catch(e){if(vivo()&&consulta===versaoConsulta)status.textContent=e.message||'Não foi possível consultar.';}
+    }catch(e){if(vivo()&&consulta===versaoConsulta){podeEnviar=false;nova.hidden=true;render();status.textContent=(e.message||'Não foi possível consultar.')+' · Dados não confirmados; atualize antes de operar.';}}
     finally{if(consulta===versaoConsulta){busy=false;buscar.disabled=false;limpar.disabled=false;}}
   }
   function render(){
@@ -252,8 +252,10 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
     d.addEventListener('close',()=>{dialogo=null;d.remove();if(vivo())carregar();});
     root.append(d);dialogo=d;d.showModal();atualizarBotao();if(pedido.value.trim())consultarPedido();
   }
-  carregar();timer=setInterval(()=>{if(document.visibilityState==='visible')carregar(true);},15000);
-  const fechar=()=>{fechado=true;clearInterval(timer);dialogo?.close();root.remove();};
+  const reconectar=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void carregar(true);};
+  window.addEventListener('online',reconectar);document.addEventListener('visibilitychange',reconectar);
+  carregar();timer=setInterval(reconectar,15000);
+  const fechar=()=>{fechado=true;clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);dialogo?.close();root.remove();};
   fechar.podeNavegar=()=>!dialogo&&!busy&&!decidindo;
   return fechar;
 }
