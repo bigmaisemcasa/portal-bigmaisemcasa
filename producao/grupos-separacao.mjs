@@ -65,6 +65,16 @@ export function dadosRemocaoGrupo(g) {
     ativo: false, revisao: g.revisao, skus: [] };
 }
 
+// Confirmação usa os vínculos e revisões da consulta atual, inclusive grupos inativos.
+export function transferenciasGrupoSeparacao(grupos, loja, departamento, destino, skus) {
+  const selecionados=new Set(skus),resultado=[];
+  for(const g of grupos){
+    if(g.loja!==loja||g.departamento!==departamento||g.id===destino)continue;
+    for(const sku of g.skus)if(selecionados.has(sku))resultado.push({sku,grupo_id:g.id,revisao:g.revisao});
+  }
+  return resultado;
+}
+
 // Janela modal, somente para quem possui acesso de administração confirmado no servidor.
 export function criarJanelaGrupos({host,consultar,obterItens,aoSalvar,atual}) {
   const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -117,7 +127,7 @@ export function criarJanelaGrupos({host,consultar,obterItens,aoSalvar,atual}) {
   }
   ativo.type='checkbox';ativo.checked=true;busca.type='search';busca.placeholder='Código, descrição ou EAN';codigos.rows=5;codigos.maxLength=120000;
   const label=(txt,c)=>{const l=el('label',txt);l.append(c);return l;};
-  const aviso=el('p','O grupo vale para a loja selecionada. Produtos não vinculados ficam em Geral. Inativar preserva os vínculos; excluir desativa o grupo e libera os códigos, mantendo o histórico.','nota');
+  const aviso=el('p','O grupo vale para a loja selecionada. Produtos não vinculados ficam em Geral. Selecionar um produto de outro grupo prepara uma transferência, efetivada somente após salvar e confirmar. Inativar preserva os vínculos; excluir libera os códigos, mantendo o histórico.','nota');
   produtos.className='producao-multi-lista';produtos.style.maxHeight='240px';produtos.style.overflowY='auto';
   let dados=null,edicao=null,busy=false,seq=0,modo='lista',pagina=0;
   const lista=el('section'),editor=el('section'),registros=el('div');
@@ -217,13 +227,20 @@ export function criarJanelaGrupos({host,consultar,obterItens,aoSalvar,atual}) {
     const termo=busca.value.toLowerCase().trim(),map=new Map();
     for(const i of obterItens())if(i.loja_id===loja.value&&i.departamento===depto.value&&i.sku)map.set(i.sku,i);
     const encontrados=[...map.values()].filter(i=>!termo||[i.sku,i.ean,i.descricao].some(v=>String(v??'').toLowerCase().includes(termo))).sort((a,b)=>String(a.descricao).localeCompare(String(b.descricao),'pt-BR'));
-    produtos.replaceChildren(el('p',marcados.size+' código(s) vinculado(s) · '+encontrados.length+' produto(s) encontrados. Até 100 exibidos.'));
+    const transferencias=transferenciasGrupoSeparacao(dados.grupos,loja.value,depto.value.trim(),edicao?.id,marcados);
+    produtos.replaceChildren(el('p',marcados.size+' código(s) selecionado(s) · '+encontrados.length+' produto(s) encontrados. Até 100 exibidos.'));
+    if(transferencias.length){
+      const t=el('p',transferencias.length+' produto(s) serão transferidos de outros grupos ao salvar.');t.className='nota';produtos.append(t);
+    }
     for(const i of encontrados.slice(0,100)){
       const c=el('input');c.type='checkbox';c.checked=marcados.has(i.sku);c.disabled=busy;
       const outro=dados.grupos.find(g=>g.loja===loja.value&&g.departamento===depto.value&&g.id!==edicao?.id&&g.skus.includes(i.sku));
-      if(outro)c.disabled=true;
+      // A seleção não modifica o grupo de origem; o servidor confirma a transferência no salvamento.
       c.onchange=()=>{const s=new Set(codigosGrupoSeparacao(codigos.value));if(c.checked)s.add(i.sku);else s.delete(i.sku);codigos.value=[...s].sort().join('\n');renderProdutos();};
-      const l=el('label');l.className='producao-multi-opcao';l.append(c,el('span',i.sku+' · '+(i.descricao||'')+(outro?' · Já vinculado: '+outro.nome:'')));produtos.append(l);
+      const l=el('label');l.className='producao-multi-opcao';
+      const info=el('span',i.sku+' · '+(i.descricao||''));
+      if(outro){const origem=el('small',(c.checked?'Transferir de: ':'Grupo atual: ')+outro.nome+(outro.ativo?'':' (inativo)'));origem.style.display='block';origem.style.fontWeight='normal';info.append(origem);}
+      l.append(c,info);produtos.append(l);
     }
   }
   function editar(g){
@@ -272,13 +289,20 @@ export function criarJanelaGrupos({host,consultar,obterItens,aoSalvar,atual}) {
         const skus=codigosGrupoSeparacao(codigos.value);
         if(!loja.value||!depto.value.trim()||!nome.value.trim())throw Error('Informe loja, departamento e nome.');
         payload={id:edicao?.id||null,loja:loja.value,departamento:depto.value.trim(),nome:nome.value.trim(),ativo:ativo.checked,revisao:edicao?.revisao||'0',skus};
-        confirmacao='Salvar esta configuração? Designações anteriores serão preservadas.';
+        const transferencias=transferenciasGrupoSeparacao(dados.grupos,payload.loja,payload.departamento,payload.id,skus);
+        if(transferencias.length){
+          payload.transferencias=transferencias;
+          const porGrupo=new Map();
+          for(const t of transferencias)porGrupo.set(t.grupo_id,(porGrupo.get(t.grupo_id)||0)+1);
+          const origens=[...porGrupo].map(([id,n])=>dados.grupos.find(g=>g.id===id).nome+': '+n+' produto(s)');
+          confirmacao='Transferir '+transferencias.length+' produto(s) para "'+payload.nome+'"?\n\nOrigem:\n'+origens.join('\n')+'\n\nOs vínculos anteriores serão removidos e os novos serão gravados juntos. Designações anteriores serão preservadas.';
+        }else confirmacao='Salvar esta configuração? Designações anteriores serão preservadas.';
       }
       if(!window.confirm(confirmacao))return;
       travar(true);msg.textContent='Salvando…';const g=++seq;
       const r=await consultar('salvar',payload);
       if(g!==seq||!atual())return;
-      montar(r);msg.textContent=acao==='excluir'?'Grupo excluído; histórico preservado.':'Alterações salvas.';aoSalvar();
+      montar(r);msg.textContent=acao==='excluir'?'Grupo excluído; histórico preservado.':payload.transferencias?.length?payload.transferencias.length+' produto(s) transferido(s). Alterações salvas.':'Alterações salvas.';aoSalvar();
     }catch(e){if(atual()){msg.textContent=e.message||'Grupo não confirmado; feche e consulte novamente.';travar(false);}}
   }
   dialog.addEventListener('cancel',ev=>{ev.preventDefault();if(!busy){if(modo==='editor')mostrarLista();else dialog.close();}});
