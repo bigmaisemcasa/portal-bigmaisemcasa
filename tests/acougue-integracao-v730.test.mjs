@@ -18,3 +18,15 @@ test('migração contém quatro funções completas, sem corpo duplicado',()=>{c
 
 
 test('manifesto, ambiente oficial e novidades da revisão final',()=>{const h=ler('index.html'),c=ler('global/js/config.js'),n=ler('global/js/novidades-portal.js');assert.equal(JSON.parse(ler('versao.json')).versao,'v7.3.0');assert.ok(c.includes('"v7.3.0"'));assert.ok(c.includes('"producao"'));assert.match(h,/name="portal-comunicacao" content="producao"/);assert.ok(n.includes('rotas diferentes'));assert.ok(n.includes('vinculadas à designação'));assert.ok(n.includes('dados registrados no encerramento'));assert.ok(h.includes('novidades-portal.js?v=v7.3.0-r5'));});
+
+test('interrupção segura de designações preserva confirmação e encaminhamento v2',()=>{
+ const ui=ler('producao/departamentos-ui.mjs'),gestao=ler('producao/acougue-gestao.mjs'),portal=ler('global/js/portal-supabase.js'),sql=ler('supabase/producao/designacoes-interrupcao-segura-v1.sql');
+ assert.ok(ui.includes("cancelar(d.id,'cancelar_aberta')"));
+ assert.ok(ui.includes("cancelar(d.id,'encerrar_parcial')"));
+ assert.ok(ui.includes('{id,motivo,confirmacao:true,interrupcao}'));
+ assert.ok(gestao.includes("op:'cancelar_designacao_v2'"));
+ assert.ok(portal.includes("if(body.op==='cancelar_designacao')body={...body,op:'cancelar_designacao_v2'}"));
+ assert.ok(sql.includes('aguardando sincronização; sincronize antes de interromper'));
+ assert.ok(sql.includes('Resolva as sugestões pendentes'));
+ assert.ok(sql.includes('Teste parcial não foi revertido'));
+});
