@@ -247,7 +247,9 @@ export function situacaoDesignacao(g) {
     return 'andamento';
   return 'pendentes';
 }
-export function listarDesignacoes(itens, filtro = 'ativas') {
+export function listarDesignacoes(itens, filtro = 'ativas', agora = new Date()) {
+  const dataLocal = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+  const hoje = dataLocal.format(agora);
   const m = new Map();
   for (const i of itens) {
     if (!m.has(i.designacao_id)) m.set(i.designacao_id, []);
@@ -255,7 +257,11 @@ export function listarDesignacoes(itens, filtro = 'ativas') {
   }
   const grupos = [...m.values()],
     ativas = grupos.filter((g) => situacaoDesignacao(g) !== 'finalizadas'),
-    historico = grupos.filter((g) => situacaoDesignacao(g) === 'finalizadas');
+    historico = grupos.filter((g) => {
+      if (situacaoDesignacao(g) !== 'finalizadas') return false;
+      const fim = new Date(g[0].finalizado_em);
+      return !Number.isNaN(fim.getTime()) && dataLocal.format(fim) === hoje;
+    });
   const ordem = { andamento: 0, pendentes: 1, concluidas: 2, sincronizacao: 3, finalizadas: 4 };
   const vis = (filtro === 'finalizadas' ? historico : ativas).slice().sort((a, b) => {
     if (filtro === 'finalizadas')
