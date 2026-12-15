@@ -134,3 +134,13 @@ test('inclusão confirmada é identificada sem simular execução de separador',
  assert.equal(incluidoNaConferencia({item_incluido:true,situacao_separacao:'SEPARADO',designacao_id:'10'}),false);
  assert.equal(incluidoNaConferencia({item_incluido:false,situacao_separacao:'SEPARADO'}),false);
 });
+
+test('ajuste conciliado na origem é exibido sem destacar diferença de peso como pendência',async()=>{
+ const {ajusteConferidoNaOrigem}=await import('../producao/departamentos-ui.mjs');
+ const i={designacao_id:'11',situacao_separacao:'SEPARADO',item_ajustado:true,item_cortado:false,quantidade_designada:'0.550',quantidade_separada:'0.552',qtd_origem:'0.552'};
+ assert.equal(ajusteConferidoNaOrigem(i),true);
+ assert.equal(ajusteConferidoNaOrigem({...i,situacao_separacao:'REVISAR'}),false);
+ assert.equal(ajusteConferidoNaOrigem({...i,qtd_origem:'0.550'}),false);
+ assert.equal(ajusteConferidoNaOrigem({...i,sugestao_sku:'2'}),false);
+ assert.equal(ajusteConferidoNaOrigem({...i,item_cortado:true}),false);
+});

@@ -88,6 +88,14 @@ export function incluidoNaConferencia(i) {
   return i.item_incluido === true && !i.designacao_id && i.situacao_separacao === 'SEPARADO';
 }
 
+// A classificação do servidor é obrigatória; a interface só explica a conciliação.
+export function ajusteConferidoNaOrigem(i) {
+  return i.situacao_separacao === 'SEPARADO' && i.item_ajustado === true &&
+    i.item_cortado !== true && !i.sugestao_sku && !i.sugestao_ean && !i.sugestao_descricao &&
+    !!i.designacao_id && i.quantidade_separada != null &&
+    Number(i.qtd_origem)>0 && Number(i.quantidade_separada)===Number(i.qtd_origem);
+}
+
 // Filtros locais sobre os itens já autorizados pelo servidor.
 export function normalizarBuscaProducao(valor) {
   return String(valor ?? '')
@@ -1190,6 +1198,7 @@ export function abrirDepartamentosProducao({
     const original = String(i.observacao ?? '').trim(),
       manual = String(i.motivo_divergencia ?? '').trim();
     let motivo = manual;
+    if (!motivo && ajusteConferidoNaOrigem(i)) motivo = 'Quantidade ajustada na origem · conferida';
     if (
       !motivo &&
       i.unidade_designada === 'KG' &&
@@ -1301,7 +1310,7 @@ export function abrirDepartamentosProducao({
           linha.classList.add('producao-conferencia-inicio-pedido');
         if (
           i.situacao_separacao === 'DIVERGENCIA' ||
-          (i.unidade_designada === 'KG' &&
+          (!ajusteConferidoNaOrigem(i) && i.unidade_designada === 'KG' &&
             Number(i.quantidade_separada) > Number(i.quantidade_designada))
         ) {
           linha.cells[5].classList.add('producao-conferencia-divergencia');
@@ -1823,6 +1832,7 @@ export function abrirDepartamentosProducao({
       );
     const tipo = (i) =>
       incluidoNaConferencia(i) ? 'Incluído na conferência · separado' :
+      ajusteConferidoNaOrigem(i) ? 'Ajuste confirmado na origem · separado' :
       i.situacao_separacao !== 'REVISAR' && i.historico_retiradas?.length
         ? 'Conferência registrada'
         : i.situacao_separacao !== 'REVISAR' && i.complemento_de
