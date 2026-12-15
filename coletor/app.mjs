@@ -1,9 +1,18 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0';
 import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.18';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.2.18';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.3.0';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
+const modoAcougue = new URLSearchParams(location.search).get('modo') === 'acougue';
+if(modoAcougue){
+  document.body.classList.add('modo-acougue');
+  document.title='Bigmais | Preparo de carnes';
+  document.querySelector('header strong').textContent='Preparo de carnes';
+  document.querySelector('header small').textContent='Produção · Açougue';
+  document.querySelector('#acesso h1').textContent='Entrar no preparo de carnes';
+}
 const TTL = 12 * 60 * 60 * 1000,
   INATIVO = 60 * 60 * 1000;
 let offline = null;
@@ -87,7 +96,7 @@ function prazo(s) {
   return Math.min(s.inicio + TTL, s.atividade + INATIVO, s.retomadaOffline ? s.expira : Infinity);
 }
 // Sessão restrita à aba, separada da sessão do portal. Nunca guarda senha.
-const CHAVE_SESSAO = 'bigmais:coletor:dev:session:v1';
+const CHAVE_SESSAO = 'bigmais:coletor:dev:session:v1'+(modoAcougue?':acougue':'');
 function validarSessaoGuardada(raw, now = Date.now()) {
   const v = JSON.parse(raw);
   if (!v || !jwt(v.token) || !/^[a-z0-9][a-z0-9._@-]{0,119}$/.test(v.login || '') ||
@@ -286,6 +295,11 @@ function equipamentoMonitor() {
   } catch { return null; }
 }
 async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
+  // A fila do açougue é online; nunca gravar alternativas na fila offline convencional.
+  if(modoAcougue){
+    if(!navigator.onLine)throw Error('O preparo precisa de conexão para receber autorizações.');
+    retomarLocal=false;permitirFallback=false;
+  }
   const identidade = claims(s.token);
   if (retomarLocal && (!navigator.locks || !globalThis.indexedDB ||
       !permiteRetomadaOffline(s, identidade))) throw Error('Conecte à internet para validar sua sessão.');
@@ -316,7 +330,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     try {
       r = await api('/functions/v1/bigmais-producao', { op, dados:enviado }, t, signal);
     } catch (e) {
-      if (atual() && op === 'coletor_listar' && [401, 403].includes(e.status)) {
+      if (atual() && ['coletor_listar','acougue_listar'].includes(op) && [401, 403].includes(e.status)) {
         const m =
           'Acesso ao coletor não autorizado. Solicite a habilitação à gestão. Registros locais preservados.';
         encerrar(m);
@@ -326,7 +340,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     }
     if (!atual() || r.homologacao !== true) throw Error('Operação não confirmada.');
     if (medir && r.modo==='DEPARTAMENTOS' && Array.isArray(r.itens)) { ultimaMedicao=Date.now(); falhasEnviadas=falhasSnapshot; }
-    if (op === 'coletor_listar' && r.modo === 'DEPARTAMENTOS' && Array.isArray(r.itens)) {
+    if (['coletor_listar','acougue_listar'].includes(op) && r.modo === 'DEPARTAMENTOS' && Array.isArray(r.itens)) {
       const c = claims(s.token);
       s.confirmado = {uid:c.sub,sid:c.session_id,em:Date.now()};
       s.retomadaOffline = false;
@@ -336,13 +350,21 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     }
     return r;
   };
+  const remotoAcougue=async(op,dados,signal)=>{
+    if(!navigator.onLine)throw Error('Conecte à internet para preparar.');
+    const pendentes=offline?.designacoesPendentes()||[];
+    if(dados.designacao_id&&pendentes.includes(String(dados.designacao_id)))throw Error('Designação com registros locais aguardando conciliação.');
+    const nome=op.replace(/^coletor_/,'acougue_');
+    const r=await remoto(nome,dados,signal);
+    return nome==='acougue_listar'?{...r,itens:r.itens.filter(i=>!pendentes.includes(String(i.designacao_id))),bloqueadas:pendentes}:r;
+  };
   let listaInicial = null;
   if (!retomarLocal) {
     try {
-      const acesso = await remoto('coletor_listar', {}, AbortSignal.timeout(10000));
+      const acesso = await (modoAcougue?remotoAcougue:remoto)('coletor_listar', {}, AbortSignal.timeout(10000));
       if (acesso.modo !== 'DEPARTAMENTOS' || !Array.isArray(acesso.itens))
         throw Error('Acesso ao coletor não confirmado.');
-      listaInicial = {resposta:acesso, em:Date.now()};
+      if(!modoAcougue)listaInicial = {resposta:acesso, em:Date.now()};
     } catch (e) {
       // Apenas restauração da mesma aba; falhas de autenticação nunca autorizam contingência.
       if (!permitirFallback || !atual() || !falhaComunicacaoRetomavel(e) ||
@@ -369,7 +391,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
       if(op==='coletor_listar' && atual() && navegadorListaInicialValida(inicial)) return Promise.resolve(inicial.resposta);
       return remoto(op,dados,signal);
     };
-    fechar = abrirColetor({ host: $('tarefas'), atual, request: requestInicial, ...navegar });
+    fechar = modoAcougue?abrirAcougue({host:$('tarefas'),atual,request:remotoAcougue,...navegar}):abrirColetor({ host: $('tarefas'), atual, request: requestInicial, ...navegar });
     return;
   }
   offline = await criarOffline({
@@ -398,6 +420,12 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
   if (!atual()) {
     offline.fechar();
     offline = null;
+    return;
+  }
+  if(modoAcougue){
+    // A fila convencional continua protegida e sincronizada por suas próprias operações.
+    // Não redirecionar registros físicos antigos para o açougue.
+    fechar=abrirAcougue({host:$('tarefas'),atual,request:remotoAcougue,...navegar});
     return;
   }
   fechar = abrirColetor({
@@ -583,8 +611,8 @@ if ('serviceWorker' in navigator) {
 // Orientação: tentativa silenciosa ao abrir e retornar ao aplicativo.
 const controleVertical=$('fixarVertical');
 const avisoVertical=$('avisoVertical');
-const mobileVertical=()=> /Android|Mobile/i.test(navigator.userAgent) ||
-  window.matchMedia('(display-mode: standalone)').matches;
+const mobileVertical=()=> !modoAcougue && (/Android|Mobile/i.test(navigator.userAgent) ||
+  window.matchMedia('(display-mode: standalone)').matches);
 let travandoVertical=false;
 async function tentarVertical() {
   if (!mobileVertical() || travandoVertical || document.visibilityState==='hidden') return;

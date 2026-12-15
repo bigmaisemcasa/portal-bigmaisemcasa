@@ -510,6 +510,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
   return {
     request,
     pendentes: () => s.fila.length,
+    designacoesPendentes:()=>[...new Set(s.fila.map(e=>String(e.dados?.designacao_id??'')).filter(Boolean))],
     fechar() {
       fechado = true;
       clearTimeout(timer);
