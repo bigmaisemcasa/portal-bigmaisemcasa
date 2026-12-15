@@ -7972,7 +7972,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   };
   const validarServidor = (body, signal) => {
     if(modo==='acougue'){
-      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao'].includes(body.op))throw Error('Operação inválida.');
+      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
     }
     if (delegado) {
@@ -7987,6 +7987,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         body = { ...body, op: body.op + '_v2' };
       else throw Error('Operação não autorizada para esta área.');
     }
+    if(body.op==='cancelar_designacao')body={...body,op:'cancelar_designacao_v2'};
     return portalValidarProducao(BASE, EDGE_PUBLIC_KEY, () => token, atual, body, signal);
   };
 
@@ -8012,7 +8013,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       },
     };
     if(modo==='acougue'){
-      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.0-r3');
+      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.0-r5');
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
@@ -8028,7 +8029,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0-r5');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
