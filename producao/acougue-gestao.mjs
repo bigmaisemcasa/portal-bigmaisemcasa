@@ -68,6 +68,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
   }
   function render(){
     resultado.replaceChildren();
+    const interrupcoes=new Set();
     const recorte=i=>Boolean(filtro)||noPeriodoAcougue(i,periodo.value);
     const visiveis=rows.filter(recorte), avulsasVisiveis=avulsas.filter(recorte);
     const fora=rows.filter(i=>!recorte(i)&&!i.finalizado_em).length+avulsas.filter(i=>!recorte(i)&&i.situacao==='PENDENTE').length;
@@ -94,6 +95,12 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
         st.append(el('strong',i.situacao_separacao==='DIVERGENCIA'?(Number(i.quantidade_separada)>0?'Original parcialmente preparado':'Original indisponível'):(estados[i.situacao_separacao]||i.situacao_separacao),'gestao-acougue-selo estado-'+(i.situacao_separacao==='DIVERGENCIA'?'falta':resultadoItemAcougue(i))),el('p',i.concluido_em?'Registrado: '+new Date(i.concluido_em).toLocaleString('pt-BR'):'','nota'));
         if(i.quantidade_separada!=null)st.append(el('p','Quantidade preparada: '+fmt(i.quantidade_separada,i.unidade_designada),'nota'));
         if(podeEnviar&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&i.situacao_separacao==='DIVERGENCIA'&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviarVinculada(i)));
+        if(podeEnviar&&!filtro&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&!interrupcoes.has(i.designacao_id)){
+          const grupo=rows.filter(x=>x.designacao_id===i.designacao_id);
+          if(!grupo.some(x=>x.situacao_separacao==='CANCELADA'||(x.sugestoes||[]).some(s=>s.situacao==='PENDENTE'))){
+            interrupcoes.add(i.designacao_id);st.append(bot((grupo.some(x=>x.concluido_em)?'Encerrar':'Cancelar')+' designação #'+i.designacao_id,()=>interromper(i)));
+          }
+        }
         linha.append(a,st);
         for(const s of i.sugestoes||[]){
           const alt=el('div',null,'gestao-acougue-alternativa estado-'+(s.decisao_cliente==='RECUSADA'?'revisao':s.situacao==='PREPARADO'?'substituido':s.situacao==='INDISPONIVEL'?'falta':s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null?'liberado':'cliente'));
@@ -112,6 +119,22 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       }
       resultado.append(box);
     }
+  }
+  async function interromper(i){
+    if(!vivo()||busy||decidindo||dialogo||!podeEnviar||filtro)return;
+    const id=String(i.designacao_id), grupo=rows.filter(x=>String(x.designacao_id)===id);
+    const parcial=grupo.some(x=>x.concluido_em);
+    if(!window.confirm((parcial?'Encerrar':'Cancelar')+' toda a designação #'+id+', incluindo pedidos de outras rotas? Confirme com o separador que interrompeu a execução, que não existem registros locais pendentes em nenhum equipamento e que não há preparo físico sem baixa. Os registros concluídos serão preservados.'))return;
+    const motivo=window.prompt('Justificativa (até 300 caracteres):','')?.trim();
+    if(!motivo||motivo.length>300)return;
+    decidindo=true;++versaoConsulta;
+    feedback.hidden=false;feedback.textContent='Interrompendo designação #'+id+'…';
+    try{
+      const r=await validarServidor({op:'cancelar_designacao_v2',dados:{id,motivo,confirmacao:true,interrupcao:parcial?'encerrar_parcial':'cancelar_aberta'}},AbortSignal.timeout(35000));
+      if(r.modo!=='CANCELAMENTO'||r.id!==id||r.situacao!=='CANCELADA')throw Error('Interrupção não confirmada.');
+      feedback.textContent='Designação #'+id+' interrompida. Registros concluídos preservados.';
+    }catch(e){feedback.textContent=e.message||'Interrupção não confirmada. Atualize antes de repetir.';}
+    finally{decidindo=false;if(vivo())await carregar(true);}
   }
   function abrirQR(){
     if(!vivo()||dialogo||decidindo)return;
