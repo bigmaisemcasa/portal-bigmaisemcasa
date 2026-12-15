@@ -30,3 +30,13 @@ test('interrupção segura de designações preserva confirmação e encaminhame
  assert.ok(sql.includes('Resolva as sugestões pendentes'));
  assert.ok(sql.includes('Teste parcial não foi revertido'));
 });
+
+test('encerramento fora da separação exige confirmação e mostra motivo de bloqueio',()=>{
+ const ui=ler('producao/departamentos-ui.mjs'),gestao=ler('producao/acougue-gestao.mjs'),sql=ler('supabase/producao/designacoes-encerramento-fora-separacao-v1.sql');
+ assert.ok(ui.includes("cancelar(d.id,'encerrar_fora_separacao')"));
+ for(const c of [ui,gestao]){assert.ok(c.includes("r.situacao==='BLOQUEADA'"));assert.ok(c.includes('SINCRONIZACAO_RECENTE'));assert.ok(c.includes('30 minutos'));}
+ assert.ok(sql.includes("p.status_origem=ANY(bigmais_exp.producao_status_elegiveis_v1())"));
+ assert.ok(sql.includes("interval '30 minutes'"));
+ assert.ok(sql.includes("p_dados->'confirmacao' IS DISTINCT FROM 'true'::jsonb"));
+ assert.ok(sql.includes('Pendências modificadas'));
+});
