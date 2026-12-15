@@ -35,6 +35,7 @@ function render(d) {
     ['CPF / CNPJ', d.documento],
     ['Telefone', d.telefone],
     ['Valor do estorno', d.valor],
+    ['Devolução vinculada', d.tipo === 'EST' && d.consultaBasica === false && /^DEV-[0-9]{6}-[0-9]{4,9}$/.test(d.devVinculada || '') ? d.devVinculada : null],
   ]) {
     if (!v) continue;
     const item = make('div');
