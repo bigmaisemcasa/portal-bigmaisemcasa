@@ -68,6 +68,21 @@ export function diagnosticarDesignacao(itens) {
     : '';
 }
 
+// Opções em cascata sobre o conjunto já filtrado por data, loja, status e situação.
+export function opcoesContextuaisProducao(itens, rota = '', depto = '') {
+  const valores = (rows, k) => [...new Set(rows.map(i=>i[k]).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+  if (rota && !itens.some(i=>i.rota===rota)) rota='';
+  if (depto && !itens.some(i=>i.departamento===depto)) depto='';
+  // Se uma atualização tornou a combinação incompatível, preserve a rota.
+  if (rota && depto && !itens.some(i=>i.rota===rota&&i.departamento===depto)) depto='';
+  return {
+    rota,depto,
+    rotas:valores(depto?itens.filter(i=>i.departamento===depto):itens,'rota'),
+    departamentos:valores(rota?itens.filter(i=>i.rota===rota):itens,'departamento')
+  };
+}
+
 // Filtros locais sobre os itens já autorizados pelo servidor.
 export function normalizarBuscaProducao(valor) {
   return String(valor ?? '')
@@ -991,8 +1006,35 @@ export function abrirDepartamentosProducao({
     seletorGrupos.estado();
     if (abaAtual === 'mapas') seletorProdutos.estado();
   }
+  function atualizarOpcoesRotaDepartamento() {
+    if (!dados) {
+      options(fs.rota, []);
+      options(fs.depto, []);
+      return;
+    }
+    const historico = abaAtual==='designacoes', relatorio = abaAtual==='relatorio';
+    let rows = visiveis(historico||relatorio,false,false,true);
+    if (historico) {
+      rows=rows.filter(i=>i.designacao_id);
+      // Preservar a consulta de designações canceladas que não têm itens ativos.
+      const {f}=contextoFiltros();
+      if (!f.statusPedido && !f.busca && !pedidosSelecionados.size && !gruposSelecionados.size) {
+        rows=rows.concat(dados.designacoes.filter(d=>d.situacao==='CANCELADA' &&
+          (!f.loja||d.loja_id===f.loja) && (!f.separador||d.separador_id===f.separador) &&
+          (d.previsoes||[]).some(dia=>(!f.inicio||dia>=f.inicio)&&(!f.fim||dia<=f.fim)))
+          .map(d=>({rota:d.rota,departamento:d.departamento})));
+      }
+    } else if (relatorio) rows=linhasConferencia(rows.filter(i=>i.designacao_id));
+    else if (abaAtual==='mapas') rows=rows.filter(elegivelMapaProducao);
+    const op=opcoesContextuaisProducao(rows,fs.rota.value,fs.depto.value);
+    options(fs.rota,op.rotas.map(x=>[x,x]));
+    options(fs.depto,op.departamentos.map(x=>[x,x]));
+    fs.rota.value=op.rota;
+    fs.depto.value=op.depto;
+  }
   function renderPedidos() {
     cancelarBusca();
+    atualizarOpcoesRotaDepartamento();
     paginaDesignacoes=0;paginaAlteracoes=0;paginaHabilitacoes=0;
     seletorPedidos.render();
     seletorGrupos.render();
@@ -1006,11 +1048,11 @@ export function abrirDepartamentosProducao({
     renderPedidos();
     render();
   }
-  function visiveis(ignorarSituacao = false, ignorarPedidos = false, ignorarProdutos = false) {
+  function visiveis(ignorarSituacao = false, ignorarPedidos = false, ignorarProdutos = false, ignorarRotaDepto = false) {
     if (!dados) return [];
     const {f,chave}=contextoFiltros();
     const busca = abaAtual === 'mapas' ? '' : f.busca.toLocaleLowerCase('pt-BR');
-    return cacheFiltros(dados,chave,'itens:'+Number(ignorarSituacao)+Number(ignorarPedidos)+Number(ignorarProdutos),()=>dados.itens.filter(
+    return cacheFiltros(dados,chave,'itens:'+Number(ignorarSituacao)+Number(ignorarPedidos)+Number(ignorarProdutos)+Number(ignorarRotaDepto),()=>dados.itens.filter(
       (i) =>
         (ignorarSituacao || !i.origem_superada) &&
         correspondeSelecaoProducao(
@@ -1021,8 +1063,8 @@ export function abrirDepartamentosProducao({
           ignorarProdutos || abaAtual !== 'mapas'
         ) &&
         (!f.loja || i.loja_id === f.loja) &&
-        (!f.rota || i.rota === f.rota) &&
-        (!f.depto || i.departamento === f.depto) &&
+        (ignorarRotaDepto || !f.rota || i.rota === f.rota) &&
+        (ignorarRotaDepto || !f.depto || i.departamento === f.depto) &&
         (!gruposSelecionados.size || gruposSelecionados.has(chaveFiltroGrupoSeparacao(i))) &&
         (!f.statusPedido ||
           (f.statusPedido === 'ELEGIVEIS'

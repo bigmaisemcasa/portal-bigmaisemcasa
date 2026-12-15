@@ -116,3 +116,13 @@ test('retomada do coletor não reabre designação finalizada ontem, inclusive e
   assert.equal(designacaoVisivelColetor([{...antiga,finalizacao_pendente:true}],agora),true);
   assert.equal(designacaoVisivelColetor([{...antiga,sincronizacao_pendente:true}],agora),true);
 });
+
+test('rota e departamento são opções em cascata e preservam seleção válida',async()=>{
+  const {opcoesContextuaisProducao}=await import('../producao/departamentos-ui.mjs');
+  const rows=[{rota:'ROTA 02',departamento:'PERECIVEIS'},{rota:'ROTA 04',departamento:'MERCEARIA'},{rota:'ROTA 04',departamento:'PERECIVEIS'},{rota:'RETIRADA',departamento:'MERCEARIA'}];
+  assert.deepEqual(opcoesContextuaisProducao(rows,'','PERECIVEIS').rotas,['ROTA 02','ROTA 04']);
+  assert.deepEqual(opcoesContextuaisProducao(rows,'ROTA 02','').departamentos,['PERECIVEIS']);
+  assert.equal(opcoesContextuaisProducao(rows,'ROTA 04','PERECIVEIS').depto,'PERECIVEIS');
+  assert.deepEqual(opcoesContextuaisProducao(rows,'ROTA 02','MERCEARIA'),{rota:'ROTA 02',depto:'',rotas:['RETIRADA','ROTA 02','ROTA 04'],departamentos:['PERECIVEIS']});
+  assert.deepEqual(opcoesContextuaisProducao([], 'ROTA 04','PERECIVEIS'),{rota:'',depto:'',rotas:[],departamentos:[]});
+});
