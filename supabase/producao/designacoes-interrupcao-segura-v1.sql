@@ -393,10 +393,21 @@ BEGIN
  AND (SELECT count(*) FROM bigmais_exp.producao_designacao_itens di WHERE di.designacao_id=d.id AND di.ativo)>1
  AND NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens di WHERE di.designacao_id=d.id AND (di.iniciado_em IS NOT NULL OR di.concluido_em IS NOT NULL OR di.quantidade_separada IS NOT NULL OR di.complemento_de IS NOT NULL))
  AND NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_acougue_sugestoes s WHERE s.designacao_id=d.id AND s.situacao='PENDENTE')
- AND NOT EXISTS(SELECT 1 FROM (SELECT DISTINCT ON (m.equipamento) m.pendentes FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=d.separador_auth_id AND m.pendentes IS NOT NULL ORDER BY m.equipamento,m.ultima_comunicacao DESC) q WHERE q.pendentes>0)
  AND bigmais_exp.producao_designacao_piloto_v1(d.id) ORDER BY d.id DESC LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'Sem designação aberta sem execução para validar';END IF;
  SELECT count(*),min(item_id) INTO n,item FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo;
+ IF EXISTS(SELECT 1 FROM (SELECT DISTINCT ON (m.equipamento) m.pendentes FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=alvo.separador_auth_id AND m.pendentes IS NOT NULL ORDER BY m.equipamento,m.ultima_comunicacao DESC) q WHERE q.pendentes>0) THEN
+  BEGIN
+   PERFORM public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',alvo.id::text,'motivo','Teste revertido','interrupcao','cancelar_aberta','confirmacao',true));
+   RAISE EXCEPTION USING ERRCODE='ZX002',MESSAGE='Aceitou com pendência';
+  EXCEPTION WHEN raise_exception THEN
+   IF SQLERRM NOT LIKE '%aguardando sincronização%' THEN RAISE; END IF;
+  END;
+ END IF;
+ BEGIN
+ -- Simulação exclusiva desta subtransação, revertida ao final de todos os testes.
+ UPDATE bigmais_exp.producao_coletores_monitor_v1 m SET pendentes=0 FROM auth.sessions s WHERE s.id=m.sessao_id AND s.user_id=alvo.separador_auth_id AND m.pendentes IS NOT NULL;
+
  bloqueou:=false;
  BEGIN
   PERFORM public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',alvo.id::text,'motivo','Teste revertido','interrupcao','cancelar_aberta','confirmacao',false));
@@ -420,4 +431,7 @@ BEGIN
  EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
  END;
  IF (SELECT count(*) FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo AND concluido_em IS NULL)=n AND EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes WHERE id=alvo.id AND situacao='RASCUNHO' AND finalizado_em IS NULL) THEN RAISE NOTICE 'Cancelamento e encerramento parcial validados; todos os dados de teste revertidos'; ELSE RAISE EXCEPTION 'Teste parcial não foi revertido'; END IF;
+ RAISE EXCEPTION USING ERRCODE='ZX003',MESSAGE='Reverter simulação de monitoramento';
+ EXCEPTION WHEN SQLSTATE 'ZX003' THEN NULL;
+ END;
 END $test$;
