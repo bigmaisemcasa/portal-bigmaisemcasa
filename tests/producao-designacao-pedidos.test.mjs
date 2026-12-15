@@ -104,3 +104,15 @@ test('coletor mantém designações antigas abertas e mostra finalizadas somente
   const r=listarDesignacoes(rows,'finalizadas',agora);
   assert.equal(r.ativas,2);assert.equal(r.finalizadas,1);assert.equal(r.vis[0][0].designacao_id,'2');
 });
+
+
+test('retomada do coletor não reabre designação finalizada ontem, inclusive em revisão', async () => {
+  const {designacaoVisivelColetor,filtrarDesignacoesColetor}=await import('../producao/coletor-ui.mjs');
+  const agora=new Date('2026-12-15T12:00:00Z');
+  const antiga={designacao_id:'8',finalizado_em:'2026-12-14T11:28:59Z',situacao_separacao:'REVISAR'};
+  const aberta={designacao_id:'6',situacao_separacao:'REVISAR'};
+  assert.equal(designacaoVisivelColetor([antiga],agora),false);
+  assert.deepEqual(filtrarDesignacoesColetor([antiga,aberta],agora),[aberta]);
+  assert.equal(designacaoVisivelColetor([{...antiga,finalizacao_pendente:true}],agora),true);
+  assert.equal(designacaoVisivelColetor([{...antiga,sincronizacao_pendente:true}],agora),true);
+});

@@ -8092,7 +8092,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=v7.2.6');
+    const m = await import('../../producao/coletor-ui.mjs?v=v7.2.8');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,

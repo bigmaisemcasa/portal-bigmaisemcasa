@@ -247,21 +247,31 @@ export function situacaoDesignacao(g) {
     return 'andamento';
   return 'pendentes';
 }
-export function listarDesignacoes(itens, filtro = 'ativas', agora = new Date()) {
+export function designacaoVisivelColetor(g, agora = new Date()) {
+  if (!g.length) return false;
+  if (g.some(i => i.finalizacao_pendente || i.sincronizacao_pendente)) return true;
+  if (situacaoDesignacao(g) !== 'finalizadas') return true;
   const dataLocal = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
-  const hoje = dataLocal.format(agora);
+  const fim = new Date(g[0].finalizado_em);
+  return !Number.isNaN(fim.getTime()) && dataLocal.format(fim) === dataLocal.format(agora);
+}
+export function filtrarDesignacoesColetor(itens, agora = new Date()) {
   const m = new Map();
   for (const i of itens) {
     if (!m.has(i.designacao_id)) m.set(i.designacao_id, []);
     m.get(i.designacao_id).push(i);
   }
+  return [...m.values()].filter(g => designacaoVisivelColetor(g, agora)).flat();
+}
+export function listarDesignacoes(itens, filtro = 'ativas', agora = new Date()) {
+  const m = new Map();
+  for (const i of filtrarDesignacoesColetor(itens, agora)) {
+    if (!m.has(i.designacao_id)) m.set(i.designacao_id, []);
+    m.get(i.designacao_id).push(i);
+  }
   const grupos = [...m.values()],
     ativas = grupos.filter((g) => situacaoDesignacao(g) !== 'finalizadas'),
-    historico = grupos.filter((g) => {
-      if (situacaoDesignacao(g) !== 'finalizadas') return false;
-      const fim = new Date(g[0].finalizado_em);
-      return !Number.isNaN(fim.getTime()) && dataLocal.format(fim) === hoje;
-    });
+    historico = grupos.filter((g) => situacaoDesignacao(g) === 'finalizadas');
   const ordem = { andamento: 0, pendentes: 1, concluidas: 2, sincronizacao: 3, finalizadas: 4 };
   const vis = (filtro === 'finalizadas' ? historico : ativas).slice().sort((a, b) => {
     if (filtro === 'finalizadas')
@@ -473,7 +483,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
   async function abrirDesignacao(id) {
     if (!listaValida || ocupado) return;
     const g = itens.filter((i) => i.designacao_id === id);
-    if (!g.length) return;
+    if (!designacaoVisivelColetor(g)) { renderEscolha(); return; }
     const sit = situacaoDesignacao(g);
     if (
       sit === 'pendentes' ||
@@ -1502,7 +1512,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     const r = await chamada('coletor_listar', {});
     if (!vivo()) return false;
     if (r.modo !== 'DEPARTAMENTOS' || !Array.isArray(r.itens)) throw Error('Lista inválida.');
-    itens = r.itens;
+    itens = filtrarDesignacoesColetor(r.itens);
     listaValida = true;
     if (designacao && !daDesignacao().length) {
       designacao = '';
@@ -1528,7 +1538,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
           retomarDesignacao = '';
           const g = itens.filter((i) => i.designacao_id === id);
           // A retomada só navega; nunca inicia ou grava uma designação por conta própria.
-          if (g.length && (g[0].iniciado_coletor_em || g[0].finalizado_em)) {
+          if (designacaoVisivelColetor(g) && (g[0].iniciado_coletor_em || g[0].finalizado_em)) {
             designacao = id;
             filtro = ['finalizadas', 'concluidas', 'sincronizacao'].includes(situacaoDesignacao(g)) ? 'concluidos' : 'pendentes';
             inicio.hidden = true;
@@ -1606,7 +1616,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     if (vivo() && !ocupado && !modal) {
       const focoInterno =
         root.contains(document.activeElement) || document.activeElement === document.body;
-      itens = rows;
+      itens = filtrarDesignacoesColetor(rows);
       listaValida = true;
       if (designacao && !daDesignacao().length) voltarDesignacoes();
       renderEscolha();
@@ -1616,6 +1626,10 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     }
   });
   const retomarLeitura = () => {
+    if (document.visibilityState === 'visible' && !ocupado && !modal) {
+      if (designacao && !designacaoVisivelColetor(daDesignacao())) voltarDesignacoes();
+      renderEscolha();
+    }
     if (document.activeElement === document.body || root.contains(document.activeElement)) {
       if (document.activeElement !== busca) foco(false);
     }

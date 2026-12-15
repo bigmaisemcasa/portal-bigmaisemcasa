@@ -30,6 +30,7 @@ const PORTAL_COMUNICADO_ATUAL = {
         "Separação por departamento, grupos personalizados, designações, mapas e relatórios de produção.",
         "Correção 7.2.3: separação por pedido gera uma única designação no portal e no coletor, mesmo com rotas, departamentos e grupos diferentes da mesma loja. As designações anteriores permanecem intactas.",
         "Correção 7.2.4: leitura de EAN com zeros à esquerda, consulta de produtos substitutos por SKU/EAN, etiquetas de balança na busca offline e orientação vertical do coletor instalado.",
+        "Correção 7.2.8: o coletor não reabre designações finalizadas em dias anteriores ao retomar uma sessão; os registros pendentes de sincronização são preservados.",
         "Correção 7.2.7: histórico de designações acompanha a previsão selecionada, inclui pedidos não elegíveis por padrão e impressão por pedido reúne várias rotas sem quebra obrigatória de página.",
         "Correção 7.2.6: mapas respeitam a seleção de grupos, encerramento administrativo de designações com pedidos fora da separação e histórico do coletor restrito às finalizadas de hoje.",
         "Correção 7.2.5: reforço da orientação vertical com tentativa de bloqueio durante o uso e botão Fixar tela vertical para equipamentos compatíveis. Quando o navegador não permitir, o coletor orienta a desativar a rotação no Android.",
