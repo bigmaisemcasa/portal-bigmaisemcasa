@@ -83,6 +83,11 @@ export function opcoesContextuaisProducao(itens, rota = '', depto = '') {
   };
 }
 
+// Inclusão confirmada pela origem, sem atribuir uma baixa a um separador.
+export function incluidoNaConferencia(i) {
+  return i.item_incluido === true && !i.designacao_id && i.situacao_separacao === 'SEPARADO';
+}
+
 // Filtros locais sobre os itens já autorizados pelo servidor.
 export function normalizarBuscaProducao(valor) {
   return String(valor ?? '')
@@ -1817,6 +1822,7 @@ export function abrirDepartamentosProducao({
           (i.qtd_original != null && Number(i.qtd_original) !== Number(i.qtd_origem))
       );
     const tipo = (i) =>
+      incluidoNaConferencia(i) ? 'Incluído na conferência · separado' :
       i.situacao_separacao !== 'REVISAR' && i.historico_retiradas?.length
         ? 'Conferência registrada'
         : i.situacao_separacao !== 'REVISAR' && i.complemento_de
@@ -1862,6 +1868,7 @@ export function abrirDepartamentosProducao({
               i.qtd_original == null ? '—' : qtd(i.qtd_original, i.unidade),
               qtd(i.qtd_origem, i.unidade),
               qtdDesignada(i),
+              incluidoNaConferencia(i) ? qtd(i.qtd_origem,i.unidade)+' · origem' :
               i.quantidade_separada == null && !i.saldo_anterior
                 ? '—'
                 : qtd(
@@ -2002,7 +2009,7 @@ export function abrirDepartamentosProducao({
         i.sku,
         i.descricao,
         i.complemento_de ? qtdDesignada(i) + ' (complemento)' : qtd(i.qtd_origem, i.unidade),
-        situacao(i.situacao_separacao),
+        incluidoNaConferencia(i) ? 'Separado · conferência' : situacao(i.situacao_separacao),
         i.separador || '—',
       ];
     });

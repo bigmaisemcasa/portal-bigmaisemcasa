@@ -126,3 +126,11 @@ test('rota e departamento são opções em cascata e preservam seleção válida
   assert.deepEqual(opcoesContextuaisProducao(rows,'ROTA 02','MERCEARIA'),{rota:'ROTA 02',depto:'',rotas:['RETIRADA','ROTA 02','ROTA 04'],departamentos:['PERECIVEIS']});
   assert.deepEqual(opcoesContextuaisProducao([], 'ROTA 04','PERECIVEIS'),{rota:'',depto:'',rotas:[],departamentos:[]});
 });
+
+test('inclusão confirmada é identificada sem simular execução de separador',async()=>{
+ const {incluidoNaConferencia}=await import('../producao/departamentos-ui.mjs');
+ assert.equal(incluidoNaConferencia({item_incluido:true,situacao_separacao:'SEPARADO'}),true);
+ assert.equal(incluidoNaConferencia({item_incluido:true,situacao_separacao:'PENDENTE'}),false);
+ assert.equal(incluidoNaConferencia({item_incluido:true,situacao_separacao:'SEPARADO',designacao_id:'10'}),false);
+ assert.equal(incluidoNaConferencia({item_incluido:false,situacao_separacao:'SEPARADO'}),false);
+});
