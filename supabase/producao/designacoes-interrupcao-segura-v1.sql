@@ -277,8 +277,8 @@ BEGIN
    -- Preservar baixas ativas. Liberar somente itens sem execução confirmada.
    UPDATE bigmais_exp.producao_designacao_itens SET ativo=false WHERE designacao_id=v_id AND ativo AND iniciado_em IS NULL AND concluido_em IS NULL;
    -- O trigger existente captura os itens concluídos enquanto a situação ainda é RASCUNHO.
-   UPDATE bigmais_exp.producao_designacoes SET finalizado_em=clock_timestamp(),finalizado_por=p_auth_id,motivo_encerramento_admin=btrim(p_dados->>'motivo') WHERE id=v_id;
-   UPDATE bigmais_exp.producao_designacoes SET situacao='CANCELADA' WHERE id=v_id;
+   UPDATE bigmais_exp.producao_designacoes SET finalizado_em=clock_timestamp(),finalizado_por=p_auth_id WHERE id=v_id;
+   UPDATE bigmais_exp.producao_designacoes SET situacao='CANCELADA',motivo_encerramento_admin=btrim(p_dados->>'motivo') WHERE id=v_id;
    RETURN jsonb_build_object('modo','CANCELAMENTO','homologacao',true,'id',v_id::text,'situacao','CANCELADA');
   END IF;
   IF p_dados ? 'motivo' THEN
