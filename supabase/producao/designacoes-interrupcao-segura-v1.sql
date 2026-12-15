@@ -382,3 +382,42 @@ BEGIN
  RETURN v_result;
 END $function$;
 DO $check$ BEGIN IF has_function_privilege('anon','public.bigmais_exp_producao_mutacao_v2(uuid,uuid,text,jsonb)','EXECUTE') OR has_function_privilege('authenticated','public.bigmais_exp_producao_mutacao_v2(uuid,uuid,text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'Permissões inesperadas';END IF; END $check$;
+
+-- Homologação da regra: alterações de teste revertidas em subtransações.
+DO $test$
+DECLARE g record; alvo record; ret jsonb; n int; item bigint; bloqueou boolean;
+BEGIN
+ SELECT a.auth_id uid,s.id sid INTO g FROM bigmais_exp.acessos_auth_exp a CROSS JOIN LATERAL (SELECT id FROM auth.sessions WHERE user_id=a.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1) s WHERE a.ativo AND a.tipo_acesso='admin' AND a.perfil='admin' AND 'gerenciar_usuarios'=ANY(a.acoes) LIMIT 1;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Sem administrador com sessão para validar';END IF;
+ SELECT d.id,d.separador_auth_id INTO alvo FROM bigmais_exp.producao_designacoes d WHERE d.situacao='RASCUNHO' AND d.finalizado_em IS NULL AND d.iniciado_coletor_em IS NOT NULL AND d.canal_inicio IS DISTINCT FROM 'ACOUGUE'
+ AND (SELECT count(*) FROM bigmais_exp.producao_designacao_itens di WHERE di.designacao_id=d.id AND di.ativo)>1
+ AND NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens di WHERE di.designacao_id=d.id AND (di.iniciado_em IS NOT NULL OR di.concluido_em IS NOT NULL OR di.quantidade_separada IS NOT NULL OR di.complemento_de IS NOT NULL))
+ AND NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_acougue_sugestoes s WHERE s.designacao_id=d.id AND s.situacao='PENDENTE')
+ AND NOT EXISTS(SELECT 1 FROM (SELECT DISTINCT ON (m.equipamento) m.pendentes FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=d.separador_auth_id AND m.pendentes IS NOT NULL ORDER BY m.equipamento,m.ultima_comunicacao DESC) q WHERE q.pendentes>0)
+ AND bigmais_exp.producao_designacao_piloto_v1(d.id) ORDER BY d.id DESC LIMIT 1;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Sem designação aberta sem execução para validar';END IF;
+ SELECT count(*),min(item_id) INTO n,item FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo;
+ bloqueou:=false;
+ BEGIN
+  PERFORM public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',alvo.id::text,'motivo','Teste revertido','interrupcao','cancelar_aberta','confirmacao',false));
+  RAISE EXCEPTION USING ERRCODE='ZX002',MESSAGE='Aceitou sem confirmação';
+ EXCEPTION WHEN raise_exception THEN bloqueou:=true;
+ END;
+ IF NOT bloqueou THEN RAISE EXCEPTION 'Confirmação não exigida';END IF;
+ BEGIN
+  ret:=public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',alvo.id::text,'motivo','Teste revertido','interrupcao','cancelar_aberta','confirmacao',true));
+  IF ret->>'situacao' IS DISTINCT FROM 'CANCELADA' OR EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo) THEN RAISE EXCEPTION 'Cancelamento não liberou os itens';END IF;
+  RAISE EXCEPTION USING ERRCODE='ZX001',MESSAGE='Reverter teste';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+ IF (SELECT count(*) FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo)<>n OR NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes WHERE id=alvo.id AND situacao='RASCUNHO' AND finalizado_em IS NULL) THEN RAISE EXCEPTION 'Teste não foi revertido';END IF;
+ BEGIN
+  -- Simular apenas uma baixa no ambiente transacional; nenhuma baixa é persistida.
+  UPDATE bigmais_exp.producao_designacao_itens SET iniciado_em=clock_timestamp(),iniciado_por=alvo.separador_auth_id,concluido_em=clock_timestamp(),concluido_por=alvo.separador_auth_id,quantidade_separada=quantidade WHERE designacao_id=alvo.id AND item_id=item;
+  ret:=public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',alvo.id::text,'motivo','Teste parcial revertido','interrupcao','encerrar_parcial','confirmacao',true));
+  IF ret->>'situacao' IS DISTINCT FROM 'CANCELADA' OR (SELECT count(*) FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo)<>1 OR NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND item_id=item AND ativo AND registro_encerramento IS NOT NULL AND quantidade_separada=quantidade) THEN RAISE EXCEPTION 'Encerramento parcial não preservou baixa e snapshot';END IF;
+  RAISE EXCEPTION USING ERRCODE='ZX001',MESSAGE='Reverter teste';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+ IF (SELECT count(*) FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=alvo.id AND ativo AND concluido_em IS NULL)=n AND EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes WHERE id=alvo.id AND situacao='RASCUNHO' AND finalizado_em IS NULL) THEN RAISE NOTICE 'Cancelamento e encerramento parcial validados; todos os dados de teste revertidos'; ELSE RAISE EXCEPTION 'Teste parcial não foi revertido'; END IF;
+END $test$;
