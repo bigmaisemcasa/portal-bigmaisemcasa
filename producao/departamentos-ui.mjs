@@ -1310,7 +1310,7 @@ export function abrirDepartamentosProducao({
         pend = Math.max(0, total - concluidos - rev);
       const st =
         d.situacao === 'CANCELADA'
-          ? 'Cancelada'
+          ? (d.motivo_encerramento_admin ? 'Encerrada administrativamente' : 'Cancelada')
           : final
             ? rev
               ? 'Encerrada para conferência'
@@ -1379,7 +1379,16 @@ export function abrirDepartamentosProducao({
           !itens.some((i) => i.complemento_de)
         )
           a.append(bot('Cancelar designação', () => cancelar(d.id)));
+        if (podeOperar('cancelar_designacao') && d.situacao === 'RASCUNHO' && !final &&
+          (aberta || rev) && total > 0 && itens.length === total &&
+          itens.every(i => ['EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE'].includes(i.status_origem) &&
+            !i.complemento_de && (!i.iniciado_em || i.concluido_em)))
+          a.append(bot('Encerrar designação', () => cancelar(d.id, true)));
         card.append(a);
+      }
+      if (d.motivo_encerramento_admin) {
+        card.append(el('p', 'Encerramento administrativo em ' + dt(d.finalizado_em) + ' · ' + d.motivo_encerramento_admin, 'nota'));
+        if (linhasConferencia(itens).length) card.append(bot('Imprimir conferência', () => imprimirDesignacao(d.id)));
       }
       if (Number(d.retiradas) > 0)
         card.append(
@@ -2055,19 +2064,21 @@ export function abrirDepartamentosProducao({
       }
     }
   }
-  async function cancelar(id) {
-    if (
-      !podeOperar('cancelar_designacao') ||
-      ocupado ||
-      !atual() ||
-      !window.confirm('Cancelar esta designação e liberar seus itens?')
-    )
-      return;
+  async function cancelar(id, administrativo = false) {
+    if (!podeOperar('cancelar_designacao') || ocupado || !atual()) return;
+    let motivo;
+    if (administrativo) {
+      if (!window.confirm('Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.')) return;
+      motivo = window.prompt('Justificativa do encerramento administrativo (até 300 caracteres):', '');
+      if (motivo === null) return;
+      motivo = motivo.trim();
+      if (!motivo || motivo.length > 300) { mensagem('Informe uma justificativa válida de até 300 caracteres.', true); return; }
+    } else if (!window.confirm('Cancelar esta designação e liberar seus itens?')) return;
     const g = ++geracao;
     travar(true);
     let sucesso = false;
     try {
-      const r = await request('cancelar_designacao', { id }, g);
+      const r = await request('cancelar_designacao', administrativo ? { id, motivo } : { id }, g);
       if (!r) return;
       if (r.modo !== 'CANCELAMENTO' || r.id !== id || r.situacao !== 'CANCELADA')
         throw Error('Cancelamento inválido.');
@@ -2079,7 +2090,7 @@ export function abrirDepartamentosProducao({
         travar(false);
         if (sucesso) {
           const carregou = await carregar();
-          if (carregou && !encerrado && atual()) mensagem('Designação cancelada. Itens liberados.');
+          if (carregou && !encerrado && atual()) mensagem(administrativo ? 'Designação encerrada. Histórico preservado.' : 'Designação cancelada. Itens liberados.');
         }
       }
     }
