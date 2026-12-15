@@ -8013,7 +8013,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       },
     };
     if(modo==='acougue'){
-      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.0-r5');
+      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.0-r6');
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
@@ -8029,7 +8029,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0-r5');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0-r6');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
