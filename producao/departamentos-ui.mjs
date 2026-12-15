@@ -309,8 +309,10 @@ export function abrirDepartamentosProducao({
     ['ENTREGUE', 'Entregue'],
     ['CANCELADO', 'Cancelado'],
   ]);
-  // O filtro de status é compartilhado por todas as abas de produção.
-  statusPedido.value = 'ELEGIVEIS';
+  // Histórico e operação têm padrões independentes.
+  const statusPorArea = { historico: '', operacional: 'ELEGIVEIS' };
+  const areaStatus = (aba) => aba === 'designacoes' ? 'historico' : 'operacional';
+  statusPedido.value = statusPorArea[areaStatus(abaAtual)];
   const sit = campo('situacao', 'Situação do item', 'select', [
     ['PENDENTE', 'Pendentes'],
     ['DESIGNADO', 'Designados'],
@@ -541,7 +543,8 @@ export function abrirDepartamentosProducao({
   document.addEventListener('pointerdown', fecharSeletoresFora);
   const limpar = bot('Limpar filtros', () => {
     for (const f of Object.values(fs)) f.value = '';
-    statusPedido.value = 'ELEGIVEIS';
+    statusPedido.value = abaAtual === 'designacoes' ? '' : 'ELEGIVEIS';
+    statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
     periodoSelecionado = 'todos';
     atualizarPeriodo();
     sit.value = 'PENDENTE';
@@ -812,7 +815,10 @@ export function abrirDepartamentosProducao({
   function mostrarAba(aba) {
     if (ocupado || encerrado) return false;
     const mudou = abaAtual !== aba;
-    // Preserva a escolha manual ao navegar entre abas.
+    if (mudou) {
+      statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
+      statusPedido.value = statusPorArea[areaStatus(aba)];
+    }
     abaAtual = aba;
     if (mudou) {
       limparMapa();
@@ -1036,17 +1042,18 @@ export function abrirDepartamentosProducao({
         Number.isFinite(Date.parse(i.concluido_em))
     );
   }
-  function gruposConferencia(linhas) {
+  function gruposConferencia(linhas, porPedido = false) {
     const grupos = new Map();
     for (const i of linhas) {
       const instante = new Date(i.concluido_em),
         dia = fDiaConferencia.format(instante),
-        chave = JSON.stringify([i.separador_id || '', i.loja_id, i.rota || '', dia]);
+        chave = JSON.stringify([i.separador_id || '', i.loja_id, porPedido ? i.designacao_id : i.rota || '', dia]);
       if (!grupos.has(chave))
         grupos.set(chave, {
           nome: i.separador || 'Perfil indisponível',
           loja: i.loja || '',
-          rota: i.rota || '—',
+          rota: porPedido ? 'Várias rotas / retirada' : i.rota || '—',
+          rotas: new Set(),
           dia,
           inicio: instante,
           fim: instante,
@@ -1054,6 +1061,7 @@ export function abrirDepartamentosProducao({
         });
       const g = grupos.get(chave);
       g.itens.push(i);
+      g.rotas.add(i.rota || '—');
       if (instante < g.inicio) g.inicio = instante;
       if (instante > g.fim) g.fim = instante;
     }
@@ -1066,8 +1074,10 @@ export function abrirDepartamentosProducao({
       )
       .map((g) => ({
         ...g,
+        rota: porPedido ? [...g.rotas].sort(cmp).join(', ') : g.rota,
         itens: g.itens.sort(
           (a, b) =>
+            (porPedido ? cmp(a.rota, b.rota) : 0) ||
             cmp(a.pedido_id, b.pedido_id) ||
             cmp(a.departamento, b.departamento) ||
             cmp(a.sku, b.sku)
@@ -1127,8 +1137,9 @@ export function abrirDepartamentosProducao({
   function inicioPedidoConferencia(itens, n) {
     return n === 0 || itens[n].pedido_id !== itens[n - 1].pedido_id;
   }
-  function montarConferencia(destino, linhas) {
-    const grupos = gruposConferencia(linhas);
+  function montarConferencia(destino, linhas, porPedido = false) {
+    const grupos = gruposConferencia(linhas, porPedido);
+    if (porPedido) destino.dataset.conferenciaContinua = 'true';
     for (const g of grupos) {
       const bloco = el('section', undefined, 'producao-conferencia-grupo');
       const wrap = table(
@@ -1224,7 +1235,8 @@ export function abrirDepartamentosProducao({
       return;
     }
     const conteudo = el('div');
-    montarConferencia(conteudo, linhas);
+    const porPedido = dados.designacoes.find(d => d.id === id)?.modo_separacao === 'PEDIDO';
+    montarConferencia(conteudo, linhas, porPedido);
     imprimirConferenciaNaPagina(conteudo);
   }
   function imprimirConferenciaNaPagina(conteudo, ehMapa = false) {
@@ -1244,6 +1256,7 @@ export function abrirDepartamentosProducao({
     const area = el('div');
     area.id = 'producaoConferenciaImpressao';
     area.setAttribute('aria-hidden', 'true');
+    if (conteudo.dataset.conferenciaContinua === 'true') area.classList.add('producao-conferencia-continua');
     if (ehMapa) {
       area.classList.add('producao-mapa-impressao');
       area.dataset.orientacao = conteudo.dataset.orientacao === 'paisagem' ? 'paisagem' : 'retrato';
@@ -1291,7 +1304,15 @@ export function abrirDepartamentosProducao({
     }
     const visiveisIds = new Set(designados().map((i) => i.designacao_id));
     // Filtros identificam a designação, mas os contadores sempre representam a designação inteira.
-    const ds = dados.designacoes.filter((d) => visiveisIds.has(d.id) || d.situacao === 'CANCELADA');
+    const {f} = contextoFiltros();
+    const ds = dados.designacoes.filter((d) => {
+      if (visiveisIds.has(d.id)) return true;
+      if (d.situacao !== 'CANCELADA') return false;
+      if (f.loja && d.loja_id !== f.loja || f.separador && d.separador_id !== f.separador) return false;
+      if (f.rota && d.rota !== f.rota || f.depto && d.departamento !== f.depto) return false;
+      if (f.statusPedido || f.busca || pedidosSelecionados.size || gruposSelecionados.size) return false;
+      return (d.previsoes || []).some(dia => (!f.inicio || dia >= f.inicio) && (!f.fim || dia <= f.fim));
+    });
     histRows.replaceChildren();
     if (!ds.length) {
       histRows.append(el('p', 'Nenhuma designação nos filtros selecionados.', 'nota'));
@@ -1338,7 +1359,7 @@ export function abrirDepartamentosProducao({
         topo,
         el(
           'p',
-          (itens[0]?.loja || d.loja_id) + ' · ' + (d.modo_separacao === 'PEDIDO' ? new Set(itens.map(i=>i.pedido_id)).size + ' pedido(s)' : d.rota) + ' · Separador: ' + (d.separador || '—')
+          (itens[0]?.loja || d.loja_nome || d.loja_id) + ' · ' + (d.modo_separacao === 'PEDIDO' ? (d.pedidos_total ?? new Set(itens.map(i=>i.pedido_id)).size) + ' pedido(s)' : d.rota) + ' · Separador: ' + (d.separador || '—')
         )
       );
       if (d.situacao !== 'CANCELADA') {
