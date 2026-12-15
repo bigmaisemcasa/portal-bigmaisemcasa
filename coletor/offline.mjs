@@ -1,5 +1,5 @@
 // Fila persistente por usuário autenticado; sem armazenamento de credenciais.
-import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.17';
+import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.18';
 function cacheProduto(catalogo, loja, codigo, produto) {
   const n = { ...catalogo, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
   if (produto.ean) n[loja + '|' + produto.ean] = produto;
@@ -193,18 +193,24 @@ export function navegadorListaInicialValida(inicial, agora=Date.now()) {
     agora-inicial.em<=5000 && inicial.resposta?.modo==='DEPARTAMENTOS' &&
     inicial.resposta.homologacao===true && Array.isArray(inicial.resposta.itens);
 }
-export async function criarOffline({ uid, remoto, atual, notificar, designacaoRetomada = '', listaInicial = null }) {
+// Durante F5, a página anterior pode ainda estar liberando sua trava exclusiva.
+// Aguardar por prazo limitado não permite duas filas concorrentes.
+export async function adquirirBloqueioColetor(locks, uid, restaurando = false) {
+  const opcoes = restaurando ? {signal:AbortSignal.timeout(3000)} : {ifAvailable:true};
+  const liberar = await new Promise(resolve=>{
+    locks.request('bigmais-coletor-prod:' + uid, opcoes, async l=>{
+      if (!l) {resolve(null);return;}
+      await new Promise(r=>resolve(r));
+    }).catch(()=>resolve(null));
+  });
+  if (!liberar) throw Error('Coletor já aberto em outra janela ou ainda encerrando a anterior.');
+  return liberar;
+}
+export async function criarOffline({ uid, remoto, atual, notificar, designacaoRetomada = '', listaInicial = null, restaurando = false }) {
   if (!navigator.locks || !globalThis.indexedDB)
     throw Error('Este navegador não suporta a fila offline segura.');
-  let liberar, obteve;
-  const adquirido = new Promise((r) => (obteve = r));
-  navigator.locks
-    .request('bigmais-coletor-prod:' + uid, { ifAvailable: true }, async (l) => {
-      obteve(!!l);
-      if (l) await new Promise((r) => (liberar = r));
-    })
-    .catch(() => obteve(false));
-  if (!(await adquirido)) throw Error('Coletor já aberto em outra janela.');
+  const liberar = await adquirirBloqueioColetor(navigator.locks,uid,restaurando);
+  if (!atual()) {liberar();throw Error('Sessão encerrada.');}
   // Melhor esforço contra descarte automático de armazenamento; não é garantia de persistência.
   try {
     navigator.storage?.persist?.().catch(() => {});

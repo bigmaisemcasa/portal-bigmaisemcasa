@@ -1,6 +1,6 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.17';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.2.17';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.18';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.2.18';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
@@ -376,6 +376,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     uid: identidade.sub,
     designacaoRetomada: retomarLocal ? s.designacao : '',
     listaInicial,
+    restaurando: permitirFallback,
     remoto,
     atual,
     notificar: (e) => {
@@ -425,10 +426,14 @@ async function restaurarSessao() {
     await abrirSessao(s, !navigator.onLine, true);
   } catch (e) {
     if (sessao === s) {
-      const definitivo = [400,401,403].includes(e.status) || /Identidade/.test(e.message || '');
-      encerrar(definitivo ? 'Sessão indisponível. Entre novamente.' :
-        'Conexão indisponível. Seus registros estão preservados. Retome quando houver internet.',
-        false, !definitivo);
+      // A renovação e a consulta de acesso já invalidam sessões rejeitadas.
+      // Uma falha na lista ou na abertura do armazenamento não equivale a logout.
+      const definitivo = [401,403].includes(e.status) || /Identidade/.test(e.message || '');
+      if (!definitivo) salvarSessao(s);
+      const detalhe = /outra janela|Armazenamento ocupado/.test(e.message || '')
+        ? 'A janela anterior ainda está liberando o coletor. Feche outra janela, se houver, e toque em Retomar sessão.'
+        : 'Não foi possível restaurar agora. Toque em Retomar sessão. Registros locais preservados.';
+      encerrar(definitivo ? 'Sessão indisponível. Entre novamente.' : detalhe, false, !definitivo);
     } else if (!sessao && lerSessaoGuardada()) {
       $('retomarSessao').hidden = false;
       msg('Retomada local indisponível. Conecte à internet. Registros preservados.');
@@ -469,7 +474,11 @@ $('login').addEventListener('submit', async (e) => {
     const mensagem = falhaComunicacaoRetomavel(e)
       ? (sessao ? 'Login confirmado, mas não foi possível consultar as tarefas. Verifique a conexão e tente novamente. Registros locais preservados.' : 'Não foi possível confirmar o login pela internet. Verifique a conexão e tente novamente.')
       : e.message || 'Não foi possível entrar.';
-    encerrar(mensagem, !!sessao);
+    if (sessao && falhaComunicacaoRetomavel(e)) {
+      // Credenciais já confirmadas: manter a sessão da aba para uma nova consulta.
+      salvarSessao(sessao);
+      encerrar('Login confirmado. Toque em Retomar sessão quando houver conexão. Registros locais preservados.',false,true);
+    } else encerrar(mensagem, !!sessao);
   } finally {
     senha = '';
     ocupado = false;
@@ -504,6 +513,12 @@ for (const tipo of ['pointerdown', 'keydown', 'input'])
   );
 document.addEventListener('visibilitychange', () => {
   if (sessao && Date.now() >= prazo(sessao)) encerrar('Sessão expirada. Entre novamente.');
+});
+// F5 não é logout. Preservar a sessão desta aba e liberar a trava da fila
+// quando o documento for descartado, sem limpar IndexedDB ou revogar o token.
+window.addEventListener('pagehide', e=>{
+  if(sessao) salvarSessao(sessao);
+  if(!e.persisted) offline?.fechar();
 });
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();

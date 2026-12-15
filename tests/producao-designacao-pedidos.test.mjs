@@ -179,3 +179,15 @@ test('consulta inicial do coletor só pode ser reutilizada se recente e confirma
  assert.equal(navegadorListaInicialValida({...i,resposta:{...i.resposta,homologacao:false}},10001),false);
  assert.equal(navegadorListaInicialValida(null,10001),false);
 });
+
+test('restauração do coletor aguarda trava exclusiva sem abrir fila concorrente',async()=>{
+ const {adquirirBloqueioColetor}=await import('../coletor/offline.mjs');
+ let opcoes, terminado=false, tarefa;
+ const locks={request(nome,o,fn){opcoes=o;tarefa=fn({name:nome}).then(()=>{terminado=true;});return tarefa;}};
+ const liberar=await adquirirBloqueioColetor(locks,'teste',true);
+ assert.equal(opcoes.ifAvailable,undefined);
+ assert.ok(opcoes.signal instanceof AbortSignal);
+ assert.equal(terminado,false);
+ liberar();await tarefa;assert.equal(terminado,true);
+ await assert.rejects(adquirirBloqueioColetor({request(n,o,fn){assert.equal(o.ifAvailable,true);return fn(null);}},'teste'),/outra janela/);
+});
