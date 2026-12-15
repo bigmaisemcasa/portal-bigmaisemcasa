@@ -1515,7 +1515,7 @@ export function abrirDepartamentosProducao({
           if(!aberta && !registros && !concluidos && !foraSeparacao)
             a.append(bot('Cancelar designação',()=>cancelar(d.id)));
           else if(foraSeparacao && (aberta||rev||registros))
-            a.append(bot('Encerrar designação',()=>cancelar(d.id,true)));
+            a.append(bot('Encerrar designação',()=>cancelar(d.id,'encerrar_fora_separacao')));
           else if(registros)
             a.append(bot('Encerrar designação',()=>cancelar(d.id,'encerrar_parcial')));
           else if(aberta)
@@ -2221,12 +2221,14 @@ export function abrirDepartamentosProducao({
     let motivo;
     const interrupcao=typeof administrativo==='string'?administrativo:null;
     if (administrativo) {
-      const texto=interrupcao ? (interrupcao==='cancelar_aberta'?'Cancelar a designação aberta?':'Encerrar a designação parcialmente executada?')+' Confirme com o separador que interrompeu a execução, que não há registros locais pendentes em nenhum equipamento e que não há separação física sem baixa. Os registros concluídos serão preservados e somente itens não executados serão liberados.' : 'Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.';
+      const fora=interrupcao==='encerrar_fora_separacao';
+      const limite=fora?240:300;
+      const texto=fora ? 'Encerrar esta designação? Confirme no sistema real que todos os pedidos já saíram da separação, que a atividade foi interrompida e que não há separação física sem conferência. Pendências antigas de equipamentos (mais de 30 minutos sem comunicação) não serão apagadas, mas poderão permanecer sem conciliação automática. Os registros existentes serão preservados. Deseja prosseguir?' : interrupcao ? (interrupcao==='cancelar_aberta'?'Cancelar a designação aberta?':'Encerrar a designação parcialmente executada?')+' Confirme com o separador que interrompeu a execução, que não há registros locais pendentes em nenhum equipamento e que não há separação física sem baixa. Os registros concluídos serão preservados e somente itens não executados serão liberados.' : 'Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.';
       if (!window.confirm(texto)) return;
-      motivo = window.prompt('Justificativa do encerramento administrativo (até 300 caracteres):', '');
+      motivo = window.prompt('Justificativa do encerramento administrativo (até '+limite+' caracteres):', '');
       if (motivo === null) return;
       motivo = motivo.trim();
-      if (!motivo || motivo.length > 300) { mensagem('Informe uma justificativa válida de até 300 caracteres.', true); return; }
+      if (!motivo || motivo.length > limite) { mensagem('Informe uma justificativa válida de até '+limite+' caracteres.', true); return; }
     } else if (!window.confirm('Cancelar esta designação e liberar seus itens?')) return;
     const g = ++geracao;
     travar(true);
@@ -2234,6 +2236,7 @@ export function abrirDepartamentosProducao({
     try {
       const r = await request('cancelar_designacao', interrupcao ? {id,motivo,confirmacao:true,interrupcao} : administrativo ? { id, motivo } : { id }, g);
       if (!r) return;
+      if(r.modo==='CANCELAMENTO'&&String(r.id)===String(id)&&r.situacao==='BLOQUEADA')throw Error(({SINCRONIZACAO:'Há registros do coletor aguardando sincronização. Sincronize antes de interromper a designação.',SINCRONIZACAO_RECENTE:'Existe uma pendência de sincronização comunicada nos últimos 30 minutos. Sincronize antes de encerrar.',CONFIRMACAO:'Confirme a conferência dos pedidos e informe uma justificativa válida.',PEDIDOS_OU_EXECUCAO:'Há pedidos ainda elegíveis, complementos ou itens em execução sem baixa. Confira antes de encerrar.',SUGESTOES:'Resolva as sugestões pendentes antes de interromper a designação.'}[r.motivo_bloqueio]||'Encerramento bloqueado pelo servidor.'));
       if (r.modo !== 'CANCELAMENTO' || r.id !== id || r.situacao !== 'CANCELADA')
         throw Error('Cancelamento inválido.');
       sucesso = true;
