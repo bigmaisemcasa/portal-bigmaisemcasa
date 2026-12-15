@@ -2115,7 +2115,11 @@ export function abrirDepartamentosProducao({
       const rows = visiveis().filter(elegivelMapaProducao);
       if (!rows.length) throw Error('Nenhum item elegível nos filtros atuais.');
       const m = gerarMapasProducao(
-          rows.map((i) => (i.complemento_de ? { ...i, qtd_origem: i.quantidade_designada } : i))
+          rows.map((i) => {
+            const row = i.complemento_de ? { ...i, qtd_origem: i.quantidade_designada } : { ...i };
+            if (!gruposSelecionados.size) delete row.grupo_separacao;
+            return row;
+          })
         ),
         modelo = tipo.value,
         variante = varianteMapa.value;
@@ -2141,7 +2145,7 @@ export function abrirDepartamentosProducao({
         const g = entries[0],
           bloco = el('section', undefined, 'producao-mapa-grupo');
         const departamento =
-          modelo === 'analitico' ? fs.depto.value || 'Departamentos selecionados' : rotuloGrupoSeparacao(g);
+          modelo === 'analitico' ? fs.depto.value || 'Departamentos selecionados' : gruposSelecionados.size ? rotuloGrupoSeparacao(g) : g.departamento;
         const base = [
           ['h3', 'MAPA ' + nomes[modelo] + ' — ' + departamento],
           ['p', (labels.get(g.loja_id) || g.loja_id) + ' · Previsão: ' + periodo],
@@ -2172,7 +2176,7 @@ export function abrirDepartamentosProducao({
             i.sku,
             i.ean,
             i.descricao,
-            rotuloGrupoSeparacao(i),
+            gruposSelecionados.size ? rotuloGrupoSeparacao(i) : i.departamento,
             qtd(i.quantidade, i.unidade),
             i.observacao,
           ]);
