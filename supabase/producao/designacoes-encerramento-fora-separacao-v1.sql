@@ -210,7 +210,7 @@ BEGIN
    END IF;
    IF v_d.situacao='RASCUNHO' AND v_d.finalizado_em IS NULL AND (NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=v_id AND ativo) OR EXISTS(
     SELECT 1 FROM bigmais_exp.producao_designacao_itens di LEFT JOIN bigmais_exp.pedidos_itens i ON i.id=di.item_id LEFT JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk
-    WHERE di.designacao_id=v_id AND di.ativo AND (p.status_origem IS NULL OR p.loja_id IS DISTINCT FROM v_d.loja_id OR p.status_origem NOT IN ('EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE') OR di.complemento_de IS NOT NULL OR (di.iniciado_em IS NOT NULL AND di.concluido_em IS NULL))
+    WHERE di.designacao_id=v_id AND di.ativo AND (p.status_origem IS NULL OR p.loja_id IS DISTINCT FROM v_d.loja_id OR p.status_origem=ANY(bigmais_exp.producao_status_elegiveis_v1()) OR p.status_origem NOT IN ('EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE') OR di.complemento_de IS NOT NULL OR (di.iniciado_em IS NOT NULL AND di.concluido_em IS NULL))
    )) THEN RETURN jsonb_build_object('modo','CANCELAMENTO','homologacao',true,'id',v_id::text,'situacao','BLOQUEADA','motivo_bloqueio','PEDIDOS_OU_EXECUCAO');END IF;
   END IF;
   -- Não liberar itens com registros de execução ainda não conciliados.
@@ -257,3 +257,44 @@ BEGIN
  ELSE RAISE EXCEPTION 'Operação inválida';END IF;
 END $function$;
 DO $check$ BEGIN IF has_function_privilege('anon','public.bigmais_exp_producao_mutacao_v2(uuid,uuid,text,jsonb)','EXECUTE') OR has_function_privilege('authenticated','public.bigmais_exp_producao_mutacao_v2(uuid,uuid,text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'Permissões inesperadas'; END IF;END $check$;
+
+-- Verificação transacional dos registros reais elegíveis, sem persistir encerramentos.
+DO $test$
+DECLARE g record; d record; ret jsonb; n int; testados int:=0; pend_antes jsonb; pend_depois jsonb;
+BEGIN
+ SELECT a.auth_id uid,s.id sid INTO g FROM bigmais_exp.acessos_auth_exp a CROSS JOIN LATERAL (SELECT id FROM auth.sessions WHERE user_id=a.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1) s WHERE a.ativo AND a.tipo_acesso='admin' AND a.perfil='admin' AND 'gerenciar_usuarios'=ANY(a.acoes) LIMIT 1;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Sem sessão administrativa para testar';END IF;
+ FOR d IN SELECT de.id,de.separador_auth_id FROM bigmais_exp.producao_designacoes de WHERE de.situacao='RASCUNHO' AND de.finalizado_em IS NULL AND EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens di WHERE di.designacao_id=de.id AND di.ativo)
+ AND NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens di LEFT JOIN bigmais_exp.pedidos_itens i ON i.id=di.item_id LEFT JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk WHERE di.designacao_id=de.id AND di.ativo AND (p.status_origem IS NULL OR p.loja_id IS DISTINCT FROM de.loja_id OR p.status_origem=ANY(bigmais_exp.producao_status_elegiveis_v1()) OR p.status_origem NOT IN ('EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE') OR di.complemento_de IS NOT NULL OR di.iniciado_em IS NOT NULL OR di.concluido_em IS NOT NULL))
+ AND NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_acougue_sugestoes s WHERE s.designacao_id=de.id AND s.situacao='PENDENTE')
+ AND bigmais_exp.producao_designacao_piloto_v1(de.id)
+ AND EXISTS(SELECT 1 FROM (SELECT DISTINCT ON (m.equipamento) m.pendentes,m.ultima_comunicacao FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=de.separador_auth_id AND m.pendentes IS NOT NULL ORDER BY m.equipamento,m.ultima_comunicacao DESC NULLS FIRST) q WHERE q.pendentes>0)
+ AND NOT EXISTS(SELECT 1 FROM (SELECT DISTINCT ON (m.equipamento) m.pendentes,m.ultima_comunicacao FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=de.separador_auth_id AND m.pendentes IS NOT NULL ORDER BY m.equipamento,m.ultima_comunicacao DESC NULLS FIRST) q WHERE q.pendentes>0 AND (q.ultima_comunicacao IS NULL OR q.ultima_comunicacao>=clock_timestamp()-interval '30 minutes'))
+ LOOP
+ SELECT count(*) INTO n FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=d.id AND ativo;
+ SELECT jsonb_agg(to_jsonb(m) ORDER BY m.sessao_id,m.equipamento) INTO pend_antes FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=d.separador_auth_id;
+ ret:=public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',d.id::text,'motivo','Teste revertido'));
+ IF ret->>'motivo_bloqueio' IS DISTINCT FROM 'SINCRONIZACAO' THEN RAISE EXCEPTION 'Bloqueio convencional não preservado'; END IF;
+ ret:=public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',d.id::text,'motivo','Teste revertido','confirmacao',false,'interrupcao','encerrar_fora_separacao'));
+ IF ret->>'motivo_bloqueio' IS DISTINCT FROM 'CONFIRMACAO' THEN RAISE EXCEPTION 'Confirmação não exigida'; END IF;
+ BEGIN
+  UPDATE bigmais_exp.producao_coletores_monitor_v1 m SET ultima_comunicacao=clock_timestamp() FROM auth.sessions s WHERE s.id=m.sessao_id AND s.user_id=d.separador_auth_id AND m.pendentes>0;
+  ret:=public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',d.id::text,'motivo','Teste revertido','confirmacao',true,'interrupcao','encerrar_fora_separacao'));
+  IF ret->>'motivo_bloqueio' IS DISTINCT FROM 'SINCRONIZACAO_RECENTE' THEN RAISE EXCEPTION 'Pendência recente não bloqueada'; END IF;
+  RAISE EXCEPTION USING ERRCODE='ZX001',MESSAGE='Reverter simulação recente';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+ BEGIN
+  ret:=public.bigmais_exp_producao_mutacao_v2(g.uid,g.sid,'cancelar',jsonb_build_object('id',d.id::text,'motivo','Teste revertido','confirmacao',true,'interrupcao','encerrar_fora_separacao'));
+  IF ret->>'situacao' IS DISTINCT FROM 'CANCELADA' OR EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=d.id AND ativo) OR NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes WHERE id=d.id AND motivo_encerramento_admin LIKE '[Pendência antiga mantida;%') THEN RAISE EXCEPTION 'Encerramento autorizado não confirmado';END IF;
+  SELECT jsonb_agg(to_jsonb(m) ORDER BY m.sessao_id,m.equipamento) INTO pend_depois FROM bigmais_exp.producao_coletores_monitor_v1 m JOIN auth.sessions s ON s.id=m.sessao_id WHERE s.user_id=d.separador_auth_id;
+  IF pend_depois IS DISTINCT FROM pend_antes THEN RAISE EXCEPTION 'Pendências modificadas';END IF;
+  RAISE EXCEPTION USING ERRCODE='ZX001',MESSAGE='Reverter encerramento';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+ IF NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes WHERE id=d.id AND situacao='RASCUNHO' AND finalizado_em IS NULL) OR (SELECT count(*) FROM bigmais_exp.producao_designacao_itens WHERE designacao_id=d.id AND ativo)<>n THEN RAISE EXCEPTION 'Teste não revertido';END IF;
+ testados:=testados+1;
+ END LOOP;
+ IF testados=0 THEN RAISE EXCEPTION 'Sem designação elegível para homologação transacional';END IF;
+ RAISE NOTICE 'Designações validadas e revertidas: %',testados;
+END $test$;
