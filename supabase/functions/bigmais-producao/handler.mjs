@@ -135,8 +135,7 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
     if(Object.keys(d).some(k=>!['op','dados'].includes(k))||!d.dados||typeof d.dados!=='object'||Array.isArray(d.dados)||JSON.stringify(d.dados).length>(d.op==='coletor_finalizar_revisao'?59000:4096))falhar(400,'Requisição inválida.');
     if(env('BIGMAIS_COLETOR_OFICIAL_ATIVO')!=='sim'||pilotoReal!==true)falhar(423,'Coletor oficial indisponível.');
     const op={coletor_listar:'listar',coletor_iniciar:'iniciar',coletor_concluir:'concluir',coletor_baixar:'baixar',coletor_sugerir:'sugerir',coletor_finalizar:'finalizar',coletor_corrigir:'corrigir',coletor_abrir:'abrir',coletor_conciliar:'conciliar',coletor_finalizar_revisao:'finalizar_revisao'}[d.op];
-    const canalAtivo=env('BIGMAIS_ACOUGUE_OFICIAL_ATIVO')==='sim';
-    const r=await api(canalAtivo?'/rest/v1/rpc/bigmais_exp_acougue_v1':'/rest/v1/rpc/bigmais_exp_producao_coletor_v1',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id,p_operacao:op,p_dados:d.dados,...(canalAtivo?{p_canal:'COLETOR'}:{})});
+    const r=await api('/rest/v1/rpc/bigmais_exp_acougue_v1',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id,p_operacao:op,p_dados:d.dados,p_canal:'COLETOR'});
     if(r?.homologacao!==true||r.modo!==({listar:'DEPARTAMENTOS',sugerir:'SUGESTAO',finalizar:'FINALIZACAO',iniciar:'EXECUCAO',concluir:'EXECUCAO',baixar:'EXECUCAO',corrigir:'EXECUCAO',abrir:'ABERTURA',conciliar:'EXECUCAO',finalizar_revisao:'FINALIZACAO'}[op]))falhar(409,'Operação não confirmada.');
     return reply({ok:true,...r});
    }
@@ -145,7 +144,7 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    const gestaoOperacoes={listar:'GESTAO_ACOUGUE',buscar:'CATALOGO_ACOUGUE',enviar:'SUGESTAO_ENVIADA',decidir_sugestao:'DECISAO_CLIENTE',avulsas:'AVULSAS_ACOUGUE',enviar_avulsa:'AVULSA_ENVIADA',consultar_avulsa:null};
    const acougueMatch=typeof d?.op==='string'&&d.op.match(/^(gestao_acougue|acougue)_([a-z_]+)$/);
    if(acougueMatch){
-    if(env('BIGMAIS_ACOUGUE_OFICIAL_ATIVO')!=='sim'||env('BIGMAIS_COLETOR_OFICIAL_ATIVO')!=='sim'||pilotoReal!==true)falhar(423,'Açougue oficial indisponível.');
+    if(env('BIGMAIS_COLETOR_OFICIAL_ATIVO')!=='sim'||pilotoReal!==true)falhar(423,'Açougue oficial indisponível.');
     if(Object.keys(d).some(k=>!['op','dados'].includes(k))||!d.dados||typeof d.dados!=='object'||Array.isArray(d.dados)||JSON.stringify(d.dados).length>4096)falhar(400,'Requisição inválida.');
     const gestor=acougueMatch[1]==='gestao_acougue',op=acougueMatch[2],map=gestor?gestaoOperacoes:acougueOperacoes;
     if(!Object.hasOwn(map,op))falhar(400,'Operação inválida.');

@@ -31,3 +31,6 @@ Esta etapa inclui módulos isolados de interface e estilo; não ativa o painel n
 
 ## Etapa 4 — versão e validações
 Manifesto candidato 7.3.0 e novidades atualizados. Workflow exclusivo da ramificação candidata valida sintaxe e regressões sem publicar. Os testes não criam pedidos nem produtos no banco oficial. SQL/API ainda não aplicados.
+
+## Controle de ativação
+A chave inicialmente desligada será mantida na tabela privada `producao_acougue_config_v1`, substituindo a proposta de variável de ambiente. O servidor usa a RPC existente de forma transparente enquanto desligada e não há designações do açougue. Uma desativação posterior jamais devolve designações já assumidas ao coletor. A migração usa bloqueio compartilhado com as operações de produção, com limite de espera de três segundos. Não há alteração dos dados operacionais.

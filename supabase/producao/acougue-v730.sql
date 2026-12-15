@@ -1,6 +1,16 @@
 -- Candidata v7.3.0: DDL aditiva, sem copiar dados DEV e sem substituir RPC convencional.
 -- Aplicar somente após validar contratos e antes de ativar a Edge.
 BEGIN;
+SET LOCAL lock_timeout='3s';
+SET LOCAL statement_timeout='60s';
+SELECT pg_advisory_xact_lock(6192026,2);
+CREATE TABLE bigmais_exp.producao_acougue_config_v1 (
+ id boolean PRIMARY KEY DEFAULT true CHECK(id),
+ ativo boolean NOT NULL DEFAULT false
+);
+ALTER TABLE bigmais_exp.producao_acougue_config_v1 ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON bigmais_exp.producao_acougue_config_v1 FROM PUBLIC,anon,authenticated;
+INSERT INTO bigmais_exp.producao_acougue_config_v1(id,ativo) VALUES(true,false);
 ALTER TABLE bigmais_exp.producao_designacoes ADD COLUMN IF NOT EXISTS canal_inicio text CHECK (canal_inicio IN ('COLETOR','ACOUGUE'));
 CREATE TABLE IF NOT EXISTS bigmais_exp.producao_acougue_sugestoes (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -194,6 +204,13 @@ BEGIN
  IF coalesce(p_canal,'') NOT IN ('COLETOR','ACOUGUE','GESTAO') OR jsonb_typeof(p_dados) IS DISTINCT FROM 'object' OR octet_length(p_dados::text)>60000 THEN RAISE EXCEPTION 'Requisição inválida'; END IF;
  IF NOT bigmais_exp.producao_piloto_real_ativo() THEN RAISE EXCEPTION 'Operação oficial indisponível'; END IF;
  gestor:=p_canal='GESTAO';
+ -- Controle privado; mesmo após uma eventual desativação, nunca devolver designação do açougue ao coletor.
+ IF NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_acougue_config_v1 c WHERE c.id AND c.ativo) THEN
+  IF p_canal<>'COLETOR' THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Açougue oficial ainda não habilitado';END IF;
+  IF NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes d WHERE d.canal_inicio='ACOUGUE') THEN
+   RETURN public.bigmais_exp_producao_coletor_v1(p_auth_id,p_session_id,p_operacao,p_dados);
+  END IF;
+ END IF;
  IF p_operacao='historico' AND p_canal='ACOUGUE' THEN RETURN bigmais_exp.acougue_historico_v1(p_auth_id,p_session_id,p_dados);END IF;
  IF p_operacao IN ('avulsas','enviar_avulsa','resolver_avulsa','consultar_avulsa') THEN RETURN bigmais_exp.acougue_avulsas_v1(p_auth_id,p_session_id,p_operacao,p_dados,p_canal);END IF;
  IF gestor THEN
