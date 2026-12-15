@@ -14,3 +14,11 @@ Esta etapa inclui módulos isolados de interface e estilo; não ativa o painel n
 4. QR gerado e decodificado localmente com o endereço oficial https://bigmaisemcasa.github.io/portal-bigmaisemcasa/coletor/index.html?modo=acougue . Não foi usado o QR DEV. A abertura do destino ainda depende da integração e publicação.
 5. Na verificação prévia, designações oficiais 12 e 19 estavam em execução e 18 a iniciar, todas POR PEDIDO. Não modificar canal, registros nem andamento desses itens. Não importar dados experimentais.
 6. Validar backend e interface integrados antes de atualizar main, confirmar publicação oficial e verificar regressão no coletor convencional.
+
+## Etapa 2 — candidato de banco e API
+- DDL aditiva consolidada em `supabase/producao/acougue-v730.sql`, derivada das funções DEV vigentes e adaptada aos contratos oficiais. Não aplicada.
+- RPC convencional permanece intacta. A nova RPC encaminha operações convencionais quando a flag `BIGMAIS_ACOUGUE_OFICIAL_ATIVO=sim` for habilitada na Edge; a flag está desligada por padrão.
+- Designações por pedido e previamente iniciadas sem canal continuam convencionais. Gestão usa situação da consulta oficial e snapshot dos encerramentos.
+- Proposta pendente não grava SKU de substituição no item convencional; alternativa autorizada e preparada é registrada na tabela própria. Necessário homologar interação com alterações de pedido/CRM e conciliação antes de ativar.
+- Envio vinculado pela gestão exige falta registrada. Avulsas mantêm autorização explícita. A execução do tablet exige dia vigente para originais e alternativas vinculadas.
+- Ainda pendentes: testes SQL transacionais, verificação de escopo de lojas e destinatários, integração do controlador/app oficial, filtro de designações convencionais na gestão e testes Edge. Não houve deploy de Edge nem alteração do banco oficial.

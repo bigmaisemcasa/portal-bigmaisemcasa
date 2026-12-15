@@ -93,7 +93,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
         if(i.observacao)a.append(el('p','Preparo original: '+i.observacao,'gestao-acougue-instrucao'));if(i.motivo_divergencia)a.append(el('p','Motivo da falta: '+i.motivo_divergencia,'nota'));
         st.append(el('strong',i.situacao_separacao==='DIVERGENCIA'?(Number(i.quantidade_separada)>0?'Original parcialmente preparado':'Original indisponível'):(estados[i.situacao_separacao]||i.situacao_separacao),'gestao-acougue-selo estado-'+(i.situacao_separacao==='DIVERGENCIA'?'falta':resultadoItemAcougue(i))),el('p',i.concluido_em?'Registrado: '+new Date(i.concluido_em).toLocaleString('pt-BR'):'','nota'));
         if(i.quantidade_separada!=null)st.append(el('p','Quantidade preparada: '+fmt(i.quantidade_separada,i.unidade_designada),'nota'));
-        if(podeEnviar&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&['DESIGNADO','DIVERGENCIA'].includes(i.situacao_separacao)&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviar(i)));
+        if(podeEnviar&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&i.situacao_separacao==='DIVERGENCIA'&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviar(i)));
         linha.append(a,st);
         for(const s of i.sugestoes||[]){
           const alt=el('div',null,'gestao-acougue-alternativa estado-'+(s.decisao_cliente==='RECUSADA'?'revisao':s.situacao==='PREPARADO'?'substituido':s.situacao==='INDISPONIVEL'?'falta':s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null?'liberado':'cliente'));
