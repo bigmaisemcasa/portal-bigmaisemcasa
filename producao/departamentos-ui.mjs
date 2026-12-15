@@ -250,6 +250,59 @@ export function abrirDepartamentosProducao({
     ? bot('Gerenciar grupos de separação', () => janelaGrupos?.abrir())
     : null;
   if (gerenciarGrupos) nav.append(gerenciarGrupos);
+  const statusConfiguraveis = [
+    ['PAGAMENTO AUTORIZADO','Pagamento autorizado'], ['EM SEPARACAO','Em separação'],
+    ['AGUARDANDO LIBERACAO','Aguardando liberação'], ['EM FATURAMENTO','Em faturamento'],
+    ['PRONTO PARA ENTREGA','Pronto para entrega'], ['DISPONIVEL PARA RETIRADA','Disponível para retirada'],
+    ['ENTREGUE','Entregue'], ['CANCELADO','Cancelado']
+  ];
+  const elegDialog = el('dialog');
+  elegDialog.setAttribute('aria-label','Configurar elegibilidade');
+  const elegForm = el('form');
+  const elegMsg = el('p','','nota');
+  elegMsg.setAttribute('role','status');
+  const elegChecks = new Map();
+  elegForm.append(el('h3','Configurar elegibilidade'),el('p','Defina quais status do pedido autorizam a separação em todas as lojas. Entregues e cancelados permanecem bloqueados.','nota'));
+  for(const [k,rotulo] of statusConfiguraveis){
+    const l=el('label'), c=el('input');
+    c.type='checkbox';c.disabled=true;
+    l.append(c,document.createTextNode(' '+rotulo));
+    elegChecks.set(k,c);
+    const linha=el('div');linha.append(l);elegForm.append(linha);
+  }
+  let elegRevisao=null,elegOcupado=false;
+  const elegSalvar=el('button','Salvar configuração');elegSalvar.type='submit';elegSalvar.disabled=true;
+  const elegFechar=bot('Fechar',()=>{if(!elegOcupado)elegDialog.close();});
+  const elegAcoes=el('div',undefined,'producao-acoes-v615');elegAcoes.append(elegFechar,elegSalvar);
+  elegForm.append(elegMsg,elegAcoes);elegDialog.append(elegForm);dlg.append(elegDialog);
+  function elegTravar(v){
+    elegOcupado=v;elegFechar.disabled=v;elegSalvar.disabled=v||!elegRevisao;
+    for(const [k,c] of elegChecks)c.disabled=v||!elegRevisao||['ENTREGUE','CANCELADO'].includes(k);
+  }
+  function elegMontar(r){
+    if(r?.modo!=='ELEGIBILIDADE'||!Array.isArray(r.status)||!/^\d+$/.test(r.revisao||''))throw Error('Configuração não confirmada.');
+    elegRevisao=r.revisao;
+    for(const [k,c] of elegChecks)c.checked=r.status.includes(k)&&!['ENTREGUE','CANCELADO'].includes(k);
+  }
+  const gerenciarElegibilidade = configurarGrupos ? bot('Configurar elegibilidade',async()=>{
+    if(ocupado||encerrado||!atual()||elegDialog.open)return;
+    elegRevisao=null;elegTravar(true);elegMsg.textContent='Consultando…';elegDialog.showModal();
+    try{const r=await configurarGrupos('elegibilidade_listar',{});if(!encerrado&&atual()){elegMontar(r);elegMsg.textContent='';}}
+    catch(e){elegMsg.textContent=e.message||'Configuração indisponível.';}
+    finally{elegTravar(false);}
+  }):null;
+  if(gerenciarElegibilidade)nav.append(gerenciarElegibilidade);
+  elegDialog.addEventListener('cancel',e=>{if(elegOcupado)e.preventDefault();});
+  elegForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!configurarGrupos||elegOcupado||!elegRevisao||encerrado||!atual())return;
+    const status=[...elegChecks].filter(([k,c])=>c.checked&&!['ENTREGUE','CANCELADO'].includes(k)).map(([k])=>k);
+    if(!status.length){elegMsg.textContent='Selecione pelo menos um status.';return;}
+    elegTravar(true);elegMsg.textContent='Salvando…';
+    try{const r=await configurarGrupos('elegibilidade_salvar',{status,revisao:elegRevisao});if(!encerrado&&atual()){elegMontar(r);elegDialog.close();await carregar();}}
+    catch(e){elegMsg.textContent=e.message||'Alteração não confirmada.';}
+    finally{elegTravar(false);}
+  });
   const filtros = el('div', undefined, 'producao-filtros-v615'),
     fs = {};
 
@@ -842,6 +895,7 @@ export function abrirDepartamentosProducao({
     filtroCard.hidden = false;
     indicadores.hidden = !separacao && !mapas;
     if (gerenciarGrupos) gerenciarGrupos.hidden = !separacao && aba !== 'designacoes';
+    if (gerenciarElegibilidade) gerenciarElegibilidade.hidden = !separacao && aba !== 'designacoes';
     design.hidden = !podeOperar('designar') || !separacao;
     lista.hidden = !separacao;
     alteracoes.hidden = !separacao && aba !== 'designacoes';
@@ -874,6 +928,7 @@ export function abrirDepartamentosProducao({
     seletorProdutos.box.remove();
     seletorGrupos.box.remove();
     janelaGrupos?.fechar();
+    if(elegDialog.open)elegDialog.close();
     rel.replaceChildren();
     lista.replaceChildren();
     histRows.replaceChildren();
@@ -971,7 +1026,7 @@ export function abrirDepartamentosProducao({
         (!gruposSelecionados.size || gruposSelecionados.has(chaveFiltroGrupoSeparacao(i))) &&
         (!f.statusPedido ||
           (f.statusPedido === 'ELEGIVEIS'
-            ? ['PAGAMENTO AUTORIZADO', 'EM SEPARACAO'].includes(i.status_origem)
+            ? (dados?.status_elegiveis || []).includes(i.status_origem)
             : i.status_origem === f.statusPedido)) &&
         (ignorarSituacao || !f.situacao || i.situacao_separacao === f.situacao) &&
         (!f.separador || i.separador_id === f.separador) &&
@@ -1983,6 +2038,7 @@ export function abrirDepartamentosProducao({
         throw Error('Lista inválida.');
       if (r.itens.some(i=>!i.grupo_separacao)) throw Error('Classificação de grupos indisponível. Atualize o portal.');
       for (const i of r.itens) grupoSeparacao(i);
+      if (!Array.isArray(r.status_elegiveis) || !r.status_elegiveis.length || r.status_elegiveis.some(s=>!statusConfiguraveis.slice(0,6).some(([k])=>k===s))) throw Error('Configuração de elegibilidade indisponível.');
       dados = r;
       ultimaConsulta = {em:Date.now(),ms:duracao};
       paginaItens=0;

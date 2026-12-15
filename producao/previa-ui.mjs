@@ -1,7 +1,7 @@
 import {
   prepararImportacao,
   validarLimitesImportacao,
-} from './importador-csv.mjs?v=v7.2.0';
+} from './importador-csv.mjs?v=v7.2.10';
 
 // Conferência local sem envio; validação e gravação dependem da autorização do servidor.
 export function abrirPreviaProducao({
@@ -388,7 +388,7 @@ export function abrirPreviaProducao({
           a.texto,
           b.texto,
           modoServidor && !delegado && !pilotoReal ? undefined : ctx.lojas,
-          false, undefined, pilotoReal
+          false, undefined, pilotoReal, ctx.status_elegiveis
         )
       );
       const permitido = new Set(ctx.lojas.map((l) => l.id));
@@ -399,7 +399,7 @@ export function abrirPreviaProducao({
       if (
         !contextoValido(final) ||
         final.revisao !== ctx.revisao ||
-        JSON.stringify(final.lojas) !== JSON.stringify(ctx.lojas)
+        JSON.stringify(final.lojas) !== JSON.stringify(ctx.lojas) || JSON.stringify(final.status_elegiveis)!==JSON.stringify(ctx.status_elegiveis)
       )
         throw Error('O contexto mudou. Valide os arquivos novamente.');
       if (!modoServidor) {

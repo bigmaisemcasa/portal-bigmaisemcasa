@@ -1,6 +1,6 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.9';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel } from './offline.mjs?v=v7.2.9';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.10';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel } from './offline.mjs?v=v7.2.10';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
