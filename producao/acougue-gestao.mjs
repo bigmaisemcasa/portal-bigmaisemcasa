@@ -120,17 +120,23 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       resultado.append(box);
     }
   }
-  async function interromper(i){
+  async function interromper(i,fora=false){
     if(!vivo()||busy||decidindo||dialogo||!podeEnviar||filtro)return;
     const id=String(i.designacao_id), grupo=rows.filter(x=>String(x.designacao_id)===id);
     const parcial=grupo.some(x=>x.concluido_em);
-    if(!window.confirm((parcial?'Encerrar':'Cancelar')+' toda a designação #'+id+', incluindo pedidos de outras rotas? Confirme com o separador que interrompeu a execução, que não existem registros locais pendentes em nenhum equipamento e que não há preparo físico sem baixa. Os registros concluídos serão preservados.'))return;
-    const motivo=window.prompt('Justificativa (até 300 caracteres):','')?.trim();
-    if(!motivo||motivo.length>300)return;
+    if(!window.confirm(fora?'Encerrar toda a designação #'+id+'? Confirme no sistema real que todos os pedidos já saíram da separação, que a atividade foi interrompida e que não há preparo físico sem conferência. Pendências antigas (mais de 30 minutos sem comunicação) serão preservadas e podem ficar sem conciliação automática.':(parcial?'Encerrar':'Cancelar')+' toda a designação #'+id+', incluindo pedidos de outras rotas? Confirme com o separador que interrompeu a execução, que não existem registros locais pendentes em nenhum equipamento e que não há preparo físico sem baixa. Os registros concluídos serão preservados.'))return;
+    const limite=fora?240:300;
+    const motivo=window.prompt('Justificativa (até '+limite+' caracteres):','')?.trim();
+    if(!motivo||motivo.length>limite)return;
     decidindo=true;++versaoConsulta;
     feedback.hidden=false;feedback.textContent='Interrompendo designação #'+id+'…';
     try{
-      const r=await validarServidor({op:'cancelar_designacao_v2',dados:{id,motivo,confirmacao:true,interrupcao:parcial?'encerrar_parcial':'cancelar_aberta'}},AbortSignal.timeout(35000));
+      const r=await validarServidor({op:'cancelar_designacao_v2',dados:{id,motivo,confirmacao:true,interrupcao:fora?'encerrar_fora_separacao':parcial?'encerrar_parcial':'cancelar_aberta'}},AbortSignal.timeout(35000));
+      if(r.modo==='CANCELAMENTO'&&r.id===id&&r.situacao==='BLOQUEADA'){
+        feedback.textContent=({SINCRONIZACAO:'Há registros do coletor aguardando sincronização. Sincronize antes de interromper a designação.',SINCRONIZACAO_RECENTE:'Existe uma pendência de sincronização comunicada nos últimos 30 minutos. Sincronize antes de encerrar.',CONFIRMACAO:'Confirme a conferência dos pedidos e informe uma justificativa válida.',PEDIDOS_OU_EXECUCAO:'Há pedidos ainda elegíveis, complementos ou itens em execução sem baixa. Confira antes de encerrar.',SUGESTOES:'Resolva as sugestões pendentes antes de interromper a designação.'}[r.motivo_bloqueio]||'Encerramento bloqueado pelo servidor.');
+        if(!fora&&r.motivo_bloqueio==='SINCRONIZACAO')feedback.append(bot('Encerrar se todos os pedidos já saíram da separação',()=>interromper(i,true)));
+        return;
+      }
       if(r.modo!=='CANCELAMENTO'||r.id!==id||r.situacao!=='CANCELADA')throw Error('Interrupção não confirmada.');
       feedback.textContent='Designação #'+id+' interrompida. Registros concluídos preservados.';
     }catch(e){feedback.textContent=e.message||'Interrupção não confirmada. Atualize antes de repetir.';}
