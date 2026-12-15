@@ -1,7 +1,7 @@
 name: Validar candidata do açougue (sem publicação)
 on:
   push:
-    branches: ['release/7.3.0-acougue', 'estabilidade-acougue-v730', 'estabilidade-sincronizacao-v730']
+    branches: ['release/7.3.0-acougue', 'estabilidade-acougue-v730', 'estabilidade-sincronizacao-v730', 'estabilidade-sugestoes-v730']
 permissions:
   contents: read
 jobs:
