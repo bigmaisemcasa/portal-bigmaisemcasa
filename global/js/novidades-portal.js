@@ -31,6 +31,7 @@ const PORTAL_COMUNICADO_ATUAL = {
         "Separação por departamento, grupos personalizados, designações, mapas e relatórios de produção.",
         "Correção 7.2.3: separação por pedido gera uma única designação no portal e no coletor, mesmo com rotas, departamentos e grupos diferentes da mesma loja. As designações anteriores permanecem intactas.",
         "Correção 7.2.4: leitura de EAN com zeros à esquerda, consulta de produtos substitutos por SKU/EAN, etiquetas de balança na busca offline e orientação vertical do coletor instalado.",
+        "Correção 7.2.12: regularização de cortes confirmados sem saldo físico, mantendo substituições e retiradas reais sujeitas à conferência.",
         "Correção 7.2.11: filtros de rota/retirada e departamento mostram apenas opções compatíveis com os itens da consulta atual, incluindo data, status e situação.",
         "Correção 7.2.10: elegibilidade de separação configurável pelo administrador, inicialmente com Pagamento autorizado, Em separação e Aguardando liberação; entregues e cancelados bloqueados.",
         "Correção 7.2.8: o coletor não reabre designações finalizadas em dias anteriores ao retomar uma sessão; os registros pendentes de sincronização são preservados.",

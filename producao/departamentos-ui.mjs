@@ -1644,12 +1644,13 @@ export function abrirDepartamentosProducao({
       mensagem('Confira a quantidade retirada.', true);
       return;
     }
+    const substituicao = i.item_cortado === true && Number(i.qtd_origem) === 0 && !!i.sugestao_sku;
     const motivo = window.prompt(
       'Informe a justificativa da conferência (até 300 caracteres).',
       i.status_origem === 'CANCELADO'
         ? 'Cancelamento do pedido'
         : i.item_cortado
-          ? 'Corte na origem'
+          ? (substituicao ? 'Corte confirmado e substituição conferida fisicamente' : 'Corte na origem')
           : 'Redução da quantidade'
     );
     if (motivo === null) return;
@@ -1667,7 +1668,11 @@ export function abrirDepartamentosProducao({
           '. Saldo após conferência: ' +
           qtd(saldo - Number(q), un) +
           '.';
-    if (!window.confirm('Pedido ' + i.pedido_id + ' — ' + i.descricao + '\n' + acao)) return;
+    const detalheSub = substituicao
+      ? '\nSubstituição sugerida: ' + (i.sugestao_descricao || i.sugestao_sku) +
+        ' (SKU ' + i.sugestao_sku + '). Confirme somente se verificou o substituto na compra e no pedido atualizado. Esta ação não registra uma nova separação.'
+      : '';
+    if (!window.confirm('Pedido ' + i.pedido_id + ' — ' + i.descricao + '\n' + acao + detalheSub)) return;
     const d = {
         designacao_id: i.designacao_id,
         item_id: i.item_id,
@@ -1708,7 +1713,9 @@ export function abrirDepartamentosProducao({
           ? 'Liberar item'
           : Number(i.quantidade_retirar) > 0
             ? 'Conferir retirada: ' + qtd(i.quantidade_retirar, i.unidade_designada)
-            : 'Confirmar conferência',
+            : i.item_cortado && i.sugestao_sku
+              ? 'Conferir corte e substituição'
+              : 'Confirmar conferência',
         () => conferirRetirada(i)
       );
       b.disabled = ocupado;
