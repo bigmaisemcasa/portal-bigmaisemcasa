@@ -93,7 +93,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
         if(i.observacao)a.append(el('p','Preparo original: '+i.observacao,'gestao-acougue-instrucao'));if(i.motivo_divergencia)a.append(el('p','Motivo da falta: '+i.motivo_divergencia,'nota'));
         st.append(el('strong',i.situacao_separacao==='DIVERGENCIA'?(Number(i.quantidade_separada)>0?'Original parcialmente preparado':'Original indisponível'):(estados[i.situacao_separacao]||i.situacao_separacao),'gestao-acougue-selo estado-'+(i.situacao_separacao==='DIVERGENCIA'?'falta':resultadoItemAcougue(i))),el('p',i.concluido_em?'Registrado: '+new Date(i.concluido_em).toLocaleString('pt-BR'):'','nota'));
         if(i.quantidade_separada!=null)st.append(el('p','Quantidade preparada: '+fmt(i.quantidade_separada,i.unidade_designada),'nota'));
-        if(podeEnviar&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&i.situacao_separacao==='DIVERGENCIA'&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviar(i)));
+        if(podeEnviar&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&i.situacao_separacao==='DIVERGENCIA'&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviarVinculada(i)));
         linha.append(a,st);
         for(const s of i.sugestoes||[]){
           const alt=el('div',null,'gestao-acougue-alternativa estado-'+(s.decisao_cliente==='RECUSADA'?'revisao':s.situacao==='PREPARADO'?'substituido':s.situacao==='INDISPONIVEL'?'falta':s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null?'liberado':'cliente'));
@@ -165,6 +165,54 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       decidindo=false;botoes.forEach((b,j)=>b.disabled=anteriores[j]);buscar.disabled=false;limpar.disabled=false;
       if(vivo())await carregar(true);
     }
+  }
+  // Alternativa vinculada: não converter a falta de um item em sugestão avulsa.
+  function enviarVinculada(i){
+    if(!vivo()||dialogo||busy||decidindo||!podeEnviar)return;
+    const d=el('dialog',null,'gestao-acougue-dialog'),codigo=el('input'),lista=el('div',null,'gestao-acougue-catalogo'),qtd=el('input'),obs=el('textarea'),aviso=el('p','','nota');
+    let escolhido=null,buscando=false,enviando=false,revisao=0;
+    const vigente=()=>vivo()&&dialogo===d&&d.open;
+    const base={designacao_id:String(i.designacao_id),item_id:String(i.item_id)};
+    codigo.placeholder='Nome, SKU, EAN ou código de balança';codigo.maxLength=100;
+    qtd.inputMode='numeric';qtd.disabled=true;obs.maxLength=300;obs.rows=3;obs.placeholder='Instruções sugeridas de preparo (opcional)';
+    const atualizar=()=>{salvar.disabled=enviando||buscando||!escolhido;buscarProduto.disabled=enviando||buscando;codigo.disabled=enviando;qtd.disabled=enviando||!escolhido;obs.disabled=enviando;};
+    async function pesquisar(){
+      const c=codigo.value.trim();if(!vigente()||buscando||enviando||c.length<2)return;
+      escolhido=null;qtd.value='';buscando=true;const v=++revisao;lista.textContent='Consultando catálogo…';atualizar();
+      try{
+        const r=await req('buscar',{...base,codigo:c});
+        if(!vigente()||v!==revisao||codigo.value.trim()!==c)return;
+        if(r.modo!=='CATALOGO_ACOUGUE'||!Array.isArray(r.produtos))throw Error('Consulta não confirmada.');
+        lista.replaceChildren();
+        if(!r.produtos.length)lista.textContent='Nenhum produto localizado.';
+        for(const p of r.produtos)lista.append(bot(p.descricao+' · SKU '+p.sku+' · EAN '+p.ean,()=>{
+          escolhido=p;lista.replaceChildren(el('strong',p.descricao));const saldo=Number(i.quantidade_designada)-Number(i.quantidade_separada||0);
+          qtd.value=p.unidade===i.unidade_designada&&saldo>0?(p.unidade==='KG'?saldo.toFixed(3).replace('.',','):String(saldo)):'';
+          qtd.placeholder=p.unidade==='KG'?'Peso (kg)':'Quantidade (UN)';atualizar();qtd.focus();
+        }));
+      }catch(e){if(vigente()&&v===revisao)lista.textContent=e.message||'Consulta indisponível.';}
+      finally{buscando=false;if(vigente())atualizar();}
+    }
+    const buscarProduto=bot('Buscar produto',pesquisar);
+    codigo.oninput=()=>{revisao++;escolhido=null;qtd.value='';lista.replaceChildren();atualizar();};
+    codigo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pesquisar();}};
+    qtd.oninput=()=>{if(escolhido)qtd.value=mascararQuantidadeAvulsa(qtd.value,escolhido.unidade);};
+    const salvar=bot('Registrar sugestão para confirmação',async()=>{
+      if(!vigente()||enviando||buscando||!escolhido)return;
+      const n=qtd.value.trim().replace(',','.');
+      if(!/^\d{1,11}(?:\.\d{1,3})?$/.test(n)||Number(n)<=0||(escolhido.unidade==='UN'&&!Number.isInteger(Number(n)))){aviso.textContent='Informe quantidade ou peso válido.';return;}
+      enviando=true;atualizar();aviso.textContent='Registrando sugestão…';
+      try{
+        const r=await req('enviar',{...base,sugestao:escolhido.sku,quantidade_sugestao:n,observacao_sugestao:obs.value.trim()});
+        if(r.modo!=='SUGESTAO_ENVIADA'||!r.sugestao_id)throw Error('Registro não confirmado.');
+        if(vigente()){feedback.hidden=false;feedback.textContent='Sugestão vinculada registrada. Confirme a decisão do cliente antes de liberar o preparo.';}
+      }catch(e){if(vigente()){feedback.hidden=false;feedback.textContent=(e.message||'Registro não confirmado.')+' Atualize a situação antes de repetir ou criar uma avulsa.';}}
+      finally{enviando=false;if(vigente())d.close();}
+    },'');
+    d.append(el('h2','Sugestão vinculada ao item'),el('p','Pedido #'+i.pedido_id+' · Designação #'+i.designacao_id),el('p','Original: '+i.descricao+' · '+fmt(i.quantidade_designada,i.unidade_designada),'nota'),label('Produto alternativo',codigo),buscarProduto,lista,label('Quantidade / peso sugerido',qtd),label('Instruções sugeridas',obs),el('p','O preparo só será liberado depois da confirmação do cliente.','nota'),aviso,salvar,bot('Voltar',()=>{if(!enviando)d.close();}));
+    d.addEventListener('cancel',e=>{if(enviando)e.preventDefault();});
+    d.addEventListener('close',()=>{revisao++;if(dialogo===d)dialogo=null;d.remove();if(vivo())carregar(true);});
+    root.append(d);dialogo=d;d.showModal();atualizar();codigo.focus();
   }
   function enviar(i){
     if(dialogo||busy||decidindo||!podeEnviar)return;
