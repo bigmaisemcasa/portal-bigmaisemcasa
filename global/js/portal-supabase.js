@@ -8029,7 +8029,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0-r6');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0-r7');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
