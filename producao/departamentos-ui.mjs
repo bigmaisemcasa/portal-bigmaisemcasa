@@ -1507,20 +1507,22 @@ export function abrirDepartamentosProducao({
         b.dataset.indisponivel = String(!linhasConferencia(itens).length);
         b.disabled = ocupado || b.dataset.indisponivel === 'true';
         a.append(b);
-        if (
-          podeOperar('cancelar_designacao') &&
-          d.situacao === 'RASCUNHO' &&
-          !aberta &&
-          !final &&
-          !concluidos &&
-          !itens.some((i) => i.complemento_de)
-        )
-          a.append(bot('Cancelar designação', () => cancelar(d.id)));
-        if (podeOperar('cancelar_designacao') && d.situacao === 'RASCUNHO' && !final &&
-          (aberta || rev) && total > 0 && itens.length === total &&
-          itens.every(i => ['EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE'].includes(i.status_origem) &&
-            !i.complemento_de && (!i.iniciado_em || i.concluido_em)))
-          a.append(bot('Encerrar designação', () => cancelar(d.id, true)));
+        const registros = itens.filter(i=>i.concluido_em).length;
+        const completa = total>0 && itens.length===total;
+        const semExecucaoPendente = itens.every(i=>!i.complemento_de && (i.concluido_em || (!i.iniciado_em && i.quantidade_separada==null)));
+        if(podeOperar('cancelar_designacao') && d.situacao==='RASCUNHO' && !final && !d.finalizado_em && completa && semExecucaoPendente){
+          const foraSeparacao=itens.every(i=>['EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE'].includes(i.status_origem));
+          if(!aberta && !registros && !concluidos && !foraSeparacao)
+            a.append(bot('Cancelar designação',()=>cancelar(d.id)));
+          else if(foraSeparacao && (aberta||rev||registros))
+            a.append(bot('Encerrar designação',()=>cancelar(d.id,true)));
+          else if(registros)
+            a.append(bot('Encerrar designação',()=>cancelar(d.id,'encerrar_parcial')));
+          else if(aberta)
+            a.append(bot('Cancelar designação',()=>cancelar(d.id,'cancelar_aberta')));
+          else if(!concluidos)
+            a.append(bot('Cancelar designação',()=>cancelar(d.id)));
+        }
         card.append(a);
       }
       if (d.motivo_encerramento_admin) {
@@ -2217,8 +2219,10 @@ export function abrirDepartamentosProducao({
   async function cancelar(id, administrativo = false) {
     if (!podeOperar('cancelar_designacao') || ocupado || !atual()) return;
     let motivo;
+    const interrupcao=typeof administrativo==='string'?administrativo:null;
     if (administrativo) {
-      if (!window.confirm('Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.')) return;
+      const texto=interrupcao ? (interrupcao==='cancelar_aberta'?'Cancelar a designação aberta?':'Encerrar a designação parcialmente executada?')+' Confirme com o separador que interrompeu a execução, que não há registros locais pendentes em nenhum equipamento e que não há separação física sem baixa. Os registros concluídos serão preservados e somente itens não executados serão liberados.' : 'Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.';
+      if (!window.confirm(texto)) return;
       motivo = window.prompt('Justificativa do encerramento administrativo (até 300 caracteres):', '');
       if (motivo === null) return;
       motivo = motivo.trim();
@@ -2228,19 +2232,19 @@ export function abrirDepartamentosProducao({
     travar(true);
     let sucesso = false;
     try {
-      const r = await request('cancelar_designacao', administrativo ? { id, motivo } : { id }, g);
+      const r = await request('cancelar_designacao', interrupcao ? {id,motivo,confirmacao:true,interrupcao} : administrativo ? { id, motivo } : { id }, g);
       if (!r) return;
       if (r.modo !== 'CANCELAMENTO' || r.id !== id || r.situacao !== 'CANCELADA')
         throw Error('Cancelamento inválido.');
       sucesso = true;
     } catch (e) {
-      if (vivo(g)) mensagem('Cancelamento não confirmado. Atualize a lista.', true);
+      if (vivo(g)) mensagem((e.message||'Cancelamento não confirmado.')+' Atualize a lista.', true);
     } finally {
       if (vivo(g)) {
         travar(false);
         if (sucesso) {
           const carregou = await carregar();
-          if (carregou && !encerrado && atual()) mensagem(administrativo ? 'Designação encerrada. Histórico preservado.' : 'Designação cancelada. Itens liberados.');
+          if (carregou && !encerrado && atual()) mensagem(administrativo && interrupcao!=='cancelar_aberta' ? 'Designação encerrada. Histórico preservado.' : 'Designação cancelada. Itens liberados.');
         }
       }
     }
