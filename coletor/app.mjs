@@ -295,6 +295,7 @@ function equipamentoMonitor() {
   } catch { return null; }
 }
 async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
+  const restaurando = permitirFallback;
   // A fila do açougue é online; nunca gravar alternativas na fila offline convencional.
   if(modoAcougue){
     if(!navigator.onLine)throw Error('O preparo precisa de conexão para receber autorizações.');
@@ -332,7 +333,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     } catch (e) {
       if (atual() && ['coletor_listar','acougue_listar'].includes(op) && [401, 403].includes(e.status)) {
         const m =
-          'Acesso ao coletor não autorizado. Solicite a habilitação à gestão. Registros locais preservados.';
+          (modoAcougue ? 'Acesso ao açougue não autorizado.' : 'Acesso ao coletor não autorizado.') + ' Solicite a habilitação à gestão. Registros locais preservados.';
         encerrar(m);
         throw Error(m);
       }
@@ -350,12 +351,16 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     }
     return r;
   };
+  let listaInicialAcougue = null;
   const remotoAcougue=async(op,dados,signal)=>{
     if(!navigator.onLine)throw Error('Conecte à internet para preparar.');
     const pendentes=offline?.designacoesPendentes()||[];
     if(dados.designacao_id&&pendentes.includes(String(dados.designacao_id)))throw Error('Designação com registros locais aguardando conciliação.');
     const nome=op.replace(/^coletor_/,'acougue_');
-    const r=await remoto(nome,dados,signal);
+    const inicial = nome==='acougue_listar' ? listaInicialAcougue : null;
+    if(nome==='acougue_listar')listaInicialAcougue=null;
+    const r=nome==='acougue_listar' && Object.keys(dados).length===0 && atual() && navegadorListaInicialValida(inicial)
+      ? inicial.resposta : await remoto(nome,dados,signal);
     return nome==='acougue_listar'?{...r,itens:r.itens.filter(i=>!pendentes.includes(String(i.designacao_id))),bloqueadas:pendentes}:r;
   };
   let listaInicial = null;
@@ -364,7 +369,8 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
       const acesso = await (modoAcougue?remotoAcougue:remoto)('coletor_listar', {}, AbortSignal.timeout(10000));
       if (acesso.modo !== 'DEPARTAMENTOS' || !Array.isArray(acesso.itens))
         throw Error('Acesso ao coletor não confirmado.');
-      if(!modoAcougue)listaInicial = {resposta:acesso, em:Date.now()};
+      if(modoAcougue)listaInicialAcougue = {resposta:acesso, em:Date.now()};
+      else listaInicial = {resposta:acesso, em:Date.now()};
     } catch (e) {
       // Apenas restauração da mesma aba; falhas de autenticação nunca autorizam contingência.
       if (!permitirFallback || !atual() || !falhaComunicacaoRetomavel(e) ||
@@ -398,7 +404,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     uid: identidade.sub,
     designacaoRetomada: retomarLocal ? s.designacao : '',
     listaInicial,
-    restaurando: permitirFallback,
+    restaurando,
     remoto,
     atual,
     notificar: (e) => {
