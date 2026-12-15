@@ -1,5 +1,5 @@
 import { gerarMapasProducao } from './mapas-producao.mjs?v=v7.0.0';
-import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.0.0';
+import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.3.0-r7';
 
 // Valida e identifica os grupos dos itens selecionados.
 export function agruparDesignacaoPedidos(itens, obterGrupo = grupoSeparacao) {
