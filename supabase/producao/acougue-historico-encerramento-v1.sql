@@ -382,3 +382,34 @@ DO $check$
 BEGIN
  IF has_function_privilege('anon','public.bigmais_exp_acougue_v1(uuid,uuid,text,jsonb,text)','EXECUTE') OR has_function_privilege('authenticated','public.bigmais_exp_acougue_v1(uuid,uuid,text,jsonb,text)','EXECUTE') THEN RAISE EXCEPTION 'Permissões inesperadas'; END IF;
 END $check$;
+
+-- Teste transacional, somente leitura, com sessões e snapshots existentes.
+DO $test$
+DECLARE a record; r jsonb; x record; j jsonb; total int:=0; gestor record;
+BEGIN
+ FOR a IN
+  SELECT DISTINCT d.separador_auth_id uid, s.id sid, (di.concluido_em AT TIME ZONE 'America/Sao_Paulo')::date dia
+  FROM bigmais_exp.producao_designacoes d
+  JOIN bigmais_exp.producao_designacao_itens di ON di.designacao_id=d.id
+  JOIN bigmais_exp.producao_identidades_separacao_v1 u ON u.auth_id=d.separador_auth_id AND u.ativo AND u.habilitado AND d.loja_id=ANY(u.lojas_adicionais)
+  CROSS JOIN LATERAL (SELECT id FROM auth.sessions WHERE user_id=d.separador_auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1) s
+  WHERE d.canal_inicio='ACOUGUE' AND d.finalizado_em IS NOT NULL AND di.concluido_em IS NOT NULL AND di.registro_encerramento->>'loja_id'=d.loja_id
+ LOOP
+  r:=bigmais_exp.acougue_historico_v1(a.uid,a.sid,jsonb_build_object('data',a.dia));
+  FOR x IN SELECT d.id, di.item_id,di.registro_encerramento snap FROM bigmais_exp.producao_designacoes d JOIN bigmais_exp.producao_designacao_itens di ON di.designacao_id=d.id JOIN bigmais_exp.producao_identidades_separacao_v1 u ON u.auth_id=d.separador_auth_id AND d.loja_id=ANY(u.lojas_adicionais)
+   WHERE d.canal_inicio='ACOUGUE' AND d.separador_auth_id=a.uid AND d.finalizado_em IS NOT NULL AND di.registro_encerramento->>'loja_id'=d.loja_id AND (di.concluido_em AT TIME ZONE 'America/Sao_Paulo')::date=a.dia
+  LOOP
+   SELECT e INTO j FROM jsonb_array_elements(r->'eventos') e WHERE e->>'chave'='original:'||x.id||':'||x.item_id;
+   IF j IS NULL OR j->>'descricao' IS DISTINCT FROM x.snap->>'descricao' OR j->>'pedido_id' IS DISTINCT FROM x.snap->>'pedido_id' OR j->>'observacao' IS DISTINCT FROM x.snap->>'observacao' OR j->>'sku' IS DISTINCT FROM x.snap->>'sku' OR j->>'ean' IS DISTINCT FROM x.snap->>'ean' OR (j->>'quantidade')::numeric IS DISTINCT FROM (x.snap->>'quantidade_separada')::numeric THEN RAISE EXCEPTION 'Histórico diverge do encerramento'; END IF;
+   total:=total+1;
+  END LOOP;
+ END LOOP;
+ SELECT a.auth_id,s.id sid INTO gestor FROM bigmais_exp.acessos_auth_exp a CROSS JOIN LATERAL (SELECT id FROM auth.sessions WHERE user_id=a.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1) s WHERE a.ativo AND a.tipo_acesso='admin' AND a.perfil='admin' AND 'gerenciar_usuarios'=ANY(a.acoes) LIMIT 1;
+ IF FOUND THEN
+  FOR x IN SELECT DISTINCT di.registro_encerramento->>'pedido_id' pedido FROM bigmais_exp.producao_designacao_itens di JOIN bigmais_exp.producao_designacoes d ON d.id=di.designacao_id WHERE d.canal_inicio='ACOUGUE' AND d.finalizado_em IS NOT NULL AND di.registro_encerramento->>'loja_id'=d.loja_id LOOP
+   r:=public.bigmais_exp_acougue_v1(gestor.auth_id,gestor.sid,'listar',jsonb_build_object('pedido',x.pedido),'GESTAO');
+   IF EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes d JOIN bigmais_exp.producao_designacao_itens di ON di.designacao_id=d.id WHERE d.canal_inicio='ACOUGUE' AND d.finalizado_em IS NOT NULL AND di.registro_encerramento->>'loja_id'=d.loja_id AND di.registro_encerramento->>'pedido_id'=x.pedido AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(r->'itens') e WHERE e->>'designacao_id'=d.id::text AND e->>'item_id'=di.item_id::text AND e->>'descricao' IS NOT DISTINCT FROM di.registro_encerramento->>'descricao' AND e->>'observacao' IS NOT DISTINCT FROM di.registro_encerramento->>'observacao' AND e->>'pedido_id'=x.pedido)) THEN RAISE EXCEPTION 'Gestão diverge do encerramento'; END IF;
+  END LOOP;
+ END IF;
+ RAISE NOTICE 'Registros históricos comparados: %',total;
+END $test$;
