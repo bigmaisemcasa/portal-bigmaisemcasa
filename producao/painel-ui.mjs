@@ -28,6 +28,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
       'EM FATURAMENTO': 'Em faturamento',
       'DISPONIVEL PARA RETIRADA': 'Disponível para retirada',
       'AGUARDANDO LIBERACAO': 'Aguardando liberação',
+      'PAGAMENTO PENDENTE': 'Pagamento pendente',
     })[s] ||
     s ||
     '—';

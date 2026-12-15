@@ -1,7 +1,7 @@
 import {
   prepararImportacao,
   validarLimitesImportacao,
-} from './importador-csv.mjs?v=v7.2.10';
+} from './importador-csv.mjs?v=v7.2.15';
 
 // Conferência local sem envio; validação e gravação dependem da autorização do servidor.
 export function abrirPreviaProducao({

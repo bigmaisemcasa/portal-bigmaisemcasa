@@ -144,3 +144,19 @@ test('ajuste conciliado na origem é exibido sem destacar diferença de peso com
  assert.equal(ajusteConferidoNaOrigem({...i,sugestao_sku:'2'}),false);
  assert.equal(ajusteConferidoNaOrigem({...i,item_cortado:true}),false);
 });
+
+test('Pagamento pendente é importado mas nunca elegível para separação',async()=>{
+  const {prepararImportacao,validarLimitesImportacao}=await import('../producao/importador-csv.mjs');
+  const edge=await import('../supabase/functions/bigmais-producao/importador-csv.mjs');
+  const completo="NUMERO_LOJA;DATA_PEDIDO;PEDIDO_ID;PEDIDO_ERP;DATA_ENTREGA_RETIRADA;RETIRADA_ENTREGA;STATUS_PEDIDO;SKU;EAN;DESCRICAO;QTD;UN;PRECO_VENDA;VALOR;DESCONTO;OBSERVACAO;QTD_ORIGINAL;VALOR_ORIGINAL;ITEM_INCLUIDO;ITEM_CORTADO;MOTIVO_CORTE;ITEM_AJUSTADO;MOTIVO_AJUSTE;PROMOCAO;CATEGORIAS;MARCA;PROMOCAO_VINCULADA;MEIO_PAGAMENTO;STATUS_PAGAMENTO;DATA_NOTA_FISCAL;NUMERO_NOTA_FISCAL;SERIE_NOTA_FISCAL\n9;2026-12-15;999001;;2026-12-16;ENTREGA;PAGAMENTO PENDENTE;12345;;Produto de teste;1;UN;;;;;;;;;;;;;;;;;AGUARDANDO_PAGAMENTO;;;\n",rotas="LOJA;PEDIDO;PEDIDO_ERP;DATA_PEDIDO;VALOR ORIGINAL;VALOR;TAXA;TIPO;PREVISAO_ENTREGA;HORA_PREVISAO_INICIO;HORA_PREVISAO_FIM;STATUS_PEDIDO;FORMA_PAGAMENTO;ROTA_ENTREGA;TURNO_ENTREGA_RETIRADA;OPCAO_TROCA_PRODUTO;NOTA_FISCAL;DATA_NOTA_FISCAL;MOTIVO_CANCELAMENTO;DESCONTO_PROMOCAO;DESCONTO_CUPOM;DESCONTO_TOTAL_PRODUTOS;DESCONTO_FRETE;CASHBACK\n9;999001;;2026-12-15;10,00;10,00;0;ENTREGA;2026-12-16;;;PAGAMENTO PENDENTE;;ROTA 04;;;;;;;;;;\n";
+  for(const preparar of [prepararImportacao,edge.prepararImportacao]){
+    const normal=validarLimitesImportacao(preparar(completo,rotas));
+    assert.equal(normal.pedidos[0].pedido.status_origem,'PAGAMENTO PENDENTE');
+    assert.equal(normal.resumo.porStatus['PAGAMENTO PENDENTE'],1);
+    assert.equal(normal.resumo.elegiveisProducao,0);
+    assert.equal(normal.resumo.itensElegiveis,0);
+    assert.equal(preparar(completo,rotas,undefined,false,undefined,false,['PAGAMENTO PENDENTE']).resumo.elegiveisProducao,0);
+    assert.equal(preparar(completo.replace('PAGAMENTO PENDENTE','PAGAMENTO AUTORIZADO'),rotas.replace('PAGAMENTO PENDENTE','PAGAMENTO AUTORIZADO')).resumo.elegiveisProducao,1);
+    assert.throws(()=>preparar(completo,rotas.replace('PAGAMENTO PENDENTE','STATUS INEXISTENTE')), /Status desconhecido/);
+  }
+});

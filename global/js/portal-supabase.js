@@ -8006,7 +8006,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       },
     };
     if (modo === 'importacao') {
-      const m = await import('../../producao/previa-ui.mjs?v=v7.2.10');
+      const m = await import('../../producao/previa-ui.mjs?v=v7.2.15');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
         ...opcoes,
@@ -8014,11 +8014,11 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=v7.2.0');
+      const m = await import('../../producao/painel-ui.mjs?v=v7.2.15');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.14');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.15');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,

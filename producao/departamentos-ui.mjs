@@ -282,7 +282,7 @@ export function abrirDepartamentosProducao({
     ['PAGAMENTO AUTORIZADO','Pagamento autorizado'], ['EM SEPARACAO','Em separação'],
     ['AGUARDANDO LIBERACAO','Aguardando liberação'], ['EM FATURAMENTO','Em faturamento'],
     ['PRONTO PARA ENTREGA','Pronto para entrega'], ['DISPONIVEL PARA RETIRADA','Disponível para retirada'],
-    ['ENTREGUE','Entregue'], ['CANCELADO','Cancelado']
+    ['ENTREGUE','Entregue'], ['CANCELADO','Cancelado'], ['PAGAMENTO PENDENTE','Pagamento pendente']
   ];
   const elegDialog = el('dialog');
   elegDialog.setAttribute('aria-label','Configurar elegibilidade');
@@ -305,12 +305,12 @@ export function abrirDepartamentosProducao({
   elegForm.append(elegMsg,elegAcoes);elegDialog.append(elegForm);dlg.append(elegDialog);
   function elegTravar(v){
     elegOcupado=v;elegFechar.disabled=v;elegSalvar.disabled=v||!elegRevisao;
-    for(const [k,c] of elegChecks)c.disabled=v||!elegRevisao||['ENTREGUE','CANCELADO'].includes(k);
+    for(const [k,c] of elegChecks)c.disabled=v||!elegRevisao||['ENTREGUE','CANCELADO','PAGAMENTO PENDENTE'].includes(k);
   }
   function elegMontar(r){
     if(r?.modo!=='ELEGIBILIDADE'||!Array.isArray(r.status)||!/^\d+$/.test(r.revisao||''))throw Error('Configuração não confirmada.');
     elegRevisao=r.revisao;
-    for(const [k,c] of elegChecks)c.checked=r.status.includes(k)&&!['ENTREGUE','CANCELADO'].includes(k);
+    for(const [k,c] of elegChecks)c.checked=r.status.includes(k)&&!['ENTREGUE','CANCELADO','PAGAMENTO PENDENTE'].includes(k);
   }
   const gerenciarElegibilidade = configurarGrupos ? bot('Configurar elegibilidade',async()=>{
     if(ocupado||encerrado||!atual()||elegDialog.open)return;
@@ -324,7 +324,7 @@ export function abrirDepartamentosProducao({
   elegForm.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!configurarGrupos||elegOcupado||!elegRevisao||encerrado||!atual())return;
-    const status=[...elegChecks].filter(([k,c])=>c.checked&&!['ENTREGUE','CANCELADO'].includes(k)).map(([k])=>k);
+    const status=[...elegChecks].filter(([k,c])=>c.checked&&!['ENTREGUE','CANCELADO','PAGAMENTO PENDENTE'].includes(k)).map(([k])=>k);
     if(!status.length){elegMsg.textContent='Selecione pelo menos um status.';return;}
     elegTravar(true);elegMsg.textContent='Salvando…';
     try{const r=await configurarGrupos('elegibilidade_salvar',{status,revisao:elegRevisao});if(!encerrado&&atual()){elegMontar(r);elegDialog.close();await carregar();}}
@@ -382,6 +382,7 @@ export function abrirDepartamentosProducao({
   const statusPedido = campo('statusPedido', 'Status do pedido', 'select', [
     ['ELEGIVEIS', 'Elegíveis para separação'],
     ['PAGAMENTO AUTORIZADO', 'Pagamento autorizado'],
+    ['PAGAMENTO PENDENTE', 'Pagamento pendente'],
     ['EM SEPARACAO', 'Em separação'],
     ['AGUARDANDO LIBERACAO', 'Aguardando liberação'],
     ['EM FATURAMENTO', 'Em faturamento'],

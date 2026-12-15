@@ -27,13 +27,14 @@ function prepararImportacao(completo, rotas, lojasAutorizadas, incluirCliente, p
     'ENTREGUE',
     'CANCELADO',
     'PAGAMENTO AUTORIZADO',
+    'PAGAMENTO PENDENTE',
     'PRONTO PARA ENTREGA',
     'EM SEPARACAO',
     'EM FATURAMENTO',
     'DISPONIVEL PARA RETIRADA',
     'AGUARDANDO LIBERACAO',
   ]);
-  const ATIVOS = new Set((statusElegiveis || ['PAGAMENTO AUTORIZADO','EM SEPARACAO','AGUARDANDO LIBERACAO']).filter(s=>STATUS.has(s)&&!['ENTREGUE','CANCELADO'].includes(s)));
+  const ATIVOS = new Set((statusElegiveis || ['PAGAMENTO AUTORIZADO','EM SEPARACAO','AGUARDANDO LIBERACAO']).filter(s=>STATUS.has(s)&&!['ENTREGUE','CANCELADO','PAGAMENTO PENDENTE'].includes(s)));
   const falha = (arq, linha, msg) => {
     throw new Error(arq + ' — linha ' + linha + ': ' + msg);
   };
