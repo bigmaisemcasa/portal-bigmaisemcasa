@@ -40,3 +40,11 @@ test('encerramento fora da separação exige confirmação e mostra motivo de bl
  assert.ok(sql.includes("p_dados->'confirmacao' IS DISTINCT FROM 'true'::jsonb"));
  assert.ok(sql.includes('Pendências modificadas'));
 });
+
+test('transferências são explícitas, limitadas à mesma loja e departamento, e incluem revisão da origem',async()=>{
+ const {transferenciasGrupoSeparacao}=await import('../producao/grupos-separacao.mjs');
+ const grupos=[{id:'origem',loja:'9',departamento:'HORTIFRUTI',revisao:'3',ativo:true,skus:['37253','10570','outro']},{id:'destino',loja:'9',departamento:'HORTIFRUTI',revisao:'2',skus:['existente']},{id:'outra-loja',loja:'8',departamento:'HORTIFRUTI',revisao:'1',skus:['37253']},{id:'outro-depto',loja:'9',departamento:'ACOUGUE',revisao:'1',skus:['10570']},{id:'inativo',loja:'9',departamento:'HORTIFRUTI',revisao:'7',ativo:false,skus:['inativo']}];
+ assert.deepEqual(transferenciasGrupoSeparacao(grupos,'9','HORTIFRUTI','destino',['10570','existente','37253','inativo']),[{sku:'37253',grupo_id:'origem',revisao:'3'},{sku:'10570',grupo_id:'origem',revisao:'3'},{sku:'inativo',grupo_id:'inativo',revisao:'7'}]);
+ assert.deepEqual(transferenciasGrupoSeparacao(grupos,'9','HORTIFRUTI','destino',new Set(['existente'])),[]);
+ const ui=ler('producao/grupos-separacao.mjs');assert.ok(ui.includes('payload.transferencias=transferencias'));assert.ok(ui.includes('if(!window.confirm(confirmacao))return;'));assert.ok(!ui.includes('if(outro)c.disabled=true'));
+});
