@@ -166,7 +166,8 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    }
    if(d.op==='historico'){
     if(Object.keys(d).length!==1)falhar(400,'Campos inesperados.');
-    const lotes=await api(v2?'/rest/v1/rpc/bigmais_exp_producao_historico_v2':'/rest/v1/rpc/bigmais_exp_producao_lotes_homologacao_v1',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id});
+    // A consulta oficial revalida sessão, permissão de importação e lojas autorizadas.
+    const lotes=await api('/rest/v1/rpc/bigmais_exp_producao_historico_v2',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id});
     if(!Array.isArray(lotes))falhar(409,'Histórico não confirmado.');
     return reply({ok:true,modo:'HISTORICO',lotes});
    }
