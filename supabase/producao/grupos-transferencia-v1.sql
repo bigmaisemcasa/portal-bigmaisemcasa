@@ -56,7 +56,7 @@ BEGIN
  IF p_operacao IN ('elegibilidade_listar','elegibilidade_salvar') THEN
   RETURN bigmais_exp.producao_elegibilidade_admin_v1(u,p_operacao,p_dados);
  END IF;
- IF p_operacao IS NULL OR p_operacao NOT IN ('listar','salvar') OR jsonb_typeof(p_dados) IS DISTINCT FROM 'object' OR octet_length(p_dados::text)>150000 THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Requisição inválida'; END IF;
+ IF p_operacao IS NULL OR p_operacao NOT IN ('listar','salvar') OR jsonb_typeof(p_dados) IS DISTINCT FROM 'object' OR octet_length(p_dados::text)>600000 THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Requisição inválida'; END IF;
  IF p_operacao='salvar' THEN
   IF current_setting('transaction_isolation')<>'read committed' THEN RAISE EXCEPTION USING ERRCODE='25000',MESSAGE='Use READ COMMITTED'; END IF;
   IF NOT bigmais_exp.producao_piloto_real_ativo() THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Configuração indisponível no modo fictício'; END IF;
@@ -105,3 +105,43 @@ BEGIN
  RETURN jsonb_build_object('modo','GRUPOS_SEPARACAO','grupos',(SELECT coalesce(jsonb_agg(jsonb_build_object('id',gg.id::text,'loja',gg.loja_id,'departamento',gg.departamento,'nome',gg.nome,'ativo',gg.ativo,'revisao',gg.revisao::text,'skus',(SELECT coalesce(jsonb_agg(sku ORDER BY sku),'[]') FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=gg.id)) ORDER BY gg.loja_id,gg.departamento,gg.nome),'[]') FROM bigmais_exp.producao_grupos_separacao_v1 gg),'lojas',(SELECT coalesce(jsonb_agg(jsonb_build_object('id',l.id,'nome','Loja '||l.numero||' - '||l.nome) ORDER BY l.numero),'[]') FROM bigmais_exp.lojas l));
 END $function$;
 DO $check$ BEGIN IF has_function_privilege('anon','public.bigmais_exp_producao_grupos_v1(text,jsonb)','EXECUTE') OR NOT has_function_privilege('authenticated','public.bigmais_exp_producao_grupos_v1(text,jsonb)','EXECUTE') THEN RAISE EXCEPTION 'Permissões alteradas';END IF;END $check$;
+
+-- Teste transacional dos produtos em questão. Não persistir mudanças de vínculos.
+DO $test$
+DECLARE adm record; orig record; dest record; payload jsonb; trans jsonb; r jsonb; h bigint; antes bigint; codigos text[]:=ARRAY['37253','10570']; n_orig int; n_dest int;
+BEGIN
+ SELECT a.auth_id uid,s.id sid INTO adm FROM bigmais_exp.acessos_auth_exp a CROSS JOIN LATERAL(SELECT id FROM auth.sessions WHERE user_id=a.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1)s WHERE a.ativo AND a.tipo_acesso='admin' AND a.perfil='admin' AND 'gerenciar_usuarios'=ANY(a.acoes) AND bigmais_exp.raiz54(a.auth_id) LIMIT 1;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Sem administrador com sessão para homologação';END IF;
+ SELECT g.* INTO orig FROM bigmais_exp.producao_grupos_separacao_v1 g WHERE g.nome='HORTIFRUTI' AND g.departamento='HORTIFRUTI' AND (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 v WHERE v.grupo_id=g.id AND v.sku=ANY(codigos))=2;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Origem de teste não localizada';END IF;
+ SELECT g.* INTO dest FROM bigmais_exp.producao_grupos_separacao_v1 g WHERE g.loja_id=orig.loja_id AND g.departamento=orig.departamento AND g.nome='HORTALIÇAS';
+ IF NOT FOUND THEN RAISE EXCEPTION 'Destino de teste não localizado';END IF;
+ SELECT count(*) INTO n_orig FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=orig.id;
+ SELECT count(*) INTO n_dest FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=dest.id;
+ SELECT count(*) INTO h FROM bigmais_exp.producao_grupos_historico_v1 WHERE grupo_id IN(orig.id,dest.id);
+ SELECT count(*) INTO antes FROM bigmais_exp.producao_designacoes_grupos_v1;
+ SELECT jsonb_agg(jsonb_build_object('sku',x,'grupo_id',orig.id::text,'revisao',orig.revisao::text)) INTO trans FROM unnest(codigos)x;
+ payload:=jsonb_build_object('id',dest.id::text,'loja',dest.loja_id,'departamento',dest.departamento,'nome',dest.nome,'ativo',dest.ativo,'revisao',dest.revisao::text,'skus',(SELECT jsonb_agg(sku ORDER BY sku) FROM (SELECT sku FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=dest.id UNION SELECT unnest(codigos))z));
+ BEGIN
+  PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',adm.uid::text,'session_id',adm.sid::text,'role','authenticated')::text,true);
+  IF auth.uid() IS DISTINCT FROM adm.uid THEN RAISE EXCEPTION 'Contexto de teste não confirmado';END IF;
+  BEGIN
+   PERFORM public.bigmais_exp_producao_grupos_v1('salvar',payload);
+   RAISE EXCEPTION 'Aceitou transferência não confirmada';
+  EXCEPTION WHEN serialization_failure THEN
+   IF SQLERRM NOT LIKE '%transferência não confirmada%' THEN RAISE;END IF;
+  END;
+  BEGIN
+   PERFORM public.bigmais_exp_producao_grupos_v1('salvar',payload||jsonb_build_object('transferencias',jsonb_set(trans,'{0,revisao}',to_jsonb((orig.revisao+1)::text))));
+   RAISE EXCEPTION 'Aceitou revisão de origem incorreta';
+  EXCEPTION WHEN serialization_failure THEN
+   IF SQLERRM NOT LIKE '%transferência não confirmada%' THEN RAISE;END IF;
+  END;
+  r:=public.bigmais_exp_producao_grupos_v1('salvar',payload||jsonb_build_object('transferencias',trans));
+  IF r->>'modo' IS DISTINCT FROM 'GRUPOS_SEPARACAO' OR (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=dest.id AND sku=ANY(codigos))<>2 OR (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=orig.id)<>n_orig-2 OR (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=dest.id)<>n_dest+2 OR (SELECT count(*) FROM bigmais_exp.producao_grupos_separacao_v1 WHERE (id=orig.id AND revisao=orig.revisao+1) OR (id=dest.id AND revisao=dest.revisao+1))<>2 OR (SELECT count(*) FROM bigmais_exp.producao_grupos_historico_v1 WHERE grupo_id IN(orig.id,dest.id))<>h+2 OR (SELECT count(*) FROM bigmais_exp.producao_designacoes_grupos_v1)<>antes THEN RAISE EXCEPTION 'Transferência não preservou a integridade';END IF;
+  RAISE EXCEPTION USING ERRCODE='ZX001',MESSAGE='Reverter transferência de teste';
+ EXCEPTION WHEN SQLSTATE 'ZX001' THEN NULL;
+ END;
+ IF (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=orig.id AND sku=ANY(codigos))<>2 OR (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=orig.id)<>n_orig OR (SELECT count(*) FROM bigmais_exp.producao_grupos_produtos_v1 WHERE grupo_id=dest.id)<>n_dest OR (SELECT count(*) FROM bigmais_exp.producao_grupos_historico_v1 WHERE grupo_id IN(orig.id,dest.id))<>h THEN RAISE EXCEPTION 'Teste não revertido';END IF;
+ RAISE NOTICE 'Transferência de 2 SKUs, histórico, revisão e rejeições validados; vínculos originais mantidos';
+END $test$;
