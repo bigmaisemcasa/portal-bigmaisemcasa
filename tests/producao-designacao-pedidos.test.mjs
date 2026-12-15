@@ -95,3 +95,12 @@ test('orientação tenta API moderna, legada e falha sem interromper operação'
   assert.equal(await ativarVertical({tela,doc}),true);
   assert.equal(await ativarVertical({tela:{},doc:{documentElement:{}}}),false);
 });
+
+
+test('coletor mantém designações antigas abertas e mostra finalizadas somente no dia de Brasília', async () => {
+  const {listarDesignacoes}=await import('../producao/coletor-ui.mjs');
+  const agora=new Date('2026-12-15T04:00:00Z');
+  const rows=[{designacao_id:'1',finalizado_em:'2026-12-15T02:59:59Z'}, {designacao_id:'2',finalizado_em:'2026-12-15T03:00:00Z'}, {designacao_id:'3',situacao_separacao:'DESIGNADO'}, {designacao_id:'4',finalizacao_pendente:true}];
+  const r=listarDesignacoes(rows,'finalizadas',agora);
+  assert.equal(r.ativas,2);assert.equal(r.finalizadas,1);assert.equal(r.vis[0][0].designacao_id,'2');
+});

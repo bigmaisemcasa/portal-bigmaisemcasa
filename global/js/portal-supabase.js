@@ -8018,7 +8018,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.4');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.6');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8092,7 +8092,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=v7.2.4');
+    const m = await import('../../producao/coletor-ui.mjs?v=v7.2.6');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,
