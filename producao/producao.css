@@ -1075,3 +1075,55 @@
 #producaoColetorDialog .coletor-acesso-qr { width: min(270px, 100%); height: auto; background: white; border: 1px solid var(--conforto-borda, #b2becb); border-radius: 8px; }
 #producaoColetorDialog .coletor-acesso-endereco { margin: 0; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
 #producaoColetorDialog .coletor-acesso-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 14px; border-radius: 10px; background: #bd0036; color: #fff; font-weight: 600; text-decoration: none; }
+
+/* Gestão do açougue — seletores limitados ao módulo. */
+#painelProducao .gestao-acougue, #painelProducao .gestao-acougue-pedidos { display: grid; gap: 14px; }
+#painelProducao .gestao-acougue-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+#painelProducao .gestao-acougue-filtros input { max-width: 320px; flex: 1; }
+#painelProducao .gestao-acougue-item { display: grid; grid-template-columns: minmax(0,2fr) minmax(180px,1fr); gap: 12px; border-top: 1px solid var(--conforto-borda,#d7dde4); padding: 14px 0; }
+#painelProducao .gestao-acougue-item p { margin: 5px 0; overflow-wrap: anywhere; }
+#painelProducao .gestao-acougue-estado { text-align: right; }
+#painelProducao .gestao-acougue-alternativa { grid-column: 1/-1; padding: 12px 16px; background: #fff4d9; color: #493914; border-left: 4px solid #c9963b; border-radius: 8px; }
+#painelProducao .gestao-acougue-dialog { width: min(640px,94vw); max-height: 88vh; overflow: auto; padding: 22px; border: 1px solid #cbd5e1; border-radius: 14px; }
+#painelProducao .gestao-acougue-dialog :is(label,button,input,textarea) { display: block; width: 100%; margin: 8px 0; }
+@media(max-width:650px){ #painelProducao .gestao-acougue-item { grid-template-columns: 1fr; } #painelProducao .gestao-acougue-estado { text-align: left; } }
+#painelProducao .gestao-acougue-dialog-compacto { width: min(760px,94vw); }
+#painelProducao .gestao-acougue-busca { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 10px; }
+#painelProducao .gestao-acougue-busca > button { width: auto; margin-bottom: 16px; }
+#painelProducao .gestao-acougue-duas-colunas { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px; }
+#painelProducao .gestao-acougue-catalogo { max-height:180px; overflow:auto; }
+#painelProducao .gestao-acougue-catalogo:empty, #painelProducao .gestao-acougue-produto-escolhido:empty { display:none; }
+#painelProducao .gestao-acougue-produto-escolhido { background:#eef5f0; color:#204b34; padding:12px; border-radius:8px; }
+#painelProducao .gestao-acougue-produto-escolhido p { margin:4px 0 0; }
+@media(max-width:500px){ #painelProducao .gestao-acougue-busca,#painelProducao .gestao-acougue-duas-colunas { grid-template-columns:1fr; gap:0; } #painelProducao .gestao-acougue-busca > button { width:100%; margin:0 0 8px; } }
+#painelProducao .gestao-acougue-pedido{padding:18px;}
+#painelProducao .gestao-acougue-pedido-cab{padding-bottom:10px;border-bottom:1px solid #d5dde5;}
+#painelProducao .gestao-acougue-indicadores{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+#painelProducao .gestao-acougue-selo{display:inline-block;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:750;background:#e9eef2;color:#374151;}
+#painelProducao .gestao-acougue-secao{margin:18px 0 8px;padding:8px 12px;border-radius:6px;font-size:14px;}
+#painelProducao :is(.gestao-acougue-selo,.gestao-acougue-secao,.gestao-acougue-alternativa).estado-atendido,#painelProducao :is(.gestao-acougue-selo,.gestao-acougue-secao,.gestao-acougue-alternativa).estado-substituido{background:#e5f3e9!important;color:#165b36!important;border-color:#25804d;}
+#painelProducao :is(.gestao-acougue-selo,.gestao-acougue-secao,.gestao-acougue-alternativa).estado-falta{background:#fbe9e7!important;color:#922e2a!important;border-color:#ba443d;}
+#painelProducao :is(.gestao-acougue-selo,.gestao-acougue-secao,.gestao-acougue-alternativa).estado-cliente{background:#fff2d7!important;color:#76530b!important;border-color:#c9963b;}
+#painelProducao :is(.gestao-acougue-selo,.gestao-acougue-secao,.gestao-acougue-alternativa).estado-liberado{background:#e4effb!important;color:#214e86!important;border-color:#387ac4;}
+#painelProducao :is(.gestao-acougue-selo,.gestao-acougue-secao,.gestao-acougue-alternativa).estado-revisao{background:#edf0f3!important;color:#4a5664!important;border-color:#8795a5;}
+#painelProducao .gestao-acougue-item{border:1px solid #d9e0e7;border-radius:10px;padding:14px;margin:0 0 8px;background:var(--conforto-campo,#fff);}
+#painelProducao .gestao-acougue-item>div>strong{font-size:15px;}
+#painelProducao .gestao-acougue-instrucao{font-weight:600;}
+#painelProducao .gestao-acougue-alt-titulo{font-size:10px;font-weight:800;letter-spacing:1px;}
+#painelProducao .gestao-acougue-alt-status{display:block;font-size:13px;font-weight:700;margin:5px 0;}
+#painelProducao .gestao-acougue-dialog :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-height:46px;padding:12px 14px;border-radius:9px;border:1px solid #94a3b8!important;background:#fff!important;color:#202b36!important;font:inherit;line-height:1.5;}
+#painelProducao .gestao-acougue-dialog textarea{min-height:112px;resize:vertical;}
+#painelProducao .gestao-acougue-dialog :is(input,textarea,select):focus{outline:2px solid #296ed2;outline-offset:2px;}
+#painelProducao .gestao-acougue-dialog label{font-weight:650;}
+#painelProducao .gestao-acougue-filtros select{min-height:42px;max-width:280px;}
+#painelProducao .gestao-acougue-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;}
+#painelProducao .gestao-acougue-acesso{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid #b2becb;border-radius:10px;text-decoration:none;font-weight:650;color:inherit;}
+#painelProducao .gestao-acougue-qr{text-align:center;width:min(500px,94vw);}
+#painelProducao .gestao-acougue-qr img{display:block;width:min(280px,100%);height:auto;margin:12px auto;background:white;border:1px solid #cbd5e1;border-radius:8px;}
+#painelProducao .gestao-acougue-qr .gestao-acougue-acoes{justify-content:center;}
+#painelProducao .gestao-acougue-qr .gestao-acougue-acoes button{width:auto;}
+#painelProducao .gestao-acougue-filtros label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;}
+#painelProducao .gestao-acougue-acoes > button.gestao-acougue-acesso { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; width:auto; margin:0; padding:9px 15px; white-space:nowrap; }
+#painelProducao .gestao-acougue-icone-externo { font-size:17px; line-height:1; font-weight:700; }
+#painelProducao .gestao-acougue-abrir:focus-visible { outline:2px solid #296ed2; outline-offset:2px; }
+#painelProducao .gestao-acougue-dialog .gestao-acougue-consentimento{width:auto;display:inline-block;margin-right:8px;}

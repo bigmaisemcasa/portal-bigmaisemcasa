@@ -359,4 +359,20 @@ END $function$;
 END $function$;
 REVOKE ALL ON FUNCTION bigmais_exp.producao_painel_preparo_v1(bigint),bigmais_exp.acougue_avulsas_v1(uuid,uuid,text,jsonb,text),bigmais_exp.acougue_historico_v1(uuid,uuid,jsonb),public.bigmais_exp_acougue_v1(uuid,uuid,text,jsonb,text) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.bigmais_exp_acougue_v1(uuid,uuid,text,jsonb,text) TO service_role;
+-- Acrescenta apenas metadados às duas consultas oficiais, preservando regras de conciliação.
+DO $canal$
+DECLARE f regprocedure; s text; a text; b text;
+BEGIN
+ FOREACH f IN ARRAY ARRAY['public.bigmais_exp_producao_consulta_v2(uuid,uuid,text)'::regprocedure,'public.bigmais_exp_producao_departamentos_v1(uuid,uuid,text,jsonb)'::regprocedure] LOOP
+  s:=pg_get_functiondef(f);
+  a:='di.designacao_id::text designacao_id,d.modo_separacao modo_separacao,';
+  b:='di.designacao_id::text designacao_id,d.canal_inicio canal_inicio,d.modo_separacao modo_separacao,';
+  IF position(a IN s)=0 THEN RAISE EXCEPTION 'Contrato oficial de itens alterado: %',f;END IF;
+  s:=replace(s,a,b);
+  a:='''id'',d.id::text,''loja_id'',d.loja_id,''departamento'',d.departamento,';
+  b:='''id'',d.id::text,''loja_id'',d.loja_id,''canal_inicio'',d.canal_inicio,''departamento'',d.departamento,';
+  IF position(a IN s)=0 THEN RAISE EXCEPTION 'Contrato oficial de designações alterado: %',f;END IF;
+  EXECUTE replace(s,a,b);
+ END LOOP;
+END $canal$;
 COMMIT;

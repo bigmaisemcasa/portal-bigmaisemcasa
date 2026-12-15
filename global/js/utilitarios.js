@@ -36,7 +36,7 @@ function portalFormatarTelefone(raw) {
 }
 
 function portalNormalizarAbaProducao(m) {
-  return ['departamentos', 'designacoes', 'mapas', 'relatorio', 'painel', 'importacao'].includes(m)
+  return ['departamentos', 'designacoes', 'mapas', 'relatorio', 'painel', 'importacao','acougue'].includes(m)
     ? m
     : 'departamentos';
 }

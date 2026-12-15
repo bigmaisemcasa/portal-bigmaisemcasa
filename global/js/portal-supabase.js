@@ -7890,10 +7890,12 @@ const producaoAbas615 = [
   ['relatorio', 'producaoRelatorio616'],
   ['painel', 'producaoPedidos615'],
   ['importacao', 'producaoImportacao615'],
+  ['acougue','producaoAcougueGestao'],
 ];
 function producaoAbasPermitidas() {
   if (!token || minMode) return [];
-  return portalAbasProducaoAutorizadas(permissions, acRoot54());
+  const abas=portalAbasProducaoAutorizadas(permissions, acRoot54());
+  return abas.includes('designacoes')?[...abas,'acougue']:abas;
 }
 function producaoAba615(modo) {
   for (const [m, id] of producaoAbas615) {
@@ -7953,22 +7955,26 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     !$('portal').hidden;
   const autorizar = async () => {
     if (!atual()) throw Error('Sessão indisponível.');
-    const data = delegado
+    const data = delegado || modo==='acougue'
       ? await portalValidarProducao(BASE, EDGE_PUBLIC_KEY, () => token, atual, {
           op: 'contexto_v2',
-          area: modo,
+          area: modo==='acougue'?'designacoes':modo,
         })
       : (await post('/rest/v1/rpc/bigmais_exp_producao_contexto_v1', {}, true)).data;
     if (
       !atual() ||
       data?.modo !== 'PREVIA' ||
       data.gravacao_liberada !== false ||
-      (delegado && data.area !== modo)
+      ((delegado||modo==='acougue') && data.area !== (modo==='acougue'?'designacoes':modo))
     )
       throw Error('Acesso à prévia indisponível.');
     return data;
   };
   const validarServidor = (body, signal) => {
+    if(modo==='acougue'){
+      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao'].includes(body.op))throw Error('Operação inválida.');
+      return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
+    }
     if (delegado) {
       if (modo === 'painel' && ['painel', 'detalhe'].includes(body.op))
         body = { ...body, op: body.op + '_v2' };
@@ -8005,7 +8011,11 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         if (g === previaProducaoGeracaoV1) previaProducaoFecharV1 = null;
       },
     };
-    if (modo === 'importacao') {
+    if(modo==='acougue'){
+      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.0');
+      if(!atual())return;
+      previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
+    } else if (modo === 'importacao') {
       const m = await import('../../producao/previa-ui.mjs?v=v7.2.15');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
@@ -8018,7 +8028,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.2.16');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,

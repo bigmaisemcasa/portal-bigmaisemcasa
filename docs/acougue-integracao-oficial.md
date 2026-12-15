@@ -22,3 +22,9 @@ Esta etapa inclui módulos isolados de interface e estilo; não ativa o painel n
 - Proposta pendente não grava SKU de substituição no item convencional; alternativa autorizada e preparada é registrada na tabela própria. Necessário homologar interação com alterações de pedido/CRM e conciliação antes de ativar.
 - Envio vinculado pela gestão exige falta registrada. Avulsas mantêm autorização explícita. A execução do tablet exige dia vigente para originais e alternativas vinculadas.
 - Ainda pendentes: testes SQL transacionais, verificação de escopo de lojas e destinatários, integração do controlador/app oficial, filtro de designações convencionais na gestão e testes Edge. Não houve deploy de Edge nem alteração do banco oficial.
+
+## Etapa 3 — interface candidata
+- Aba Açougue antes do acesso ao coletor; permissões reutilizam consulta de designações e autorização do servidor.
+- App oficial preserva orientação vertical do coletor convencional e sua sessão/fila offline. Tablet usa sessão própria e rede obrigatória; a fila local convencional mantém operações convencionais e bloqueia designações com registros pendentes, sem redirecionamento automático.
+- Metadados de canal adicionados às consultas oficiais. Designações iniciadas pelo açougue saem somente da lista convencional de designações, não dos mapas/relatórios.
+- Candidata não publicada; validar testes e revisar SQL antes de ativar.

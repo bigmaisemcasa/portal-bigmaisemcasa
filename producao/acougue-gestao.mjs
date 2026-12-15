@@ -171,7 +171,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
     const d=el('dialog',null,'gestao-acougue-dialog gestao-acougue-dialog-compacto'), pedido=el('input'), loja=el('select'), sep=el('select'), codigo=el('input'), lista=el('div',null,'gestao-acougue-catalogo'), resumo=el('div',null,'gestao-acougue-produto-escolhido'), qtd=el('input'),obs=el('textarea'),aviso=el('p','','nota'),pedidoMsg=el('p','','nota'),sepMsg=el('p','','nota'),qtdLabel=el('span','Quantidade / peso');
     let ocupado=false,consultandoPedido=false,consultandoProduto=false,selecionado=null,ultimoPedido='',autoLoja=false;const chave=crypto.randomUUID();
     const opt=(s,v,t)=>{const o=el('option',t);o.value=v;s.append(o);};
-    const consentimento=el('input');consentimento.type='checkbox';consentimento.style.width='auto';consentimento.style.display='inline-block';const confirmarCliente=el('label');confirmarCliente.append(consentimento,document.createTextNode(' Cliente autorizou o produto e a quantidade.'));
+    const consentimento=el('input');consentimento.type='checkbox';consentimento.className='gestao-acougue-consentimento';const confirmarCliente=el('label');confirmarCliente.append(consentimento,document.createTextNode(' Cliente autorizou o produto e a quantidade.'));
     const campos=[pedido,loja,sep,codigo,qtd,obs,consentimento];
     const vigente=()=>dialogo===d&&vivo();
     const atualizarBotao=()=>{salvar.disabled=ocupado||consultandoPedido||consultandoProduto||!selecionado||!consentimento.checked;};

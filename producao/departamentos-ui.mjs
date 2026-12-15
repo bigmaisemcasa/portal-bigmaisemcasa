@@ -1425,6 +1425,7 @@ export function abrirDepartamentosProducao({
     // Filtros identificam a designação, mas os contadores sempre representam a designação inteira.
     const {f} = contextoFiltros();
     const ds = dados.designacoes.filter((d) => {
+      if(d.canal_inicio==='ACOUGUE')return false;
       if (visiveisIds.has(d.id)) return true;
       if (d.situacao !== 'CANCELADA') return false;
       if (f.loja && d.loja_id !== f.loja || f.separador && d.separador_id !== f.separador) return false;
