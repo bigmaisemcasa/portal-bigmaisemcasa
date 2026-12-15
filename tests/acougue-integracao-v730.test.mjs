@@ -12,4 +12,6 @@ test('contratos de integração e isolamento',()=>{const h=ler('index.html'),app
 
 test('falha de consulta bloqueia ações e reconexão atualiza ambos os painéis',()=>{const ui=ler('producao/acougue-ui.mjs'),gestao=ler('producao/acougue-gestao.mjs');assert.ok(ui.includes("!valido&&b.dataset.exigeFila==='sim'"));assert.ok(gestao.includes('podeEnviar=false;nova.hidden=true;render()'));for(const s of [ui,gestao]){assert.ok(s.includes("window.addEventListener('online',reconectar)"));assert.ok(s.includes("window.removeEventListener('online',reconectar)"));}});
 
+test('sugestão do item usa operação vinculada e avulsa permanece independente',()=>{const g=ler('producao/acougue-gestao.mjs');assert.ok(g.includes("bot('Enviar sugestão',()=>enviarVinculada(i))"));assert.ok(g.includes("const base={designacao_id:String(i.designacao_id),item_id:String(i.item_id)}"));assert.ok(g.includes("req('enviar',{...base,sugestao:"));assert.ok(g.includes("req('enviar_avulsa',{chave"));assert.ok(g.includes('Confirme a decisão do cliente antes de liberar o preparo'));});
+
 test('migração contém quatro funções completas, sem corpo duplicado',()=>{const s=ler('supabase/producao/acougue-v730.sql');assert.equal((s.match(/CREATE OR REPLACE FUNCTION/g)||[]).length,4);assert.equal((s.match(/END \$function\$;/g)||[]).length,3);assert.doesNotMatch(s,/^\s*THEN RAISE EXCEPTION/m);});
