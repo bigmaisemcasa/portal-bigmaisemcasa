@@ -459,6 +459,11 @@
     break-before: page;
     page-break-before: always;
   }
+  #producaoConferenciaImpressao.producao-conferencia-continua .producao-conferencia-grupo + .producao-conferencia-grupo {
+    break-before: auto;
+    page-break-before: auto;
+    margin-top: 10px !important;
+  }
   #producaoConferenciaImpressao table {
     display: table !important;
     border-collapse: collapse !important;
