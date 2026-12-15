@@ -96,6 +96,12 @@ export function ajusteConferidoNaOrigem(i) {
     Number(i.qtd_origem)>0 && Number(i.quantidade_separada)===Number(i.qtd_origem);
 }
 
+// A impressão utiliza o registro da execução, não a versão atual do pedido.
+export function registroConferenciaProducao(i) {
+  if (!i.finalizado_em || !i.registro_encerramento) return i;
+  return {...i,...i.registro_encerramento};
+}
+
 // Filtros locais sobre os itens já autorizados pelo servidor.
 export function normalizarBuscaProducao(valor) {
   return String(valor ?? '')
@@ -625,7 +631,7 @@ export function abrirDepartamentosProducao({
   document.addEventListener('pointerdown', fecharSeletoresFora);
   const limpar = bot('Limpar filtros', () => {
     for (const f of Object.values(fs)) f.value = '';
-    statusPedido.value = abaAtual === 'designacoes' ? '' : 'ELEGIVEIS';
+    statusPedido.value = ['designacoes','relatorio'].includes(abaAtual) ? '' : 'ELEGIVEIS';
     statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
     periodoSelecionado = 'todos';
     atualizarPeriodo();
@@ -1155,7 +1161,8 @@ export function abrirDepartamentosProducao({
   }
   function gruposConferencia(linhas, porPedido = false) {
     const grupos = new Map();
-    for (const i of linhas) {
+    for (const linha of linhas) {
+      const i=registroConferenciaProducao(linha);
       const instante = new Date(i.concluido_em),
         dia = fDiaConferencia.format(instante),
         chave = JSON.stringify([i.separador_id || '', i.loja_id, porPedido ? i.designacao_id : i.rota || '', dia]);
@@ -1444,15 +1451,11 @@ export function abrirDepartamentosProducao({
       const st =
         d.situacao === 'CANCELADA'
           ? (d.motivo_encerramento_admin ? 'Encerrada administrativamente' : 'Cancelada')
-          : final
-            ? rev
-              ? 'Encerrada para conferência'
-              : 'Finalizada'
-            : total > 0 && concluidos === total
-              ? 'Concluída'
-              : aberta || rev
-                ? 'Em andamento'
-                : 'A iniciar';
+          : final || d.finalizado_em
+            ? 'Finalizada'
+            : aberta || rev || concluidos
+              ? 'Em andamento'
+              : 'Aguardando separação';
       const card = el('article', undefined, 'painel producao-designacao-card');
       const topo = el('div', undefined, 'producao-designacao-topo');
       topo.append(
@@ -1722,6 +1725,7 @@ export function abrirDepartamentosProducao({
     }
   }
   function acaoAlteracao(i) {
+    if(i.finalizado_em) return 'Sem ação na designação finalizada';
     if (podeOperar('conferir_retirada') && i.situacao_separacao === 'REVISAR' && i.acao_retirada) {
       const b = bot(
         i.acao_retirada === 'LIBERAR'
@@ -1833,6 +1837,7 @@ export function abrirDepartamentosProducao({
       );
     const tipo = (i) =>
       incluidoNaConferencia(i) ? 'Incluído na conferência · separado' :
+      i.finalizado_em ? 'Alteração na origem · designação preservada' :
       ajusteConferidoNaOrigem(i) ? 'Ajuste confirmado na origem · separado' :
       i.situacao_separacao !== 'REVISAR' && i.historico_retiradas?.length
         ? 'Conferência registrada'

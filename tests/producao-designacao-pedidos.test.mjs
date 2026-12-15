@@ -160,3 +160,12 @@ test('Pagamento pendente é importado mas nunca elegível para separação',asyn
     assert.throws(()=>preparar(completo,rotas.replace('PAGAMENTO PENDENTE','STATUS INEXISTENTE')), /Status desconhecido/);
   }
 });
+
+test('conferência finalizada usa registro de encerramento sem modificar o pedido atual',async()=>{
+ const {registroConferenciaProducao}=await import('../producao/departamentos-ui.mjs');
+ const i={finalizado_em:'2026-12-15T12:00:00Z',qtd_origem:0,descricao:'Atual',registro_encerramento:{qtd_origem:2,descricao:'Original',quantidade_separada:2,situacao_separacao:'SEPARADO'}};
+ assert.equal(registroConferenciaProducao(i).descricao,'Original');
+ assert.equal(registroConferenciaProducao(i).qtd_origem,2);
+ assert.equal(i.qtd_origem,0);
+ assert.equal(registroConferenciaProducao({...i,finalizado_em:null}).descricao,'Atual');
+});
