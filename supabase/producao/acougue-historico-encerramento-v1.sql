@@ -404,7 +404,7 @@ BEGIN
    total:=total+1;
   END LOOP;
  END LOOP;
- SELECT a.auth_id,s.id sid INTO gestor FROM bigmais_exp.acessos_auth_exp a CROSS JOIN LATERAL (SELECT id FROM auth.sessions WHERE user_id=a.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1) s WHERE a.ativo AND a.tipo_acesso='admin' AND a.perfil='admin' AND 'gerenciar_usuarios'=ANY(a.acoes) LIMIT 1;
+ SELECT g.auth_id,s.id sid INTO gestor FROM bigmais_exp.acessos_auth_exp g CROSS JOIN LATERAL (SELECT id FROM auth.sessions WHERE user_id=g.auth_id AND (not_after IS NULL OR not_after>now()) LIMIT 1) s WHERE g.ativo AND g.tipo_acesso='admin' AND g.perfil='admin' AND 'gerenciar_usuarios'=ANY(g.acoes) LIMIT 1;
  IF FOUND THEN
   FOR x IN SELECT DISTINCT di.registro_encerramento->>'pedido_id' pedido FROM bigmais_exp.producao_designacao_itens di JOIN bigmais_exp.producao_designacoes d ON d.id=di.designacao_id WHERE d.canal_inicio='ACOUGUE' AND d.finalizado_em IS NOT NULL AND di.registro_encerramento->>'loja_id'=d.loja_id LOOP
    r:=public.bigmais_exp_acougue_v1(gestor.auth_id,gestor.sid,'listar',jsonb_build_object('pedido',x.pedido),'GESTAO');
