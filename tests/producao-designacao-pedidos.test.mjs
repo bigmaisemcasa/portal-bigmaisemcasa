@@ -169,3 +169,13 @@ test('conferência finalizada usa registro de encerramento sem modificar o pedid
  assert.equal(i.qtd_origem,0);
  assert.equal(registroConferenciaProducao({...i,finalizado_em:null}).descricao,'Atual');
 });
+
+test('consulta inicial do coletor só pode ser reutilizada se recente e confirmada',async()=>{
+ const {navegadorListaInicialValida}=await import('../coletor/offline.mjs');
+ const i={em:10000,resposta:{modo:'DEPARTAMENTOS',homologacao:true,itens:[]}};
+ assert.equal(navegadorListaInicialValida(i,15000),true);
+ assert.equal(navegadorListaInicialValida(i,15001),false);
+ assert.equal(navegadorListaInicialValida(i,9999),false);
+ assert.equal(navegadorListaInicialValida({...i,resposta:{...i.resposta,homologacao:false}},10001),false);
+ assert.equal(navegadorListaInicialValida(null,10001),false);
+});

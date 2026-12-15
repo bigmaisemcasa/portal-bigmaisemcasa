@@ -1,5 +1,5 @@
 // Fila persistente por usuário autenticado; sem armazenamento de credenciais.
-import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.16';
+import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.17';
 function cacheProduto(catalogo, loja, codigo, produto) {
   const n = { ...catalogo, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
   if (produto.ean) n[loja + '|' + produto.ean] = produto;
@@ -187,7 +187,13 @@ export function itensRetomadaOffline(s, id) {
   const g = projetar(s).filter(i => i.designacao_id === id);
   return g.length && g.every(i => i.iniciado_coletor_em) ? g : [];
 }
-export async function criarOffline({ uid, remoto, atual, notificar, designacaoRetomada = '' }) {
+// Reutilização exclusiva da consulta autenticada da mesma abertura, por até 5 segundos.
+export function navegadorListaInicialValida(inicial, agora=Date.now()) {
+  return !!inicial && Number.isFinite(inicial.em) && agora>=inicial.em &&
+    agora-inicial.em<=5000 && inicial.resposta?.modo==='DEPARTAMENTOS' &&
+    inicial.resposta.homologacao===true && Array.isArray(inicial.resposta.itens);
+}
+export async function criarOffline({ uid, remoto, atual, notificar, designacaoRetomada = '', listaInicial = null }) {
   if (!navigator.locks || !globalThis.indexedDB)
     throw Error('Este navegador não suporta a fila offline segura.');
   let liberar, obteve;
@@ -481,8 +487,10 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
   // Novo login online deve atualizar a lista; fila não enviada jamais é descartada.
   try {
     if (!restricaoLocal && !s.fila.length) {
-      const rs = await listar();
+      const rs = navegadorListaInicialValida(listaInicial) && vivo()
+        ? listaInicial.resposta.itens : await listar();
       await persistir({ ...s, base: rs, carregado: true });
+      ultimo=Date.now();
     }
   } catch (e) {
     window.removeEventListener('online', online);
@@ -491,7 +499,8 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
     liberar();
     throw e;
   }
-  agendar();
+  // Fila pendente exige sincronização imediata; uma lista recém-confirmada não.
+  agendar(!restricaoLocal && !s.fila.length && ultimo ? 30000 : 0);
   return {
     request,
     pendentes: () => s.fila.length,

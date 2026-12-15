@@ -1,6 +1,6 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.16';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel } from './offline.mjs?v=v7.2.16';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.17';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.2.17';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
@@ -336,11 +336,13 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     }
     return r;
   };
+  let listaInicial = null;
   if (!retomarLocal) {
     try {
       const acesso = await remoto('coletor_listar', {}, AbortSignal.timeout(10000));
       if (acesso.modo !== 'DEPARTAMENTOS' || !Array.isArray(acesso.itens))
         throw Error('Acesso ao coletor não confirmado.');
+      listaInicial = {resposta:acesso, em:Date.now()};
     } catch (e) {
       // Apenas restauração da mesma aba; falhas de autenticação nunca autorizam contingência.
       if (!permitirFallback || !atual() || !falhaComunicacaoRetomavel(e) ||
@@ -361,12 +363,19 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     c.classList.add('pendente');
     c.textContent =
       'Este navegador não suporta armazenamento offline seguro. Separação disponível somente com internet.';
-    fechar = abrirColetor({ host: $('tarefas'), atual, request: remoto, ...navegar });
+    const requestInicial = (op,dados,signal) => {
+      const inicial=listaInicial;
+      listaInicial=null;
+      if(op==='coletor_listar' && atual() && navegadorListaInicialValida(inicial)) return Promise.resolve(inicial.resposta);
+      return remoto(op,dados,signal);
+    };
+    fechar = abrirColetor({ host: $('tarefas'), atual, request: requestInicial, ...navegar });
     return;
   }
   offline = await criarOffline({
     uid: identidade.sub,
     designacaoRetomada: retomarLocal ? s.designacao : '',
+    listaInicial,
     remoto,
     atual,
     notificar: (e) => {
@@ -457,7 +466,10 @@ $('login').addEventListener('submit', async (e) => {
       s = { ...authDados(d, login), inicio: now, atividade: now };
     await abrirSessao(s);
   } catch (e) {
-    encerrar(e.message || 'Não foi possível entrar.', !!sessao);
+    const mensagem = falhaComunicacaoRetomavel(e)
+      ? (sessao ? 'Login confirmado, mas não foi possível consultar as tarefas. Verifique a conexão e tente novamente. Registros locais preservados.' : 'Não foi possível confirmar o login pela internet. Verifique a conexão e tente novamente.')
+      : e.message || 'Não foi possível entrar.';
+    encerrar(mensagem, !!sessao);
   } finally {
     senha = '';
     ocupado = false;
