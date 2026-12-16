@@ -28,13 +28,8 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path TO '' AS $$
    CASE WHEN i.observacao IS DISTINCT FROM s.origem->>'observacao' THEN 'OBSERVACAO_ALTERADA' END,
    CASE WHEN i.departamento IS DISTINCT FROM s.origem->>'departamento' THEN 'DEPARTAMENTO_ALTERADO' END
   ]::text[],NULL)),
-  -- O bloqueio de segurança é explícito, separado dos avisos comerciais.
-  'bloqueio_origem',CASE
-   WHEN p.id IS NULL OR p.arquivo_id IS NOT NULL OR p.arquivado_em IS NOT NULL OR p.loja_id IS DISTINCT FROM s.loja_id OR p.pedido_id IS DISTINCT FROM s.pedido_id THEN 'PEDIDO_INDISPONIVEL'
-   WHEN p.status_origem='CANCELADO' THEN 'PEDIDO_CANCELADO'
-   WHEN p.status_origem IS NULL OR p.status_origem NOT IN ('PAGAMENTO AUTORIZADO','EM SEPARACAO','AGUARDANDO LIBERACAO','EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE') THEN 'STATUS_DESCONHECIDO'
-   WHEN i.id IS NULL OR i.pedido_pk IS DISTINCT FROM s.pedido_pk OR i.sku IS DISTINCT FROM s.origem->>'sku' OR i.unidade IS DISTINCT FROM s.unidade THEN 'IDENTIDADE_PRODUTO'
-   ELSE NULL END
+  -- Alterações comerciais são exclusivamente informativas, inclusive cancelamento.
+  'bloqueio_origem',NULL::text
  )
  FROM bigmais_exp.producao_designacao_snapshot_v1 s
  LEFT JOIN bigmais_exp.pedidos p ON p.id=s.pedido_pk
@@ -57,7 +52,6 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path TO '' AS $$
    WHEN NOT di.ativo OR di.origem_superada THEN 'NAO_ELEGIVEL'
    WHEN di.concluido_em IS NOT NULL THEN CASE WHEN di.quantidade_separada>=di.quantidade THEN 'SEPARADO' ELSE 'DIVERGENCIA' END
    WHEN d.finalizado_em IS NOT NULL THEN 'NAO_ELEGIVEL'
-   WHEN j.instrucao->>'bloqueio_origem' IS NOT NULL THEN 'REVISAR'
    WHEN di.iniciado_em IS NOT NULL THEN 'EM_SEPARACAO'
    ELSE 'DESIGNADO' END,
   'aguardando_cliente',EXISTS(SELECT 1 FROM bigmais_exp.producao_acougue_sugestoes a WHERE a.designacao_id=di.designacao_id AND a.item_id=di.item_id AND a.situacao='PENDENTE' AND (a.decisao_cliente='AGUARDANDO' OR (a.decisao_cliente='APROVADA' AND a.quantidade_autorizada IS NULL))),
