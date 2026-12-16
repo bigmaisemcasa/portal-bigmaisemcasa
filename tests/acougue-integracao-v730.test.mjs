@@ -170,15 +170,18 @@ test('relatório agrupado por designação mesmo com pedidos compartilhados e av
  assert.ok(css.includes('.acougue-relatorio-designacao { break-after: avoid'));
 });
 
-test('tablet candidato: bloqueios comerciais por item e avisos sem alterar o fluxo legado',async()=>{
+test('tablet candidato: alertas comerciais não bloqueiam, cancelamento da designação bloqueia',async()=>{
  const {bloqueioSnapshotAcougue,alternativaDisponivelAcougue,avisosSnapshotAcougue}=await import('../producao/acougue-ui.mjs');
  const base={painel_preparo:true,situacao_separacao:'DESIGNADO',designacao_id:'1',item_id:'1',loja_id:'9',pedido_id:'100',descricao:'Carne',sku:'10',unidade_designada:'KG'};
- const cancelado={...base,snapshot_versao:1,bloqueio_origem:'PEDIDO_CANCELADO',alertas_origem:['PEDIDO_CANCELADO']};
+ const cancelado={...base,snapshot_versao:1,bloqueio_origem:null,alertas_origem:['PEDIDO_CANCELADO']};
+ const cancelada={...cancelado,item_id:'4',situacao_separacao:'CANCELADA'};
  const aviso={...base,item_id:'2',snapshot_versao:1,bloqueio_origem:null,alertas_origem:['QUANTIDADE_ALTERADA','ROTA_ALTERADA','QUANTIDADE_ALTERADA']};
  const legado={...base,item_id:'3'};
- assert.deepEqual(filaAcougue([cancelado,aviso,legado]).map(i=>i.item_id),['2','3']);
+ assert.deepEqual(filaAcougue([cancelado,aviso,legado,cancelada]).map(i=>i.item_id),['1','2','3']);
  assert.equal(bloqueioSnapshotAcougue(legado),false);
- assert.equal(alternativaDisponivelAcougue({...cancelado,situacao_separacao:'DIVERGENCIA'}),false);
+ assert.equal(bloqueioSnapshotAcougue(cancelada),true);
+ assert.equal(alternativaDisponivelAcougue(cancelada),false);
+ assert.equal(alternativaDisponivelAcougue({...cancelado,situacao_separacao:'DIVERGENCIA'}),true);
  assert.equal(alternativaDisponivelAcougue({...aviso,situacao_separacao:'DIVERGENCIA'}),true);
  assert.deepEqual(avisosSnapshotAcougue(aviso),['Quantidade comercial alterada','Rota alterada']);
  assert.deepEqual(avisosSnapshotAcougue(legado),[]);
