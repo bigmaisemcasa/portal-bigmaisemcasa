@@ -27,5 +27,6 @@ jobs:
           PGPASSWORD: fixture-only
         run: |
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-fase1-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-criacao-v740.test.sql
       - name: Regressão dos testes de produção
         run: node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs
