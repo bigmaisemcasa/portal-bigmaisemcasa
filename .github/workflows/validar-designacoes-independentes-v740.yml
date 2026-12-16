@@ -35,6 +35,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3e-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3f-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-coletor-fase4a-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-coletor-fase4b-v740.test.sql
       - name: Verificar sintaxe das interfaces e handler
         run: |
           node --check producao/acougue-gestao.mjs
