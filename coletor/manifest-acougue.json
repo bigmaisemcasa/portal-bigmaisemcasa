@@ -1,0 +1,24 @@
+{
+  "name": "Bigmais Açougue",
+  "short_name": "Açougue",
+  "id": "./acougue.html",
+  "start_url": "./acougue.html?modo=acougue",
+  "scope": "./acougue.html",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#ce003b",
+  "icons": [
+    {
+      "src": "../global/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../global/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
