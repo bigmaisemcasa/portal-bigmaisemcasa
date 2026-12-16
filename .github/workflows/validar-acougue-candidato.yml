@@ -1,7 +1,7 @@
 name: Validar candidata do açougue (sem publicação)
 on:
   push:
-    branches: ['release/7.3.0-acougue', 'estabilidade-acougue-v730', 'estabilidade-sincronizacao-v730', 'estabilidade-sugestoes-v730', 'estabilidade-final-v730', 'estabilidade-cancelamento-v730', 'estabilidade-encerramento-fora-separacao-v730', 'transferencia-grupos-v730', 'teclado-numerico-acougue-v730', 'unidades-peso-parcial-v730', 'acougue-app-sequencia-v730', 'acougue-pendencias-independentes-v730', 'relatorio-acougue-v730']
+    branches: ['release/7.3.0-acougue', 'estabilidade-acougue-v730', 'estabilidade-sincronizacao-v730', 'estabilidade-sugestoes-v730', 'estabilidade-final-v730', 'estabilidade-cancelamento-v730', 'estabilidade-encerramento-fora-separacao-v730', 'transferencia-grupos-v730', 'teclado-numerico-acougue-v730', 'unidades-peso-parcial-v730', 'acougue-app-sequencia-v730', 'acougue-pendencias-independentes-v730', 'relatorio-acougue-v730', 'relatorio-por-designacao-v730']
 permissions:
   contents: read
 jobs:
