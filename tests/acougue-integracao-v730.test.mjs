@@ -186,3 +186,17 @@ test('tablet candidato: alertas comerciais não bloqueiam, cancelamento da desig
  assert.deepEqual(avisosSnapshotAcougue(aviso),['Quantidade comercial alterada','Rota alterada']);
  assert.deepEqual(avisosSnapshotAcougue(legado),[]);
 });
+
+test('pedido cancelado retirado pela gestão não bloqueia outras linhas da designação',async()=>{
+ const {filaAcougue,alternativaDisponivelAcougue,designacoesProntas,pendenciasClienteAcougue}=await import('../producao/acougue-ui.mjs');
+ const base={snapshot_versao:1,painel_preparo:true,designacao_id:'70',loja_id:'9',canal_inicio:'ACOUGUE',finalizado_em:null,unidade_designada:'KG',descricao:'Carne'};
+ const retirado={...base,item_id:'1',pedido_id:'100',pedido_retirado:true,situacao_separacao:'CANCELADA'};
+ const baixa={...base,item_id:'2',pedido_id:'100',pedido_retirado:true,situacao_separacao:'DIVERGENCIA',aguardando_cliente:true,sugestoes:[{situacao:'PENDENTE'}]};
+ const outro={...base,item_id:'3',pedido_id:'101',pedido_retirado:false,situacao_separacao:'DESIGNADO'};
+ assert.deepEqual(filaAcougue([retirado,baixa,outro]).map(i=>i.item_id),['3']);
+ assert.equal(alternativaDisponivelAcougue(baixa),false);
+ assert.deepEqual(pendenciasClienteAcougue([baixa]),[]);
+ assert.deepEqual(designacoesProntas([retirado,baixa,outro]),[]);
+ assert.deepEqual(designacoesProntas([retirado,baixa,{...outro,situacao_separacao:'SEPARADO'}]),['70']);
+ assert.deepEqual(designacoesProntas([retirado,baixa]),[]);
+});
