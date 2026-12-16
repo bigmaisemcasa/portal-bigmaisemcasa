@@ -1,0 +1,74 @@
+name: Validar designações independentes 7.4.0 (sem publicação)
+on:
+  push:
+    branches: ['release/7.4.0-designacoes-independentes']
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar sintaxe da integração 6C.5
+        run: |
+          node --check producao/departamentos-ui.mjs
+          node --check supabase/functions/bigmais-producao/handler.mjs
+          node --check coletor/app.mjs
+      - name: Regressão de produção e contratos 6C.5
+        run: node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs
+  sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar captura imutável em PostgreSQL descartável
+        env:
+          PGPASSWORD: fixture-only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-fase1-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-criacao-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3a-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-selo-fase3b-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-retirada-fase3c-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3d-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3e-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3f-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-coletor-fase4a-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-coletor-fase4b-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-importacao-fase5a-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-gestao-fase6a-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-gestao-fase6b-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-complemento-fase6c1-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-reserva-fase6c2-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-consumo-fase6c3-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-ciclo-fase6c4-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-gestao-fase6c5-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-offline-fase7a-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-consulta-fase8a-v740.test.sql
+      - name: Concorrência real entre dois clientes PostgreSQL
+        env:
+          PGPASSWORD: fixture-only
+        run: bash tests/sql/designacoes-independentes-concorrencia-fase7b-v740.sh
+      - name: Verificar sintaxe das interfaces e handler
+        run: |
+          node --check producao/acougue-gestao.mjs
+          node --check producao/departamentos-ui.mjs
+          node --check producao/acougue-ui.mjs
+          node --check producao/coletor-ui.mjs
+          node --check coletor/offline.mjs
+          node --check supabase/functions/bigmais-producao/handler.mjs
+          node --check global/js/portal-supabase.js
+      - name: Regressão dos testes de produção
+        run: node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs

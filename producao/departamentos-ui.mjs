@@ -2,6 +2,29 @@ import { gerarMapasProducao, textoUnidadesMapa } from './mapas-producao.mjs?v=v7
 import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.3.0-r7';
 
 // Valida e identifica os grupos dos itens selecionados.
+// CSV operacional: cada linha corresponde a uma designação efetivamente enviada,
+ // nunca à quantidade comercial atual. Proteção contra fórmulas em planilhas.
+export function csvHistoricoDesignacoesV740(linhas) {
+  if (!Array.isArray(linhas)) throw Error('Histórico inválido.');
+  const campos=[
+    ['Designação','designacao_id'],['Complemento de','complemento_de'],
+    ['Pedido','pedido_id'],['Loja','loja'],['Rota','rota'],
+    ['SKU','sku'],['EAN','ean'],['Produto','descricao'],['Unidade','unidade_designada'],
+    ['Quantidade designada','quantidade_designada'],['Quantidade física registrada','quantidade_separada'],
+    ['Situação','situacao_separacao'],['Pedido retirado','pedido_retirado'],
+    ['SKU sugestão','sugestao_sku'],['Encerramento','finalizado_em']
+  ];
+  const celula=v=>{
+    let texto=String(v===true?'SIM':v===false?'NÃO':v??'').replace(/[\r\n\t]/g,' ');
+    if (/^[=+@-]/.test(texto)) texto="'"+texto;
+    return '"'+texto.replaceAll('"','""')+'"';
+  };
+  const conteudo=[campos.map(([nome])=>celula(nome)).join(';')];
+  for(const i of linhas.filter(i=>i&&Number(i.snapshot_versao)===1&&i.designacao_id)){
+    conteudo.push(campos.map(([,chave])=>celula(i[chave])).join(';'));
+  }
+  return '\uFEFF'+conteudo.join('\r\n')+'\r\n';
+}
 export function agruparDesignacaoPedidos(itens, obterGrupo = grupoSeparacao) {
   if (!itens.length || itens.length > 1000) return [];
   const loja = itens[0].loja_id;
@@ -707,6 +730,8 @@ export function abrirDepartamentosProducao({
   );
   const hist = el('section', undefined, 'painel secao-original-dev producao-bloco-v615');
   const histRows = el('div', undefined, 'producao-designacoes-resumo');
+  const exportarHistorico=bot('Exportar histórico (CSV)',()=>exportarHistoricoDesignacoes());
+  exportarHistorico.disabled=true;
   hist.append(
     el(
       'p',
@@ -714,6 +739,7 @@ export function abrirDepartamentosProducao({
       'nota'
     ),
     el('h3', 'Designações e histórico'),
+    exportarHistorico,
     histRows
   );
   const mapa = el(
@@ -903,6 +929,7 @@ export function abrirDepartamentosProducao({
   function mostrarAba(aba) {
     if (ocupado || encerrado) return false;
     const mudou = abaAtual !== aba;
+    const recarregarGestao=!somenteLeitura&&mudou&&((abaAtual==='designacoes')!==(aba==='designacoes'));
     if (mudou) {
       statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
       statusPedido.value = statusPorArea[areaStatus(aba)];
@@ -939,7 +966,13 @@ export function abrirDepartamentosProducao({
     mapa.hidden = !mapas;
     relatorio.hidden = !rel;
     fs.situacao.closest('label').hidden = rel || aba === 'designacoes';
-    if (dados) {
+    if (dados && recarregarGestao) {
+      // Não reutilizar os dados comerciais para a gestão, nem vice-versa.
+      dados=null;
+      histRows.replaceChildren();
+      lista.replaceChildren();
+      carregar();
+    } else if (dados) {
       renderPedidos();
       render();
     }
@@ -1414,6 +1447,18 @@ export function abrirDepartamentosProducao({
     nav.append(ant,prox);
     destino.append(el('p','Exibindo '+(pg.atual*tamanho+1)+'–'+(pg.atual*tamanho+pg.itens.length)+' de '+total+' · Página '+(pg.atual+1)+' de '+pg.paginas,'nota'),nav);
   }
+  function exportarHistoricoDesignacoes(){
+    if(ocupado||encerrado||!atual()||!dados)return;
+    const ids=new Set(designados().map(i=>String(i.designacao_id)));
+    const linhas=dados.itens.filter(i=>i.snapshot_versao===1&&ids.has(String(i.designacao_id)));
+    if(!linhas.length){mensagem('Nenhum envio independente disponível nos filtros atuais.',true);return;}
+    const csv=csvHistoricoDesignacoesV740(linhas);
+    const arquivo=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(arquivo),a=document.createElement('a');
+    a.href=url;a.download='bigmais-designacoes-7.4.0-'+dataPrevisaoHoje()+'.csv';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    mensagem(linhas.length+' linha(s) de envios independentes exportadas. Registros comerciais não substituíram os envios.');
+  }
   function renderDesignacoes() {
     const porId = new Map();
     for (const i of dados.itens) {
@@ -1434,6 +1479,7 @@ export function abrirDepartamentosProducao({
       return (d.previsoes || []).some(dia => (!f.inicio || dia >= f.inicio) && (!f.fim || dia <= f.fim));
     });
     histRows.replaceChildren();
+    exportarHistorico.disabled=ocupado||!dados||!designados().some(i=>i.snapshot_versao===1);
     if (!ds.length) {
       histRows.append(el('p', 'Nenhuma designação nos filtros selecionados.', 'nota'));
       return;
@@ -1448,7 +1494,8 @@ export function abrirDepartamentosProducao({
       const final = itens.find((i) => i.finalizado_em),
         aberta = itens.some((i) => i.iniciado_coletor_em || i.iniciado_em),
         total = Number(d.itens),
-        pend = Math.max(0, total - concluidos - rev);
+        retiradosPendentes = itens.filter(i=>i.snapshot_versao===1&&i.pedido_retirado===true&&!i.concluido_em).length,
+        pend = Math.max(0, total - concluidos - rev - retiradosPendentes);
       const st =
         d.situacao === 'CANCELADA'
           ? (d.motivo_encerramento_admin ? 'Encerrada administrativamente' : 'Cancelada')
@@ -1478,6 +1525,13 @@ export function abrirDepartamentosProducao({
           (itens[0]?.loja || d.loja_nome || d.loja_id) + ' · ' + (d.modo_separacao === 'PEDIDO' ? (d.pedidos_total ?? new Set(itens.map(i=>i.pedido_id)).size) + ' pedido(s)' : d.rota) + ' · Separador: ' + (d.separador || '—')
         )
       );
+      if(d.snapshot_versao===1){
+        const cancelados=new Set(itens.filter(i=>i.pedido_cancelado===true&&i.pedido_retirado!==true).map(i=>i.pedido_id));
+        const atualizados=new Set(itens.filter(i=>i.pedido_retirado!==true&&i.alertas_origem?.length).map(i=>i.pedido_id));
+        card.append(el('p','Envio independente · composição original preservada','nota'));
+        if(atualizados.size)card.append(el('p',atualizados.size+' pedido(s) com alterações comerciais · designação mantida','nota'));
+        if(cancelados.size&&!d.finalizado_em&&d.situacao!=='CANCELADA')card.append(el('p',cancelados.size+' pedido(s) cancelado(s) no sistema comercial · retirada disponível à gestão autorizada','nota'));
+      }
       if (d.situacao !== 'CANCELADA') {
         const barra = el('progress');
         barra.max = Math.max(1, total);
@@ -1497,7 +1551,7 @@ export function abrirDepartamentosProducao({
               ' divergências · ' +
               pend +
               ' pendentes' +
-              (rev ? ' · ' + rev + ' em revisão' : ''),
+              (rev ? ' · ' + rev + ' em revisão' : '') + (retiradosPendentes ? ' · ' + retiradosPendentes + ' retirados' : ''),
             'nota'
           )
         );
@@ -1507,12 +1561,33 @@ export function abrirDepartamentosProducao({
         b.dataset.indisponivel = String(!linhasConferencia(itens).length);
         b.disabled = ocupado || b.dataset.indisponivel === 'true';
         a.append(b);
+        // Complementos 7.4.0 usam prévia fresca e uma única operação atômica.
+        // Nunca acionar o complemento comercial legado para snapshots.
+        if(d.snapshot_versao===1 && podeOperar('complementar_designacao')){
+          if((d.finalizado_em||final) && d.situacao!=='CANCELADA'){
+            for(const i of itens.filter(x=>!x.complemento_de && x.concluido_em && x.item_id)){
+              a.append(bot('Consultar saldo · SKU '+(i.sku||'—'),()=>complementarIndependente(i)));
+            }
+          }
+          if(d.finalizado_em||final){
+            for(const i of itens.filter(x=>x.complemento_de && x.reserva_complemento_v740)){
+              a.append(bot('Conferir complemento · SKU '+(i.sku||'—'),()=>conferirComplementoIndependente(i)));
+            }
+          }
+        }
         const registros = itens.filter(i=>i.concluido_em).length;
         const completa = total>0 && itens.length===total;
         const semExecucaoPendente = itens.every(i=>!i.complemento_de && (i.concluido_em || (!i.iniciado_em && i.quantidade_separada==null)));
+        if(d.snapshot_versao===1 && podeOperar('cancelar_designacao') && d.situacao==='RASCUNHO' && !final && !d.finalizado_em &&
+           completa && itens.length>0 && itens.every(i=>i.complemento_de && i.reserva_complemento_v740 &&
+             !i.iniciado_em && !i.iniciado_coletor_em && !i.concluido_em && i.quantidade_separada==null)){
+          a.append(bot('Cancelar complemento sem execução',()=>cancelar(d.id,'cancelar_aberta')));
+        }
         if(podeOperar('cancelar_designacao') && d.situacao==='RASCUNHO' && !final && !d.finalizado_em && completa && semExecucaoPendente){
-          const foraSeparacao=itens.every(i=>['EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE'].includes(i.status_origem));
-          if(!aberta && !registros && !concluidos && !foraSeparacao)
+          const foraSeparacao=d.snapshot_versao!==1 && itens.every(i=>['EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE'].includes(i.status_origem));
+          if(d.snapshot_versao===1 && itens.every(i=>i.pedido_retirado===true))
+            a.append(bot('Encerrar pedidos retirados',()=>cancelar(d.id,'encerrar_retirados')));
+          else if(!aberta && !registros && !concluidos && !foraSeparacao)
             a.append(bot('Cancelar designação',()=>cancelar(d.id)));
           else if(foraSeparacao && (aberta||rev||registros))
             a.append(bot('Encerrar designação',()=>cancelar(d.id,'encerrar_fora_separacao')));
@@ -1523,7 +1598,19 @@ export function abrirDepartamentosProducao({
           else if(!concluidos)
             a.append(bot('Cancelar designação',()=>cancelar(d.id)));
         }
+        if(d.snapshot_versao===1 && podeOperar('cancelar_designacao') && completa && !d.finalizado_em && !final){
+          const pedidos=new Map();
+          for(const i of itens)if(i.pedido_cancelado===true&&i.pedido_retirado!==true&&i.pedido_pk)pedidos.set(i.pedido_pk,i);
+          for(const i of pedidos.values())a.append(bot('Retirar pedido #'+i.pedido_id,()=>retirarPedidoDesignacao(d.id,i)));
+        }
         card.append(a);
+      }
+      // Após cancelamento sem execução, a reserva consumida permanece vinculada.
+      // Somente a conferência explícita permite reutilizar o saldo.
+      if(d.snapshot_versao===1 && d.situacao==='CANCELADA' && podeOperar('complementar_designacao')){
+        for(const i of itens.filter(x=>x.complemento_de && x.reserva_complemento_v740)){
+          card.append(bot('Conferir cancelamento do complemento · SKU '+(i.sku||'—'),()=>conferirComplementoIndependente(i)));
+        }
       }
       if (d.motivo_encerramento_admin) {
         card.append(el('p', 'Encerramento administrativo em ' + dt(d.finalizado_em) + ' · ' + d.motivo_encerramento_admin, 'nota'));
@@ -1531,7 +1618,7 @@ export function abrirDepartamentosProducao({
       }
       if (Number(d.retiradas) > 0)
         card.append(
-          el('p', d.retiradas + ' item(ns) com conferência de retirada registrada.', 'nota')
+          el('p', d.retiradas + (d.snapshot_versao===1?' item(ns) de pedidos retirados · histórico preservado.':' item(ns) com conferência de retirada registrada.'), 'nota')
         );
       histRows.append(card);
     }
@@ -1728,6 +1815,11 @@ export function abrirDepartamentosProducao({
     }
   }
   function acaoAlteracao(i) {
+    if(i.snapshot_versao===1){
+      if(i.pedido_retirado===true)return 'Pedido retirado · histórico preservado';
+      if(i.pedido_cancelado===true)return 'Pedido cancelado · retirada pela gestão';
+      return i.alertas_origem?.length?'Pedido atualizado · designação mantida':'—';
+    }
     if(i.finalizado_em) return 'Sem ação na designação finalizada';
     if (podeOperar('conferir_retirada') && i.situacao_separacao === 'REVISAR' && i.acao_retirada) {
       const b = bot(
@@ -1824,6 +1916,52 @@ export function abrirDepartamentosProducao({
           mensagem('Complemento #' + id + ' designado. Histórico preservado.');
       }
     }
+  }
+  const chavesComplementoIndependente=new Map();
+  async function complementarIndependente(i){
+    if(!podeOperar('complementar_designacao')||ocupado||!atual()||i.snapshot_versao!==1||i.complemento_de)return;
+    const g=++geracao;
+    const alvo={designacao_id:String(i.designacao_id),item_id:String(i.item_id)};
+    travar(true);
+    try{
+      const previa=await request('previa_complemento_v740_v2',alvo,g);
+      if(!previa)return;
+      if(previa.modo!=='PREVIA_COMPLEMENTO'||previa.disponivel!==true){
+        mensagem('Saldo não liberado: '+(previa.motivo||'conferência específica necessária')+'. Nenhum envio criado.',true);
+        return;
+      }
+      const quantidade=Number(previa.quantidade_complementar);
+      if(!Number.isFinite(quantidade)||quantidade<=0||!/^[a-f0-9]{32}$/.test(previa.conferencia||''))throw Error('Prévia inválida');
+      if(!window.confirm('Pedido #'+(previa.pedido_id||i.pedido_id)+' · SKU '+(i.sku||'—')+
+        '\\nSeparado e conferido: '+qtd(previa.quantidade_registrada,previa.unidade)+
+        '\\nSaldo para novo envio: '+qtd(quantidade,previa.unidade)+
+        '\\nConfirma a quantidade física, o encerramento dos complementos anteriores e a sincronização dos equipamentos? A designação original será preservada.'))return;
+      const idChave=JSON.stringify([alvo.designacao_id,alvo.item_id,previa.conferencia]);
+      if(!chavesComplementoIndependente.has(idChave))chavesComplementoIndependente.set(idChave,crypto.randomUUID());
+      const resp=await request('criar_complemento_v740_v2',{
+        ...alvo,conferencia:previa.conferencia,chave:chavesComplementoIndependente.get(idChave),confirmacao:true
+      },g);
+      if(!resp||resp.modo!=='COMPLEMENTO'||!/^[1-9][0-9]*$/.test(String(resp.id||'')))throw Error('Envio não confirmado');
+      chavesComplementoIndependente.delete(idChave);
+      mensagem('Complemento #'+resp.id+' criado. A designação anterior foi preservada.');
+    }catch(e){
+      if(vivo(g))mensagem((e.message||'Não foi possível criar o complemento')+'. Consulte o histórico antes de repetir.',true);
+    }finally{
+      if(vivo(g)){travar(false);await carregar();}
+    }
+  }
+  async function conferirComplementoIndependente(i){
+    if(!podeOperar('complementar_designacao')||ocupado||!atual()||!i.reserva_complemento_v740)return;
+    if(!window.confirm('Conferir encerramento do complemento #'+i.designacao_id+'? Confirme a execução física e a sincronização dos equipamentos. Complementos parciais ou divergentes não podem liberar saldo.'))return;
+    const motivo=window.prompt('Justificativa da conferência física (até 300 caracteres):','Conferência física e sincronização confirmadas')?.trim();
+    if(!motivo||motivo.length>300)return;
+    const g=++geracao;travar(true);
+    try{
+      const r=await request('conferir_complemento_v740_v2',{chave:i.reserva_complemento_v740,motivo,confirmacao:true},g);
+      if(!r||r.modo!=='CONFERENCIA_COMPLEMENTO'||r.situacao!=='CONFERIDO')throw Error('Conferência não confirmada');
+      mensagem('Complemento #'+i.designacao_id+' conferido. Histórico preservado.');
+    }catch(e){if(vivo(g))mensagem((e.message||'Conferência não confirmada')+'. Atualize antes de repetir.',true);}
+    finally{if(vivo(g)){travar(false);await carregar();}}
   }
   function renderAlteracoes() {
     const rows = visiveis(true)
@@ -2076,7 +2214,8 @@ export function abrirDepartamentosProducao({
     metricasInterface.textContent='Montagem da interface (JS/DOM): '+ultimaRenderizacao+' ms · maior '+maxRenderizacao+' ms · '+totalRenderizacoes+' atualizações · '+dados.itens.length+' linhas carregadas. Não inclui pintura da tela.';
   }
   async function request(op, d, g) {
-    if (op !== 'departamentos' && !podeOperar(op))
+    const permissao=op.endsWith('_complemento_v740_v2')?'complementar_designacao':op;
+    if (op !== 'departamentos' && !podeOperar(permissao))
       throw Error('Operação não autorizada para esta área.');
     const c = new AbortController();
     controller = c;
@@ -2100,7 +2239,7 @@ export function abrirDepartamentosProducao({
     limparMapa();
     try {
       const iniciou = performance.now();
-      const r = await request('departamentos', {}, g);
+      const r = await request('departamentos', !somenteLeitura&&abaAtual==='designacoes'?{gestao_independente:true}:{}, g);
       if (!r) return;
       const duracao = Math.max(0,Math.round(performance.now()-iniciou));
       if (
@@ -2216,6 +2355,19 @@ export function abrirDepartamentosProducao({
       }
     }
   }
+  async function retirarPedidoDesignacao(id,i){
+    if(!podeOperar('cancelar_designacao')||ocupado||!atual()||i.pedido_retirado===true||i.pedido_cancelado!==true)return;
+    if(!window.confirm('Retirar somente o pedido #'+i.pedido_id+' da designação #'+id+'? Confirme com o separador a interrupção do preparo, a conferência física e a sincronização de todos os equipamentos. Os demais pedidos e baixas serão preservados.'))return;
+    const motivo=window.prompt('Justificativa da retirada (até 300 caracteres):','Pedido cancelado')?.trim();
+    if(!motivo||motivo.length>300)return;
+    const g=++geracao;travar(true);let sucesso=false;
+    try{
+      const r=await request('cancelar_designacao',{id:String(id),interrupcao:'retirar_pedido',pedido_pk:String(i.pedido_pk),motivo,confirmacao:true},g);
+      if(r?.modo!=='CANCELAMENTO'||String(r.id)!==String(id)||r.situacao!=='PEDIDO_RETIRADO'||String(r.pedido_id)!==String(i.pedido_id))throw Error('Retirada não confirmada.');
+      sucesso=true;
+    }catch(e){if(vivo(g))mensagem(e.message||'Retirada não confirmada.',true);}
+    finally{if(vivo(g)){travar(false);if(sucesso&&(await carregar()))mensagem('Pedido retirado. Demais pedidos e baixas preservados.');}}
+  }
   async function cancelar(id, administrativo = false) {
     if (!podeOperar('cancelar_designacao') || ocupado || !atual()) return;
     let motivo;
@@ -2223,7 +2375,7 @@ export function abrirDepartamentosProducao({
     if (administrativo) {
       const fora=interrupcao==='encerrar_fora_separacao';
       const limite=fora?240:300;
-      const texto=fora ? 'Encerrar esta designação? Confirme no sistema real que todos os pedidos já saíram da separação, que a atividade foi interrompida e que não há separação física sem conferência. Pendências antigas de equipamentos (mais de 30 minutos sem comunicação) não serão apagadas, mas poderão permanecer sem conciliação automática. Os registros existentes serão preservados. Deseja prosseguir?' : interrupcao ? (interrupcao==='cancelar_aberta'?'Cancelar a designação aberta?':'Encerrar a designação parcialmente executada?')+' Confirme com o separador que interrompeu a execução, que não há registros locais pendentes em nenhum equipamento e que não há separação física sem baixa. Os registros concluídos serão preservados e somente itens não executados serão liberados.' : 'Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.';
+      const texto=fora ? 'Encerrar esta designação? Confirme no sistema real que todos os pedidos já saíram da separação, que a atividade foi interrompida e que não há separação física sem conferência. Pendências antigas de equipamentos (mais de 30 minutos sem comunicação) não serão apagadas, mas poderão permanecer sem conciliação automática. Os registros existentes serão preservados. Deseja prosseguir?' : interrupcao ? (interrupcao==='cancelar_aberta'?'Cancelar a designação aberta?':interrupcao==='encerrar_retirados'?'Encerrar a designação com todos os pedidos retirados?':'Encerrar a designação parcialmente executada?')+' Confirme com o separador que interrompeu a execução, que não há registros locais pendentes em nenhum equipamento e que não há separação física sem baixa. Os registros concluídos serão preservados e somente itens não executados serão liberados.' : 'Encerrar esta designação? Confirme que os pedidos já saíram da separação e que não existem baixas pendentes de sincronização no coletor. Os registros existentes serão preservados.';
       if (!window.confirm(texto)) return;
       motivo = window.prompt('Justificativa do encerramento administrativo (até '+limite+' caracteres):', '');
       if (motivo === null) return;

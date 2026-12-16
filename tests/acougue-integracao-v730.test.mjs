@@ -17,7 +17,7 @@ test('sugestão do item usa operação vinculada e avulsa permanece independente
 test('migração contém quatro funções completas, sem corpo duplicado',()=>{const s=ler('supabase/producao/acougue-v730.sql');assert.equal((s.match(/CREATE OR REPLACE FUNCTION/g)||[]).length,4);assert.equal((s.match(/END \$function\$;/g)||[]).length,3);assert.doesNotMatch(s,/^\s*THEN RAISE EXCEPTION/m);});
 
 
-test('manifesto, ambiente oficial e novidades da revisão final',()=>{const h=ler('index.html'),c=ler('global/js/config.js'),n=ler('global/js/novidades-portal.js');assert.equal(JSON.parse(ler('versao.json')).versao,'v7.3.0');assert.ok(c.includes('"v7.3.0"'));assert.ok(c.includes('"producao"'));assert.match(h,/name="portal-comunicacao" content="producao"/);assert.ok(n.includes('rotas diferentes'));assert.ok(n.includes('vinculadas à designação'));assert.ok(n.includes('dados registrados no encerramento'));assert.ok(h.includes('novidades-portal.js?v=v7.3.0-r5'));});
+test('manifesto, ambiente oficial e novidades da revisão final',()=>{const h=ler('index.html'),c=ler('global/js/config.js'),n=ler('global/js/novidades-portal.js');assert.equal(JSON.parse(ler('versao.json')).versao,'v7.4.0');assert.ok(c.includes('"v7.4.0"'));assert.ok(c.includes('"producao"'));assert.match(h,/name="portal-comunicacao" content="producao"/);assert.ok(n.includes('rotas diferentes'));assert.ok(n.includes('vinculadas à designação'));assert.ok(n.includes('dados registrados no encerramento'));assert.ok(h.includes('novidades-portal.js?v=v7.4.0-r5'));});
 
 test('interrupção segura de designações preserva confirmação e encaminhamento v2',()=>{
  const ui=ler('producao/departamentos-ui.mjs'),gestao=ler('producao/acougue-gestao.mjs'),portal=ler('global/js/portal-supabase.js'),sql=ler('supabase/producao/designacoes-interrupcao-segura-v1.sql');
@@ -58,7 +58,7 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=v7.3.0-r11'));assert.ok(html.includes('app.mjs?v=v7.3.0-r11'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.0-r11'));assert.ok(sw.includes('app.mjs?v=v7.3.0-r11'));
+ assert.ok(app.includes('acougue-ui.mjs?v=v7.4.0-r11'));assert.ok(html.includes('app.mjs?v=v7.4.0-r11'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.4.0-r11'));assert.ok(sw.includes('app.mjs?v=v7.4.0-r11'));
 });
 
 test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
@@ -105,7 +105,7 @@ test('instalação independente e cache servem a entrada correta de cada aplicat
  assert.equal(a.orientation,undefined);assert.equal(c.orientation,'portrait-primary');
  const html=ler('coletor/acougue.html'),index=ler('coletor/index.html'),app=ler('coletor/app.mjs'),gestao=ler('producao/acougue-gestao.mjs');
  assert.ok(html.includes('href="./manifest-acougue.json"'));assert.ok(index.includes('href="./manifest.json"'));
- assert.ok(html.includes('app.mjs?v=v7.3.0-r11'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
+ assert.ok(html.includes('app.mjs?v=v7.4.0-r11'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
  assert.ok(gestao.includes('./coletor/acougue.html?modo=acougue'));
  const handlers={},sw=ler('coletor/sw.js');
  assert.ok(sw.includes("'./acougue.html'"));assert.ok(sw.includes("'./manifest-acougue.json'"));
@@ -168,4 +168,48 @@ test('relatório agrupado por designação mesmo com pedidos compartilhados e av
  assert.ok(ui.includes('for(const g of agruparRelatorioAcougue(ls))'));
  assert.ok(ui.includes("'Designação #'+g.designacao"));
  assert.ok(css.includes('.acougue-relatorio-designacao { break-after: avoid'));
+});
+
+test('tablet candidato: alertas comerciais não bloqueiam, cancelamento da designação bloqueia',async()=>{
+ const {bloqueioSnapshotAcougue,alternativaDisponivelAcougue,avisosSnapshotAcougue}=await import('../producao/acougue-ui.mjs');
+ const base={painel_preparo:true,situacao_separacao:'DESIGNADO',designacao_id:'1',item_id:'1',loja_id:'9',pedido_id:'100',descricao:'Carne',sku:'10',unidade_designada:'KG'};
+ const cancelado={...base,snapshot_versao:1,bloqueio_origem:null,alertas_origem:['PEDIDO_CANCELADO']};
+ const cancelada={...cancelado,item_id:'4',situacao_separacao:'CANCELADA'};
+ const aviso={...base,item_id:'2',snapshot_versao:1,bloqueio_origem:null,alertas_origem:['QUANTIDADE_ALTERADA','ROTA_ALTERADA','QUANTIDADE_ALTERADA']};
+ const legado={...base,item_id:'3'};
+ assert.deepEqual(filaAcougue([cancelado,aviso,legado,cancelada]).map(i=>i.item_id),['1','2','3']);
+ assert.equal(bloqueioSnapshotAcougue(legado),false);
+ assert.equal(bloqueioSnapshotAcougue(cancelada),true);
+ assert.equal(alternativaDisponivelAcougue(cancelada),false);
+ assert.equal(alternativaDisponivelAcougue({...cancelado,situacao_separacao:'DIVERGENCIA'}),true);
+ assert.equal(alternativaDisponivelAcougue({...aviso,situacao_separacao:'DIVERGENCIA'}),true);
+ assert.deepEqual(avisosSnapshotAcougue(aviso),['Quantidade comercial alterada','Rota alterada']);
+ assert.deepEqual(avisosSnapshotAcougue(legado),[]);
+});
+
+test('pedido cancelado retirado pela gestão não bloqueia outras linhas da designação',async()=>{
+ const {filaAcougue,alternativaDisponivelAcougue,designacoesProntas,pendenciasClienteAcougue}=await import('../producao/acougue-ui.mjs');
+ const base={snapshot_versao:1,painel_preparo:true,designacao_id:'70',loja_id:'9',canal_inicio:'ACOUGUE',finalizado_em:null,unidade_designada:'KG',descricao:'Carne'};
+ const retirado={...base,item_id:'1',pedido_id:'100',pedido_retirado:true,situacao_separacao:'CANCELADA'};
+ const baixa={...base,item_id:'2',pedido_id:'100',pedido_retirado:true,situacao_separacao:'DIVERGENCIA',aguardando_cliente:true,sugestoes:[{situacao:'PENDENTE'}]};
+ const outro={...base,item_id:'3',pedido_id:'101',pedido_retirado:false,situacao_separacao:'DESIGNADO'};
+ assert.deepEqual(filaAcougue([retirado,baixa,outro]).map(i=>i.item_id),['3']);
+ assert.equal(alternativaDisponivelAcougue(baixa),false);
+ assert.deepEqual(pendenciasClienteAcougue([baixa]),[]);
+ assert.deepEqual(designacoesProntas([retirado,baixa,outro]),[]);
+ assert.deepEqual(designacoesProntas([retirado,baixa,{...outro,situacao_separacao:'SEPARADO'}]),['70']);
+ assert.deepEqual(designacoesProntas([retirado,baixa]),[]);
+});
+
+test('relatório de pedido retirado mantém resultados físicos sem contar novas pendências',async()=>{
+ const {linhasRelatorioAcougue,resumoRelatorioAcougue,resultadoItemAcougue}=await import('../producao/acougue-gestao.mjs');
+ const base={loja:'9',separador:'Teste',designacao_id:'70',pedido_id:'123',pedido_retirado:true,quantidade_designada:1,unidade_designada:'KG'};
+ const itens=[{...base,descricao:'Pendente',situacao_separacao:'CANCELADA',quantidade_separada:null},{...base,descricao:'Baixa',situacao_separacao:'DIVERGENCIA',quantidade_separada:0,sugestoes:[{descricao:'Alternativa pendente',situacao:'PENDENTE',decisao_cliente:'APROVADA',quantidade_autorizada:1,unidade:'KG'}]},{...base,descricao:'Preparado',situacao_separacao:'SEPARADO',quantidade_separada:1}];
+ const linhas=linhasRelatorioAcougue(itens,[]);
+ assert.deepEqual(linhas.map(i=>i.situacao),['Retirado','Indisponível','Retirado','Preparado']);
+ const t=resumoRelatorioAcougue(linhas);
+ assert.equal(t.pendentes,0);assert.equal(t.preparados,1);assert.equal(t.outras,2);
+ assert.equal(resultadoItemAcougue(itens[1]),'revisao');
+ const ui=ler('producao/acougue-gestao.mjs'),handler=ler('supabase/functions/bigmais-producao/handler.mjs'),portal=ler('global/js/portal-supabase.js');
+ assert.ok(ui.includes("req('retirar_pedido'"));assert.ok(handler.includes("retirar_pedido:'PEDIDO_RETIRADO'"));assert.ok(portal.includes("'gestao_acougue_retirar_pedido'"));
 });

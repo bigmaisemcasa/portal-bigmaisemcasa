@@ -10,6 +10,7 @@ export function mascararQuantidadeAvulsa(valor,unidade) {
 }
 // Resultado da etapa operacional, não do pedido comercial.
 export function resultadoItemAcougue(i){
+  if(i.pedido_retirado===true)return 'revisao';
   const ss=i.sugestoes||[];
   if(i.situacao_separacao==='CANCELADA'||i.situacao_separacao==='REVISAR')return 'revisao';
   if(i.situacao_separacao==='SEPARADO')return 'atendido';
@@ -25,11 +26,11 @@ export function linhasRelatorioAcougue(originais,avulsas){
   const dados=i=>({loja:i.loja||'—',separador:i.separador||'Não identificado',pedido:String(i.pedido_id||'—'),designacao:i.designacao_id?String(i.designacao_id):'Avulsa'});
   for(const i of originais){
     const qtd=i.quantidade_separada, estado=i.situacao_separacao;
-    const situacao=estado==='SEPARADO'?'Preparado':estado==='DIVERGENCIA'?(Number(qtd)>0?'Parcial':'Indisponível'):estado==='CANCELADA'?'Cancelado':estado==='REVISAR'?'Em revisão':estado==='NAO_ELEGIVEL'?'Não elegível':estado==='EM_SEPARACAO'?'Em preparo':'Pendente';
+    const situacao=estado==='SEPARADO'?'Preparado':estado==='DIVERGENCIA'?(Number(qtd)>0?'Parcial':'Indisponível'):estado==='CANCELADA'?(i.pedido_retirado===true?'Retirado':'Cancelado'):estado==='REVISAR'?'Em revisão':estado==='NAO_ELEGIVEL'?'Não elegível':estado==='EM_SEPARACAO'?'Em preparo':'Pendente';
     linhas.push({...dados(i),origem:'Original',descricao:i.descricao||'—',unidade:i.unidade_designada,designado:i.quantidade_designada,preparado:qtd??null,situacao});
     for(const alt of i.sugestoes||[]){
       const autorizado=alt.quantidade_autorizada??null;
-      const status=alt.decisao_cliente==='RECUSADA'?'Recusada':alt.situacao==='PREPARADO'?'Preparado':alt.situacao==='INDISPONIVEL'?'Indisponível':alt.decisao_cliente==='APROVADA'&&autorizado!=null?'Pendente':'Aguardando cliente';
+      const status=alt.decisao_cliente==='RECUSADA'?'Recusada':alt.situacao==='PREPARADO'?'Preparado':alt.situacao==='INDISPONIVEL'?'Indisponível':i.pedido_retirado===true?'Retirado':alt.decisao_cliente==='APROVADA'&&autorizado!=null?'Pendente':'Aguardando cliente';
       linhas.push({...dados(i),origem:'Alternativa',descricao:alt.descricao||'—',unidade:alt.unidade,designado:autorizado??alt.quantidade??null,preparado:status==='Preparado'?(autorizado??alt.quantidade??null):status==='Indisponível'||status==='Recusada'?0:null,situacao:status});
     }
   }
@@ -51,7 +52,7 @@ export function agruparRelatorioAcougue(linhas){
   return [...grupos.values()];
 }
 export function resumoRelatorioAcougue(linhas){
-  return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Em revisão','Não elegível'].includes(i.situacao)).length};
+  return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Retirado','Em revisão','Não elegível'].includes(i.situacao)).length};
 }
 export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}) {
   const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
@@ -103,7 +104,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
   }
   function render(){
     resultado.replaceChildren();
-    const interrupcoes=new Set();
+    const interrupcoes=new Set(),retiradas=new Set();
     const recorte=i=>Boolean(filtro)||noPeriodoAcougue(i,periodo.value);
     const visiveis=rows.filter(recorte), avulsasVisiveis=avulsas.filter(recorte);
     const fora=rows.filter(i=>!recorte(i)&&!i.finalizado_em).length+avulsas.filter(i=>!recorte(i)&&i.situacao==='PENDENTE').length;
@@ -129,7 +130,15 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
         if(i.observacao)a.append(el('p','Preparo original: '+i.observacao,'gestao-acougue-instrucao'));if(i.motivo_divergencia)a.append(el('p','Motivo da falta: '+i.motivo_divergencia,'nota'));
         st.append(el('strong',i.situacao_separacao==='DIVERGENCIA'?(Number(i.quantidade_separada)>0?'Original parcialmente preparado':'Original indisponível'):(estados[i.situacao_separacao]||i.situacao_separacao),'gestao-acougue-selo estado-'+(i.situacao_separacao==='DIVERGENCIA'?'falta':resultadoItemAcougue(i))),el('p',i.concluido_em?'Registrado: '+new Date(i.concluido_em).toLocaleString('pt-BR'):'','nota'));
         if(i.quantidade_separada!=null)st.append(el('p','Quantidade preparada: '+fmt(i.quantidade_separada,i.unidade_designada),'nota'));
-        if(podeEnviar&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&i.situacao_separacao==='DIVERGENCIA'&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviarVinculada(i)));
+        const retiradaChave=String(i.designacao_id)+':'+String(i.pedido_pk);
+        if(i.pedido_retirado===true)st.append(el('p','Pedido retirado · registros preservados','nota'));
+        else if(i.snapshot_versao===1&&i.pedido_cancelado===true){
+          st.append(el('p','Pedido cancelado no sistema comercial','nota'));
+          if(podeEnviar&&!i.finalizado_em&&!retiradas.has(retiradaChave)){
+            retiradas.add(retiradaChave);st.append(bot('Retirar pedido cancelado',()=>retirarPedido(i)));
+          }
+        }
+        if(podeEnviar&&i.pedido_retirado!==true&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&i.situacao_separacao==='DIVERGENCIA'&&!(i.sugestoes||[]).some(s=>['PENDENTE','PREPARADO'].includes(s.situacao)))st.append(bot('Enviar sugestão',()=>enviarVinculada(i)));
         if(podeEnviar&&!filtro&&i.canal_inicio==='ACOUGUE'&&!i.finalizado_em&&!interrupcoes.has(i.designacao_id)){
           const grupo=rows.filter(x=>x.designacao_id===i.designacao_id);
           if(!grupo.some(x=>x.situacao_separacao==='CANCELADA'||(x.sugestoes||[]).some(s=>s.situacao==='PENDENTE'))){
@@ -139,11 +148,11 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
         linha.append(a,st);
         for(const s of i.sugestoes||[]){
           const alt=el('div',null,'gestao-acougue-alternativa estado-'+(s.decisao_cliente==='RECUSADA'?'revisao':s.situacao==='PREPARADO'?'substituido':s.situacao==='INDISPONIVEL'?'falta':s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null?'liberado':'cliente'));
-          const estado=s.decisao_cliente==='RECUSADA'?'Recusada pelo cliente':s.situacao==='PENDENTE'?(s.decisao_cliente==='APROVADA'?(s.quantidade_autorizada!=null?'Autorizada · aguardando preparo':'Autorizada · confirmar quantidade e corte'):'Aguardando confirmação do cliente'):(estados[s.situacao]||s.situacao)+(s.decisao_cliente==='AGUARDANDO'?' · Sem confirmação registrada (histórico)':'');
+          const estado=s.decisao_cliente==='RECUSADA'?'Recusada pelo cliente':s.situacao==='PENDENTE'&&i.pedido_retirado===true?'Pedido retirado · alternativa não executada':s.situacao==='PENDENTE'?(s.decisao_cliente==='APROVADA'?(s.quantidade_autorizada!=null?'Autorizada · aguardando preparo':'Autorizada · confirmar quantidade e corte'):'Aguardando confirmação do cliente'):(estados[s.situacao]||s.situacao)+(s.decisao_cliente==='AGUARDANDO'?' · Sem confirmação registrada (histórico)':'');
           alt.append(el('p','ALTERNATIVA','gestao-acougue-alt-titulo'),el('strong',s.descricao),el('span',estado,'gestao-acougue-alt-status'),el('p','SKU '+s.sku+' · EAN '+s.ean+' · '+fmt(s.quantidade,s.unidade),'nota'),el('p',s.quantidade==null?'Quantidade a confirmar com o cliente':'Quantidade sugerida: '+fmt(s.quantidade,s.unidade),'nota'),el('p',(s.origem==='GESTAO'?'Portal':'Açougue')+' · Enviada '+new Date(s.criado_em).toLocaleString('pt-BR')+(s.concluido_em?' · Resolvida '+new Date(s.concluido_em).toLocaleString('pt-BR'):''),'nota'));
           if(s.quantidade_autorizada!=null)alt.append(el('p','Quantidade autorizada: '+fmt(s.quantidade_autorizada,s.unidade)),el('p','Preparo autorizado: '+(s.observacao_autorizada||'Sem instrução especial')));
           if(s.decisao_em)alt.append(el('p','Decisão registrada '+new Date(s.decisao_em).toLocaleString('pt-BR'),'nota'));
-          if(podeEnviar&&!i.finalizado_em&&i.situacao_separacao!=='REVISAR'&&i.situacao_separacao!=='CANCELADA'&&s.situacao==='PENDENTE'&&(s.decisao_cliente==='AGUARDANDO'||s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada==null)){
+          if(podeEnviar&&i.pedido_retirado!==true&&!i.finalizado_em&&i.situacao_separacao!=='REVISAR'&&i.situacao_separacao!=='CANCELADA'&&s.situacao==='PENDENTE'&&(s.decisao_cliente==='AGUARDANDO'||s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada==null)){
             const a=el('div',null,'gestao-acougue-duas-colunas');
             a.append(bot(s.decisao_cliente==='APROVADA'?'Confirmar quantidade e corte':'Cliente autorizou',()=>detalhar(i,s),''));if(s.decisao_cliente==='AGUARDANDO')a.append(bot('Cliente recusou',()=>decidir(i,s,'RECUSADA')));alt.append(a);
           }
@@ -154,6 +163,19 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       }
       resultado.append(box);
     }
+  }
+  async function retirarPedido(i){
+    if(!vivo()||busy||decidindo||dialogo||!podeEnviar||i.pedido_retirado===true||i.pedido_cancelado!==true)return;
+    if(!window.confirm('Retirar apenas o pedido #'+i.pedido_id+' da designação #'+i.designacao_id+'? Confirme o cancelamento, a conferência física e a sincronização dos equipamentos. Os demais pedidos e as baixas registradas serão preservados.'))return;
+    const motivo=window.prompt('Justificativa (até 300 caracteres):','Pedido cancelado')?.trim();
+    if(!motivo||motivo.length>300)return;
+    decidindo=true;++versaoConsulta;feedback.hidden=false;feedback.textContent='Retirando pedido cancelado…';
+    try{
+      const r=await req('retirar_pedido',{designacao_id:String(i.designacao_id),pedido_pk:String(i.pedido_pk),motivo,confirmacao:true});
+      if(r.modo!=='PEDIDO_RETIRADO'||String(r.designacao_id)!==String(i.designacao_id)||String(r.pedido_id)!==String(i.pedido_id))throw Error('Retirada não confirmada.');
+      feedback.textContent='Pedido #'+i.pedido_id+' retirado. Demais pedidos mantidos.';
+    }catch(e){feedback.textContent=e.message||'Retirada não confirmada.';}
+    finally{decidindo=false;if(vivo())await carregar(true);}
   }
   async function interromper(i,fora=false){
     if(!vivo()||busy||decidindo||dialogo||!podeEnviar||filtro)return;

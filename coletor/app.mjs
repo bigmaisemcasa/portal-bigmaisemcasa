@@ -1,7 +1,7 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0-r11';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.3.0-r9';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.3.0';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.4.0-r11';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.4.0-r9';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.4.0';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
@@ -325,13 +325,16 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     if (atual()) { s.designacao = id; salvarSessao(s); mostrarAtualizacao(); }
   }};
   const equipamento = equipamentoMonitor();
-  let ultimaMedicao = 0, pendentesMedidos = null, falhasMedidas = 0, falhasEnviadas = 0;
+  let ultimaMedicao = 0, pendentesMedidos = null, pendentesEnviados = null, falhasMedidas = 0, falhasEnviadas = 0;
   const remoto = async (op, dados, signal) => {
     const t = await tokenAtual(s, g);
     if (!atual()) throw Error('Sessão indisponível.');
     let r;
-    const medir = equipamento && op === 'coletor_listar' && Date.now()-ultimaMedicao >= 30000;
     const falhasSnapshot = falhasMedidas;
+    // Uma mudança na fila local precisa chegar à gestão na próxima consulta,
+    // sem aguardar o intervalo de telemetria de 30 segundos.
+    const medir = equipamento && op === 'coletor_listar' &&
+      (Date.now()-ultimaMedicao >= 30000 || pendentesMedidos !== pendentesEnviados || falhasSnapshot > falhasEnviadas);
     const enviado = medir ? {monitor:{equipamento,revisao:42,pendentes:pendentesMedidos,falha:falhasSnapshot>falhasEnviadas}} : dados;
     try {
       r = await api('/functions/v1/bigmais-producao', { op, dados:enviado }, t, signal);
@@ -345,7 +348,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
       throw e;
     }
     if (!atual() || r.homologacao !== true) throw Error('Operação não confirmada.');
-    if (medir && r.modo==='DEPARTAMENTOS' && Array.isArray(r.itens)) { ultimaMedicao=Date.now(); falhasEnviadas=falhasSnapshot; }
+    if (medir && r.modo==='DEPARTAMENTOS' && Array.isArray(r.itens)) { ultimaMedicao=Date.now(); falhasEnviadas=falhasSnapshot; pendentesEnviados=pendentesMedidos; }
     if (['coletor_listar','acougue_listar'].includes(op) && r.modo === 'DEPARTAMENTOS' && Array.isArray(r.itens)) {
       const c = claims(s.token);
       s.confirmado = {uid:c.sub,sid:c.session_id,em:Date.now()};

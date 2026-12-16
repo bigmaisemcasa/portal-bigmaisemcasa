@@ -3,10 +3,22 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v730-acougue",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.0",
-  "introducao": "A versão 7.3.0 inclui a gestão de preparo do açougue e perecíveis de balcão, preservando as melhorias da versão 7.2.18. Os recursos dependem do perfil e das lojas autorizadas.",
+  "id": "2026-12-v740-designacoes",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.4.0",
+  "introducao": "A versão 7.4.0 traz designações independentes e complementações físicas auditadas para a produção e o açougue, preservando as funcionalidades anteriores. As ações disponíveis dependem do perfil e das lojas autorizadas.",
   "blocos": [
+    [
+      "Designações independentes — 7.4.0",
+      [
+        "As novas designações preservam as informações exatas do momento do envio. Alterações posteriores no pedido não mudam automaticamente os itens enviados ao coletor ou ao tablet do açougue.",
+        "Pedidos cancelados podem ser retirados da designação pela gestão autorizada, com justificativa e histórico, sem alterar os demais pedidos.",
+        "Complementações usam saldo conferido e criam uma nova designação; o registro original e as baixas anteriores são preservados.",
+        "A gestão mostra as designações originais e os complementos separadamente. Complementos encerrados exigem conferência física antes de liberar novo saldo.",
+        "Pendências conhecidas de sincronização impedem liberações indevidas; registros locais offline não devem ser apagados.",
+        "A consulta de separação apresenta os produtos sem duplicar os complementos e o histórico da gestão pode ser exportado em CSV.",
+        "As designações antigas continuam no fluxo anterior. O sistema comercial real permanece a referência final dos pedidos."
+      ]
+    ],
     ["Gestão do açougue", ["Acesse Produção > Açougue e use o QR Code para abrir o painel no tablet.", "O tablet apresenta os preparos do dia vigente, na ordem de envio das designações, por pedido e produto.", "Registre faltas com sugestão opcional. A gestão confirma a autorização, quantidade e corte com o cliente antes de liberar a alternativa prioritária.", "Acompanhe faltas, alternativas, contadores diários e histórico. A conclusão automática não finaliza o pedido comercial.", "Designações por pedido podem reunir rotas diferentes da mesma loja no açougue, desde que sejam elegíveis para o painel de preparo.", "Os acessos ao açougue utilizam as permissões de produção existentes; a habilitação individual de separador é feita no cadastro de colaboradores.", "O tablet retoma a sessão e atualiza a fila ao restabelecer a conexão. Quando a consulta falha, as ações de preparo são bloqueadas até nova confirmação.", "Sugestões enviadas a partir de um item indisponível permanecem vinculadas à designação; sugestões avulsas continuam disponíveis.", "O histórico de designações encerradas preserva os dados registrados no encerramento, mesmo após atualizações do pedido. Designações abertas sem execução podem ser canceladas; as parcialmente executadas podem ser encerradas com justificativa e conferência da sincronização, preservando as baixas existentes."]],
     [
       "Base compartilhada de pedidos",
