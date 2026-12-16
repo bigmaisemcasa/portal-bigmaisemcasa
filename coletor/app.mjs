@@ -1,14 +1,19 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0-r9';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0-r10';
 import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.3.0-r9';
 import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.3.0';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
-const modoAcougue = new URLSearchParams(location.search).get('modo') === 'acougue';
+const paginaAcougue = location.pathname.endsWith('/acougue.html');
+const modoAcougue = paginaAcougue || new URLSearchParams(location.search).get('modo') === 'acougue';
+if(modoAcougue&&!paginaAcougue)location.replace(new URL('./acougue.html?modo=acougue',location.href).href);
 if(modoAcougue){
   document.body.classList.add('modo-acougue');
-  document.title='Bigmais | Preparo de carnes';
+  document.title='Bigmais Açougue';
+  document.querySelector('link[rel="manifest"]').href='./manifest-acougue.json';
+  $('instalar').textContent='Instalar açougue';
+  document.querySelector('#atualizacaoColetor strong').textContent='Atualização do açougue';
   document.querySelector('header strong').textContent='Preparo de carnes';
   document.querySelector('header small').textContent='Produção · Açougue';
   document.querySelector('#acesso h1').textContent='Entrar no preparo de carnes';
