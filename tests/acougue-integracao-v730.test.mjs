@@ -48,3 +48,15 @@ test('transferências são explícitas, limitadas à mesma loja e departamento, 
  assert.deepEqual(transferenciasGrupoSeparacao(grupos,'9','HORTIFRUTI','destino',new Set(['existente'])),[]);
  const ui=ler('producao/grupos-separacao.mjs');assert.ok(ui.includes('payload.transferencias=transferencias'));assert.ok(ui.includes('if(!window.confirm(confirmacao))return;'));assert.ok(!ui.includes('if(outro)c.disabled=true'));
 });
+
+test('campo de sugestão solicita teclado numérico e preserva códigos textuais',async()=>{
+ const {configurarCampoSugestao}=await import('../producao/acougue-ui.mjs');
+ const atributos={},campo={value:'00012345',setAttribute(k,v){atributos[k]=v;}};
+ configurarCampoSugestao(campo);
+ assert.equal(campo.type,'text');assert.equal(campo.inputMode,'numeric');assert.equal(campo.value,'00012345');
+ configurarCampoSugestao(campo,'descricao');assert.equal(campo.inputMode,'text');assert.equal(campo.value,'00012345');
+ configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
+ const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
+ const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
+ assert.ok(app.includes('acougue-ui.mjs?v=v7.3.0-r8'));assert.ok(html.includes('app.mjs?v=v7.3.0-r8'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.0-r8'));assert.ok(sw.includes('app.mjs?v=v7.3.0-r8'));
+});
