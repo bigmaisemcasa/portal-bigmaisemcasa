@@ -1,4 +1,4 @@
-import { unidadesNaObservacao } from './mapas-producao.mjs?v=v7.0.0';
+import { unidadesNaObservacao } from './mapas-producao.mjs?v=v7.3.0-r9';
 // Formato observado: 2 + identificação de 6 + campo variável de 5 + DV.
 // O campo variável pode representar preço ou peso: nunca usá-lo para preencher quantidade.
 export function interpretarEtiquetaBalanca(codigo) {
@@ -133,6 +133,26 @@ export function totalUnidadesPeso(grupo) {
   const refs = grupo.map(referenciaUnidadesPeso);
   if (!refs.every((r) => r?.inteira)) return null;
   return refs.reduce((n, r) => n + r.unidades, 0);
+}
+// Somar peças somente de linhas integrais e sem revisão; as demais
+// podem ter quantidades alteradas e não devem gerar instruções imprecisas.
+export function resumoUnidadesPesoParcial(grupo) {
+  let unidades=0, pesoMil=0;
+  if (!grupo.length) return null;
+  for (const i of grupo) {
+    if (i?.unidade_designada !== 'KG' || i.complemento_de || i.item_cortado || i.situacao_separacao==='REVISAR') return null;
+    const ref=referenciaUnidadesPeso(i);
+    if (ref) {
+      if (!ref.inteira) return null;
+      unidades+=ref.unidades;
+    } else {
+      const q=Number(i.quantidade_designada);
+      if (!/^\d{1,11}(?:\.\d{1,3})?$/.test(String(i.quantidade_designada)) || !Number.isFinite(q) || q<=0) return null;
+      pesoMil+=Math.round(q*1000);
+    }
+    if (!Number.isSafeInteger(unidades)||!Number.isSafeInteger(pesoMil)) return null;
+  }
+  return unidades>0 && pesoMil>0 ? {unidades,pesoSemUnidades:pesoMil/1000} : null;
 }
 export function textoReferenciaUnidadesPeso(i) {
   const r = referenciaUnidadesPeso(i);
@@ -854,6 +874,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       );
       card.append(top, el('p', 'EAN: ' + (i.ean || '—'), 'nota'), el('h3', i.descricao));
       const unidadesGrupo = totalUnidadesPeso(g);
+      const parcialUnidades = resumoUnidadesPesoParcial(g);
       if (unidadesGrupo !== null)
         card.append(
           el(
@@ -862,6 +883,8 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
             'coletor-unidades coletor-pecas'
           )
         );
+      else if (parcialUnidades)
+        card.append(el('p', 'Total solicitado nos pedidos: ' + parcialUnidades.unidades + ' un + ' + fmt(parcialUnidades.pesoSemUnidades, 'kg') + ' sem unidades informadas · ' + total(g) + ' previstos', 'coletor-unidades coletor-pecas'));
       else if (g.some((x) => referenciaUnidadesPeso(x)))
         card.append(
           el('p', 'Confira as unidades de cada pedido abaixo.', 'coletor-unidades coletor-pecas')
