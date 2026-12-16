@@ -164,6 +164,7 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
     return reply({ok:true,...r});
    }
    if(!d||typeof d!=='object'||Array.isArray(d)||!['previa','confirmar','historico','painel','detalhe','departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740','habilitar_separador'].includes(d.op))falhar(400,'Operação inválida.');
+    if(!v2&&['previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740'].includes(d.op))falhar(403,'Requer protocolo v2.');
    if(['departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740','habilitar_separador'].includes(d.op)){
     if(Object.keys(d).some(k=>!['op','dados'].includes(k))||!d.dados||typeof d.dados!=='object'||Array.isArray(d.dados)||JSON.stringify(d.dados).length>60000)falhar(400,'Requisição inválida.');
     const op={departamentos:'listar',designar:'designar',cancelar_designacao:'cancelar',complementar_designacao:'complementar',conferir_retirada:'conferir_retirada',previa_complemento_v740:'previa_complemento_v740',criar_complemento_v740:'criar_complemento_v740',conferir_complemento_v740:'conferir_complemento_v740',habilitar_separador:'habilitar_separador'}[d.op];
