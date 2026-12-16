@@ -151,3 +151,21 @@ test('relatório inclui originais, alternativas e avulsas sem misturar quantidad
  assert.ok(sql.includes("p_canal<>'GESTAO'"));assert.ok(css.includes('size: A4 portrait'));
  assert.ok(ui.includes("window.print()"));assert.ok(ui.includes("confirmado!==data.value"));
 });
+
+test('relatório agrupado por designação mesmo com pedidos compartilhados e avulsas',async()=>{
+ const {linhasRelatorioAcougue,agruparRelatorioAcougue,resumoRelatorioAcougue}=await import('../producao/acougue-gestao.mjs');
+ const base={loja:'9',separador:'Açougueiro',unidade_designada:'KG',quantidade_designada:'0.500',situacao_separacao:'SEPARADO',quantidade_separada:'0.500'};
+ const orig=[{...base,designacao_id:'31',pedido_id:'1',descricao:'A'},{...base,designacao_id:'21',pedido_id:'9',descricao:'B',sugestoes:[{descricao:'B alternativa',unidade:'KG',situacao:'PENDENTE',decisao_cliente:'AGUARDANDO'}]},{...base,designacao_id:'21',pedido_id:'1',descricao:'C'},{...base,designacao_id:'31',pedido_id:'9',descricao:'D'}];
+ const av=[{loja:'9',separador:'Açougueiro',pedido_id:'1',descricao:'Avulsa',unidade:'UN',quantidade:1,situacao:'PENDENTE'}];
+ const grupos=agruparRelatorioAcougue(linhasRelatorioAcougue(orig,av));
+ assert.deepEqual(grupos.map(g=>g.designacao),['21','31','Avulsa']);
+ assert.deepEqual(grupos[0].linhas.map(i=>i.descricao),['C','B','B alternativa']);
+ assert.deepEqual(grupos[1].linhas.map(i=>i.pedido),['1','9']);
+ assert.equal(resumoRelatorioAcougue(grupos[0].linhas).originais,2);
+ assert.equal(resumoRelatorioAcougue(grupos[0].linhas).pendentes,1);
+ assert.equal(grupos[2].linhas.length,1);
+ const ui=ler('producao/acougue-gestao.mjs'),css=ler('producao/producao.css');
+ assert.ok(ui.includes('for(const g of agruparRelatorioAcougue(ls))'));
+ assert.ok(ui.includes("'Designação #'+g.designacao"));
+ assert.ok(css.includes('.acougue-relatorio-designacao { break-after: avoid'));
+});
