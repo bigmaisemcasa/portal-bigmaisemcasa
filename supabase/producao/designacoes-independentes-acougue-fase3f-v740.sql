@@ -69,7 +69,7 @@ BEGIN
    RETURN bigmais_exp.producao_acougue_sugestoes_operar_v740(p_auth_id,p_session_id,p_operacao,p_dados,p_canal);
   ELSIF gestor AND p_operacao='retirar_pedido' THEN
    IF (p_dados-ARRAY['designacao_id','pedido_pk','motivo','confirmacao'])<>'{}' OR coalesce(p_dados->>'pedido_pk','') !~ '^[1-9][0-9]{0,17}$' OR p_dados->'confirmacao' IS DISTINCT FROM 'true'::jsonb OR jsonb_typeof(p_dados->'motivo') IS DISTINCT FROM 'string' THEN RAISE EXCEPTION 'Retirada inválida';END IF;
-   RETURN bigmais_exp.producao_retirar_pedido_cancelado_v740(p_auth_id,p_session_id,did,(p_dados->>'pedido_pk')::bigint,p_dados->>'motivo',true);
+   RETURN bigmais_exp.producao_retirar_pedido_cancelado_v740(p_auth_id,p_session_id,did,(p_dados->>'pedido_pk')::bigint,p_dados->>'motivo',true)||jsonb_build_object('homologacao',true);
   END IF;
   RAISE EXCEPTION 'Operação independente não autorizada';
  END IF;
