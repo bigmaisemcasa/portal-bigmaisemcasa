@@ -1,7 +1,7 @@
 name: Validar candidata do açougue (sem publicação)
 on:
   push:
-    branches: ['release/7.3.0-acougue', 'estabilidade-acougue-v730', 'estabilidade-sincronizacao-v730', 'estabilidade-sugestoes-v730', 'estabilidade-final-v730', 'estabilidade-cancelamento-v730', 'estabilidade-encerramento-fora-separacao-v730', 'transferencia-grupos-v730', 'teclado-numerico-acougue-v730', 'unidades-peso-parcial-v730']
+    branches: ['release/7.3.0-acougue', 'estabilidade-acougue-v730', 'estabilidade-sincronizacao-v730', 'estabilidade-sugestoes-v730', 'estabilidade-final-v730', 'estabilidade-cancelamento-v730', 'estabilidade-encerramento-fora-separacao-v730', 'transferencia-grupos-v730', 'teclado-numerico-acougue-v730', 'unidades-peso-parcial-v730', 'acougue-app-sequencia-v730']
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,7 @@ jobs:
           node --check global/js/utilitarios.js
           node --check global/js/novidades-portal.js
           node --check coletor/app.mjs
+          node --check coletor/sw.js
           node --check coletor/offline.mjs
           node --check producao/departamentos-ui.mjs
           node --check producao/mapas-producao.mjs
