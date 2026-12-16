@@ -39,6 +39,17 @@ const historicoStatus={PREPARADO:'Preparado',INDISPONIVEL:'Indisponível',PARCIA
 export function resumoHistoricoAcougue(eventos){
   return {preparados:eventos.filter(x=>x.situacao==='PREPARADO').length,faltas:eventos.filter(x=>['INDISPONIVEL','PARCIAL'].includes(x.situacao)).length,recusas:eventos.filter(x=>x.situacao==='RECUSADA').length};
 }
+// inputmode solicita o teclado nativo sem converter códigos em números.
+export function configurarCampoSugestao(campo,modo='codigo'){
+  const descricao=modo==='descricao';
+  campo.type='text';
+  campo.inputMode=descricao?'text':'numeric';
+  campo.placeholder=descricao?'Nome do produto':'SKU, EAN ou código de balança';
+  campo.autocomplete='off';
+  campo.spellcheck=false;
+  campo.setAttribute('autocapitalize','off');
+  campo.setAttribute('enterkeyhint','search');
+}
 export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesignacao}) {
   const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
   const bot=(t,fn,cls='sec')=>{const n=el('button',t,cls);n.type='button';n.onclick=fn;return n;};
@@ -186,10 +197,10 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
     if(comSug.length){const n=el('section',null,'painel acougue-sugestoes');n.append(el('h2','Sugestões registradas'));for(const {x,s} of comSug)n.append(el('p','Pedido #'+x.pedido_id+' · '+s.descricao+' · '+s.situacao+' · SKU '+s.sku+' · EAN '+s.ean+' · '+(s.observacao_autorizada||'Sem instrução especial')));body.append(n);}
 
   }
-  function dialog(titulo){
+  function dialog(titulo,abrirAgora=true){
     if(modal)modal.close();
     const d=el('dialog',null,'acougue-dialog');d.append(el('h2',titulo));root.append(d);modal=d;
-    d.addEventListener('close',()=>{if(modal===d)modal=null;d.remove();});d.showModal();return d;
+    d.addEventListener('close',()=>{if(modal===d)modal=null;d.remove();});if(abrirAgora)d.showModal();return d;
   }
   function label(t,input){const n=el('label',t);n.append(input);return n;}
   function confirmar(i){
@@ -198,8 +209,16 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   }
   function indisponivel(i){
     if(!valido||busy)return;
-    const d=dialog('Produto indisponível'), codigo=el('input'), result=el('div',null,'acougue-catalogo'), aviso=el('p','','acougue-alerta');
-    codigo.placeholder='Nome, SKU, EAN ou código de balança';codigo.maxLength=100;
+    const d=dialog('Produto indisponível',false), codigo=el('input'), result=el('div',null,'acougue-catalogo'), aviso=el('p','','acougue-alerta');
+    let modoBusca='codigo';
+    configurarCampoSugestao(codigo,modoBusca);codigo.maxLength=100;codigo.autofocus=true;
+    const alternarTeclado=bot('Pesquisar por descrição',()=>{
+      codigo.blur();
+      modoBusca=modoBusca==='codigo'?'descricao':'codigo';
+      configurarCampoSugestao(codigo,modoBusca);
+      alternarTeclado.textContent=modoBusca==='codigo'?'Pesquisar por descrição':'Pesquisar por código';
+      codigo.focus();
+    });
     result.setAttribute('aria-live','polite');
     let sugestao=null, buscando=false, espera=null, revisao=0, repetir=false;
     const vigente=()=>vivo()&&modal===d&&d.open;
@@ -239,12 +258,13 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
     });
     codigo.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();buscar.click();}});
     d.addEventListener('close',()=>{revisao++;clearTimeout(espera);repetir=false;});
-    d.append(label('Sugestão (opcional)',codigo),el('p','A busca começa automaticamente. Para produtos de peso, digite também o EAN sem o último dígito.','nota'),result,buscar,el('p','A gestão confirmará a quantidade e o preparo com o cliente.','nota'),aviso);
+    d.append(label('Sugestão (opcional)',codigo),alternarTeclado,el('p','A busca começa automaticamente. Para produtos de peso, digite também o EAN sem o último dígito.','nota'),result,buscar,el('p','A gestão confirmará a quantidade e o preparo com o cliente.','nota'),aviso);
     d.append(bot('Registrar indisponibilidade',()=>{
       if(codigo.value.trim()&&!sugestao){aviso.textContent='Selecione um produto ou limpe o código para registrar sem sugestão.';return;}
       const s=sugestao?.sku||'';d.close();baixar(i,'0','Indisponível no açougue',s,'','');
     },'acougue-falta'),bot('Voltar',()=>d.close()));
-    codigo.focus();
+    // Abrir e focar no mesmo gesto do usuário; o campo já está configurado.
+    d.showModal();codigo.focus();
   }
   async function resolver(i,situacao){
     if(!vivo()||busy||!valido)return;
