@@ -5,6 +5,16 @@ on:
 permissions:
   contents: read
 jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar sintaxe da integração 6C.5
+        run: |
+          node --check producao/departamentos-ui.mjs
+          node --check supabase/functions/bigmais-producao/handler.mjs
+      - name: Regressão de produção e contratos 6C.5
+        run: node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs
   sql:
     runs-on: ubuntu-latest
     services:
