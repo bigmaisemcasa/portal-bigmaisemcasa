@@ -191,3 +191,34 @@ test('restauração do coletor aguarda trava exclusiva sem abrir fila concorrent
  liberar();await tarefa;assert.equal(terminado,true);
  await assert.rejects(adquirirBloqueioColetor({request(n,o,fn){assert.equal(o.ifAvailable,true);return fn(null);}},'teste'),/outra janela/);
 });
+
+test('coletor independente: reimportação preserva assinatura e fila offline',async()=>{
+ const {assinaturaFisica,filtrarDesignacoesColetor}=await import('../producao/coletor-ui.mjs');
+ const {preparar,reconciliar,projetarFila,aplicar}=await import('../coletor/offline.mjs');
+ const base={snapshot_versao:1,designacao_id:'80',loja_id:'9',pedido_id:'1015',item_id:'80',sku:'80',unidade_designada:'UN',quantidade_designada:2,quantidade_separada:null,situacao_separacao:'DESIGNADO',revisao_execucao:0,iniciado_coletor_em:'2026-12-16T10:00:00Z'};
+ const outro={...base,item_id:'81',pedido_id:'1016',sku:'81',quantidade_designada:1};
+ const dados={designacao_id:'80',item_id:'80',quantidade:'2',motivo:'',sugestao:''};
+ const e=preparar([base,outro],'coletor_baixar',dados,null,'local-1');
+ const novo={...base,alertas_origem:['PRODUTO_CORTADO','ROTA_ALTERADA','QUANTIDADE_ALTERADA']};
+ assert.deepEqual(assinaturaFisica(novo),assinaturaFisica(base));
+ assert.equal(reconciliar([novo,outro],e),'enviar');
+ assert.equal(reconciliar(aplicar([novo,outro],e),e),'aplicado');
+ const retirado={...outro,pedido_retirado:true,situacao_separacao:'CANCELADA'};
+ const pendente=preparar([base,outro],'coletor_baixar',{...dados,item_id:'81',quantidade:'1'},null,'local-2');
+ assert.equal(reconciliar([novo,retirado],pendente),'conflito');
+ const fila={base:[novo,retirado],fila:[pendente]};
+ assert.equal(projetarFila(fila).conflito,pendente);
+ assert.equal(fila.fila.length,1);
+ assert.throws(()=>preparar([novo,retirado],'coletor_baixar',pendente.dados,null,'local-3'),/Operação inválida/);
+ assert.deepEqual(filtrarDesignacoesColetor([novo,retirado]).map(i=>i.item_id),['80']);
+ const feito=aplicar([novo,retirado],e);
+ const fim=preparar(feito,'coletor_finalizar',{designacao_id:'80'},null,'local-4');
+ assert.equal(reconciliar(feito,fim),'enviar');
+ assert.equal(reconciliar(feito.map(i=>({...i,finalizado_em:'2026-12-16T13:00:00Z'})),fim),'aplicado');
+ assert.equal(aplicar(feito,fim)[1].finalizacao_pendente,undefined);
+ const antesRetirada=preparar([feito[0],{...outro,situacao_separacao:'SEPARADO',quantidade_separada:1}],'coletor_finalizar',{designacao_id:'80'},null,'local-5');
+ assert.equal(reconciliar(feito,antesRetirada),'conflito');
+ assert.throws(()=>preparar([retirado],'coletor_finalizar',{designacao_id:'80'},null,'local-6'),/Abra a designação/);
+ // O indicador é exclusivo do contrato novo; não altera registros antigos.
+ assert.equal(filtrarDesignacoesColetor([{...retirado,snapshot_versao:undefined}]).length,1);
+});
