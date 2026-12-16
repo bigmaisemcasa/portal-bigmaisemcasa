@@ -136,3 +136,18 @@ test('aguardar cliente nunca bloqueia itens do mesmo pedido nem novas designaç�
  assert.deepEqual(designacoesProntas([{...espera,aguardando_cliente:false,sugestoes:[{situacao:'PENDENTE',decisao_cliente:'APROVADA'}]},pronta]),['31']);
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes('outros preparos liberados'));assert.ok(ui.includes("if(valido)aoMudarDesignacao?.('')"));assert.ok(ui.includes("s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null"));
 });
+
+test('relatório inclui originais, alternativas e avulsas sem misturar quantidades',async()=>{
+ const {linhasRelatorioAcougue,resumoRelatorioAcougue}=await import('../producao/acougue-gestao.mjs');
+ const base={loja:'9 - São Pedro',separador:'Açougueiro',pedido_id:'2412062',designacao_id:'21',descricao:'Salsicha',unidade_designada:'KG',quantidade_designada:'0.500'};
+ const orig=[{...base,situacao_separacao:'DIVERGENCIA',quantidade_separada:'0.000',sugestoes:[{descricao:'Salsicha alternativa',unidade:'KG',situacao:'INDISPONIVEL',decisao_cliente:'RECUSADA'}]},{...base,designacao_id:'22',pedido_id:'2412063',situacao_separacao:'SEPARADO',quantidade_separada:'0.500'},{...base,designacao_id:'23',pedido_id:'2412064',situacao_separacao:'DESIGNADO',quantidade_separada:null},{...base,designacao_id:'24',pedido_id:'2412065',situacao_separacao:'DIVERGENCIA',quantidade_separada:'0.100',sugestoes:[{descricao:'Alternativa autorizada',unidade:'KG',situacao:'PREPARADO',decisao_cliente:'APROVADA',quantidade_autorizada:'0.400'}]}];
+ const av=[{loja:base.loja,separador:base.separador,pedido_id:'2412066',descricao:'Avulsa',unidade:'UN',quantidade:2,situacao:'PREPARADO'}];
+ const ls=linhasRelatorioAcougue(orig,av);
+ assert.equal(ls.length,7);assert.equal(ls[0].situacao,'Indisponível');assert.equal(ls[1].situacao,'Recusada');assert.equal(ls[1].designado,null);assert.equal(ls[3].preparado,null);
+ assert.equal(ls[4].situacao,'Parcial');assert.equal(ls[5].preparado,'0.400');assert.equal(ls[6].origem,'Avulsa');
+ assert.deepEqual(resumoRelatorioAcougue(ls),{designacoes:4,originais:4,alternativas:3,preparados:3,faltas:2,pendentes:1,outras:1});
+ const ui=ler('producao/acougue-gestao.mjs'),sql=ler('supabase/producao/acougue-relatorio-data-v1.sql'),css=ler('producao/producao.css');
+ assert.ok(ui.includes("req('listar',{data:dia})"));assert.ok(ui.includes("req('avulsas',{data:dia})"));assert.ok(ui.includes("r.data_relatorio!==dia||a.data_relatorio!==dia"));
+ assert.ok(sql.includes("p_canal<>'GESTAO'"));assert.ok(css.includes('size: A4 portrait'));
+ assert.ok(ui.includes("window.print()"));assert.ok(ui.includes("confirmado!==data.value"));
+});
