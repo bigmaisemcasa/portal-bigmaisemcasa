@@ -228,7 +228,7 @@ BEGIN
  UPDATE bigmais_exp.pedidos_itens SET descricao='Comercial alterado',qtd_origem=0,item_cortado=true WHERE id=70;
  UPDATE bigmais_exp.pedidos SET status_origem='PRONTO PARA ENTREGA',data_prevista=data_prevista+1 WHERE id=12;
  r:=public.bigmais_exp_acougue_v1(uid,sess,'listar','{}','ACOUGUE');
- IF r->>'modo' IS DISTINCT FROM 'DEPARTAMENTOS' OR r->>'homologacao' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'Contrato do tablet alterado';END IF;
+ IF r->>'modo' IS DISTINCT FROM 'DEPARTAMENTOS' OR r->>'homologacao' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION 'Contrato do tablet alterado: modo=%, homologacao=%, tipo=%',r->>'modo',r->>'homologacao',jsonb_typeof(r);END IF;
  SELECT x INTO j FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'=did::text AND x->>'item_id'='70';
  IF j->>'descricao' IS DISTINCT FROM 'Original selado' OR j->>'situacao_separacao' IS DISTINCT FROM 'DESIGNADO' OR j->>'snapshot_versao' IS DISTINCT FROM '1' THEN RAISE EXCEPTION 'Listagem não independente';END IF;
  IF (SELECT count(*) FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'=did::text)<>2 THEN RAISE EXCEPTION 'Linhas duplicadas';END IF;
