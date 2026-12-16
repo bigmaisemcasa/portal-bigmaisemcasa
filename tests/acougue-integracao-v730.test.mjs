@@ -200,3 +200,16 @@ test('pedido cancelado retirado pela gestão não bloqueia outras linhas da desi
  assert.deepEqual(designacoesProntas([retirado,baixa,{...outro,situacao_separacao:'SEPARADO'}]),['70']);
  assert.deepEqual(designacoesProntas([retirado,baixa]),[]);
 });
+
+test('relatório de pedido retirado mantém resultados físicos sem contar novas pendências',async()=>{
+ const {linhasRelatorioAcougue,resumoRelatorioAcougue,resultadoItemAcougue}=await import('../producao/acougue-gestao.mjs');
+ const base={loja:'9',separador:'Teste',designacao_id:'70',pedido_id:'123',pedido_retirado:true,quantidade_designada:1,unidade_designada:'KG'};
+ const itens=[{...base,descricao:'Pendente',situacao_separacao:'CANCELADA',quantidade_separada:null},{...base,descricao:'Baixa',situacao_separacao:'DIVERGENCIA',quantidade_separada:0,sugestoes:[{descricao:'Alternativa pendente',situacao:'PENDENTE',decisao_cliente:'APROVADA',quantidade_autorizada:1,unidade:'KG'}]},{...base,descricao:'Preparado',situacao_separacao:'SEPARADO',quantidade_separada:1}];
+ const linhas=linhasRelatorioAcougue(itens,[]);
+ assert.deepEqual(linhas.map(i=>i.situacao),['Retirado','Indisponível','Retirado','Preparado']);
+ const t=resumoRelatorioAcougue(linhas);
+ assert.equal(t.pendentes,0);assert.equal(t.preparados,1);assert.equal(t.outras,2);
+ assert.equal(resultadoItemAcougue(itens[1]),'revisao');
+ const ui=ler('producao/acougue-gestao.mjs'),handler=ler('supabase/functions/bigmais-producao/handler.mjs'),portal=ler('global/js/portal-supabase.js');
+ assert.ok(ui.includes("req('retirar_pedido'"));assert.ok(handler.includes("retirar_pedido:'PEDIDO_RETIRADO'"));assert.ok(portal.includes("'gestao_acougue_retirar_pedido'"));
+});
