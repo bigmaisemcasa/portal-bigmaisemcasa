@@ -32,5 +32,6 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-selo-fase3b-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-retirada-fase3c-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3d-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3e-v740.test.sql
       - name: Regressão dos testes de produção
         run: node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs
