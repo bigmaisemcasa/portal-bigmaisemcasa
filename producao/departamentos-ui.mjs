@@ -1479,6 +1479,13 @@ export function abrirDepartamentosProducao({
           (itens[0]?.loja || d.loja_nome || d.loja_id) + ' · ' + (d.modo_separacao === 'PEDIDO' ? (d.pedidos_total ?? new Set(itens.map(i=>i.pedido_id)).size) + ' pedido(s)' : d.rota) + ' · Separador: ' + (d.separador || '—')
         )
       );
+      if(d.snapshot_versao===1){
+        const cancelados=new Set(itens.filter(i=>i.pedido_cancelado===true&&i.pedido_retirado!==true).map(i=>i.pedido_id));
+        const atualizados=new Set(itens.filter(i=>i.pedido_retirado!==true&&i.alertas_origem?.length).map(i=>i.pedido_id));
+        card.append(el('p','Envio independente · composição original preservada','nota'));
+        if(atualizados.size)card.append(el('p',atualizados.size+' pedido(s) com alterações comerciais · designação mantida','nota'));
+        if(cancelados.size&&!d.finalizado_em&&d.situacao!=='CANCELADA')card.append(el('p',cancelados.size+' pedido(s) cancelado(s) no sistema comercial · retirada disponível à gestão autorizada','nota'));
+      }
       if (d.situacao !== 'CANCELADA') {
         const barra = el('progress');
         barra.max = Math.max(1, total);
@@ -1539,7 +1546,7 @@ export function abrirDepartamentosProducao({
       }
       if (Number(d.retiradas) > 0)
         card.append(
-          el('p', d.retiradas + ' item(ns) com conferência de retirada registrada.', 'nota')
+          el('p', d.retiradas + (d.snapshot_versao===1?' item(ns) de pedidos retirados · histórico preservado.':' item(ns) com conferência de retirada registrada.'), 'nota')
         );
       histRows.append(card);
     }
