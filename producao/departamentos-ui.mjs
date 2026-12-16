@@ -1522,9 +1522,28 @@ export function abrirDepartamentosProducao({
         b.dataset.indisponivel = String(!linhasConferencia(itens).length);
         b.disabled = ocupado || b.dataset.indisponivel === 'true';
         a.append(b);
+        // Complementos 7.4.0 usam prévia fresca e uma única operação atômica.
+        // Nunca acionar o complemento comercial legado para snapshots.
+        if(d.snapshot_versao===1 && podeOperar('complementar_designacao')){
+          if((d.finalizado_em||final) && d.situacao!=='CANCELADA'){
+            for(const i of itens.filter(x=>!x.complemento_de && x.concluido_em && x.item_id)){
+              a.append(bot('Consultar saldo · SKU '+(i.sku||'—'),()=>complementarIndependente(i)));
+            }
+          }
+          if(d.finalizado_em||final){
+            for(const i of itens.filter(x=>x.complemento_de && x.reserva_complemento_v740)){
+              a.append(bot('Conferir complemento · SKU '+(i.sku||'—'),()=>conferirComplementoIndependente(i)));
+            }
+          }
+        }
         const registros = itens.filter(i=>i.concluido_em).length;
         const completa = total>0 && itens.length===total;
         const semExecucaoPendente = itens.every(i=>!i.complemento_de && (i.concluido_em || (!i.iniciado_em && i.quantidade_separada==null)));
+        if(d.snapshot_versao===1 && podeOperar('cancelar_designacao') && d.situacao==='RASCUNHO' && !final && !d.finalizado_em &&
+           completa && itens.length>0 && itens.every(i=>i.complemento_de && i.reserva_complemento_v740 &&
+             !i.iniciado_em && !i.iniciado_coletor_em && !i.concluido_em && i.quantidade_separada==null)){
+          a.append(bot('Cancelar complemento sem execução',()=>cancelar(d.id,'cancelar_aberta')));
+        }
         if(podeOperar('cancelar_designacao') && d.situacao==='RASCUNHO' && !final && !d.finalizado_em && completa && semExecucaoPendente){
           const foraSeparacao=d.snapshot_versao!==1 && itens.every(i=>['EM FATURAMENTO','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA','ENTREGUE'].includes(i.status_origem));
           if(d.snapshot_versao===1 && itens.every(i=>i.pedido_retirado===true))
@@ -1852,6 +1871,52 @@ export function abrirDepartamentosProducao({
       }
     }
   }
+  const chavesComplementoIndependente=new Map();
+  async function complementarIndependente(i){
+    if(!podeOperar('complementar_designacao')||ocupado||!atual()||i.snapshot_versao!==1||i.complemento_de)return;
+    const g=++geracao;
+    const alvo={designacao_id:String(i.designacao_id),item_id:String(i.item_id)};
+    travar(true);
+    try{
+      const previa=await request('previa_complemento_v740_v2',alvo,g);
+      if(!previa)return;
+      if(previa.modo!=='PREVIA_COMPLEMENTO'||previa.disponivel!==true){
+        mensagem('Saldo não liberado: '+(previa.motivo||'conferência específica necessária')+'. Nenhum envio criado.',true);
+        return;
+      }
+      const quantidade=Number(previa.quantidade_complementar);
+      if(!Number.isFinite(quantidade)||quantidade<=0||!/^[a-f0-9]{32}$/.test(previa.conferencia||''))throw Error('Prévia inválida');
+      if(!window.confirm('Pedido #'+(previa.pedido_id||i.pedido_id)+' · SKU '+(i.sku||'—')+
+        '\\nSeparado e conferido: '+qtd(previa.quantidade_registrada,previa.unidade)+
+        '\\nSaldo para novo envio: '+qtd(quantidade,previa.unidade)+
+        '\\nConfirma a quantidade física, o encerramento dos complementos anteriores e a sincronização dos equipamentos? A designação original será preservada.'))return;
+      const idChave=JSON.stringify([alvo.designacao_id,alvo.item_id,previa.conferencia]);
+      if(!chavesComplementoIndependente.has(idChave))chavesComplementoIndependente.set(idChave,crypto.randomUUID());
+      const resp=await request('criar_complemento_v740_v2',{
+        ...alvo,conferencia:previa.conferencia,chave:chavesComplementoIndependente.get(idChave),confirmacao:true
+      },g);
+      if(!resp||resp.modo!=='COMPLEMENTO'||!/^[1-9][0-9]*$/.test(String(resp.id||'')))throw Error('Envio não confirmado');
+      chavesComplementoIndependente.delete(idChave);
+      mensagem('Complemento #'+resp.id+' criado. A designação anterior foi preservada.');
+    }catch(e){
+      if(vivo(g))mensagem((e.message||'Não foi possível criar o complemento')+'. Consulte o histórico antes de repetir.',true);
+    }finally{
+      if(vivo(g)){travar(false);await carregar();}
+    }
+  }
+  async function conferirComplementoIndependente(i){
+    if(!podeOperar('complementar_designacao')||ocupado||!atual()||!i.reserva_complemento_v740)return;
+    if(!window.confirm('Conferir encerramento do complemento #'+i.designacao_id+'? Confirme a execução física e a sincronização dos equipamentos. Complementos parciais ou divergentes não podem liberar saldo.'))return;
+    const motivo=window.prompt('Justificativa da conferência física (até 300 caracteres):','Conferência física e sincronização confirmadas')?.trim();
+    if(!motivo||motivo.length>300)return;
+    const g=++geracao;travar(true);
+    try{
+      const r=await request('conferir_complemento_v740_v2',{chave:i.reserva_complemento_v740,motivo,confirmacao:true},g);
+      if(!r||r.modo!=='CONFERENCIA_COMPLEMENTO'||r.situacao!=='CONFERIDO')throw Error('Conferência não confirmada');
+      mensagem('Complemento #'+i.designacao_id+' conferido. Histórico preservado.');
+    }catch(e){if(vivo(g))mensagem((e.message||'Conferência não confirmada')+'. Atualize antes de repetir.',true);}
+    finally{if(vivo(g)){travar(false);await carregar();}}
+  }
   function renderAlteracoes() {
     const rows = visiveis(true)
       .filter((i) => !i.origem_superada)
@@ -2103,7 +2168,8 @@ export function abrirDepartamentosProducao({
     metricasInterface.textContent='Montagem da interface (JS/DOM): '+ultimaRenderizacao+' ms · maior '+maxRenderizacao+' ms · '+totalRenderizacoes+' atualizações · '+dados.itens.length+' linhas carregadas. Não inclui pintura da tela.';
   }
   async function request(op, d, g) {
-    if (op !== 'departamentos' && !podeOperar(op))
+    const permissao=op.endsWith('_complemento_v740_v2')?'complementar_designacao':op;
+    if (op !== 'departamentos' && !podeOperar(permissao))
       throw Error('Operação não autorizada para esta área.');
     const c = new AbortController();
     controller = c;
