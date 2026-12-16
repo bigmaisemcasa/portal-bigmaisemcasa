@@ -5,7 +5,7 @@ SET LOCAL lock_timeout='3s';
 ALTER TABLE bigmais_exp.producao_designacao_itens ADD COLUMN reserva_complemento_v740 uuid
  REFERENCES bigmais_exp.producao_reservas_complemento_v740(chave) ON DELETE RESTRICT;
 ALTER TABLE bigmais_exp.producao_designacao_itens ADD CONSTRAINT producao_reserva_vinculo_v740
- CHECK(reserva_complemento_v740 IS NULL OR (complemento_de IS NOT NULL AND ativo AND NOT origem_superada));
+ CHECK(reserva_complemento_v740 IS NULL OR (complemento_de IS NOT NULL AND NOT origem_superada));
 -- Substituir atomicamente a exclusividade por duas classes disjuntas.
 -- Nenhuma exceção é concedida a linhas legadas ou não vinculadas à reserva.
 CREATE UNIQUE INDEX producao_um_item_base_v740 ON bigmais_exp.producao_designacao_itens(item_id)
@@ -27,6 +27,7 @@ BEGIN
  END IF;
  PERFORM pg_advisory_xact_lock(6192026,2);
  IF NEW.reserva_complemento_v740 IS NULL THEN
+  IF EXISTS(SELECT 1 FROM bigmais_exp.producao_designacoes h JOIN bigmais_exp.producao_reservas_complemento_v740 z ON z.chave=h.chave_requisicao WHERE h.id=NEW.designacao_id) THEN RAISE EXCEPTION 'Envio de complemento exige vínculo de reserva';END IF;
   IF EXISTS(SELECT 1 FROM bigmais_exp.producao_reservas_complemento_v740 z WHERE z.item_id=NEW.item_id AND z.liberado_em IS NULL) THEN RAISE EXCEPTION 'Saldo reservado para complemento; não enviar novamente';END IF;
   -- Complementos antigos de envios selados não podem usar a exceção legada.
   IF NEW.complemento_de IS NOT NULL AND EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_snapshot_v1 s WHERE s.designacao_id=NEW.complemento_de AND s.item_id=NEW.item_id) THEN RAISE EXCEPTION 'Complemento independente exige reserva válida';END IF;
