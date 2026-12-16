@@ -8,6 +8,7 @@ CREATE TABLE bigmais_exp.producao_designacao_snapshot_v1 (
   designacao_id bigint NOT NULL,
   item_id bigint NOT NULL,
   capturado_em timestamptz NOT NULL DEFAULT clock_timestamp(),
+  transacao_envio bigint NOT NULL DEFAULT txid_current(),
   versao smallint NOT NULL DEFAULT 1 CHECK (versao=1),
   procedencia text NOT NULL DEFAULT 'ENVIO' CHECK (procedencia='ENVIO'),
   pedido_pk bigint NOT NULL,
