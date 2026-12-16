@@ -40,15 +40,19 @@ BEGIN
       'sku',i.sku,'ean',i.ean,'descricao',i.descricao,'departamento',i.departamento,
       'observacao',i.observacao,'qtd_origem_no_envio',i.qtd_origem,
       'preco_venda_no_envio',i.preco_venda,'opcao_troca',p.opcao_troca,
-      'grupo_origem',NEW.grupo_origem,'separador_auth_id',d.separador_auth_id,
+      'grupo_origem',CASE WHEN d.modo_separacao='PEDIDO' THEN NEW.grupo_origem ELSE g.grupo END,
+      'separador_auth_id',d.separador_auth_id,
       'separador',u.nome,'modo_separacao',d.modo_separacao,'enviado_em',d.criado_em,
-      'revisao_origem',NEW.revisao_origem,'complemento_de',NEW.complemento_de)
+      'revisao_origem',NEW.revisao_origem,'complemento_de',NEW.complemento_de,
+      'saldo_anterior',NEW.saldo_anterior,'alvo_origem',NEW.alvo_origem)
   FROM bigmais_exp.producao_designacoes d
   JOIN bigmais_exp.pedidos_itens i ON i.id=NEW.item_id
   JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk AND p.loja_id=d.loja_id
   JOIN bigmais_exp.lojas l ON l.id=d.loja_id
   LEFT JOIN bigmais_exp.producao_identidades_separacao_v1 u ON u.auth_id=d.separador_auth_id
-  WHERE d.id=NEW.designacao_id AND NEW.unidade=i.unidade;
+  LEFT JOIN bigmais_exp.producao_designacoes_grupos_v1 g ON g.designacao_id=d.id
+  WHERE d.id=NEW.designacao_id AND NEW.unidade=i.unidade
+    AND jsonb_typeof(CASE WHEN d.modo_separacao='PEDIDO' THEN NEW.grupo_origem ELSE g.grupo END)='object';
   GET DIAGNOSTICS n=ROW_COUNT;
   IF n<>1 THEN RAISE EXCEPTION 'Não foi possível capturar a origem da designação'; END IF;
   RETURN NEW;
