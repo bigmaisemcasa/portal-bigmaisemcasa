@@ -3,9 +3,9 @@
 ALTER TABLE bigmais_exp.producao_designacao_itens ADD COLUMN historico_correcoes jsonb NOT NULL DEFAULT '[]';
 \ir ../../supabase/producao/designacoes-independentes-coletor-fase4b-v740.sql
 INSERT INTO bigmais_exp.pedidos(id,loja_id,pedido_id,data_prevista,modalidade,rota,status_origem,ultima_importacao_id)
- VALUES(17,'9','1017',current_date,'ENTREGA','ROTA 03','EM SEPARACAO',1),
- (18,'9','1018',current_date,'ENTREGA','ROTA 07','EM SEPARACAO',1),
- (19,'9','1019',current_date,'ENTREGA','ROTA 09','EM SEPARACAO',1);
+ VALUES(17,'9','1017',(now() AT TIME ZONE 'America/Sao_Paulo')::date,'ENTREGA','ROTA 03','EM SEPARACAO',1),
+ (18,'9','1018',(now() AT TIME ZONE 'America/Sao_Paulo')::date,'ENTREGA','ROTA 07','EM SEPARACAO',1),
+ (19,'9','1019',(now() AT TIME ZONE 'America/Sao_Paulo')::date,'ENTREGA','ROTA 09','EM SEPARACAO',1);
 INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,qtd_origem,unidade,observacao)
  VALUES(90,17,'90','0000000000090','Original UN','MERCEARIA',3,'UN','Original'),
  (91,17,'91','0000000000091','Original KG','PERECIVEIS',1,'KG','Original peso'),
@@ -63,6 +63,12 @@ BEGIN
  -- Peso superior e decimais seguem as regras já existentes.
  PERFORM public.bigmais_exp_acougue_v1(uid,sess,'baixar',jsonb_build_object('designacao_id',did::text,'item_id','91','quantidade','1.125','motivo','','sugestao',''),'COLETOR');
  UPDATE bigmais_exp.pedidos SET status_origem='CANCELADO' WHERE id=18;
+ -- A fixture da fase 3C deixou uma pendência de sincronização conhecida.
+ BEGIN
+  PERFORM bigmais_exp.producao_retirar_pedido_cancelado_v740(uid,sess,did,18,'Cancelamento confirmado',true);
+  RAISE EXCEPTION 'Retirada com registros offline pendentes aceita';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Concilie a sincronização%' THEN RAISE;END IF;END;
+ UPDATE bigmais_exp.producao_coletores_monitor_v1 SET pendentes=0,ultima_comunicacao=now() WHERE sessao_id=sess;
  PERFORM bigmais_exp.producao_retirar_pedido_cancelado_v740(uid,sess,did,18,'Cancelamento confirmado',true);
  BEGIN
   PERFORM public.bigmais_exp_acougue_v1(uid,sess,'baixar',jsonb_build_object('designacao_id',did::text,'item_id','92','quantidade','1','motivo','','sugestao',''),'COLETOR');
