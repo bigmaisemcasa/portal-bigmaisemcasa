@@ -290,3 +290,18 @@ body.modo-acougue:not(.print53Ativo, .producaoConferenciaImprimindo) {
   border-color: #a3bdb0;
   box-shadow: 0 1px 3px #0001;
 }
+
+/* Pendências de atendimento separadas da execução, recolhidas por padrão. */
+.modo-acougue .acougue-pendencias-cliente {
+  border: 1px solid #ded5ba;
+  background: #fffdf6;
+  color: #564a2a;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.modo-acougue .acougue-pendencias-cliente summary { cursor:pointer; font-weight:650; }
+.modo-acougue .acougue-pendencia-cliente { border-top:1px solid #e9e3d5; padding:8px 0; }
+.modo-acougue .acougue-pendencia-cliente p { margin:3px 0 0; }
+.modo-acougue .acougue-foco .acougue-pendencias-cliente { width:min(100%,1460px); margin:4px auto; }
