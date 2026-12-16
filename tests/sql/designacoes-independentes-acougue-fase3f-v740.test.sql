@@ -220,7 +220,7 @@ INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departament
  (70,12,'70','00070','Original selado','ACOUGUE',1,'KG'),(71,13,'71','00071','Pedido a retirar','ACOUGUE',2,'KG'),
  (72,14,'72','00072','Separação comum','PERECIVEIS',1,'UN');
 DO $$
-DECLARE uid uuid:='00000000-0000-4000-8000-000000000001'; sess uuid:='00000000-0000-4000-8000-000000000002'; did bigint; normal bigint; sid bigint; r jsonb; j jsonb; dados jsonb; dt timestamptz; antes jsonb;
+DECLARE uid uuid:='00000000-0000-4000-8000-000000000001'; sess uuid:='00000000-0000-4000-8000-000000000002'; did bigint; normal bigint; sid bigint; tentativa bigint; r jsonb; j jsonb; dados jsonb; dt timestamptz; antes jsonb;
 BEGIN
  r:=bigmais_exp.producao_designar_pedidos_v1(uid,sess,uid,'9','ROTAS DIVERSAS','POR PEDIDO',ARRAY[70,71]::bigint[],'00000000-0000-4000-8000-000000000070');did:=(r->>'id')::bigint;
  r:=bigmais_exp.producao_designar_rascunho_v2(uid,sess,uid,'9','ROTA 07','PERECIVEIS',ARRAY[72]::bigint[],'00000000-0000-4000-8000-000000000071');normal:=(r->>'id')::bigint;
@@ -253,10 +253,17 @@ BEGIN
  BEGIN
   PERFORM bigmais_exp.producao_designar_rascunho_v2(uid,sess,uid,'9','ROTA 13','ACOUGUE',ARRAY[73]::bigint[],'00000000-0000-4000-8000-000000000073');
   RAISE EXCEPTION 'Duplicação aceita';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Itens indisponíveis, incompatíveis ou já designados%' THEN RAISE;END IF;END;
+ -- Criação normal já exclui item_incluido. Exercitar o gatilho diretamente
+ -- como defesa adicional para outros caminhos internos de criação.
+ BEGIN
+  INSERT INTO bigmais_exp.producao_designacoes(loja_id,separador_auth_id,rota_retirada,departamento) VALUES('9',uid,'ROTA 13','ACOUGUE') RETURNING id INTO tentativa;
+  INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade,revisao_origem) VALUES(tentativa,73,1,'KG','rev');
+  RAISE EXCEPTION 'Duplicação aceita pelo gatilho';
  EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE 'Produto incluído corresponde a alternativa%' THEN RAISE;END IF;END;
  IF EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_snapshot_v1 WHERE item_id=73) THEN RAISE EXCEPTION 'Designação duplicada persistiu';END IF;
- -- O mesmo SKU de outro pedido não é bloqueado.
- INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,qtd_origem,unidade,item_incluido) VALUES(74,14,'39487','00016391','Outro pedido','ACOUGUE',1,'KG',true);
+ -- O mesmo SKU normal de outro pedido não é bloqueado.
+ INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,qtd_origem,unidade,item_incluido) VALUES(74,14,'39487','00016391','Outro pedido','ACOUGUE',1,'KG',false);
  PERFORM bigmais_exp.producao_designar_rascunho_v2(uid,sess,uid,'9','ROTA 07','ACOUGUE',ARRAY[74]::bigint[],'00000000-0000-4000-8000-000000000074');
  PERFORM public.bigmais_exp_acougue_v1(uid,sess,'resolver',dados||jsonb_build_object('sugestao_id',sid::text,'situacao','PREPARADO','decisao_em',dt),'ACOUGUE');
  UPDATE bigmais_exp.pedidos SET status_origem='CANCELADO' WHERE id=13;
