@@ -52,7 +52,7 @@ BEGIN
     r.quantidade_registrada AS fisico_reserva,r.quantidade_atual AS alvo_reserva,ss.origem AS dados_envio,ss.pedido_pk,ss.loja_id
   FROM bigmais_exp.producao_designacao_itens x JOIN bigmais_exp.producao_designacoes h ON h.id=x.designacao_id
   JOIN bigmais_exp.producao_reservas_complemento_v740 r ON r.chave=x.reserva_complemento_v740
-  JOIN bigmais_exp.producao_designacao_snapshot_v1 ss USING(designacao_id,item_id)
+  JOIN bigmais_exp.producao_designacao_snapshot_v1 ss ON ss.designacao_id=x.designacao_id AND ss.item_id=x.item_id
   WHERE x.item_id=p_item AND x.reserva_complemento_v740 IS NOT NULL ORDER BY x.designacao_id
  LOOP
   IF c.designacao_origem IS DISTINCT FROM p_designacao OR c.complemento_de IS DISTINCT FROM p_designacao
