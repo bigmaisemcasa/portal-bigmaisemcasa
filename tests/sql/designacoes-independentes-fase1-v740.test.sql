@@ -16,6 +16,10 @@ INSERT INTO bigmais_exp.producao_identidades_separacao_v1 VALUES ('00000000-0000
 INSERT INTO bigmais_exp.pedidos(id,loja_id,pedido_id,data_prevista,modalidade,rota,status_origem) VALUES (1,'9','1001','2026-12-16','ENTREGA','ROTA 13','EM SEPARACAO'),(2,'9','1002','2026-12-16','RETIRADA',null,'EM SEPARACAO');
 INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,observacao,qtd_origem,preco_venda,unidade) VALUES (10,1,'10563','000730594','Original','ACOUGUE','PECA.',1,40,'KG'),(11,2,'20','00001234','Balcão','PERECIVEIS','2 unidades',2,5,'UN');
 INSERT INTO bigmais_exp.producao_designacoes(id,loja_id,separador_auth_id,modo_separacao) VALUES (35,'9','00000000-0000-4000-8000-000000000001','PEDIDO'),(36,'9','00000000-0000-4000-8000-000000000001','DEPARTAMENTO'),(37,'9','00000000-0000-4000-8000-000000000001','PEDIDO'),(38,'8','00000000-0000-4000-8000-000000000001','PEDIDO');
+-- Duas designações anteriores à migração: açougue (#35) e coletor (#34).
+INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,qtd_origem,unidade) VALUES (13,2,'13','00013','Legado coletor','MERCEARIA',1,'UN');
+INSERT INTO bigmais_exp.producao_designacoes(id,loja_id,separador_auth_id,modo_separacao) VALUES (34,'9','00000000-0000-4000-8000-000000000001','PEDIDO');
+INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade) VALUES (34,13,1,'UN');
 -- Linha antiga: não será falsamente reconstruída após a migração.
 INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade) VALUES (35,10,1,'KG');
 INSERT INTO bigmais_exp.producao_designacoes_grupos_v1 VALUES (36,'{"nome":"Carnes"}');
