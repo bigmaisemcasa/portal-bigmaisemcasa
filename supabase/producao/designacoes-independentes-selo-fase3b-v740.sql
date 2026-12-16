@@ -12,6 +12,9 @@ BEGIN
     WHERE s.designacao_id=NEW.designacao_id AND s.transacao_envio<>txid_current()) THEN
     RAISE EXCEPTION 'Designação enviada: não é permitido acrescentar produtos';
   END IF;
+  IF EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_snapshot_v1 s JOIN bigmais_exp.producao_designacoes d ON d.id=s.designacao_id WHERE d.id=NEW.designacao_id AND (d.situacao='CANCELADA' OR d.finalizado_em IS NOT NULL OR d.iniciado_coletor_em IS NOT NULL)) THEN
+   RAISE EXCEPTION 'Designação enviada: não é permitido acrescentar produtos';
+  END IF;
   RETURN NEW;
  END IF;
  IF NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_snapshot_v1 s
@@ -71,6 +74,12 @@ BEGIN
     ROW(OLD.id,OLD.chave_requisicao,OLD.separador_auth_id,OLD.criado_por,OLD.loja_id,
         OLD.rota_retirada,OLD.departamento,OLD.modo_separacao,OLD.criado_em) THEN
   RAISE EXCEPTION 'Designação enviada: cabeçalho imutável';
+ END IF;
+ IF OLD.finalizado_em IS NOT NULL AND NEW.finalizado_em IS DISTINCT FROM OLD.finalizado_em THEN
+  RAISE EXCEPTION 'Designação encerrada: preserve o encerramento';
+ END IF;
+ IF OLD.canal_inicio IS NOT NULL AND NEW.canal_inicio IS DISTINCT FROM OLD.canal_inicio THEN
+  RAISE EXCEPTION 'Designação iniciada: preserve o canal de execução';
  END IF;
  IF OLD.situacao='CANCELADA' AND NEW.situacao IS DISTINCT FROM OLD.situacao THEN
   RAISE EXCEPTION 'Designação cancelada não pode ser reaberta';
