@@ -1566,6 +1566,13 @@ export function abrirDepartamentosProducao({
         }
         card.append(a);
       }
+      // Após cancelamento sem execução, a reserva consumida permanece vinculada.
+      // Somente a conferência explícita permite reutilizar o saldo.
+      if(d.snapshot_versao===1 && d.situacao==='CANCELADA' && podeOperar('complementar_designacao')){
+        for(const i of itens.filter(x=>x.complemento_de && x.reserva_complemento_v740)){
+          card.append(bot('Conferir cancelamento do complemento · SKU '+(i.sku||'—'),()=>conferirComplementoIndependente(i)));
+        }
+      }
       if (d.motivo_encerramento_admin) {
         card.append(el('p', 'Encerramento administrativo em ' + dt(d.finalizado_em) + ' · ' + d.motivo_encerramento_admin, 'nota'));
         if (linhasConferencia(itens).length) card.append(bot('Imprimir conferência', () => imprimirDesignacao(d.id)));
