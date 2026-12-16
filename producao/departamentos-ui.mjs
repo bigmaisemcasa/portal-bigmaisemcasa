@@ -2,6 +2,29 @@ import { gerarMapasProducao, textoUnidadesMapa } from './mapas-producao.mjs?v=v7
 import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.3.0-r7';
 
 // Valida e identifica os grupos dos itens selecionados.
+// CSV operacional: cada linha corresponde a uma designação efetivamente enviada,
+ // nunca à quantidade comercial atual. Proteção contra fórmulas em planilhas.
+export function csvHistoricoDesignacoesV740(linhas) {
+  if (!Array.isArray(linhas)) throw Error('Histórico inválido.');
+  const campos=[
+    ['Designação','designacao_id'],['Complemento de','complemento_de'],
+    ['Pedido','pedido_id'],['Loja','loja'],['Rota','rota'],
+    ['SKU','sku'],['EAN','ean'],['Produto','descricao'],['Unidade','unidade_designada'],
+    ['Quantidade designada','quantidade_designada'],['Quantidade física registrada','quantidade_separada'],
+    ['Situação','situacao_separacao'],['Pedido retirado','pedido_retirado'],
+    ['SKU sugestão','sugestao_sku'],['Encerramento','finalizado_em']
+  ];
+  const celula=v=>{
+    let texto=String(v===true?'SIM':v===false?'NÃO':v??'').replace(/[\\r\\n\\t]/g,' ');
+    if (/^[=+@-]/.test(texto)) texto="'"+texto;
+    return '"'+texto.replaceAll('"','""')+'"';
+  };
+  const conteudo=[campos.map(([nome])=>celula(nome)).join(';')];
+  for(const i of linhas.filter(i=>i&&Number(i.snapshot_versao)===1&&i.designacao_id)){
+    conteudo.push(campos.map(([,chave])=>celula(i[chave])).join(';'));
+  }
+  return '\\uFEFF'+conteudo.join('\\r\\n')+'\\r\\n';
+}
 export function agruparDesignacaoPedidos(itens, obterGrupo = grupoSeparacao) {
   if (!itens.length || itens.length > 1000) return [];
   const loja = itens[0].loja_id;
@@ -707,6 +730,8 @@ export function abrirDepartamentosProducao({
   );
   const hist = el('section', undefined, 'painel secao-original-dev producao-bloco-v615');
   const histRows = el('div', undefined, 'producao-designacoes-resumo');
+  const exportarHistorico=bot('Exportar histórico (CSV)',()=>exportarHistoricoDesignacoes());
+  exportarHistorico.disabled=true;
   hist.append(
     el(
       'p',
@@ -714,6 +739,7 @@ export function abrirDepartamentosProducao({
       'nota'
     ),
     el('h3', 'Designações e histórico'),
+    exportarHistorico,
     histRows
   );
   const mapa = el(
@@ -1421,6 +1447,18 @@ export function abrirDepartamentosProducao({
     nav.append(ant,prox);
     destino.append(el('p','Exibindo '+(pg.atual*tamanho+1)+'–'+(pg.atual*tamanho+pg.itens.length)+' de '+total+' · Página '+(pg.atual+1)+' de '+pg.paginas,'nota'),nav);
   }
+  function exportarHistoricoDesignacoes(){
+    if(ocupado||encerrado||!atual()||!dados)return;
+    const ids=new Set(designados().map(i=>String(i.designacao_id)));
+    const linhas=dados.itens.filter(i=>i.snapshot_versao===1&&ids.has(String(i.designacao_id)));
+    if(!linhas.length){mensagem('Nenhum envio independente disponível nos filtros atuais.',true);return;}
+    const csv=csvHistoricoDesignacoesV740(linhas);
+    const arquivo=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(arquivo),a=document.createElement('a');
+    a.href=url;a.download='bigmais-designacoes-7.4.0-'+dataPrevisaoHoje()+'.csv';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    mensagem(linhas.length+' linha(s) de envios independentes exportadas. Registros comerciais não substituíram os envios.');
+  }
   function renderDesignacoes() {
     const porId = new Map();
     for (const i of dados.itens) {
@@ -1441,6 +1479,7 @@ export function abrirDepartamentosProducao({
       return (d.previsoes || []).some(dia => (!f.inicio || dia >= f.inicio) && (!f.fim || dia <= f.fim));
     });
     histRows.replaceChildren();
+    exportarHistorico.disabled=ocupado||!dados||!designados().some(i=>i.snapshot_versao===1);
     if (!ds.length) {
       histRows.append(el('p', 'Nenhuma designação nos filtros selecionados.', 'nota'));
       return;
