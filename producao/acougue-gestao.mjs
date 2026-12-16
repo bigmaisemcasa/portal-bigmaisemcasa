@@ -29,7 +29,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
   const situacao=el('select');situacao.setAttribute('aria-label','Situação do atendimento');
   const categorias={cliente:'Aguardando cliente',falta:'Indisponível / parcial',liberado:'Alternativa liberada',pendente:'Pendente de preparo',atendido:'Original preparado',substituido:'Alternativa preparada',revisao:'Revisão / cancelamento'};
   for(const [v,t] of [['','Todas as situações'],...Object.entries(categorias)]){const o=el('option',t);o.value=v;situacao.append(o);}situacao.onchange=()=>render();
-  const urlPainel=new URL('./coletor/index.html?modo=acougue',document.baseURI).href;
+  const urlPainel=new URL('./coletor/acougue.html?modo=acougue',document.baseURI).href;
   function botaoAbrirPainel(t){
     const b=bot(t,()=>window.open(urlPainel,'_blank','noopener,noreferrer'),'sec gestao-acougue-acesso gestao-acougue-abrir');
     const icone=el('span','↗','gestao-acougue-icone-externo');icone.setAttribute('aria-hidden','true');b.append(icone);
