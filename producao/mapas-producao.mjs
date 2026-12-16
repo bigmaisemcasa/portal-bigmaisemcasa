@@ -101,6 +101,7 @@ function gerarMapasProducao(linhas) {
         q: 0,
         unidades: 0,
         unidades_completas: true,
+        peso_sem_unidades: 0,
         separadores: new Set(),
         pedidos: [],
       };
@@ -110,8 +111,10 @@ function gerarMapasProducao(linhas) {
     if (g.ean !== row.ean || g.descricao !== row.descricao)
       throw Error('Descrição ou EAN divergente para o mesmo SKU.');
     g.q = soma(g.q, q);
-    if (unidades === null) g.unidades_completas = false;
-    else g.unidades = soma(g.unidades, unidades);
+    if (unidades === null) {
+      g.unidades_completas = false;
+      g.peso_sem_unidades = soma(g.peso_sem_unidades, q);
+    } else g.unidades = soma(g.unidades, unidades);
     if (row.separador) g.separadores.add(row.separador);
     g.pedidos.push({
       pedido_id: pedido,
@@ -151,6 +154,8 @@ function gerarMapasProducao(linhas) {
       unidade: g.unidade,
       quantidade: dec(g.q),
       unidades: g.unidades_completas ? g.unidades : null,
+      unidades_confirmadas: g.unidades,
+      peso_sem_unidades: dec(g.peso_sem_unidades),
       separadores: [...g.separadores].sort(cmp),
       pedidos: g.pedidos.sort((a, b) => cmp(a.rota, b.rota) || cmp(a.pedido_id, b.pedido_id)),
     }))
@@ -161,5 +166,12 @@ function gerarMapasProducao(linhas) {
     mapaPorProduto: agrupados,
     totais: [...totais.values()].map(({ q, ...t }) => ({ ...t, quantidade: dec(q) })),
   };
+}
+// O peso sem indicação de peças nunca é convertido em unidades estimadas.
+export function textoUnidadesMapa(i) {
+  if (i.unidades !== null && i.unidades !== undefined) return String(i.unidades);
+  if (i.unidade === 'KG' && i.unidades_confirmadas > 0 && Number(i.peso_sem_unidades) > 0)
+    return i.unidades_confirmadas + ' UN + ' + Number(i.peso_sem_unidades).toLocaleString('pt-BR', {maximumFractionDigits:3}) + ' kg';
+  return '—';
 }
 export { gerarMapasProducao };
