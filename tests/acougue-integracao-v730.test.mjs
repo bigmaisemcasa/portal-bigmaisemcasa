@@ -58,7 +58,7 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=v7.3.0-r9'));assert.ok(html.includes('app.mjs?v=v7.3.0-r9'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.0-r9'));assert.ok(sw.includes('app.mjs?v=v7.3.0-r9'));
+ assert.ok(app.includes('acougue-ui.mjs?v=v7.3.0-r10'));assert.ok(html.includes('app.mjs?v=v7.3.0-r10'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.0-r10'));assert.ok(sw.includes('app.mjs?v=v7.3.0-r10'));
 });
 
 test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
@@ -83,4 +83,35 @@ test('coletor informa unidades confirmadas e peso não convertido sem presumir p
  assert.equal(resumoUnidadesPesoParcial(g.filter(x=>x.observacao)),null);
  assert.equal(resumoUnidadesPesoParcial([item('0.36',null)]),null);
  for(const mudanca of [{complemento_de:'1'},{item_cortado:true},{situacao_separacao:'REVISAR'},{quantidade_designada:'0.30'}])assert.equal(resumoUnidadesPesoParcial([{...g[0],...mudanca},g[7]]),null);
+});
+
+test('sequência por pedido ou SKU mantém linhas individuais, inclusive entre designações',()=>{
+ const i=(d,p,sku,n,id)=>({loja_id:'9',designacao_id:d,pedido_id:p,sku,descricao:n,item_id:id,unidade_designada:'KG',designacao_enviada_em:'2026-12-16T07:0'+d+':00Z',painel_preparo:true,situacao_separacao:'DESIGNADO'});
+ const rows=[i('1','101','20','Patinho','1'),i('1','102','10','Alcatra','2'),i('2','101','10','Alcatra','3'),i('2','103','20','Patinho','4'),i('3','104','10','Alcatra','5'),{...i('3','105','10','Alcatra','6'),situacao_separacao:'SEPARADO'},{...i('3','106','10','Alcatra','7'),painel_preparo:false}];
+ assert.deepEqual(filaAcougue(rows,'pedido').map(x=>x.item_id),['1','3','2','4','5']);
+ assert.deepEqual(filaAcougue(rows,'produto').map(x=>x.item_id),['2','3','5','1','4']);
+ assert.deepEqual(filaAcougue(rows).map(x=>x.item_id),['1','3','2','4','5']);
+ assert.equal(rows.length,7);
+ const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes('filaAcougue(rows.filter(recorte),modoFila)'));assert.ok(ui.includes('localStorage.setItem(chaveModo,modoFila)'));assert.ok(ui.includes('[...prioritarias,...orig.filter'));
+});
+test('instalação independente e cache servem a entrada correta de cada aplicativo',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const base='https://example.com/portal/coletor/',a=JSON.parse(ler('coletor/manifest-acougue.json')),c=JSON.parse(ler('coletor/manifest.json'));
+ assert.notEqual(new URL(a.id,base).href,new URL(c.id,base).href);
+ assert.equal(new URL(a.start_url,base).pathname,'/portal/coletor/acougue.html');
+ assert.equal(new URL(a.start_url,base).searchParams.get('modo'),'acougue');
+ assert.ok(new URL(a.start_url,base).href.startsWith(new URL(a.scope,base).href));
+ assert.equal(new URL(c.start_url,base).pathname,'/portal/coletor/index.html');
+ assert.equal(a.orientation,undefined);assert.equal(c.orientation,'portrait-primary');
+ const html=ler('coletor/acougue.html'),index=ler('coletor/index.html'),app=ler('coletor/app.mjs'),gestao=ler('producao/acougue-gestao.mjs');
+ assert.ok(html.includes('href="./manifest-acougue.json"'));assert.ok(index.includes('href="./manifest.json"'));
+ assert.ok(html.includes('app.mjs?v=v7.3.0-r10'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
+ assert.ok(gestao.includes('./coletor/acougue.html?modo=acougue'));
+ const handlers={},sw=ler('coletor/sw.js');
+ assert.ok(sw.includes("'./acougue.html'"));assert.ok(sw.includes("'./manifest-acougue.json'"));
+ runInNewContext(sw,{URL,Response,Promise,Set,self:{registration:{scope:base},location:{origin:'https://example.com'},addEventListener:(n,f)=>handlers[n]=f},caches:{open:async()=>({match:async p=>p})},fetch:()=>{throw Error('Não deveria acessar a rede');}});
+ const navegar=url=>new Promise(resolve=>handlers.fetch({request:{url:base+url,mode:'navigate',method:'GET'},respondWith:r=>resolve(r)}));
+ assert.equal(await navegar('acougue.html?modo=acougue'),base+'acougue.html');
+ assert.equal(await navegar('index.html'),base+'index.html');
+ const legado=await navegar('index.html?modo=acougue');assert.equal(legado.status,302);assert.equal(legado.headers.get('location'),base+'acougue.html?modo=acougue');
 });
