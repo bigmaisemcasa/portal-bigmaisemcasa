@@ -41,6 +41,8 @@ BEGIN
       'sku',i.sku,'ean',i.ean,'descricao',i.descricao,'departamento',i.departamento,
       'observacao',i.observacao,'qtd_origem_no_envio',i.qtd_origem,
       'preco_venda_no_envio',i.preco_venda,'opcao_troca',p.opcao_troca,
+      'qtd_original_no_envio',to_jsonb(i)->'qtd_original','valor_origem_no_envio',to_jsonb(i)->'valor_origem',
+      'item_ajustado_no_envio',to_jsonb(i)->'item_ajustado',
       'grupo_origem',CASE WHEN d.modo_separacao='PEDIDO' THEN NEW.grupo_origem ELSE g.grupo END,
       'separador_auth_id',d.separador_auth_id,
       'separador',u.nome,'modo_separacao',d.modo_separacao,'enviado_em',d.criado_em,
