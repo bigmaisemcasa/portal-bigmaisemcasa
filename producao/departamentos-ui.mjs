@@ -1,4 +1,4 @@
-import { gerarMapasProducao } from './mapas-producao.mjs?v=v7.0.0';
+import { gerarMapasProducao, textoUnidadesMapa } from './mapas-producao.mjs?v=v7.3.0-r9';
 import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.3.0-r7';
 
 // Valida e identifica os grupos dos itens selecionados.
@@ -2375,7 +2375,7 @@ export function abrirDepartamentosProducao({
           if (modelo === 'consolidado') {
             if (variante === 'unidades') {
               const ordenados = [...entries].sort(
-                (a, b) => (b.unidades ?? -1) - (a.unidades ?? -1) || cmp(a.descricao, b.descricao)
+                (a, b) => (b.unidades ?? (b.unidades_confirmadas || -1)) - (a.unidades ?? (a.unidades_confirmadas || -1)) || cmp(a.descricao, b.descricao)
               );
               bloco.append(
                 tabelaMapa(
@@ -2386,11 +2386,11 @@ export function abrirDepartamentosProducao({
                     i.ean,
                     i.sku,
                     qtd(i.quantidade, i.unidade),
-                    i.unidades ?? '—',
+                    textoUnidadesMapa(i),
                     i.separadores.join(', '),
                   ]),
                   [6, 34, 14, 9, 13, 10, 14],
-                  [...base, ['p', total], ['p', 'Unidades não informadas: —']]
+                  [...base, ['p', total], ['p', 'UN + kg: unidades informadas e peso sem contagem. —: unidades não informadas.']]
                 )
               );
             } else
