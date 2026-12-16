@@ -15,7 +15,7 @@ export function csvHistoricoDesignacoesV740(linhas) {
     ['SKU sugestão','sugestao_sku'],['Encerramento','finalizado_em']
   ];
   const celula=v=>{
-    let texto=String(v===true?'SIM':v===false?'NÃO':v??'').replace(/[\\r\\n\\t]/g,' ');
+    let texto=String(v===true?'SIM':v===false?'NÃO':v??'').replace(/[\r\n\t]/g,' ');
     if (/^[=+@-]/.test(texto)) texto="'"+texto;
     return '"'+texto.replaceAll('"','""')+'"';
   };
@@ -23,7 +23,7 @@ export function csvHistoricoDesignacoesV740(linhas) {
   for(const i of linhas.filter(i=>i&&Number(i.snapshot_versao)===1&&i.designacao_id)){
     conteudo.push(campos.map(([,chave])=>celula(i[chave])).join(';'));
   }
-  return '\\uFEFF'+conteudo.join('\\r\\n')+'\\r\\n';
+  return '\uFEFF'+conteudo.join('\r\n')+'\r\n';
 }
 export function agruparDesignacaoPedidos(itens, obterGrupo = grupoSeparacao) {
   if (!itens.length || itens.length > 1000) return [];
