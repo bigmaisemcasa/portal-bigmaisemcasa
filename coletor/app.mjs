@@ -1,7 +1,7 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0-r11';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.3.0-r9';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.3.0';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.4.0-r11';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.4.0-r9';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.4.0';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
