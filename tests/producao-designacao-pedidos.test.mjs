@@ -251,3 +251,16 @@ test('gestão 6C.5: prévia, consumo atômico e conferência só pelo protocolo 
  assert.match(sql,/producao_autorizar_escrita_v2\(p_ator,p_sessao,'complementar'\)/);
  assert.match(sql,/REVOKE ALL ON FUNCTION bigmais_exp\.producao_gestao_complemento_v740/);
 });
+
+test('offline fase 7A: fila pendente força comunicação no próximo coletor_listar',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const app=await readFile(new URL('../coletor/app.mjs',import.meta.url),'utf8');
+ assert.match(app,/pendentesMedidos !== pendentesEnviados/);
+ assert.match(app,/pendentesEnviados=pendentesMedidos/);
+ assert.match(app,/op === 'coletor_listar'/);
+ const sql=await readFile(new URL('../supabase/producao/designacoes-independentes-offline-fase7a-v740.sql',import.meta.url),'utf8');
+ assert.match(sql,/DISTINCT ON \(m\.equipamento\)/);
+ assert.match(sql,/pendentes IS DISTINCT FROM 0/);
+ assert.match(sql,/NOT EXISTS\([\s\S]*?reserva_complemento_v740=z\.chave/);
+ assert.match(sql,/producao_coletor_tem_pendencias_v740\(d\.separador_auth_id\)/);
+});
