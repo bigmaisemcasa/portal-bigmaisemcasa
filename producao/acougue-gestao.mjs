@@ -19,6 +19,30 @@ export function resultadoItemAcougue(i){
   if(i.situacao_separacao==='DIVERGENCIA')return 'falta';
   return 'pendente';
 }
+// Relatório de conferência: originais e alternativas em linhas independentes.
+export function linhasRelatorioAcougue(originais,avulsas){
+  const linhas=[];
+  const dados=i=>({loja:i.loja||'—',separador:i.separador||'Não identificado',pedido:String(i.pedido_id||'—'),designacao:i.designacao_id?String(i.designacao_id):'Avulsa'});
+  for(const i of originais){
+    const qtd=i.quantidade_separada, estado=i.situacao_separacao;
+    const situacao=estado==='SEPARADO'?'Preparado':estado==='DIVERGENCIA'?(Number(qtd)>0?'Parcial':'Indisponível'):estado==='CANCELADA'?'Cancelado':estado==='REVISAR'?'Em revisão':estado==='NAO_ELEGIVEL'?'Não elegível':estado==='EM_SEPARACAO'?'Em preparo':'Pendente';
+    linhas.push({...dados(i),origem:'Original',descricao:i.descricao||'—',unidade:i.unidade_designada,designado:i.quantidade_designada,preparado:qtd??null,situacao});
+    for(const alt of i.sugestoes||[]){
+      const autorizado=alt.quantidade_autorizada??null;
+      const status=alt.decisao_cliente==='RECUSADA'?'Recusada':alt.situacao==='PREPARADO'?'Preparado':alt.situacao==='INDISPONIVEL'?'Indisponível':alt.decisao_cliente==='APROVADA'&&autorizado!=null?'Pendente':'Aguardando cliente';
+      linhas.push({...dados(i),origem:'Alternativa',descricao:alt.descricao||'—',unidade:alt.unidade,designado:autorizado??alt.quantidade??null,preparado:status==='Preparado'?(autorizado??alt.quantidade??null):status==='Indisponível'||status==='Recusada'?0:null,situacao:status});
+    }
+  }
+  for(const a of avulsas){
+    const situacao=a.situacao==='PREPARADO'?'Preparado':a.situacao==='INDISPONIVEL'?'Indisponível':'Pendente';
+    linhas.push({...dados(a),designacao:'Avulsa',origem:'Avulsa',descricao:a.descricao||'—',unidade:a.unidade,designado:a.quantidade,preparado:situacao==='Preparado'?a.quantidade:situacao==='Indisponível'?0:null,situacao});
+  }
+  const cmp=(a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true});
+  return linhas.sort((a,b)=>cmp(a.loja,b.loja)||cmp(a.separador,b.separador)||cmp(a.pedido,b.pedido)||cmp(a.designacao,b.designacao));
+}
+export function resumoRelatorioAcougue(linhas){
+  return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Em revisão','Não elegível'].includes(i.situacao)).length};
+}
 export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}) {
   const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
   const bot=(t,f,cls='sec')=>{const n=el('button',t,cls);n.type='button';n.onclick=f;return n;};
@@ -43,7 +67,8 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
   const status=el('p','','nota'), feedback=el('p','','nota'), resultado=el('div',null,'gestao-acougue-pedidos');status.setAttribute('role','status');feedback.setAttribute('role','status');feedback.hidden=true;
   form.append(label('Previsão de entrega / retirada',periodo),input,situacao,buscar,limpar);form.onsubmit=e=>{e.preventDefault();carregar();};
   const nova=bot('Nova sugestão avulsa',()=>enviar(),'');nova.hidden=true;
-  const acoes=el('div',null,'gestao-acougue-acoes');acoes.append(nova,qr,acesso);
+  const relatorio=bot('Relatório de conferência',abrirRelatorio);
+  const acoes=el('div',null,'gestao-acougue-acoes');acoes.append(nova,relatorio,qr,acesso);
   cab.append(h,el('p','Confira o que foi preparado, trate faltas com o cliente e libere alternativas autorizadas.','nota'),form,notaPeriodo,acoes);
   root.append(cab,status,feedback,resultado);host.replaceChildren(root);
   let fechado=false,busy=false,decidindo=false,versaoConsulta=0,dialogo=null,timer=null,rows=[],avulsas=[],lojas=[],destinatarios=[],podeEnviar=false,filtro='';
@@ -141,6 +166,65 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       feedback.textContent='Designação #'+id+' interrompida. Registros concluídos preservados.';
     }catch(e){feedback.textContent=e.message||'Interrupção não confirmada. Atualize antes de repetir.';}
     finally{decidindo=false;if(vivo())await carregar(true);}
+  }
+  function abrirRelatorio(){
+    if(!vivo()||dialogo||decidindo||busy)return;
+    const d=el('dialog',null,'gestao-acougue-dialog'), data=el('input'), separador=el('select'), loja=el('select'), aviso=el('p','','nota'), previa=el('div');
+    data.type='date';data.value=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+    let linhas=[],consulta=0,confirmado='',impressaoLimpar=null;
+    const vigente=()=>vivo()&&dialogo===d&&d.open;
+    function opcoes(n,valores,t){
+      const v=n.value;n.replaceChildren();
+      for(const x of ['',...valores]){const o=el('option',x||t);o.value=x;n.append(o);}
+      if([...n.options].some(o=>o.value===v))n.value=v;
+    }
+    function selecionadas(){return linhas.filter(i=>(!separador.value||i.separador===separador.value)&&(!loja.value||i.loja===loja.value));}
+    function resumoTexto(ls){const t=resumoRelatorioAcougue(ls);return t.designacoes+' designação(ões) · '+t.originais+' originais · '+t.alternativas+' alternativas/avulsas · '+t.preparados+' preparados · '+t.faltas+' faltas/parciais · '+t.pendentes+' pendentes · '+t.outras+' outros resultados';}
+    function desenhar(){
+      const ls=selecionadas();previa.textContent=confirmado===data.value?resumoTexto(ls):'';
+      imprimir.disabled=!ls.length||confirmado!==data.value;
+    }
+    function imprimirRelatorio(){
+      if(!vigente()||confirmado!==data.value||!selecionadas().length)return;
+      if(document.body.classList.contains('print53Ativo')||document.body.classList.contains('producaoConferenciaImprimindo')){aviso.textContent='Conclua a impressão em andamento.';return;}
+      const ls=selecionadas(), area=el('div',null,'producao-conferencia-continua acougue-relatorio-impressao');area.id='producaoConferenciaImpressao';
+      const meta=el('div',null,'producao-conferencia-meta');meta.append(el('h3','Açougue — Relatório de conferência'),el('p','Previsão: '+data.value.split('-').reverse().join('/')+' · Emitido em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})),el('p','Separador: '+(separador.value||'Todos')+' · Loja: '+(loja.value||'Todas')),el('p',resumoTexto(ls)),el('p','Situação registrada no portal no momento da emissão. — = quantidade não registrada.'));
+      area.append(meta);
+      const tb=el('table'), head=el('thead'), tr=el('tr'), body=el('tbody');
+      for(const h of ['Pedido / designação','Produto','Designado','Preparado','Situação','Conf.'])tr.append(el('th',h));head.append(tr);
+      let grupo='';
+      for(const i of ls){
+        const k=i.loja+' · '+i.separador;
+        if(grupo!==k){grupo=k;const linha=el('tr'), cel=el('th',k);cel.colSpan=6;linha.append(cel);body.append(linha);}
+        const linha=el('tr');
+        const qtd=(n,u)=>n==null?'—':fmt(n,u);
+        for(const c of [i.pedido+' / '+(i.designacao==='Avulsa'?'Avulsa':'#'+i.designacao),(i.origem==='Original'?'':i.origem+': ')+i.descricao,qtd(i.designado,i.unidade),qtd(i.preparado,i.unidade),i.situacao,'□'])linha.append(el('td',c));
+        body.append(linha);
+      }
+      tb.append(head,body);area.append(tb);document.body.append(area);document.body.classList.add('producaoConferenciaImprimindo');
+      const limpar=()=>{window.removeEventListener('afterprint',limpar);area.remove();document.body.classList.remove('producaoConferenciaImprimindo');impressaoLimpar=null;};
+      impressaoLimpar=limpar;window.addEventListener('afterprint',limpar,{once:true});
+      try{window.print();}catch{limpar();aviso.textContent='Não foi possível abrir a impressão.';}
+    }
+    const imprimir=bot('Imprimir relatório',imprimirRelatorio,'');imprimir.disabled=true;
+    async function carregarRelatorio(){
+      const v=++consulta,dia=data.value;confirmado='';linhas=[];desenhar();aviso.textContent='Consultando registros…';
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dia)){aviso.textContent='Informe a data da previsão.';return;}
+      try{
+        const [r,a]=await Promise.all([req('listar',{data:dia}),req('avulsas',{data:dia})]);
+        if(!vigente()||v!==consulta)return;
+        if(r.modo!=='GESTAO_ACOUGUE'||a.modo!=='AVULSAS_ACOUGUE'||r.data_relatorio!==dia||a.data_relatorio!==dia||!Array.isArray(r.itens)||!Array.isArray(a.avulsas))throw Error('Consulta de relatório não confirmada.');
+        linhas=linhasRelatorioAcougue(r.itens,a.avulsas);confirmado=dia;
+        opcoes(separador,[...new Set(linhas.map(i=>i.separador))].sort(),'Todos os açougueiros');
+        opcoes(loja,[...new Set(linhas.map(i=>i.loja))].sort(),'Todas as lojas');
+        aviso.textContent=linhas.length?'Consulta confirmada.':'Nenhum registro encontrado para a data.';desenhar();
+      }catch(e){if(vigente()&&v===consulta)aviso.textContent=e.message||'Consulta não confirmada.';}
+    }
+    data.onchange=carregarRelatorio;separador.onchange=desenhar;loja.onchange=desenhar;
+    opcoes(separador,[],'Todos os açougueiros');opcoes(loja,[],'Todas as lojas');
+    d.append(el('h2','Relatório de conferência'),el('p','Inclui designações pendentes e concluídas, sugestões vinculadas e avulsas. Selecione a data da previsão de entrega ou retirada.','nota'),label('Data da previsão',data),label('Açougueiro',separador),label('Loja',loja),aviso,previa,imprimir,bot('Fechar',()=>d.close()));
+    d.addEventListener('close',()=>{++consulta;impressaoLimpar?.();if(dialogo===d)dialogo=null;d.remove();});
+    root.append(d);dialogo=d;d.showModal();void carregarRelatorio();
   }
   function abrirQR(){
     if(!vivo()||dialogo||decidindo)return;
