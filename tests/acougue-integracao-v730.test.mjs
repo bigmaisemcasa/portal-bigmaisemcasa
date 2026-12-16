@@ -58,5 +58,29 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=v7.3.0-r8'));assert.ok(html.includes('app.mjs?v=v7.3.0-r8'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.0-r8'));assert.ok(sw.includes('app.mjs?v=v7.3.0-r8'));
+ assert.ok(app.includes('acougue-ui.mjs?v=v7.3.0-r9'));assert.ok(html.includes('app.mjs?v=v7.3.0-r9'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.0-r9'));assert.ok(sw.includes('app.mjs?v=v7.3.0-r9'));
+});
+
+test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
+ const {gerarMapasProducao,textoUnidadesMapa}=await import('../producao/mapas-producao.mjs');
+ const valores=[['0.54',3],['1.08',6],['1.08',6],['0.72',4],['0.72',4],['0.72',4],['0.54',3],['0.36',null],['1.44',8]];
+ const linhas=valores.map(([q,n],j)=>({item_id:String(j+1),loja_id:'9',departamento:'HORTIFRUTI',pedido_id:String(j+1),sku:'11752',ean:'1762',descricao:'Maca Gala Unidade',unidade:'KG',qtd_origem:q,observacao:n===null?'':n+' unidade(s).'}));
+ const m=gerarMapasProducao(linhas),i=m.consolidado[0];
+ assert.equal(i.quantidade,'7.200');assert.equal(i.unidades,null);assert.equal(i.unidades_confirmadas,38);assert.equal(i.peso_sem_unidades,'0.360');assert.equal(textoUnidadesMapa(i),'38 UN + 0,36 kg');
+ assert.equal(m.analitico.length,9);assert.equal(m.analitico.filter(x=>x.unidades===null).length,1);
+ assert.equal(textoUnidadesMapa(gerarMapasProducao(linhas.filter(x=>x.observacao)).consolidado[0]),'38');
+ assert.equal(textoUnidadesMapa(gerarMapasProducao(linhas.map(x=>({...x,observacao:''}))).consolidado[0]),'—');
+ assert.equal(textoUnidadesMapa(gerarMapasProducao([{...linhas[0],unidade:'UN',qtd_origem:'3'}]).consolidado[0]),'3');
+ assert.equal(gerarMapasProducao(linhas.map((x,j)=>({...x,item_cortado:j===7}))).consolidado[0].unidades,38);
+});
+test('coletor informa unidades confirmadas e peso não convertido sem presumir peças em revisão',async()=>{
+ const {resumoUnidadesPesoParcial,totalUnidadesPeso}=await import('../producao/coletor-ui.mjs');
+ const item=(q,n)=>({unidade_designada:'KG',quantidade_designada:q,qtd_origem:q,observacao:n===null?'':n+' unidade(s).',situacao_separacao:'DESIGNADO'});
+ const g=[item('0.54',3),item('1.08',6),item('1.08',6),item('0.72',4),item('0.72',4),item('0.72',4),item('0.54',3),item('0.36',null),item('1.44',8)];
+ assert.deepEqual(resumoUnidadesPesoParcial(g),{unidades:38,pesoSemUnidades:0.36});
+ assert.equal(totalUnidadesPeso(g),null);
+ assert.equal(totalUnidadesPeso(g.filter(x=>x.observacao)),38);
+ assert.equal(resumoUnidadesPesoParcial(g.filter(x=>x.observacao)),null);
+ assert.equal(resumoUnidadesPesoParcial([item('0.36',null)]),null);
+ for(const mudanca of [{complemento_de:'1'},{item_cortado:true},{situacao_separacao:'REVISAR'},{quantidade_designada:'0.30'}])assert.equal(resumoUnidadesPesoParcial([{...g[0],...mudanca},g[7]]),null);
 });
