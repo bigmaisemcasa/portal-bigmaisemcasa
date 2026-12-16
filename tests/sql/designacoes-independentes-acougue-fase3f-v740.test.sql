@@ -207,8 +207,8 @@ BEGIN
 END $function$;
 
 -- Ajuste apenas a fixture antiga para exercitar a abertura legada no dia vigente.
-UPDATE bigmais_exp.pedidos SET data_prevista=(now() AT TIME ZONE 'America/Sao_Paulo')::date WHERE id=(SELECT pedido_pk FROM bigmais_exp.pedidos_itens WHERE id=10);
-UPDATE bigmais_exp.producao_designacao_itens SET departamento_origem=(SELECT departamento FROM bigmais_exp.pedidos_itens WHERE id=10) WHERE designacao_id=35 AND item_id=10;
+UPDATE bigmais_exp.pedidos SET data_prevista=(now() AT TIME ZONE 'America/Sao_Paulo')::date WHERE id=(SELECT pedido_pk FROM bigmais_exp.pedidos_itens WHERE id=14);
+UPDATE bigmais_exp.producao_designacao_itens SET departamento_origem=(SELECT departamento FROM bigmais_exp.pedidos_itens WHERE id=14) WHERE designacao_id=35 AND item_id=14;
 REVOKE ALL ON FUNCTION public.bigmais_exp_acougue_v1(uuid,uuid,text,jsonb,text) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.bigmais_exp_acougue_v1(uuid,uuid,text,jsonb,text) TO service_role;
 \ir ../../supabase/producao/designacoes-independentes-acougue-fase3f-v740.sql
