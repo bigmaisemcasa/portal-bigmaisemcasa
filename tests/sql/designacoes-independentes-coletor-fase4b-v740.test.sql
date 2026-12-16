@@ -24,7 +24,8 @@ BEGIN
  r:=public.bigmais_exp_acougue_v1(uid,sess,'listar','{}','COLETOR');
  SELECT x INTO j FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'=did::text AND x->>'item_id'='90';
  IF r->>'modo' IS DISTINCT FROM 'DEPARTAMENTOS' OR r->>'homologacao' IS DISTINCT FROM 'true' OR j->>'sku' IS DISTINCT FROM '90' OR j->>'situacao_separacao' IS DISTINCT FROM 'DESIGNADO' OR j->>'descricao' IS DISTINCT FROM 'Original UN' THEN RAISE EXCEPTION 'Listagem do coletor incorreta: %',j;END IF;
- IF (SELECT count(*) FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'=did::text)<>3 OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'='35' AND x->>'descricao'='LEGADO') THEN RAISE EXCEPTION 'Mistura ou duplicação da fila';END IF;
+ IF (SELECT count(*) FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'=did::text)<>3 OR NOT EXISTS(SELECT 1 FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'='34' AND x->>'descricao'='LEGADO') THEN RAISE EXCEPTION 'Mistura ou duplicação da fila';END IF;
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements(r->'itens') x WHERE x->>'designacao_id'='35') THEN RAISE EXCEPTION 'Legado do açougue apareceu no coletor';END IF;
  dados:=jsonb_build_object('designacao_id',did::text);
  BEGIN
   PERFORM public.bigmais_exp_acougue_v1(uid,sess,'baixar',dados||jsonb_build_object('item_id','90','quantidade','3','motivo','','sugestao',''),'COLETOR');
