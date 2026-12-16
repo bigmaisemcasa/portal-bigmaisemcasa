@@ -63,6 +63,14 @@ DO $patch$
 DECLARE f text; antigo text; novo text;
 BEGIN
  SELECT pg_get_functiondef('public.bigmais_exp_producao_mutacao_v2(uuid,uuid,text,jsonb)'::regprocedure) INTO f;
+ -- O RPC legado autoriza pelo nome da operação antes de entrar no despacho.
+ -- Encaminhar estas três operações para a mesma permissão já existente: complementar.
+ antigo:=$a$v_acesso:=bigmais_exp.producao_autorizar_escrita_v2(p_auth_id,p_session_id,p_operacao);$a$;
+ novo:=$b$v_acesso:=bigmais_exp.producao_autorizar_escrita_v2(p_auth_id,p_session_id,
+  CASE WHEN p_operacao IN ('previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740') THEN 'complementar' ELSE p_operacao END);$b$;
+ IF (length(f)-length(replace(f,antigo,'')))/length(antigo)<>1
+ THEN RAISE EXCEPTION 'Contrato de autorização divergente';END IF;
+ f:=replace(f,antigo,novo);
  antigo:=$a$ IF p_operacao='designar' THEN$a$;
  novo:=$b$ IF p_operacao IN ('previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740') THEN
   RETURN bigmais_exp.producao_gestao_complemento_v740(p_auth_id,p_session_id,p_operacao,p_dados);
