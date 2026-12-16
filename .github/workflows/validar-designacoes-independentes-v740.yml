@@ -33,5 +33,12 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-retirada-fase3c-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3d-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3e-v740.test.sql
+          psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-acougue-fase3f-v740.test.sql
+      - name: Verificar sintaxe das interfaces e handler
+        run: |
+          node --check producao/acougue-gestao.mjs
+          node --check producao/acougue-ui.mjs
+          node --check supabase/functions/bigmais-producao/handler.mjs
+          node --check global/js/portal-supabase.js
       - name: Regressão dos testes de produção
         run: node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs
