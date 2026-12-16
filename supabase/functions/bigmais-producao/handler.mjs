@@ -141,7 +141,7 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    }
    // Operações novas permanecem desativadas até a liberação explícita da versão.
    const acougueOperacoes={listar:'DEPARTAMENTOS',abrir:'ABERTURA',baixar:'EXECUCAO',buscar:'CATALOGO_ACOUGUE',resolver:'SUGESTAO_RESOLVIDA',finalizar:'FINALIZACAO',avulsas:'AVULSAS_ACOUGUE',resolver_avulsa:'AVULSA_RESOLVIDA',historico:'HISTORICO_ACOUGUE'};
-   const gestaoOperacoes={listar:'GESTAO_ACOUGUE',buscar:'CATALOGO_ACOUGUE',enviar:'SUGESTAO_ENVIADA',decidir_sugestao:'DECISAO_CLIENTE',avulsas:'AVULSAS_ACOUGUE',enviar_avulsa:'AVULSA_ENVIADA',consultar_avulsa:null};
+   const gestaoOperacoes={listar:'GESTAO_ACOUGUE',buscar:'CATALOGO_ACOUGUE',enviar:'SUGESTAO_ENVIADA',decidir_sugestao:'DECISAO_CLIENTE',retirar_pedido:'PEDIDO_RETIRADO',avulsas:'AVULSAS_ACOUGUE',enviar_avulsa:'AVULSA_ENVIADA',consultar_avulsa:null};
    const acougueMatch=typeof d?.op==='string'&&d.op.match(/^(gestao_acougue|acougue)_([a-z_]+)$/);
    if(acougueMatch){
     if(env('BIGMAIS_COLETOR_OFICIAL_ATIVO')!=='sim'||pilotoReal!==true)falhar(423,'Açougue oficial indisponível.');
