@@ -7972,7 +7972,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   };
   const validarServidor = (body, signal) => {
     if(modo==='acougue'){
-      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
+      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','gestao_acougue_retirar_pedido','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
     }
     if (delegado) {
