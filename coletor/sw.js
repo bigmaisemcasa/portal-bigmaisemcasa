@@ -1,19 +1,22 @@
 // Cache exclusivo dos arquivos estáticos do coletor; nunca cacheia chamadas de autenticação/API.
-const CACHE = 'bigmais-coletor-prod-static-7.3.0-r9';
+const CACHE = 'bigmais-coletor-prod-static-7.3.0-r10';
 const ASSETS = [
   './index.html',
   './manifest.json',
-  './app.mjs?v=v7.3.0-r9',
+  './acougue.html',
+  './manifest-acougue.json',
+  './app.mjs?v=v7.3.0-r10',
   './orientacao.mjs?v=v7.2.5',
   './estilo.css?v=v7.0.0',
   '../global/css/foco-formularios.css?v=v7.0.0',
   '../global/css/conforto-visual.css?v=v7.0.0',
   './offline.mjs?v=v7.3.0',
   '../producao/coletor-ui.mjs?v=v7.3.0-r9',
-  './acougue.css?v=v7.3.0',
-  '../producao/acougue-ui.mjs?v=v7.3.0-r9',
+  './acougue.css?v=v7.3.0-r10',
+  '../producao/acougue-ui.mjs?v=v7.3.0-r10',
   '../producao/acougue-periodo.mjs?v=2',
   '../producao/mapas-producao.mjs?v=v7.3.0-r9',
+  '../producao/grupos-separacao.mjs?v=v7.0.0',
   '../global/assets/logo-bigmais.png',
   '../global/assets/icon.svg',
   '../global/assets/icon-192.png',
@@ -47,10 +50,17 @@ self.addEventListener('fetch', (e) => {
     e.request.mode === 'navigate' &&
     new URL(e.request.url).pathname.startsWith(new URL(self.registration.scope).pathname)
   ) {
+    const url = new URL(e.request.url);
+    const destinoAcougue = new URL('./acougue.html',self.registration.scope);
+    if(url.pathname!==destinoAcougue.pathname&&url.searchParams.get('modo')==='acougue'){
+      destinoAcougue.searchParams.set('modo','acougue');
+      e.respondWith(Promise.resolve(Response.redirect(destinoAcougue.href,302)));return;
+    }
+    const entrada = url.pathname===destinoAcougue.pathname?'./acougue.html':'./index.html';
     e.respondWith(
       // O HTML deve pertencer à mesma versão dos módulos em cache, mesmo durante F5.
       caches.open(CACHE).then(async c =>
-        (await c.match(new URL('./index.html', self.registration.scope).href)) ||
+        (await c.match(new URL(entrada, self.registration.scope).href)) ||
         fetch(e.request, { cache: 'no-store' })
       )
     );
