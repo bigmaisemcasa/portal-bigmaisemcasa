@@ -50,7 +50,8 @@ BEGIN
   SELECT coalesce(jsonb_agg(x),'[]'::jsonb) INTO produtos FROM jsonb_array_elements(produtos) x WHERE NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_snapshot_v1 s WHERE s.designacao_id=(x->>'designacao_id')::bigint);
   IF p_canal='ACOUGUE' THEN
    item:=bigmais_exp.producao_acougue_operar_v740(p_auth_id,p_session_id,'listar','{}'::jsonb);
-   produtos:=produtos||item->'itens';
+   IF jsonb_typeof(item->'itens') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Lista independente inválida';END IF;
+   produtos:=produtos||(item->'itens');
   END IF;
   RETURN jsonb_set(r,'{itens}',produtos);$b$;
  IF (length(f)-length(replace(f,antigo,'')))/length(antigo)<>1 THEN RAISE EXCEPTION 'Contrato de listagem divergente';END IF;
