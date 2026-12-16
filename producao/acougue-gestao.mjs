@@ -26,11 +26,11 @@ export function linhasRelatorioAcougue(originais,avulsas){
   const dados=i=>({loja:i.loja||'—',separador:i.separador||'Não identificado',pedido:String(i.pedido_id||'—'),designacao:i.designacao_id?String(i.designacao_id):'Avulsa'});
   for(const i of originais){
     const qtd=i.quantidade_separada, estado=i.situacao_separacao;
-    const situacao=estado==='SEPARADO'?'Preparado':estado==='DIVERGENCIA'?(Number(qtd)>0?'Parcial':'Indisponível'):estado==='CANCELADA'?'Cancelado':estado==='REVISAR'?'Em revisão':estado==='NAO_ELEGIVEL'?'Não elegível':estado==='EM_SEPARACAO'?'Em preparo':'Pendente';
+    const situacao=estado==='SEPARADO'?'Preparado':estado==='DIVERGENCIA'?(Number(qtd)>0?'Parcial':'Indisponível'):estado==='CANCELADA'?(i.pedido_retirado===true?'Retirado':'Cancelado'):estado==='REVISAR'?'Em revisão':estado==='NAO_ELEGIVEL'?'Não elegível':estado==='EM_SEPARACAO'?'Em preparo':'Pendente';
     linhas.push({...dados(i),origem:'Original',descricao:i.descricao||'—',unidade:i.unidade_designada,designado:i.quantidade_designada,preparado:qtd??null,situacao});
     for(const alt of i.sugestoes||[]){
       const autorizado=alt.quantidade_autorizada??null;
-      const status=alt.decisao_cliente==='RECUSADA'?'Recusada':alt.situacao==='PREPARADO'?'Preparado':alt.situacao==='INDISPONIVEL'?'Indisponível':alt.decisao_cliente==='APROVADA'&&autorizado!=null?'Pendente':'Aguardando cliente';
+      const status=alt.decisao_cliente==='RECUSADA'?'Recusada':alt.situacao==='PREPARADO'?'Preparado':alt.situacao==='INDISPONIVEL'?'Indisponível':i.pedido_retirado===true?'Retirado':alt.decisao_cliente==='APROVADA'&&autorizado!=null?'Pendente':'Aguardando cliente';
       linhas.push({...dados(i),origem:'Alternativa',descricao:alt.descricao||'—',unidade:alt.unidade,designado:autorizado??alt.quantidade??null,preparado:status==='Preparado'?(autorizado??alt.quantidade??null):status==='Indisponível'||status==='Recusada'?0:null,situacao:status});
     }
   }
@@ -52,7 +52,7 @@ export function agruparRelatorioAcougue(linhas){
   return [...grupos.values()];
 }
 export function resumoRelatorioAcougue(linhas){
-  return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Em revisão','Não elegível'].includes(i.situacao)).length};
+  return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Retirado','Em revisão','Não elegível'].includes(i.situacao)).length};
 }
 export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}) {
   const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
@@ -148,7 +148,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
         linha.append(a,st);
         for(const s of i.sugestoes||[]){
           const alt=el('div',null,'gestao-acougue-alternativa estado-'+(s.decisao_cliente==='RECUSADA'?'revisao':s.situacao==='PREPARADO'?'substituido':s.situacao==='INDISPONIVEL'?'falta':s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null?'liberado':'cliente'));
-          const estado=s.decisao_cliente==='RECUSADA'?'Recusada pelo cliente':s.situacao==='PENDENTE'?(s.decisao_cliente==='APROVADA'?(s.quantidade_autorizada!=null?'Autorizada · aguardando preparo':'Autorizada · confirmar quantidade e corte'):'Aguardando confirmação do cliente'):(estados[s.situacao]||s.situacao)+(s.decisao_cliente==='AGUARDANDO'?' · Sem confirmação registrada (histórico)':'');
+          const estado=s.decisao_cliente==='RECUSADA'?'Recusada pelo cliente':s.situacao==='PENDENTE'&&i.pedido_retirado===true?'Pedido retirado · alternativa não executada':s.situacao==='PENDENTE'?(s.decisao_cliente==='APROVADA'?(s.quantidade_autorizada!=null?'Autorizada · aguardando preparo':'Autorizada · confirmar quantidade e corte'):'Aguardando confirmação do cliente'):(estados[s.situacao]||s.situacao)+(s.decisao_cliente==='AGUARDANDO'?' · Sem confirmação registrada (histórico)':'');
           alt.append(el('p','ALTERNATIVA','gestao-acougue-alt-titulo'),el('strong',s.descricao),el('span',estado,'gestao-acougue-alt-status'),el('p','SKU '+s.sku+' · EAN '+s.ean+' · '+fmt(s.quantidade,s.unidade),'nota'),el('p',s.quantidade==null?'Quantidade a confirmar com o cliente':'Quantidade sugerida: '+fmt(s.quantidade,s.unidade),'nota'),el('p',(s.origem==='GESTAO'?'Portal':'Açougue')+' · Enviada '+new Date(s.criado_em).toLocaleString('pt-BR')+(s.concluido_em?' · Resolvida '+new Date(s.concluido_em).toLocaleString('pt-BR'):''),'nota'));
           if(s.quantidade_autorizada!=null)alt.append(el('p','Quantidade autorizada: '+fmt(s.quantidade_autorizada,s.unidade)),el('p','Preparo autorizado: '+(s.observacao_autorizada||'Sem instrução especial')));
           if(s.decisao_em)alt.append(el('p','Decisão registrada '+new Date(s.decisao_em).toLocaleString('pt-BR'),'nota'));
