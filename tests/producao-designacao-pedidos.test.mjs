@@ -233,3 +233,21 @@ test('gestão independente: interface solicita projeção apenas na aba administ
  assert.ok(ui.includes("total - concluidos - rev - retiradosPendentes"));
  assert.ok(ui.includes("d.snapshot_versao!==1 && itens.every"));
 });
+
+test('gestão 6C.5: prévia, consumo atômico e conferência só pelo protocolo v2',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../producao/departamentos-ui.mjs',import.meta.url),'utf8');
+ const handler=await readFile(new URL('../supabase/functions/bigmais-producao/handler.mjs',import.meta.url),'utf8');
+ const sql=await readFile(new URL('../supabase/producao/designacoes-independentes-gestao-fase6c5-v740.sql',import.meta.url),'utf8');
+ for(const op of ['previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740']){
+  assert.ok(ui.includes("'"+op+"_v2'"),'A interface precisa usar v2: '+op);
+  assert.ok(handler.includes("'"+op+"'"),'Handler desconhece a operação '+op);
+  assert.ok(sql.includes("'"+op+"'"),'RPC candidato sem despacho '+op);
+ }
+ assert.match(handler,/if\(!v2&&\['previa_complemento_v740'/);
+ assert.match(ui,/chavesComplementoIndependente\.get\(idChave\)/);
+ assert.match(ui,/!x\.complemento_de && x\.concluido_em/);
+ assert.match(sql,/PERFORM pg_advisory_xact_lock\(6192026,2\);[\s\S]*?producao_reservar_complemento_v740\([\s\S]*?producao_consumir_reserva_v740\(/);
+ assert.match(sql,/producao_autorizar_escrita_v2\(p_ator,p_sessao,'complementar'\)/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION bigmais_exp\.producao_gestao_complemento_v740/);
+});
