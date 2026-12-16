@@ -64,4 +64,28 @@ END$b$;
  IF (length(f)-length(replace(f,antigo,'')))/length(antigo)<>1 THEN RAISE EXCEPTION 'Contrato da consulta divergente';END IF;
  EXECUTE replace(f,antigo,novo);
 END $patch$;
+
+-- Administrador principal usa a consulta v1 integral. Somente a aba de
+-- designações solicita a projeção; os demais painéis continuam comerciais.
+DO $patch$
+DECLARE f text; antigo text; novo text;
+BEGIN
+ SELECT pg_get_functiondef('public.bigmais_exp_producao_departamentos_v1(uuid,uuid,text,jsonb)'::regprocedure) INTO f;
+ antigo:=$a$IF p_dados<>'{}'::jsonb THEN RAISE EXCEPTION 'Campos inesperados';END IF;$a$;
+ novo:=$b$IF p_dados NOT IN ('{}'::jsonb,'{"gestao_independente":true}'::jsonb) THEN RAISE EXCEPTION 'Campos inesperados';END IF;$b$;
+ IF (length(f)-length(replace(f,antigo,'')))/length(antigo)<>1 THEN RAISE EXCEPTION 'Contrato de consulta administrativa divergente';END IF;
+ f:=replace(f,antigo,novo);
+ antigo:=$a$  RETURN v_result;
+ ELSIF p_operacao='designar' THEN$a$;
+ novo:=$b$  IF p_dados='{"gestao_independente":true}'::jsonb THEN
+   v_result:=bigmais_exp.producao_gestao_envios_v740(
+    ARRAY(SELECT l.id FROM bigmais_exp.lojas l JOIN bigmais_exp.acessos_auth_exp a ON a.auth_id=p_auth_id AND a.ativo
+      WHERE bigmais_exp.loja_no_escopo_exp(a.perfil,a.loja_id,a.lojas_adicionais,'Loja '||l.numero||' - '||l.nome)),
+    v_result);
+  END IF;
+  RETURN v_result;
+ ELSIF p_operacao='designar' THEN$b$;
+ IF (length(f)-length(replace(f,antigo,'')))/length(antigo)<>1 THEN RAISE EXCEPTION 'Retorno administrativo divergente';END IF;
+ EXECUTE replace(f,antigo,novo);
+END $patch$;
 COMMIT;
