@@ -20,8 +20,9 @@ INSERT INTO bigmais_exp.producao_designacoes(id,loja_id,separador_auth_id,modo_s
 INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,qtd_origem,unidade) VALUES (13,2,'13','00013','Legado coletor','MERCEARIA',1,'UN');
 INSERT INTO bigmais_exp.producao_designacoes(id,loja_id,separador_auth_id,modo_separacao) VALUES (34,'9','00000000-0000-4000-8000-000000000001','PEDIDO');
 INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade) VALUES (34,13,1,'UN');
--- Linha antiga: não será falsamente reconstruída após a migração.
-INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade) VALUES (35,10,1,'KG');
+-- Linha antiga: item distinto para respeitar o índice real de exclusividade.
+INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departamento,observacao,qtd_origem,preco_venda,unidade) SELECT 14,pedido_pk,sku,ean,descricao,departamento,observacao,qtd_origem,preco_venda,unidade FROM bigmais_exp.pedidos_itens WHERE id=10;
+INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade) VALUES (35,14,1,'KG');
 INSERT INTO bigmais_exp.producao_designacoes_grupos_v1 VALUES (36,'{"nome":"Carnes"}');
 \ir ../../supabase/producao/designacoes-independentes-fase1-v740.sql
 INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade,grupo_origem,revisao_origem) VALUES (36,10,1,'KG',null,'rev1'),(37,11,2,'UN','{"nome":"Perecíveis de balcão"}','rev2');
