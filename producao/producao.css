@@ -1127,3 +1127,17 @@
 #painelProducao .gestao-acougue-icone-externo { font-size:17px; line-height:1; font-weight:700; }
 #painelProducao .gestao-acougue-abrir:focus-visible { outline:2px solid #296ed2; outline-offset:2px; }
 #painelProducao .gestao-acougue-dialog .gestao-acougue-consentimento{width:auto;display:inline-block;margin-right:8px;}
+
+/* Relatório de conferência do açougue: A4 retrato, linhas compactas e cabeçalho repetido. */
+@page acougueConferenciaA4 { size: A4 portrait; margin: 9mm; }
+@media print {
+  body.producaoConferenciaImprimindo > #producaoConferenciaImpressao.acougue-relatorio-impressao { page: acougueConferenciaA4; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao .producao-conferencia-meta { margin-bottom: 8px; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao :is(td,th) { padding: 4px !important; height: auto; font-size: 10px !important; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(1) { width: 15%; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(2) { width: 38%; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(3),
+  #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(4) { width: 12%; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(5) { width: 17%; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(6) { width: 6%; }
+}
