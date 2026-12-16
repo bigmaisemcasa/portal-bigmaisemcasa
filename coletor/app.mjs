@@ -1,5 +1,5 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0-r2';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.0-r8';
 import { abrirColetor } from '../producao/coletor-ui.mjs?v=v7.2.18';
 import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v7.3.0';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
