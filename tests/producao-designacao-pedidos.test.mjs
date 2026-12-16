@@ -264,3 +264,19 @@ test('offline fase 7A: fila pendente força comunicação no próximo coletor_li
  assert.match(sql,/NOT EXISTS\([\s\S]*?reserva_complemento_v740=z\.chave/);
  assert.match(sql,/producao_coletor_tem_pendencias_v740\(d\.separador_auth_id\)/);
 });
+
+test('histórico 8B: CSV de snapshots preserva envio e neutraliza fórmulas',async()=>{
+ const {csvHistoricoDesignacoesV740}=await import('../producao/departamentos-ui.mjs');
+ const linhas=[
+  {snapshot_versao:1,designacao_id:'70',pedido_id:'2025',sku:'1234',descricao:'=HYPERLINK("inseguro")',
+   quantidade_designada:3,quantidade_separada:2,unidade_designada:'UN',situacao_separacao:'DIVERGENCIA'},
+  {designacao_id:'15',pedido_id:'2025',descricao:'legado',quantidade_designada:6}
+ ];
+ const csv=csvHistoricoDesignacoesV740(linhas);
+ assert.ok(csv.startsWith('\uFEFF'));
+ assert.ok(csv.includes('\r\n'));
+ assert.ok(csv.includes("'=HYPERLINK"));
+ assert.equal(csv.split('\r\n').filter(Boolean).length,2);
+ assert.ok(csv.includes('"70"'));
+ assert.ok(!csv.includes('legado'));
+});
