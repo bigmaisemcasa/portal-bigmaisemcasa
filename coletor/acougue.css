@@ -265,3 +265,28 @@ body.modo-acougue:not(.print53Ativo, .producaoConferenciaImprimindo) {
   padding: 0; border: 0; gap: 5px; flex-direction: column;
 }
 
+
+/* Sequência de preparo: seletor compacto, também disponível em tela cheia. */
+.modo-acougue .acougue-modos {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 3px;
+  background: #e8edf1;
+  border-radius: 10px;
+}
+.modo-acougue .acougue-topo .acougue-modos button.sec {
+  margin: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  white-space: nowrap;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 650;
+}
+.modo-acougue .acougue-topo .acougue-modos button[aria-pressed="true"] {
+  background: #fff;
+  color: #143e2e;
+  border-color: #a3bdb0;
+  box-shadow: 0 1px 3px #0001;
+}
