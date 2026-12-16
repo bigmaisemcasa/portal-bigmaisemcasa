@@ -57,8 +57,9 @@ BEGIN
    'motivo_encerramento_admin',motivo,'separador',s.origem->>'separador','separador_id',d.separador_auth_id::text,
    'status_origem',s.origem->>'status_origem_no_envio','historico_retiradas',di.historico_retiradas,'conciliacoes_fisicas',jsonb_array_length(di.historico_conciliacoes))
  FROM bigmais_exp.producao_designacao_snapshot_v1 s WHERE di.designacao_id=did AND s.designacao_id=did AND s.item_id=di.item_id AND di.registro_encerramento IS NULL;
- UPDATE bigmais_exp.producao_designacao_itens di SET ativo=false WHERE di.designacao_id=did AND di.ativo AND di.iniciado_em IS NULL AND di.concluido_em IS NULL AND di.quantidade_separada IS NULL;
+ -- O histórico já foi fixado; marcar o cabeçalho primeiro também suporta constraints imediatas.
  UPDATE bigmais_exp.producao_designacoes SET situacao='CANCELADA',finalizado_em=instante,finalizado_por=p_ator,motivo_encerramento_admin=motivo WHERE id=did;
+ UPDATE bigmais_exp.producao_designacao_itens di SET ativo=false WHERE di.designacao_id=did AND di.ativo AND di.iniciado_em IS NULL AND di.concluido_em IS NULL AND di.quantidade_separada IS NULL;
  RETURN jsonb_build_object('modo','CANCELAMENTO','homologacao',true,'id',did::text,'situacao','CANCELADA');
 END $$;
 REVOKE ALL ON FUNCTION bigmais_exp.producao_gestao_cancelar_v740(uuid,uuid,jsonb) FROM PUBLIC,anon,authenticated,service_role;
