@@ -222,3 +222,14 @@ test('coletor independente: reimportação preserva assinatura e fila offline',a
  // O indicador é exclusivo do contrato novo; não altera registros antigos.
  assert.equal(filtrarDesignacoesColetor([{...retirado,snapshot_versao:undefined}]).length,1);
 });
+
+test('gestão independente: interface solicita projeção apenas na aba administrativa e retira por pedido',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ui=await readFile(new URL('../producao/departamentos-ui.mjs',import.meta.url),'utf8');
+ assert.ok(ui.includes("!somenteLeitura&&abaAtual==='designacoes'?{gestao_independente:true}:{}"));
+ assert.ok(ui.includes("const recarregarGestao=!somenteLeitura&&mudou&&((abaAtual==='designacoes')!==(aba==='designacoes'))"));
+ assert.ok(ui.includes("interrupcao:'retirar_pedido',pedido_pk:String(i.pedido_pk),motivo,confirmacao:true"));
+ assert.ok(ui.includes("i.pedido_cancelado===true&&i.pedido_retirado!==true&&i.pedido_pk"));
+ assert.ok(ui.includes("total - concluidos - rev - retiradosPendentes"));
+ assert.ok(ui.includes("d.snapshot_versao!==1 && itens.every"));
+});
