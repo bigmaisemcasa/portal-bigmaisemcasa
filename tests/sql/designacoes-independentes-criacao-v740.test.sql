@@ -220,5 +220,7 @@ BEGIN
  INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade,revisao_origem,complemento_de,saldo_anterior,alvo_origem) VALUES (co,20,0.5,'KG','rev2',de,1,1.5);
  IF NOT EXISTS(SELECT 1 FROM bigmais_exp.producao_designacao_snapshot_v1 WHERE designacao_id=co AND quantidade=0.5 AND origem->>'complemento_de'=de::text AND (origem->>'saldo_anterior')::numeric=1 AND (origem->>'alvo_origem')::numeric=1.5 AND origem->'grupo_origem'->>'nome'='Carnes') THEN RAISE EXCEPTION 'Complemento: saldo ou grupo incorreto';END IF;
  IF (SELECT quantidade FROM bigmais_exp.producao_designacao_snapshot_v1 WHERE designacao_id=de AND item_id=20)<>1 THEN RAISE EXCEPTION 'Complemento alterou origem anterior';END IF;
+ -- A inserção acima exercita a captura de um complemento sintético, não uma segunda execução ativa.
+ UPDATE bigmais_exp.producao_designacao_itens SET ativo=false WHERE designacao_id=co AND item_id=20;
  RAISE NOTICE 'OK: RPCs de criação, reenvio idempotente, multirrota, grupo legado, complemento e rollback';
 END $$;
