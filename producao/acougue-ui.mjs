@@ -8,7 +8,7 @@ const id = i => i._avulsa ? 'avulsa:'+i._avulsa.id : String(i.designacao_id) + '
 const pedido = i => [i.loja_id,i.pedido_id].join(':');
 // Campos de snapshot só serão recebidos após integração/ativação do servidor.
 // A origem comercial jamais bloqueia a execução de uma designação enviada.
-export const bloqueioSnapshotAcougue = i => i.snapshot_versao===1 && ['CANCELADA','NAO_ELEGIVEL'].includes(i.situacao_separacao);
+export const bloqueioSnapshotAcougue = i => i.snapshot_versao===1 && (i.pedido_retirado===true || ['CANCELADA','NAO_ELEGIVEL'].includes(i.situacao_separacao));
 const pendente = i => ['DESIGNADO','EM_SEPARACAO'].includes(i.situacao_separacao) && !i.finalizado_em && i.aguardando_cliente!==true && !bloqueioSnapshotAcougue(i);
 export function alternativaDisponivelAcougue(i){
   return !i.finalizado_em && i.situacao_separacao!=='REVISAR' && !['CANCELADA','NAO_ELEGIVEL'].includes(i.situacao_separacao) && !bloqueioSnapshotAcougue(i);
@@ -42,7 +42,7 @@ export function filaAcougue(rows,modo='pedido') {
 
 // Pendências de atendimento são informativas, nunca uma trava global de preparo.
 export function pendenciasClienteAcougue(rows){
-  return rows.filter(i=>carne(i)&&!i.finalizado_em&&i.aguardando_cliente===true)
+  return rows.filter(i=>carne(i)&&!i.finalizado_em&&i.aguardando_cliente===true&&!bloqueioSnapshotAcougue(i))
     .sort((a,b)=>cmp(a.designacao_id,b.designacao_id)||cmp(a.pedido_id,b.pedido_id)||cmp(a.item_id,b.item_id));
 }
 // O servidor continua sendo a autoridade sobre o encerramento integral da designação.
@@ -52,7 +52,10 @@ export function designacoesProntas(rows){
     if(!grupos.has(x.designacao_id))grupos.set(x.designacao_id,[]);
     grupos.get(x.designacao_id).push(x);
   }
-  return [...grupos].filter(([d,g])=>d&&g.every(x=>x.canal_inicio==='ACOUGUE'&&['SEPARADO','DIVERGENCIA'].includes(x.situacao_separacao))&&!g.some(x=>x.aguardando_cliente||(x.sugestoes||[]).some(s=>s.situacao==='PENDENTE'))).map(([d])=>d);
+  return [...grupos].filter(([d,g])=>{
+    const restantes=g.filter(x=>!(x.snapshot_versao===1&&x.pedido_retirado===true));
+    return d&&restantes.length>0&&restantes.every(x=>x.canal_inicio==='ACOUGUE'&&['SEPARADO','DIVERGENCIA'].includes(x.situacao_separacao))&&!restantes.some(x=>x.aguardando_cliente||(x.sugestoes||[]).some(s=>s.situacao==='PENDENTE'));
+  }).map(([d])=>d);
 }
 const diaLocal = v=>new Date(v??Date.now()).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
 const horaLocal = v=>new Date(v).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo'});
@@ -202,7 +205,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
       }
       body.append(d);
     }
-    const revisao=ativos.filter(x=>x.situacao_separacao==='REVISAR'||(bloqueioSnapshotAcougue(x)&&(x.sugestoes||[]).some(s=>s.situacao==='PENDENTE')));
+    const revisao=ativos.filter(x=>x.pedido_retirado!==true&&(x.situacao_separacao==='REVISAR'||(bloqueioSnapshotAcougue(x)&&(x.sugestoes||[]).some(s=>s.situacao==='PENDENTE'))));
     if(revisao.length)body.append(el('p',revisao.length+' item(ns) em revisão de origem. Consulte a gestão antes de preparar.','acougue-alerta'));
     if(!i){if(valido)aoMudarDesignacao?.('');const c=el('section',null,'painel acougue-sem-preparo');c.append(el('h2',valido?'Nenhum preparo disponível agora':'Fila indisponível'),el('p',!valido?'Atualize a fila antes de operar.':esperando.length?'A fila está livre. As pendências de cliente não impedem novas designações; os preparos aparecerão automaticamente.':'Nenhum preparo pendente para hoje. Novas designações e sugestões aparecerão automaticamente.'));body.append(c);}
     else{
