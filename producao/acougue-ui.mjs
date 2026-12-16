@@ -7,7 +7,8 @@ const cmp = (a,b) => String(a ?? '').localeCompare(String(b ?? ''), 'pt-BR', {nu
 const id = i => i._avulsa ? 'avulsa:'+i._avulsa.id : String(i.designacao_id) + ':' + String(i.item_id) + (i._sug ? ':s'+i._sug.id : '');
 const pedido = i => [i.loja_id,i.pedido_id].join(':');
 // Campos de snapshot só serão recebidos após integração/ativação do servidor.
-export const bloqueioSnapshotAcougue = i => i.snapshot_versao===1 && Boolean(i.bloqueio_origem);
+// A origem comercial jamais bloqueia a execução de uma designação enviada.
+export const bloqueioSnapshotAcougue = i => i.snapshot_versao===1 && ['CANCELADA','NAO_ELEGIVEL'].includes(i.situacao_separacao);
 const pendente = i => ['DESIGNADO','EM_SEPARACAO'].includes(i.situacao_separacao) && !i.finalizado_em && i.aguardando_cliente!==true && !bloqueioSnapshotAcougue(i);
 export function alternativaDisponivelAcougue(i){
   return !i.finalizado_em && i.situacao_separacao!=='REVISAR' && !['CANCELADA','NAO_ELEGIVEL'].includes(i.situacao_separacao) && !bloqueioSnapshotAcougue(i);
@@ -225,7 +226,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
       meta.append(card('Pedido','#'+i.pedido_id),card('Rota',i.rota||'—'),card('Previsão',i.data_prevista?String(i.data_prevista).slice(0,10).split('-').reverse().join('/'):'—'),card('Loja',i.loja||'—'),card('Origem',i._avulsa?'Sugestão avulsa':'#'+i.designacao_id));
       produto.append(meta);
       const avisos=avisosSnapshotAcougue(i);
-      if(avisos.length)produto.append(el('p','Pedido atualizado: '+avisos.join(' · ')+'. Instruções preservadas do envio; confira na gestão.','nota'));
+      if(avisos.length)produto.append(el('p','Aviso comercial: '+avisos.join(' · ')+'. A designação permanece inalterada; confira na gestão.','nota'));
       main.append(produto);
       const a=el('div',null,'acougue-acoes');
       a.append(bot('Indisponível',()=>i._sug?resolver(i,'INDISPONIVEL'):indisponivel(i),'acougue-falta'),bot('Preparado',()=>i._sug?resolver(i,'PREPARADO'):confirmar(i),'acougue-ok'));for(const b of a.querySelectorAll('button')){b.dataset.exigeFila='sim';b.disabled=busy||!valido;}main.append(a);
