@@ -1141,3 +1141,11 @@
   #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(5) { width: 17%; }
   #producaoConferenciaImpressao.acougue-relatorio-impressao thead th:nth-child(6) { width: 6%; }
 }
+
+@media print {
+  #producaoConferenciaImpressao.acougue-relatorio-impressao .acougue-relatorio-grupo,
+  #producaoConferenciaImpressao.acougue-relatorio-impressao .acougue-relatorio-designacao { break-after: avoid; page-break-after: avoid; }
+  #producaoConferenciaImpressao.acougue-relatorio-impressao .acougue-relatorio-designacao th {
+    background: #f3f3f3 !important; border-top: 2px solid #777 !important; font-weight: 700;
+  }
+}
