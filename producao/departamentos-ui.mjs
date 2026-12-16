@@ -903,6 +903,7 @@ export function abrirDepartamentosProducao({
   function mostrarAba(aba) {
     if (ocupado || encerrado) return false;
     const mudou = abaAtual !== aba;
+    const recarregarGestao=!somenteLeitura&&mudou&&((abaAtual==='designacoes')!==(aba==='designacoes'));
     if (mudou) {
       statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
       statusPedido.value = statusPorArea[areaStatus(aba)];
@@ -939,7 +940,13 @@ export function abrirDepartamentosProducao({
     mapa.hidden = !mapas;
     relatorio.hidden = !rel;
     fs.situacao.closest('label').hidden = rel || aba === 'designacoes';
-    if (dados) {
+    if (dados && recarregarGestao) {
+      // Não reutilizar os dados comerciais para a gestão, nem vice-versa.
+      dados=null;
+      histRows.replaceChildren();
+      lista.replaceChildren();
+      carregar();
+    } else if (dados) {
       renderPedidos();
       render();
     }
@@ -2120,7 +2127,7 @@ export function abrirDepartamentosProducao({
     limparMapa();
     try {
       const iniciou = performance.now();
-      const r = await request('departamentos', {}, g);
+      const r = await request('departamentos', !somenteLeitura&&abaAtual==='designacoes'?{gestao_independente:true}:{}, g);
       if (!r) return;
       const duracao = Math.max(0,Math.round(performance.now()-iniciou));
       if (
