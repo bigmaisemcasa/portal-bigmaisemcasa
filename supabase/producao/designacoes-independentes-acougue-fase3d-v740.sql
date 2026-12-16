@@ -36,11 +36,11 @@ BEGIN
  PERFORM pg_advisory_xact_lock(6192026,2);
  IF p_operacao='listar' THEN
   IF p_dados<>'{}'::jsonb THEN RAISE EXCEPTION 'Campos inesperados';END IF;
-  SELECT coalesce(jsonb_agg(j.estado||jsonb_build_object('painel_preparo',true) ORDER BY d.criado_em,d.id,s.item_id),'[]'::jsonb) INTO linhas
-  FROM bigmais_exp.producao_designacoes d JOIN bigmais_exp.producao_designacao_snapshot_v1 s ON s.designacao_id=d.id
-  CROSS JOIN LATERAL (SELECT bigmais_exp.producao_acougue_estado_efetivo_v740(d.id,s.item_id) estado) j
-  WHERE d.separador_auth_id=p_ator AND d.situacao='RASCUNHO' AND (s.origem->>'data_prevista')::date=dia
-   AND bigmais_exp.producao_acougue_envio_elegivel_v740(d.id,p_ator);
+  SELECT coalesce(jsonb_agg(j.estado||jsonb_build_object('painel_preparo',true) ORDER BY dd.criado_em,dd.id,ss.item_id),'[]'::jsonb) INTO linhas
+  FROM bigmais_exp.producao_designacoes dd JOIN bigmais_exp.producao_designacao_snapshot_v1 ss ON ss.designacao_id=dd.id
+  CROSS JOIN LATERAL (SELECT bigmais_exp.producao_acougue_estado_efetivo_v740(dd.id,ss.item_id) estado) j
+  WHERE dd.separador_auth_id=p_ator AND dd.situacao='RASCUNHO' AND (ss.origem->>'data_prevista')::date=dia
+   AND bigmais_exp.producao_acougue_envio_elegivel_v740(dd.id,p_ator);
   RETURN jsonb_build_object('modo','ACOUGUE_INDEPENDENTE','itens',linhas);
  END IF;
  IF coalesce(p_dados->>'designacao_id','') !~ '^[1-9][0-9]{0,17}$' THEN RAISE EXCEPTION 'Designação inválida';END IF;
