@@ -280,3 +280,24 @@ test('histórico 8B: CSV de snapshots preserva envio e neutraliza fórmulas',asy
  assert.ok(csv.includes('"70"'));
  assert.ok(!csv.includes('legado'));
 });
+
+test('candidata 7.4.0: portal, coletor, PWA e novidades usam a mesma versão',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const ler=async p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+ const versao=JSON.parse(await ler('versao.json'));
+ assert.equal(versao.versao,'v7.4.0');
+ for(const p of ['index.html','coletor/index.html','coletor/acougue.html']){
+  const s=await ler(p);
+  assert.match(s,/portal-versao" content="v7\.4\.0"/);
+ }
+ const sw=await ler('coletor/sw.js');
+ const app=await ler('coletor/app.mjs');
+ const portal=await ler('global/js/portal-supabase.js');
+ const noticias=await ler('global/js/novidades-portal.js');
+ assert.match(sw,/bigmais-coletor-prod-static-7\.4\.0/);
+ assert.match(sw,/app\.mjs\?v=v7\.4\.0/);
+ assert.match(app,/offline\.mjs\?v=v7\.4\.0/);
+ assert.match(portal,/departamentos-ui\.mjs\?v=v7\.4\.0/);
+ assert.match(noticias,/2026-12-v740-designacoes/);
+ assert.match(noticias,/Designações independentes — 7\.4\.0/);
+});
