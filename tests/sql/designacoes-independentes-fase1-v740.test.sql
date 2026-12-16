@@ -9,7 +9,8 @@ CREATE TABLE bigmais_exp.pedidos(id bigint PRIMARY KEY,loja_id text,pedido_id te
 CREATE TABLE bigmais_exp.pedidos_itens(id bigint PRIMARY KEY,pedido_pk bigint REFERENCES bigmais_exp.pedidos(id),sku text,ean text,descricao text,departamento text,observacao text,qtd_origem numeric,preco_venda numeric,unidade text,item_cortado boolean DEFAULT false);
 CREATE TABLE bigmais_exp.producao_identidades_separacao_v1(auth_id uuid PRIMARY KEY,nome text);
 CREATE TABLE bigmais_exp.producao_designacoes(id bigint PRIMARY KEY,loja_id text,separador_auth_id uuid,modo_separacao text,criado_em timestamptz DEFAULT now());
-CREATE TABLE bigmais_exp.producao_designacao_itens(designacao_id bigint REFERENCES bigmais_exp.producao_designacoes(id),item_id bigint REFERENCES bigmais_exp.pedidos_itens(id),quantidade numeric,unidade text,grupo_origem jsonb,revisao_origem text,complemento_de bigint,quantidade_separada numeric,PRIMARY KEY(designacao_id,item_id));
+CREATE TABLE bigmais_exp.producao_designacao_itens(designacao_id bigint REFERENCES bigmais_exp.producao_designacoes(id),item_id bigint REFERENCES bigmais_exp.pedidos_itens(id),quantidade numeric,unidade text,grupo_origem jsonb,revisao_origem text,complemento_de bigint,quantidade_separada numeric,saldo_anterior numeric DEFAULT 0,alvo_origem numeric,PRIMARY KEY(designacao_id,item_id));
+CREATE TABLE bigmais_exp.producao_designacoes_grupos_v1(designacao_id bigint PRIMARY KEY REFERENCES bigmais_exp.producao_designacoes(id),grupo jsonb);
 INSERT INTO bigmais_exp.lojas VALUES ('9','9','Loja de teste');
 INSERT INTO bigmais_exp.producao_identidades_separacao_v1 VALUES ('00000000-0000-4000-8000-000000000001','Separador de teste');
 INSERT INTO bigmais_exp.pedidos(id,loja_id,pedido_id,data_prevista,modalidade,rota,status_origem) VALUES (1,'9','1001','2026-12-16','ENTREGA','ROTA 13','EM SEPARACAO'),(2,'9','1002','2026-12-16','RETIRADA',null,'EM SEPARACAO');
@@ -17,8 +18,9 @@ INSERT INTO bigmais_exp.pedidos_itens(id,pedido_pk,sku,ean,descricao,departament
 INSERT INTO bigmais_exp.producao_designacoes(id,loja_id,separador_auth_id,modo_separacao) VALUES (35,'9','00000000-0000-4000-8000-000000000001','PEDIDO'),(36,'9','00000000-0000-4000-8000-000000000001','DEPARTAMENTO'),(37,'9','00000000-0000-4000-8000-000000000001','PEDIDO'),(38,'8','00000000-0000-4000-8000-000000000001','PEDIDO');
 -- Linha antiga: não será falsamente reconstruída após a migração.
 INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade) VALUES (35,10,1,'KG');
+INSERT INTO bigmais_exp.producao_designacoes_grupos_v1 VALUES (36,'{"nome":"Carnes"}');
 \ir ../../supabase/producao/designacoes-independentes-fase1-v740.sql
-INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade,grupo_origem,revisao_origem) VALUES (36,10,1,'KG','{"nome":"Carnes"}','rev1'),(37,11,2,'UN','{"nome":"Perecíveis de balcão"}','rev2');
+INSERT INTO bigmais_exp.producao_designacao_itens(designacao_id,item_id,quantidade,unidade,grupo_origem,revisao_origem) VALUES (36,10,1,'KG',null,'rev1'),(37,11,2,'UN','{"nome":"Perecíveis de balcão"}','rev2');
 -- Simula reimportação, substituição e alteração de rota/status.
 UPDATE bigmais_exp.pedidos_itens SET qtd_origem=0,item_cortado=true,descricao='Descrição alterada',preco_venda=55,observacao='Outra instrução' WHERE id=10;
 UPDATE bigmais_exp.pedidos SET rota='ROTA 99',status_origem='CANCELADO',data_prevista='2026-12-17' WHERE id=1;
