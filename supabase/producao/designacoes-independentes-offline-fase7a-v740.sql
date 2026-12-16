@@ -28,7 +28,7 @@ BEGIN
   IF NOT EXISTS(
    SELECT 1 FROM bigmais_exp.producao_reservas_complemento_v740 z
    JOIN bigmais_exp.producao_designacao_itens di ON di.reserva_complemento_v740=z.chave
-   WHERE z.chave=chave AND z.item_id=item AND z.designacao_origem=did
+   WHERE z.chave=(p_dados->>'chave')::uuid AND z.item_id=item AND z.designacao_origem=did
     AND z.reservado_por=p_ator
   ) AND EXISTS(
    SELECT 1 FROM bigmais_exp.producao_designacoes d
