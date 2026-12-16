@@ -38,7 +38,17 @@ export function linhasRelatorioAcougue(originais,avulsas){
     linhas.push({...dados(a),designacao:'Avulsa',origem:'Avulsa',descricao:a.descricao||'—',unidade:a.unidade,designado:a.quantidade,preparado:situacao==='Preparado'?a.quantidade:situacao==='Indisponível'?0:null,situacao});
   }
   const cmp=(a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true});
-  return linhas.sort((a,b)=>cmp(a.loja,b.loja)||cmp(a.separador,b.separador)||cmp(a.pedido,b.pedido)||cmp(a.designacao,b.designacao));
+  return linhas.sort((a,b)=>cmp(a.loja,b.loja)||cmp(a.separador,b.separador)||(a.designacao==='Avulsa'&&b.designacao!=='Avulsa'?1:b.designacao==='Avulsa'&&a.designacao!=='Avulsa'?-1:cmp(a.designacao,b.designacao))||cmp(a.pedido,b.pedido));
+}
+// Designações são independentes, mesmo quando compartilham pedidos.
+export function agruparRelatorioAcougue(linhas){
+  const grupos=new Map();
+  for(const i of linhas){
+    const chave=JSON.stringify([i.loja,i.separador,i.designacao]);
+    if(!grupos.has(chave))grupos.set(chave,{loja:i.loja,separador:i.separador,designacao:i.designacao,linhas:[]});
+    grupos.get(chave).linhas.push(i);
+  }
+  return [...grupos.values()];
 }
 export function resumoRelatorioAcougue(linhas){
   return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Em revisão','Não elegível'].includes(i.situacao)).length};
@@ -191,15 +201,21 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       const meta=el('div',null,'producao-conferencia-meta');meta.append(el('h3','Açougue — Relatório de conferência'),el('p','Previsão: '+data.value.split('-').reverse().join('/')+' · Emitido em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})),el('p','Separador: '+(separador.value||'Todos')+' · Loja: '+(loja.value||'Todas')),el('p',resumoTexto(ls)),el('p','Situação registrada no portal no momento da emissão. — = quantidade não registrada.'));
       area.append(meta);
       const tb=el('table'), head=el('thead'), tr=el('tr'), body=el('tbody');
-      for(const h of ['Pedido / designação','Produto','Designado','Preparado','Situação','Conf.'])tr.append(el('th',h));head.append(tr);
+      for(const h of ['Pedido','Produto','Designado','Preparado','Situação','Conf.'])tr.append(el('th',h));head.append(tr);
       let grupo='';
-      for(const i of ls){
-        const k=i.loja+' · '+i.separador;
-        if(grupo!==k){grupo=k;const linha=el('tr'), cel=el('th',k);cel.colSpan=6;linha.append(cel);body.append(linha);}
-        const linha=el('tr');
-        const qtd=(n,u)=>n==null?'—':fmt(n,u);
-        for(const c of [i.pedido+' / '+(i.designacao==='Avulsa'?'Avulsa':'#'+i.designacao),(i.origem==='Original'?'':i.origem+': ')+i.descricao,qtd(i.designado,i.unidade),qtd(i.preparado,i.unidade),i.situacao,'□'])linha.append(el('td',c));
-        body.append(linha);
+      for(const g of agruparRelatorioAcougue(ls)){
+        const k=JSON.stringify([g.loja,g.separador]);
+        if(grupo!==k){grupo=k;const linha=el('tr',null,'acougue-relatorio-grupo'), cel=el('th',g.loja+' · '+g.separador);cel.colSpan=6;linha.append(cel);body.append(linha);}
+        const subtotal=resumoRelatorioAcougue(g.linhas);
+        const titulo=g.designacao==='Avulsa'?'Sugestões avulsas':'Designação #'+g.designacao;
+        const detalhes=(g.designacao==='Avulsa'?'':subtotal.originais+' itens · ')+subtotal.preparados+' preparados'+(subtotal.faltas?' · '+subtotal.faltas+' faltas/parciais':'')+(subtotal.pendentes?' · '+subtotal.pendentes+' pendentes':'')+(subtotal.outras?' · '+subtotal.outras+' outros resultados':'')+(g.designacao!=='Avulsa'&&subtotal.alternativas?' · '+subtotal.alternativas+' alternativas':'');
+        const faixa=el('tr',null,'acougue-relatorio-designacao'), cel=el('th',titulo+' — '+detalhes);cel.colSpan=6;faixa.append(cel);body.append(faixa);
+        for(const i of g.linhas){
+          const linha=el('tr');
+          const qtd=(n,u)=>n==null?'—':fmt(n,u);
+          for(const c of [i.pedido,(i.origem==='Original'?'':i.origem+': ')+i.descricao,qtd(i.designado,i.unidade),qtd(i.preparado,i.unidade),i.situacao,'□'])linha.append(el('td',c));
+          body.append(linha);
+        }
       }
       tb.append(head,body);area.append(tb);document.body.append(area);document.body.classList.add('producaoConferenciaImprimindo');
       const limpar=()=>{window.removeEventListener('afterprint',limpar);area.remove();document.body.classList.remove('producaoConferenciaImprimindo');impressaoLimpar=null;};
@@ -222,7 +238,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
     }
     data.onchange=carregarRelatorio;separador.onchange=desenhar;loja.onchange=desenhar;
     opcoes(separador,[],'Todos os açougueiros');opcoes(loja,[],'Todas as lojas');
-    d.append(el('h2','Relatório de conferência'),el('p','Inclui designações pendentes e concluídas, sugestões vinculadas e avulsas. Selecione a data da previsão de entrega ou retirada.','nota'),label('Data da previsão',data),label('Açougueiro',separador),label('Loja',loja),aviso,previa,imprimir,bot('Fechar',()=>d.close()));
+    d.append(el('h2','Relatório de conferência'),el('p','Agrupado por designação, incluindo pendentes, concluídas e sugestões. Selecione a data da previsão de entrega ou retirada.','nota'),label('Data da previsão',data),label('Açougueiro',separador),label('Loja',loja),aviso,previa,imprimir,bot('Fechar',()=>d.close()));
     d.addEventListener('close',()=>{++consulta;impressaoLimpar?.();if(dialogo===d)dialogo=null;d.remove();});
     root.append(d);dialogo=d;d.showModal();void carregarRelatorio();
   }
