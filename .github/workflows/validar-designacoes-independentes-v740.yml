@@ -57,6 +57,10 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-gestao-fase6c5-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-offline-fase7a-v740.test.sql
           psql -h 127.0.0.1 -U postgres -d fixture -v ON_ERROR_STOP=1 -f tests/sql/designacoes-independentes-consulta-fase8a-v740.test.sql
+      - name: Concorrência real entre dois clientes PostgreSQL
+        env:
+          PGPASSWORD: fixture-only
+        run: bash tests/sql/designacoes-independentes-concorrencia-fase7b-v740.sh
       - name: Verificar sintaxe das interfaces e handler
         run: |
           node --check producao/acougue-gestao.mjs
