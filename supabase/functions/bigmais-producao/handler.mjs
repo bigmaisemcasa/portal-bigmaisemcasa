@@ -117,11 +117,11 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    if(v2){
     if(permissoesV2!==true)falhar(403,'Permissões de produção ainda indisponíveis.');
     const op=d.op.slice(0,-3);
-    if(!['contexto','consulta_area','designar','cancelar_designacao','complementar_designacao','conferir_retirada','painel','detalhe','historico','previa','confirmar'].includes(op))falhar(400,'Operação inválida.');
+    if(!['contexto','consulta_area','designar','cancelar_designacao','complementar_designacao','conferir_retirada','previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740','painel','detalhe','historico','previa','confirmar'].includes(op))falhar(400,'Operação inválida.');
     if(op==='contexto'||op==='consulta_area'){
      if(Object.keys(d).some(k=>!['op','area'].includes(k))||!areas.includes(d.area)||op==='consulta_area'&&!areas.slice(0,4).includes(d.area))falhar(400,'Área inválida.');
      area=d.area;
-    }else area=({designar:'departamentos',cancelar_designacao:'designacoes',complementar_designacao:'designacoes',conferir_retirada:'designacoes',painel:'painel',detalhe:'painel',historico:'importacao',previa:'importacao',confirmar:'importacao'})[op];
+    }else area=({designar:'departamentos',cancelar_designacao:'designacoes',complementar_designacao:'designacoes',conferir_retirada:'designacoes',previa_complemento_v740:'designacoes',criar_complemento_v740:'designacoes',conferir_complemento_v740:'designacoes',painel:'painel',detalhe:'painel',historico:'importacao',previa:'importacao',confirmar:'importacao'})[op];
     if((area==='importacao'&&permissoesV2Importacao!==true)||(area!=='importacao'&&permissoesV2Escrita!==true&&!['contexto','consulta_area','painel','detalhe'].includes(op)))falhar(403,'Esta operação ainda não está liberada para delegação.');
     d={...d,op};
    }
@@ -163,12 +163,12 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
     if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'||r.area!==area||!Array.isArray(r.itens)||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)||!Array.isArray(r.habilitacoes))falhar(409,'Consulta não confirmada.');
     return reply({ok:true,...r});
    }
-   if(!d||typeof d!=='object'||Array.isArray(d)||!['previa','confirmar','historico','painel','detalhe','departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','habilitar_separador'].includes(d.op))falhar(400,'Operação inválida.');
-   if(['departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','habilitar_separador'].includes(d.op)){
+   if(!d||typeof d!=='object'||Array.isArray(d)||!['previa','confirmar','historico','painel','detalhe','departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740','habilitar_separador'].includes(d.op))falhar(400,'Operação inválida.');
+   if(['departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','previa_complemento_v740','criar_complemento_v740','conferir_complemento_v740','habilitar_separador'].includes(d.op)){
     if(Object.keys(d).some(k=>!['op','dados'].includes(k))||!d.dados||typeof d.dados!=='object'||Array.isArray(d.dados)||JSON.stringify(d.dados).length>60000)falhar(400,'Requisição inválida.');
-    const op={departamentos:'listar',designar:'designar',cancelar_designacao:'cancelar',complementar_designacao:'complementar',conferir_retirada:'conferir_retirada',habilitar_separador:'habilitar_separador'}[d.op];
+    const op={departamentos:'listar',designar:'designar',cancelar_designacao:'cancelar',complementar_designacao:'complementar',conferir_retirada:'conferir_retirada',previa_complemento_v740:'previa_complemento_v740',criar_complemento_v740:'criar_complemento_v740',conferir_complemento_v740:'conferir_complemento_v740',habilitar_separador:'habilitar_separador'}[d.op];
     const r=await api(v2?'/rest/v1/rpc/bigmais_exp_producao_mutacao_v2':'/rest/v1/rpc/bigmais_exp_producao_departamentos_v1',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id,p_operacao:op,p_dados:d.dados},op==='listar'?65000:15000);
-    if(r?.homologacao!==true||r.modo!=={listar:'DEPARTAMENTOS',designar:'DESIGNACAO',cancelar:'CANCELAMENTO',complementar:'COMPLEMENTO',conferir_retirada:'RETIRADA',habilitar_separador:'HABILITACAO',iniciar:'EXECUCAO',concluir:'EXECUCAO'}[op])falhar(409,'Operação não confirmada.');
+    if(r?.homologacao!==true||r.modo!=={listar:'DEPARTAMENTOS',designar:'DESIGNACAO',cancelar:'CANCELAMENTO',complementar:'COMPLEMENTO',conferir_retirada:'RETIRADA',previa_complemento_v740:'PREVIA_COMPLEMENTO',criar_complemento_v740:'COMPLEMENTO',conferir_complemento_v740:'CONFERENCIA_COMPLEMENTO',habilitar_separador:'HABILITACAO',iniciar:'EXECUCAO',concluir:'EXECUCAO'}[op])falhar(409,'Operação não confirmada.');
     return reply({ok:true,...r});
    }
    if(d.op==='painel'||d.op==='detalhe'){
