@@ -1,5 +1,5 @@
 // Fila persistente por usuário autenticado; sem armazenamento de credenciais.
-import { localizarBipe, estadoFisico, assinaturaFisica, pedidoRetiradoColetor } from '../producao/coletor-ui.mjs?v=v7.2.18';
+import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.18';
 function cacheProduto(catalogo, loja, codigo, produto) {
   const n = { ...catalogo, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
   if (produto.ean) n[loja + '|' + produto.ean] = produto;
@@ -18,8 +18,7 @@ export function sugestaoLocal(catalogo, loja, codigo) {
   return l.grupos.length === 1 ? lista.find((p) => p.sku === l.grupos[0][0].sku) : null;
 }
 const feito = (i) => ['SEPARADO', 'DIVERGENCIA'].includes(estadoFisico(i));
-// A base conserva marcadores de retirada, mas a composição efetiva exclui o pedido.
-const grupo = (rs, d) => rs.filter((i) => i.designacao_id === d.designacao_id && !pedidoRetiradoColetor(i));
+const grupo = (rs, d) => rs.filter((i) => i.designacao_id === d.designacao_id);
 const item = (rs, d) => grupo(rs, d).find((i) => i.item_id === d.item_id);
 const num = (v) => (v == null ? null : Number(v));
 const sig = (i) => JSON.stringify(assinaturaFisica(i));
@@ -31,7 +30,7 @@ export function aplicar(rs, e) {
   if (e.op === 'coletor_finalizar') {
     if (!g.length || !g.every(feito)) throw Error('Há itens pendentes.');
     return rs.map((x) =>
-      x.designacao_id === d.designacao_id && !pedidoRetiradoColetor(x) ? { ...x, finalizacao_pendente: true } : x
+      x.designacao_id === d.designacao_id ? { ...x, finalizacao_pendente: true } : x
     );
   }
   if (!i) throw Error('Item não encontrado.');
@@ -185,7 +184,7 @@ export function falhaComunicacaoRetomavel(e) {
 }
 export function itensRetomadaOffline(s, id) {
   if (!s?.carregado || !id) return [];
-  const g = projetar(s).filter(i => i.designacao_id === id && !pedidoRetiradoColetor(i));
+  const g = projetar(s).filter(i => i.designacao_id === id);
   return g.length && g.every(i => i.iniciado_coletor_em) ? g : [];
 }
 // Reutilização exclusiva da consulta autenticada da mesma abertura, por até 5 segundos.

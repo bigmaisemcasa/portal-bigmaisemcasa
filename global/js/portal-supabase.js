@@ -7972,7 +7972,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   };
   const validarServidor = (body, signal) => {
     if(modo==='acougue'){
-      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','gestao_acougue_retirar_pedido','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
+      if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
     }
     if (delegado) {
@@ -8013,7 +8013,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       },
     };
     if(modo==='acougue'){
-      const m=await import('../../producao/acougue-gestao.mjs?v=v7.4.0-r13');
+      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.0-r13');
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
@@ -8029,7 +8029,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.4.0-r9');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.0-r9');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8103,7 +8103,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=v7.4.0-r9');
+    const m = await import('../../producao/coletor-ui.mjs?v=v7.3.0-r9');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,

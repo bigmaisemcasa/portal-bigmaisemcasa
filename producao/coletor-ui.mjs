@@ -224,8 +224,6 @@ export function situacaoQuantidade(valor, max, un) {
             : 'INTEGRAL',
   };
 }
-// Marcador operacional, independente do status comercial do pedido.
-export const pedidoRetiradoColetor = i => i.snapshot_versao===1 && i.pedido_retirado===true;
 export function estadoFisico(i) {
   if (i.situacao_separacao !== 'REVISAR') return i.situacao_separacao;
   if (i.estado_fisico_local) return i.estado_fisico_local;
@@ -279,7 +277,7 @@ export function designacaoVisivelColetor(g, agora = new Date()) {
 }
 export function filtrarDesignacoesColetor(itens, agora = new Date()) {
   const m = new Map();
-  for (const i of itens.filter(i=>!pedidoRetiradoColetor(i))) {
+  for (const i of itens) {
     if (!m.has(i.designacao_id)) m.set(i.designacao_id, []);
     m.get(i.designacao_id).push(i);
   }
