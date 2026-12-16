@@ -30,10 +30,14 @@ BEGIN
  UPDATE bigmais_exp.producao_acougue_sugestoes SET decisao_cliente='APROVADA',quantidade_autorizada=1 WHERE id=1;
  j:=bigmais_exp.producao_acougue_estado_v740(de,20);
  IF j->>'aguardando_cliente' IS DISTINCT FROM 'false' OR j->'sugestoes'->0->>'decisao_cliente' IS DISTINCT FROM 'APROVADA' OR j->>'bloqueio_origem' IS NOT NULL THEN RAISE EXCEPTION 'Alternativa autorizada não preservada';END IF;
- -- Cancelamento não desfaz uma baixa; bloqueia o preparo ainda pendente e sinaliza a alternativa.
+ -- Cancelamento comercial é aviso: não desfaz baixa, não bloqueia preparo ou alternativa.
  UPDATE bigmais_exp.pedidos SET status_origem='CANCELADO' WHERE id=3;
  j:=bigmais_exp.producao_acougue_estado_v740(de,20);r:=bigmais_exp.producao_acougue_estado_v740(de,21);
- IF j->>'situacao_separacao' IS DISTINCT FROM 'DIVERGENCIA' OR j->>'bloqueio_origem' IS DISTINCT FROM 'PEDIDO_CANCELADO' OR r->>'situacao_separacao' IS DISTINCT FROM 'REVISAR' THEN RAISE EXCEPTION 'Cancelamento não isolado';END IF;
+ IF j->>'situacao_separacao' IS DISTINCT FROM 'DIVERGENCIA' OR j->>'bloqueio_origem' IS NOT NULL OR r->>'situacao_separacao' IS DISTINCT FROM 'DESIGNADO' OR NOT (r->'alertas_origem' ? 'PEDIDO_CANCELADO') THEN RAISE EXCEPTION 'Cancelamento não isolado';END IF;
+ UPDATE bigmais_exp.pedidos SET arquivo_id=7,loja_id='outra',pedido_id='ALTERADO',status_origem='DESCONHECIDO' WHERE id=3;
+ UPDATE bigmais_exp.pedidos_itens SET sku='OUTRO',unidade='UN' WHERE id=21;
+ r:=bigmais_exp.producao_acougue_estado_v740(de,21);
+ IF r->>'situacao_separacao' IS DISTINCT FROM 'DESIGNADO' OR r->>'sku' IS DISTINCT FROM '21' OR r->>'unidade_designada' IS DISTINCT FROM 'KG' OR r->>'pedido_id' IS DISTINCT FROM '1003' OR r->>'bloqueio_origem' IS NOT NULL OR NOT (r->'alertas_origem' ?& ARRAY['PEDIDO_INDISPONIVEL','IDENTIDADE_PEDIDO','IDENTIDADE_PRODUTO','STATUS_DESCONHECIDO']) THEN RAISE EXCEPTION 'Origem comercial interferiu na designação';END IF;
  IF bigmais_exp.producao_acougue_estado_v740(pe,22)->>'situacao_separacao' IS DISTINCT FROM 'DESIGNADO' THEN RAISE EXCEPTION 'Outro pedido afetado';END IF;
  IF bigmais_exp.producao_acougue_estado_v740(35,10) IS NOT NULL THEN RAISE EXCEPTION 'Legado reconstruído indevidamente';END IF;
  IF has_function_privilege('anon','bigmais_exp.producao_acougue_estado_v740(bigint,bigint)','EXECUTE') OR has_function_privilege('authenticated','bigmais_exp.producao_acougue_estado_v740(bigint,bigint)','EXECUTE') OR has_function_privilege('service_role','bigmais_exp.producao_acougue_instrucao_v740(bigint,bigint)','EXECUTE') THEN RAISE EXCEPTION 'Núcleo privado exposto';END IF;
