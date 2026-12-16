@@ -6,7 +6,7 @@ const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const cmp = (a,b) => String(a ?? '').localeCompare(String(b ?? ''), 'pt-BR', {numeric:true,sensitivity:'base'});
 const id = i => i._avulsa ? 'avulsa:'+i._avulsa.id : String(i.designacao_id) + ':' + String(i.item_id) + (i._sug ? ':s'+i._sug.id : '');
 const pedido = i => [i.loja_id,i.pedido_id].join(':');
-const pendente = i => ['DESIGNADO','EM_SEPARACAO'].includes(i.situacao_separacao) && !i.finalizado_em;
+const pendente = i => ['DESIGNADO','EM_SEPARACAO'].includes(i.situacao_separacao) && !i.finalizado_em && i.aguardando_cliente!==true;
 const carne = i => i.painel_preparo === true;
 const decimal = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) && Number(v)>=0 ? Number(v) : null;
 const moeda = v => v === null ? 'Não informado' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -30,6 +30,11 @@ export function filaAcougue(rows,modo='pedido') {
   return lotes.flat();
 }
 
+// Pendências de atendimento são informativas, nunca uma trava global de preparo.
+export function pendenciasClienteAcougue(rows){
+  return rows.filter(i=>carne(i)&&!i.finalizado_em&&i.aguardando_cliente===true)
+    .sort((a,b)=>cmp(a.designacao_id,b.designacao_id)||cmp(a.pedido_id,b.pedido_id)||cmp(a.item_id,b.item_id));
+}
 // O servidor continua sendo a autoridade sobre o encerramento integral da designação.
 export function designacoesProntas(rows){
   const grupos=new Map();
@@ -62,7 +67,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   const root=el('div',null,'acougue-painel');
   const top=el('div',null,'acougue-topo'), status=el('p','','acougue-status'), body=el('div',null,'acougue-conteudo');
   status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  let rows=[], avulsas=[], bloqueadas=[], eventosDia=null, atualId='', busy=false, encerrado=false, valido=false, modal=null, timer=null;
+  let rows=[], avulsas=[], bloqueadas=[], eventosDia=null, atualId='', busy=false, encerrado=false, valido=false, modal=null, timer=null, mostrarPendencias=false;
   const vivo=()=>!encerrado&&atual();
   const atualizar=bot('Atualizar',()=>carregar());
   let modoFila='pedido';
@@ -174,10 +179,22 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
     const totais=eventosDia===null?null:resumoHistoricoAcougue(eventosDia);
     resumo.append(card('Na fila agora',String(f.length)),card('Preparados hoje',totais?String(totais.preparados):'—'),card('Indisponíveis / parciais hoje',totais?String(totais.faltas):'—'));
     body.append(resumo,el('p','Fila atual: inclui o preparo em andamento e alternativas liberadas. Os totais do dia incluem designações encerradas, sugestões e avulsas; recusas são registradas à parte no histórico.','acougue-contador-nota'));
-    const esperando=ativos.filter(x=>x.aguardando_cliente===true);if(esperando.length)body.append(el('p',esperando.length+' sugestão(ões) aguardando confirmação do cliente ou dos detalhes na gestão. Continue os outros preparos.','acougue-sugestao-destaque'));
+    const esperando=pendenciasClienteAcougue(ativos);
+    if(esperando.length){
+      const d=el('details',null,'acougue-pendencias-cliente');
+      d.open=mostrarPendencias;d.addEventListener('toggle',()=>{mostrarPendencias=d.open;});
+      d.append(el('summary',esperando.length+' item(ns) aguardando cliente · '+new Set(esperando.map(x=>x.designacao_id)).size+' designação(ões) · outros preparos liberados'));
+      d.append(el('p','A gestão resolverá as sugestões. Não é necessário aguardar para preparar outros itens ou receber novas designações.','nota'));
+      for(const x of esperando){
+        const linha=el('div',null,'acougue-pendencia-cliente');
+        linha.append(el('strong',x.descricao),el('p','Pedido #'+x.pedido_id+' · Designação #'+x.designacao_id,'nota'));
+        d.append(linha);
+      }
+      body.append(d);
+    }
     const revisao=ativos.filter(x=>x.situacao_separacao==='REVISAR');
     if(revisao.length)body.append(el('p',revisao.length+' item(ns) em revisão de origem. Consulte a gestão antes de preparar.','acougue-alerta'));
-    if(!i){const c=el('section',null,'painel acougue-sem-preparo');c.append(el('h2',valido?'Nenhum preparo pendente':'Fila indisponível'),el('p','Nenhum preparo pendente para hoje. Novas designações e sugestões aparecerão automaticamente.'));body.append(c);}
+    if(!i){if(valido)aoMudarDesignacao?.('');const c=el('section',null,'painel acougue-sem-preparo');c.append(el('h2',valido?'Nenhum preparo disponível agora':'Fila indisponível'),el('p',!valido?'Atualize a fila antes de operar.':esperando.length?'A fila está livre. As pendências de cliente não impedem novas designações; os preparos aparecerão automaticamente.':'Nenhum preparo pendente para hoje. Novas designações e sugestões aparecerão automaticamente.'));body.append(c);}
     else{
       aoMudarDesignacao?.(i.iniciado_coletor_em?i.designacao_id:'');
       const layout=el('div',null,'acougue-layout'), main=el('article',null,'painel acougue-atual'), aside=el('aside',null,'painel acougue-lateral');
