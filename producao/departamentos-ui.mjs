@@ -1130,7 +1130,7 @@ export function abrirDepartamentosProducao({
     return w;
   }
   const dt = (s) => (s ? new Date(s).toLocaleString('pt-BR') : '—');
-  const designados = () => visiveis(true).filter((i) => i.designacao_id);
+  const designados = () => visiveis(true).filter((i) => i.designacao_id && i.status_origem!=='CANCELADO' && i.situacao_separacao!=='CANCELADA');
   const qtdDesignada = (i) =>
     i.quantidade_designada == null ? '—' : qtd(i.quantidade_designada, i.unidade_designada);
   const qtdSeparada = (i) =>
@@ -1447,7 +1447,7 @@ export function abrirDepartamentosProducao({
         concluidos = ok + div;
       const final = itens.find((i) => i.finalizado_em),
         aberta = itens.some((i) => i.iniciado_coletor_em || i.iniciado_em),
-        total = Number(d.itens),
+        total = Math.max(0,Number(d.itens)-itens.filter(i=>i.status_origem==='CANCELADO'||i.situacao_separacao==='CANCELADA').length),
         pend = Math.max(0, total - concluidos - rev);
       const st =
         d.situacao === 'CANCELADA'
