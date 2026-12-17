@@ -2385,17 +2385,17 @@ export function abrirDepartamentosProducao({
               );
               bloco.append(
                 tabelaMapa(
-                  ['Tem?', 'Descrição', 'EAN', 'SKU', 'Quantidade', 'Unidades', 'Separador'],
+                  ['Tem?', 'Separador', 'Descrição', 'EAN', 'SKU', 'Quantidade', 'Unidades'],
                   ordenados.map((i) => [
                     '',
+                    i.separadores.join(', '),
                     i.descricao,
                     i.ean,
                     i.sku,
                     qtd(i.quantidade, i.unidade),
                     textoUnidadesMapa(i),
-                    i.separadores.join(', '),
                   ]),
-                  [6, 34, 14, 9, 13, 10, 14],
+                  [6, 14, 34, 14, 9, 13, 10],
                   [...base, ['p', total], ['p', 'UN + kg: unidades informadas e peso sem contagem. —: unidades não informadas.']]
                 )
               );

@@ -48,6 +48,7 @@ A central reúne **Separação**, **Designações**, **Mapas de produção**, **
 - **Atenção:** Solicitações, histórico geral de pedidos, coletor e açougue possuem consultas próprias e não são limitados por esse filtro. Não interprete ausência no filtro diário como exclusão do pedido.
 
 ### Mapas e relatórios
+No mapa Completo, formato Hortfrutti — Unidades e Separador, a coluna **Separador** fica logo depois de **Tem?**, tanto na visualização quanto na impressão.
 **Mapas de produção** organiza produtos e pedidos para orientar o trabalho. **Relatórios** reúne conferências e históricos. Antes de imprimir, confirme filtros e intervalo para evitar papel desnecessário. A designação é uma etapa de apoio; a conferência final deve seguir o sistema operacional utilizado na separação real.
 
 ### Pedidos e importação
