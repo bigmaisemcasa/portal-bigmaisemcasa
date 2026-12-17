@@ -1,0 +1,74 @@
+# Manual de utilização — Portal Bigmais em Casa
+
+**Público:** colaboradores, separadores, atendimento, entregadores, gestores e administradores.  
+**Objetivo:** explicar a finalidade das áreas e como utilizá-las. A aparência e a disponibilidade dos botões podem variar conforme o perfil e a loja.
+
+## 1. Entrar no portal e navegar
+1. Abra o endereço do portal fornecido pela empresa.
+2. Entre com sua conta individual; não compartilhe senhas.
+3. Na tela inicial, selecione a área autorizada. Se uma guia não aparecer, solicite revisão de permissão ao responsável.
+4. Use **Meu perfil** para consultar suas informações. Utilize as opções de recuperação de senha quando necessário.
+5. Ao concluir o trabalho em equipamento compartilhado, encerre a sessão.
+
+## 2. Tela inicial, agenda e novidades
+A tela inicial reúne atalhos e informações do usuário. **Agenda** mostra compromissos e eventos internos, com calendário e lista. Escolha a data para visualizar o período; eventos podem ter recorrência. A agenda externa do colaborador é uma integração separada e pode depender de sincronização. **Novidades do portal** apresenta alterações publicadas.
+
+## 3. Colaboradores
+A área **Colaboradores** permite localizar fichas de funcionários das lojas autorizadas. Abra a ficha para consultar informações profissionais, vínculos, jornada, férias e registros, conforme seu perfil. **Novo colaborador** ou edição cadastral exigem autorização. Não altere dados de outro funcionário sem verificar loja e permissão.
+
+### Registros e eventos
+Na ficha, use **Registros e eventos** para consultar o histórico. **Novo evento** cria um compromisso de agenda, com data, horário, título e opções de compartilhamento/recorrência. Registros funcionais são diferentes de eventos e possuem permissões próprias. Se aparecer “não autorizado nesta loja”, confira o vínculo e solicite ao gestor a revisão do acesso. O histórico de registros deve ser preservado.
+
+### Férias e jornada
+Use as opções de **Férias** para consultar períodos cadastrados e, quando autorizado, marcar, alterar ou imprimir relatórios. **Jornada de trabalho** exibe horários e histórico de vigências; alterações de jornada devem ser feitas por quem administra essa informação. A calculadora de horas auxilia na conferência da jornada, mas não substitui o registro oficial da empresa.
+
+## 4. Solicitações: devolução e troca
+Acesse **Solicitações** para consultar ou iniciar DEV/TRC. Escolha o pedido, confira loja e dados do cliente, selecione os produtos e quantidades e preencha motivo e informações exigidas. Revise antes de concluir. Use o histórico para acompanhar o andamento; pedidos antigos podem ser consultados nesta área mesmo que não apareçam na produção diária.
+
+### Estornos
+Em **Novo estorno**, selecione a solicitação pertinente, confira os valores e dados fiscais, gere a prévia e finalize conforme autorização. **Comprovante** permite consultar o documento gerado. Nunca registre estorno duplicado sem verificar o histórico.
+
+## 5. Entregas, equipe e comissões
+**Lançamento de Entregas** registra a atividade operacional, conforme permissões. **Histórico de Lançamentos** permite conferir registros do período. **Minhas entregas** mostra informações individuais. Os relatórios e o **Fechamento mensal de entregas** consolidam dados para conferência e encaminhamento financeiro/RH. Corrija inconsistências apontadas antes de finalizar o fechamento.
+
+## 6. Central de Produção
+A central reúne **Separação**, **Designações**, **Mapas de produção**, **Relatórios**, **Pedidos**, **Importação**, **Açougue**, **Consulta de separação** e **Acesso ao coletor**. O conteúdo depende da loja, da data e das permissões.
+
+### Separação e designações
+1. Confira a data e a loja antes de selecionar pedidos/produtos.
+2. Utilize filtros de elegibilidade, rota, departamento, grupo, pedido ou produto quando disponíveis.
+3. Selecione os itens e revise a prévia da designação.
+4. Confirme o envio e acompanhe seu estado em **Designações**.
+5. Após concluir uma designação, não trate alterações comerciais posteriores como autorização para refazer a separação. O histórico da designação representa o que foi enviado; cancelamentos de pedidos seguem tratamento próprio.
+
+### Mapas e relatórios
+**Mapas de produção** organiza produtos e pedidos para orientar o trabalho. **Relatórios** reúne conferências e históricos. Antes de imprimir, confirme filtros e intervalo para evitar papel desnecessário. A designação é uma etapa de apoio; a conferência final deve seguir o sistema operacional utilizado na separação real.
+
+### Pedidos e importação
+**Pedidos** permite consultar informações operacionais disponíveis. **Importação** atualiza a base de pedidos a partir de arquivos aceitos; revise o resultado e os avisos de validação. Importar novamente não deve ser entendido como substituição de uma designação já encerrada.
+
+## 7. Coletor
+Abra **Acesso ao coletor** no dispositivo autorizado. Entre com sua conta e escolha a designação. Leia ou pesquise o código do produto, confirme a quantidade e registre o resultado. Sugestões devem ser conferidas pelo código e pela descrição. Se a conexão cair, preserve os registros pendentes: não limpe dados do navegador nem desinstale o aplicativo antes da sincronização. Em caso de dúvida, avise o responsável.
+
+## 8. Açougue e tablet
+Em **Açougue**, consulte os pedidos do período de preparo, confira carnes prontas, faltas e sugestões. O tablet apresenta o produto a preparar e permite confirmar a execução ou registrar indisponibilidade. Sugestões ao cliente dependem do atendimento; propostas sem resposta são encerradas automaticamente após o prazo operacional de duas horas. Se necessário depois disso, o atendimento deve abrir uma sugestão avulsa. Não marque como preparado algo que não foi executado fisicamente.
+
+## 9. Consulta de separação
+Acesse **Consulta de separação**, informe o número do pedido e consulte produtos, disponibilidade e sugestão, quando existir. É uma consulta simplificada para orientar o separador; não substitui a separação no sistema real.
+
+## 10. Administração
+**Central administrativa** reúne cadastros, lojas, perfis, acessos e contas de usuários. **Perfis e permissões** determinam quais funções cada colaborador pode executar. **Lojas adicionais** controlam onde o usuário pode atuar. Alterações de acesso devem ser justificadas e conferidas no perfil efetivo, sem compartilhar credenciais.
+
+## 11. Problemas frequentes
+- **Guia não aparece:** pode ser falta de permissão ou vínculo com a loja.
+- **Pedido não aparece em Produção:** confira a data, loja, filtros e elegibilidade; não confunda ausência na lista com exclusão do pedido.
+- **Dados não atualizam:** tente atualizar a consulta, verifique conexão e informe o horário do erro.
+- **Coletor offline:** preserve as pendências e aguarde sincronização antes de trocar equipamento ou limpar cache.
+- **Evento não autorizado:** confira a loja e o tipo de registro; evento de agenda não equivale a registro funcional.
+- **Sugestão encerrada:** confirme o prazo e solicite ao atendimento um novo envio avulso quando necessário.
+
+## 12. Como solicitar suporte
+Informe a guia, o procedimento, a loja, a data/hora, a mensagem exibida e, se possível, uma captura sem expor dados sensíveis. Evite repetir ações financeiras ou designações após erro sem consultar o histórico.
+
+---
+**Manutenção:** revisar este manual em toda publicação que crie, altere ou retire uma funcionalidade. Algumas rotinas dependem de permissões e homologação no dispositivo; este documento não substitui o treinamento supervisionado.
