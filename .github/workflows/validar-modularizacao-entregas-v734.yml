@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Permite comparar XLSX e somas com a versão oficial 7.3.3.
       - name: Conferir sintaxe do código e da interface
         run: |
           node --check global/js/entregas/relatorios.js
