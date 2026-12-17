@@ -1,5 +1,13 @@
 # Histórico de mudanças documentadas
 
+## 7.3.4 — reorganização técnica, 17/12/2026
+- **Entregas/RH:** separação dos cálculos locais, filtros, conferência e geração do Excel para `global/js/entregas/relatorios.js`. O orquestrador principal permanece responsável por sessão, permissões, consulta e abertura de arquivos.
+- **Sem mudança no uso:** os menus, os procedimentos e os relatórios gerados devem permanecer iguais. O manual operacional não muda por se tratar exclusivamente de reorganização de código.
+- **Testes:** 58 casos automatizados aprovados, incluindo comparação direta com o código oficial 7.3.3: valores, filtros, agrupamentos e bytes do Excel idênticos, além de ordem dos scripts e regressões das demais áreas.
+- **Reversão:** recuperar o bloco original de `portal-supabase.js` e remover a inclusão isolada do módulo no HTML; não há migração de banco.
+
+
+
 ## 7.3.3 — 17/12/2026
 **Produção:** consulta operacional restrita aos pedidos de hoje e amanhã, pelo fuso de Brasília. Itens vinculados a designações ativas continuam disponíveis mesmo fora desse período; itens não designados de pedidos antigos não são carregados no conjunto operacional.
 

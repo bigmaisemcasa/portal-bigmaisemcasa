@@ -4,6 +4,7 @@ Este diretório é o ponto de entrada para manutenção e treinamento. A documen
 
 - [Manual de utilização](MANUAL-DO-USUARIO.md): orientação operacional para novos colaboradores.
 - [Mapa técnico do portal](ARQUITETURA-E-MAPA.md): responsabilidades, dependências e cuidados de manutenção.
+- [Mapa de carregamento](MAPA-DE-CARREGAMENTO.md): ordem dos scripts e entradas independentes.
 - [Auditoria e melhorias](AUDITORIA-E-PLANO.md): achados, riscos e validações.
 - [Política de atualização](POLITICA-DOCUMENTACAO.md): requisitos para cada nova funcionalidade.
 - [Histórico de versões](CHANGELOG.md): mudanças, riscos e reversões por publicação.

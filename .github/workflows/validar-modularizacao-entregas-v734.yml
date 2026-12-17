@@ -1,0 +1,34 @@
+name: Validar modularização dos relatórios (7.3.4)
+on:
+  push:
+    branches: ['refactor/relatorios-entregas-modularizacao-20261217']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Permite comparar XLSX e somas com a versão oficial 7.3.3.
+      - name: Conferir sintaxe do código e da interface
+        run: |
+          node --check global/js/entregas/relatorios.js
+          node --check global/js/portal-supabase.js
+          node --check global/js/novidades-portal.js
+          node --check producao/departamentos-ui.mjs
+          node --check coletor/app.mjs
+      - name: Executar testes de regressão do portal
+        run: node --test tests/*.test.mjs
+      - name: Conferir versão e documentação
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          assert json.loads(pathlib.Path('versao.json').read_text())['versao']=='v7.3.4'
+          h=pathlib.Path('index.html').read_text()
+          assert 'content="v7.3.4"' in h
+          assert 'entregas/relatorios.js?v=v7.3.4-r1' in h
+          assert h.index('entregas/relatorios.js?v=v7.3.4-r1') < h.index('portal-supabase.js?v=v7.3.4-r1')
+          assert 'global/js/entregas/relatorios.js' in pathlib.Path('docs/ARQUITETURA-E-MAPA.md').read_text()
+          assert '7.3.4' in pathlib.Path('docs/CHANGELOG.md').read_text()
+          PY
