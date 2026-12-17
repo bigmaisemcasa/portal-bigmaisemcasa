@@ -323,7 +323,9 @@ function validarCepDev8(prefix) {
   const st = cepEstadoDev8(prefix),
     cep = el8(prefix + 'end_cep'),
     uf = el8(prefix + 'end_estado');
-  if (st.pendente) throw Error('Aguarde a consulta do CEP.');
+  // A consulta externa é auxiliar: não pode impedir o salvamento de um endereço já preenchido.
+  // Interrompê-la também evita que o retorno assíncrono sobrescreva campos após a validação.
+  if (st.pendente) cancelarCepDev8(prefix);
   if (!portalValidarCEP(cep.value) || st.invalido === cep.value.replace(/\D/g, ''))
     throw Error('Informe um CEP válido e encontrado.');
   uf.value = uf.value.trim().toUpperCase();

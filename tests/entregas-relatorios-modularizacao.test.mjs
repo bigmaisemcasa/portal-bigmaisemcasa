@@ -24,8 +24,9 @@ test('as rotinas de relatórios foram retiradas do orquestrador sem duplicação
   assert.match(modulo, /const devRelatorios = \(\(\) => \{/);
   assert.match(modulo, /const devRH = \(\(\) => \{/);
   const html = ler('index.html');
-  const posModulo = html.indexOf('global/js/entregas/relatorios.js?v=v7.3.4-r1');
-  const posMain = html.indexOf('global/js/portal-supabase.js?v=v7.3.4-r1');
+  // A ordem de carga é o contrato; a versão de cache pode mudar em um hotfix.
+  const posModulo = html.search(/global\/js\/entregas\/relatorios\.js\?v=[^"']+/);
+  const posMain = html.search(/global\/js\/portal-supabase\.js\?v=[^"']+/);
   assert.ok(posModulo > 0 && posMain > posModulo, 'Relatórios carregam primeiro');
   assert.match(main, /portalMontarRelatorioRh\(d, f, preview, podeLoja, devRH\)/);
   assert.match(main, /portalMontarRelatorioEntregas\(d, p, podeLoja, devRelatorios\)/);

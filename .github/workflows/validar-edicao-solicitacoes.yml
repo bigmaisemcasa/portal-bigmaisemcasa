@@ -1,0 +1,42 @@
+name: Validar correção da edição de DEV e TRC
+
+on:
+  pull_request:
+    paths:
+      - 'global/js/portal-supabase.js'
+      - 'global/js/servico-supabase.js'
+      - 'global/js/documentos-operacionais.js'
+      - 'solicitacoes/formularios.js'
+      - 'tests/solicitacoes-edicao-endereco.test.mjs'
+      - '.github/workflows/validar-edicao-solicitacoes.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'global/js/portal-supabase.js'
+      - 'global/js/servico-supabase.js'
+      - 'global/js/documentos-operacionais.js'
+      - 'solicitacoes/formularios.js'
+      - 'tests/solicitacoes-edicao-endereco.test.mjs'
+      - '.github/workflows/validar-edicao-solicitacoes.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar sintaxe JavaScript
+        run: |
+          node --check global/js/portal-supabase.js
+          node --check global/js/servico-supabase.js
+          node --check global/js/documentos-operacionais.js
+          node --check solicitacoes/formularios.js
+      - name: Testar edição e regressões gerais
+        run: |
+          node --test tests/solicitacoes-edicao-endereco.test.mjs
+          node --test tests/*.test.mjs

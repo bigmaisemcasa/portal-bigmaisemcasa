@@ -25,6 +25,11 @@ Use as opções de **Férias** para consultar períodos cadastrados e, quando au
 ## 4. Solicitações: devolução e troca
 Acesse **Solicitações** para consultar ou iniciar DEV/TRC. Escolha o pedido, confira loja e dados do cliente, selecione os produtos e quantidades e preencha motivo e informações exigidas. Revise antes de concluir. Use o histórico para acompanhar o andamento; pedidos antigos podem ser consultados nesta área mesmo que não apareçam na produção diária.
 
+### Editar a modalidade de recebimento e o endereço (DEV/TRC)
+Abra uma DEV ou TRC **Em andamento** e escolha **Editar** (conforme permissão). Para alterar de **Entregue em loja** para coleta no endereço, desmarque a opção **Entregue em loja** e preencha **CEP, rua, número, bairro, cidade e UF**; o complemento é opcional. A consulta automática do CEP é auxiliar: quando indisponível, confira e complete os dados manualmente. Clique em **Salvar alterações** e verifique a confirmação; a edição deve atualizar o resumo e o canhoto. Para voltar a receber em loja, marque novamente a opção. Alterações de DEV para TRC são modalidades diferentes e podem gerar outro protocolo.
+
+Se houver campo obrigatório inválido, o portal orientará a correção sem descartar os dados digitados. Em caso de conflito, bloqueio, falha de rede ou mensagem de **gravação não confirmada**, **não repita o envio automaticamente**: reabra a solicitação e confira o registro. Editar exige permissão na loja, solicitação em andamento e ausência de impedimento por estorno.
+
 ### Estornos
 Em **Novo estorno**, selecione a solicitação pertinente, confira os valores e dados fiscais, gere a prévia e finalize conforme autorização. **Comprovante** permite consultar o documento gerado. Nunca registre estorno duplicado sem verificar o histórico.
 

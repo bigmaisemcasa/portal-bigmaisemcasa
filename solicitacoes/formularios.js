@@ -139,3 +139,56 @@ function portalValidarRespostaEdicao(r, data) {
     throw Error('Registro incompleto ou incompatível. Nenhum dado foi alterado.');
   return d;
 }
+
+// Confere a edição pela releitura autorizada, sem depender apenas do retorno do UPDATE.
+// A confirmação da modalidade de recebimento e do endereço é indispensável para DEV/TRC.
+function portalConfirmarPersistenciaEdicao(payload, gravacao, leitura) {
+  if (
+    !payload || !gravacao || !leitura ||
+    leitura.protocolo !== gravacao.protocolo ||
+    leitura.tipo !== payload.p_tipo ||
+    leitura.revisao !== gravacao.revisao ||
+    !leitura.dados || typeof leitura.dados !== 'object'
+  ) return false;
+  const esperado = payload.p_dados;
+  const atual = leitura.dados;
+  if (
+    typeof esperado?.entregueEmLoja !== 'boolean' ||
+    atual.entregueEmLoja !== esperado.entregueEmLoja ||
+    atual.numeroPedido !== esperado.numeroPedido
+  ) return false;
+  if (esperado.entregueEmLoja) {
+    return atual.endereco?.rua === 'ENTREGUE EM LOJA';
+  }
+  return ['rua', 'cep', 'numero', 'bairro', 'cidade', 'estado', 'complemento']
+    .every((campo) => atual.endereco?.[campo] === esperado.endereco?.[campo]);
+}
+
+// Mensagens controladas da RPC, sem reproduzir texto arbitrário retornado por uma API.
+function portalMensagemErroEdicao(erro) {
+  if (erro?.code === '40001') {
+    return 'A solicitação foi alterada por outra pessoa. Confira os dados e reabra a edição antes de tentar novamente.';
+  }
+  if (erro?.code === '42501') {
+    return 'Edição não autorizada ou indisponível. Verifique o status da solicitação e a permissão da loja.';
+  }
+  if (erro?.code === '23514') {
+    return 'A edição está bloqueada por uma regra operacional ou por um estorno vinculado.';
+  }
+  if (erro?.code === '22023') {
+    const detalhes = {
+      'Endereco invalido': 'Confira o endereço de coleta e preencha os campos solicitados.',
+      'Endereco incompleto': 'Endereço incompleto. Preencha CEP, rua, número, bairro, cidade e UF.',
+      'Campos de solicitacao invalidos': 'Confira os dados do cliente, do pedido e os campos fiscais.',
+      'Dados de edicao invalidos': 'Os campos enviados não correspondem à edição permitida. Reabra o registro.',
+      'Produtos invalidos': 'Confira a lista de produtos.',
+      'Quantidade de itens invalida': 'Confira a quantidade de itens ou a opção de compra inteira.',
+      'Item invalido': 'Confira o SKU e a quantidade de cada produto.',
+      'SKU inexistente, ambiguo ou repetido': 'Há um SKU inexistente, repetido ou ambíguo. Confira os itens.',
+      'Quantidade invalida para a unidade': 'A quantidade informada não corresponde à unidade do produto.',
+    };
+    return Object.hasOwn(detalhes, erro.serverMessage) ? detalhes[erro.serverMessage] :
+      'Os dados foram rejeitados. Confira endereço, cliente, campos fiscais, SKU e quantidades.';
+  }
+  return 'Não foi possível confirmar a gravação. Reabra a solicitação e confira os dados antes de tentar novamente.';
+}

@@ -1,5 +1,13 @@
 # Histórico de mudanças documentadas
 
+## Correção de edição DEV/TRC — 17/12/2026 (hotfix da v7.3.4)
+- **Coleta x entrega em loja:** a validação de endereço deixa de bloquear a edição só porque a consulta de CEP está em andamento. A consulta externa continua auxiliar; CEP, UF e campos obrigatórios seguem validados.
+- **Salvamento:** a interface confere a modalidade, endereço e revisão por uma releitura autorizada após a escrita. Uma resposta inconclusiva não dispara nova gravação automática.
+- **Falhas:** mensagens orientam o campo incorreto ou o bloqueio; os dados preenchidos são preservados para conferência. Erros de conflito/desfecho incerto exigem reabertura antes de reenviar.
+- **Escopo:** mudanças apenas nos formulários, transporte de erros, validação de CEP, orquestrador de Solicitações e cache dos scripts; sem migração ou alteração de registros de pedidos/estornos/designações.
+- **Validação:** regressões automatizadas específicas de edição de DEV/TRC e demais testes de código; confirmação operacional em perfil autorizado após publicação.
+
+
 ## Ajuste da Consulta de separação — 17/12/2026 (página independente da v7.3.4)
 - **Itens UN:** passa a mostrar **PARCIAL** quando a quantidade encontrada for maior que zero e inferior à designada, com as quantidades **Encontrado** e **Faltam**.
 - **Itens KG:** continuam com as indicações anteriores; não foi criada parcialidade por peso.

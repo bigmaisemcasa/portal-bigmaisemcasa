@@ -62,6 +62,8 @@ async function portalEnviarRest({ base, chave, token, path, body, auth = false }
     );
     e.status = response.status;
     e.code = typeof data?.code === 'string' ? data.code : null;
+    // O texto bruto só é usado para correspondências explícitas com mensagens seguras.
+    e.serverMessage = typeof data?.message === 'string' ? data.message : null;
     if (Object.hasOwn(PORTAL_MENSAGENS_API, data?.message))
       e.message = PORTAL_MENSAGENS_API[data.message];
     if (response.status === 429)

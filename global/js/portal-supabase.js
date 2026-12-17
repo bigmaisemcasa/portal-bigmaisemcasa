@@ -1455,7 +1455,7 @@ $('cancelarNova').addEventListener('click', () => {
 $('nova').addEventListener('cancel', (e) => {
   if (busy) e.preventDefault();
 });
-async function refreshAfterWrite(loja, tipo, success, activeToken) {
+async function refreshAfterWrite(loja, tipo, success, activeToken, alerta = false) {
   const draft = currentFilters(),
     applied = filters
       ? { ...filters }
@@ -1512,7 +1512,7 @@ async function refreshAfterWrite(loja, tipo, success, activeToken) {
       ])
         $(id).value = draft[k] || '';
       syncBuscaManual59();
-      msg(success);
+      msg(success, alerta);
     }
   } catch {
     if (token === activeToken) {
@@ -1695,7 +1695,7 @@ let editSelected = null;
 const ed = (id) => $('ed_' + id);
 function syncEditControls() {
   ed('novaCampos').disabled = busy;
-  ed('salvarNova').disabled = busy;
+  ed('salvarNova').disabled = busy || !editSelected;
   ed('cancelarNova').disabled = busy;
   ed('novaTipo').disabled = busy;
   ed('novaLoja').disabled = true;
@@ -1788,14 +1788,19 @@ ed('nova').addEventListener('cancel', (e) => {
   e.preventDefault();
   if (!busy) clearEditSession();
 });
+// A validação nativa pode impedir o evento submit; neste caso, explicar o motivo na janela.
+ed('novaForm').addEventListener('invalid', () => {
+  ed('novaMsg').textContent =
+    'Há um campo obrigatório vazio ou inválido. Confira o campo destacado antes de salvar.';
+}, true);
 ed('novaForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (busy || !token || !editSelected || !canConvert(editSelected.r)) return;
   let payload;
   try {
     payload = editPayload();
-  } catch (e) {
-    ed('novaMsg').textContent = e.message;
+  } catch (erro) {
+    ed('novaMsg').textContent = erro.message;
     return;
   }
   const activeToken = token,
@@ -1809,8 +1814,8 @@ ed('novaForm').addEventListener('submit', async (e) => {
         labels[payload.p_tipo] +
         '? Um novo protocolo será gerado, mantendo o histórico da alteração.'
     )
-  )
-    return;
+  ) return;
+
   setBusy(true);
   ed('novaMsg').textContent = 'Salvando alterações...';
   try {
@@ -1829,41 +1834,45 @@ ed('novaForm').addEventListener('submit', async (e) => {
           !data.protocolo.startsWith(payload.p_tipo + '-')) ||
       typeof data.alterado !== 'boolean' ||
       !/^[a-f0-9]{32}$/.test(data.revisao ?? '')
-    )
-      throw Error('Resposta inesperada.');
+    ) throw Error('Resposta inesperada.');
+
+    // Verifica no próprio banco a modalidade e o endereço retornados pela gravação.
+    // Falha de releitura NÃO autoriza repetir automaticamente uma edição já processada.
+    let confirmado = false;
+    try {
+      const { data: leitura } = await post(
+        '/rest/v1/rpc/bigmais_exp_ler_edicao_dev_trc',
+        { p_protocolo: data.protocolo },
+        true
+      );
+      if (token !== activeToken) return;
+      confirmado = portalConfirmarPersistenciaEdicao(payload, data, leitura);
+    } catch {}
+    if (token !== activeToken) return;
+
     clearEditSession();
     await refreshAfterWrite(
       r.loja,
       payload.p_tipo,
-      data.alterado
-        ? 'Alterações salvas: ' + data.protocolo + '.'
-        : 'Nenhuma alteração necessária.',
-      activeToken
+      confirmado
+        ? data.alterado
+          ? 'Alterações salvas e conferidas: ' + data.protocolo + '.'
+          : 'Nenhuma alteração necessária. Registro conferido.'
+        : 'O servidor respondeu à gravação, mas não foi possível confirmar a modalidade e o endereço. Confira a solicitação antes de repetir.',
+      activeToken,
+      !confirmado
     );
-  } catch (e) {
+  } catch (erro) {
     if (token !== activeToken) return;
-    if (e.code === '22023') {
-      ed('novaMsg').textContent =
-        'Dados rejeitados pelo servidor. Confira os campos, SKU e quantidades.';
-    } else {
+    if (erro.status === 401) {
       clearEditSession();
-      if (e.status === 401) {
-        clearSession();
-        msg('Sessão inválida. Entre novamente e confira o registro antes de repetir.', true);
-      } else {
-        try {
-          await page(filters, [null]);
-        } catch {}
-        if (token === activeToken)
-          msg(
-            e.code === '40001'
-              ? 'Outro usuário alterou a solicitação. Abra novamente e confira os dados atuais.'
-              : e.code === '23514' || e.code === '42501'
-                ? 'Edição bloqueada pelo servidor. Confira o status, vínculo com estorno e permissões.'
-                : 'Não foi possível confirmar a gravação. Reabra e confira os dados antes de repetir.',
-            true
-          );
-      }
+      clearSession();
+      msg('Sessão inválida. Entre novamente e confira o registro antes de repetir.', true);
+    } else {
+      // Mantém o conteúdo digitado. Conflitos e resultados indeterminados exigem reabertura,
+      // para não reenviar a mesma alteração com uma revisão possivelmente desatualizada.
+      ed('novaMsg').textContent = portalMensagemErroEdicao(erro);
+      if (erro.code !== '22023') editSelected = null;
     }
   } finally {
     setBusy(false);
