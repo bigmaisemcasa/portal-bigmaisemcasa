@@ -24,9 +24,21 @@ test('a janela no banco preserva envios anteriores e a lista integral de designa
   const sql = ler('supabase/producao/proposta-janela-hoje-amanha-v733.sql');
   assert.match(sql, /JOIN bigmais_exp\.producao_designacao_itens dx ON dx\.item_id=pi\.id/);
   assert.match(sql, /di\.item_id IS NOT NULL/);
+  assert.match(sql, /WITH itens_relevantes AS MATERIALIZED/);
+  assert.match(sql, /dx\.item_id=i\.id AND dx\.ativo/);
   assert.match(sql, /AND \(now\(\) AT TIME ZONE 'America\/Sao_Paulo'\)::date \+ 1/);
   assert.match(sql, /data_prevista BETWEEN \(now\(\) AT TIME ZONE 'America\/Sao_Paulo'\)::date/);
   assert.doesNotMatch(sql,/ALTER TABLE bigmais_exp\.pedidos|TRUNCATE|DELETE FROM|DROP TABLE/);
   assert.doesNotMatch(sql,/producao_coletor_v1/);
   assert.doesNotMatch(sql,/bigmais_exp_acougue_v1/);
+});
+
+test('manual atualizado está disponível pelo cabeçalho apenas com sessão ativa', () => {
+  const html=ler('index.html'),portal=ler('global/js/portal-supabase.js');
+  assert.match(html,/id="portalManualAjuda"/);
+  assert.match(html,/docs\/MANUAL-DO-USUARIO\.md/);
+  assert.match(html,/id="portalManualAjuda"[^>]+target="_blank"/);
+  assert.equal((portal.match(/\$\('portalManualAjuda'\)\.hidden = false;/g)||[]).length,3);
+  assert.equal((portal.match(/\$\('portalManualAjuda'\)\.hidden = true;/g)||[]).length,1);
+  assert.match(ler('docs/MANUAL-DO-USUARIO.md'),/Ajuda \/ Manual/);
 });
