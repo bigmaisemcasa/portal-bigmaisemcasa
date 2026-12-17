@@ -18,6 +18,33 @@
   flex: 0 1 auto;
   min-height: 42px;
 }
+/* O atalho externo mantém o mesmo formato e contraste dos botões secundários. */
+#painelProducao .producao-nav-v615 a.producao-nav-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #b6c9d6;
+  border-radius: 9px;
+  background: #fff;
+  color: #24516f;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+#painelProducao .producao-nav-v615 a.producao-nav-link:hover {
+  background: #f3f8fb;
+  border-color: #90b2c6;
+}
+#painelProducao .producao-nav-v615 a.producao-nav-link:focus-visible {
+  outline: 3px solid #2275bb;
+  outline-offset: 2px;
+}
 #painelProducao .producao-nav-v615 button[aria-pressed='true'] {
   background: #a8102b;
   color: #fff;
