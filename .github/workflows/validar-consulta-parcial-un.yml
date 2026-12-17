@@ -1,0 +1,43 @@
+name: Validar consulta de separação (parcial em unidades)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'consulta-separacao/**'
+      - 'tests/consulta-separacao-parcial.test.mjs'
+      - '.github/workflows/validar-consulta-parcial-un.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'consulta-separacao/**'
+      - 'tests/consulta-separacao-parcial.test.mjs'
+      - '.github/workflows/validar-consulta-parcial-un.yml'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir sintaxe da consulta
+        run: |
+          node --check consulta-separacao/consulta.js
+          node --check tests/consulta-separacao-parcial.test.mjs
+      - name: Executar testes da consulta e regressão do portal
+        run: node --test tests/*.test.mjs
+      - name: Conferir apresentação, documentação e versão isolada
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('consulta-separacao/index.html').read_text()
+          assert 'consulta.js?v=3' in html
+          assert '.item.parcial' in html
+          assert 'inputmode="numeric"' in html
+          assert Path('consulta-separacao/sw.js').is_file()
+          manual=Path('docs/MANUAL-DO-USUARIO.md').read_text()
+          assert 'Produtos em unidades (UN)' in manual
+          assert 'Produtos por peso (KG)' in manual
+          assert 'Somente pedidos do dia vigente' in manual
+          assert 'Ajuste da Consulta de separação' in Path('docs/CHANGELOG.md').read_text()
+          print('Página e documentação conferidas.')
+          PY

@@ -1,5 +1,14 @@
 # Histórico de mudanças documentadas
 
+## Ajuste da Consulta de separação — 17/12/2026 (página independente da v7.3.4)
+- **Itens UN:** passa a mostrar **PARCIAL** quando a quantidade encontrada for maior que zero e inferior à designada, com as quantidades **Encontrado** e **Faltam**.
+- **Itens KG:** continuam com as indicações anteriores; não foi criada parcialidade por peso.
+- **Sugestões:** preservadas todas as sugestões que a API já fornece, inclusive vencidas, sem indicação de vencimento ou decisão ao separador.
+- **Pedidos:** consulta continua exclusivamente para a data vigente, conforme fuso `America/Sao_Paulo`.
+- **Alcance:** alteração restrita à apresentação da página de Consulta de separação, sem migração ou alteração de dados/Supabase. Atualizado o cache do script de `v=2` para `v=3`.
+- **Validação:** testes automatizados de status, apresentação e regras mantidas, mais suíte geral antes da publicação.
+
+
 ## 7.3.4 — reorganização técnica, 17/12/2026
 - **Entregas/RH:** separação dos cálculos locais, filtros, conferência e geração do Excel para `global/js/entregas/relatorios.js`. O orquestrador principal permanece responsável por sessão, permissões, consulta e abertura de arquivos.
 - **Sem mudança no uso:** os menus, os procedimentos e os relatórios gerados devem permanecer iguais. O manual operacional não muda por se tratar exclusivamente de reorganização de código.

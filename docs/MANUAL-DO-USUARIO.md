@@ -62,6 +62,12 @@ Em **Açougue**, consulte os pedidos do período de preparo, confira carnes pron
 ## 9. Consulta de separação
 Acesse **Consulta de separação**, informe o número do pedido e consulte produtos, disponibilidade e sugestão, quando existir. É uma consulta simplificada para orientar o separador; não substitui a separação no sistema real.
 
+- **Somente pedidos do dia vigente:** pedidos previstos para outras datas não são apresentados nessa página.
+- **Produtos em unidades (UN):** quando parte das unidades designadas já foi encontrada (quantidade maior que zero e menor que a designada), a página exibe **PARCIAL**, a quantidade encontrada e **Faltam**. Quando a quantidade está completa, permanece **TEM**; para os demais casos, mantém-se o status recebido.
+- **Produtos por peso (KG):** a classificação visual permanece como antes; não há indicador de parcial por peso.
+- **Sugestões:** continuam visíveis na listagem associada à designação, inclusive as que venceram o prazo, **sem exibir informação de vencimento ou decisão do cliente ao separador**. A exibição serve para identificação do produto, não representa autorização comercial de troca.
+- A página atualiza dados em intervalos enquanto estiver visível; é necessário ter conexão para consultar.
+
 ## 10. Administração
 **Central administrativa** reúne cadastros, lojas, perfis, acessos e contas de usuários. **Perfis e permissões** determinam quais funções cada colaborador pode executar. **Lojas adicionais** controlam onde o usuário pode atuar. Alterações de acesso devem ser justificadas e conferidas no perfil efetivo, sem compartilhar credenciais.
 
