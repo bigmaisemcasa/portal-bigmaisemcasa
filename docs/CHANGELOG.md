@@ -1,0 +1,22 @@
+# Histórico de mudanças documentadas
+
+## 7.3.3 — 17/12/2026
+**Produção:** consulta operacional restrita aos pedidos de hoje e amanhã, pelo fuso de Brasília. Itens vinculados a designações ativas continuam disponíveis mesmo fora desse período; itens não designados de pedidos antigos não são carregados no conjunto operacional.
+
+- **Interface:** Hoje por padrão; Amanhã ao selecionar. Os filtros antigos continuam nas guias de histórico de designações/relatórios.
+- **Banco:** pré-seleção materializada de itens relevantes antes do cálculo das informações de separação, sem modificar registros.
+- **Integridade:** histórico das 52 designações existentes preservado na validação. Nenhum pedido foi excluído.
+- **Segurança:** permissões de loja e perfil mantidas.
+- **Testes:** testes de regressão do GitHub e teste transacional das três RPCs com reversão integral.
+- **Migração:** `v733_producao_janela_hoje_amanha_operacional_20261217`.
+- **Reversão:** `supabase/producao/reverter-janela-hoje-amanha-v733.sql`.
+- **Observação:** aplicativo do coletor, tablet do açougue, consultas históricas comerciais e Solicitações não receberam alterações de código nesta versão.
+
+## 7.3.2 — 17/12/2026
+Padronização do link de Consulta de separação e correções de permissão para eventos próprios e eventos compartilhados entre colaboradores das lojas autorizadas, sem liberar registros funcionais indevidos.
+
+## 7.3.1 — 17/12/2026
+Otimizações iniciais da gestão do açougue, proteção de novos envios contra edição posterior dos pedidos e encerramento automático de sugestões pendentes após duas horas. Preservação de histórico existente.
+
+## Antes desta linha de base
+A história completa de alterações e reversões permanece no registro de commits do GitHub e nas migrações aplicadas do Supabase. Os números anteriores não devem ser inferidos apenas pelos arquivos que ficaram na branch principal.
