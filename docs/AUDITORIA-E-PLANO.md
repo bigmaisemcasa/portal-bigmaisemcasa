@@ -16,7 +16,7 @@ Inspeção do código e de informações de execução disponíveis, sem simular
 | Média | Funções públicas e privilégios amplos precisam revisão | Auditoria de autorização por perfil e loja | Sem exposição indevida nem quebra de acesso legítimo |
 | Média | Cobertura de testes concentrada em contratos | Adicionar testes integrados e de navegação | Fluxos críticos reproduzíveis |
 
-## Política temporal implementada na candidata (ainda não publicada)
+## Política temporal implementada na versão 7.3.3
 - **Padrão:** somente pedidos com previsão do dia corrente no fuso `America/Sao_Paulo`.
 - **Sob demanda:** pedidos do dia seguinte mediante escolha explícita.
 - **Fora do carregamento automático:** ontem e datas anteriores.
@@ -25,4 +25,4 @@ Inspeção do código e de informações de execução disponíveis, sem simular
 - **Antes de alterar:** verificar se cada endpoint filtra por previsão de entrega/retirada ou data de criação; preservar índices e permissões.
 
 ## Pendências
-A candidata contém SQL guardado para consulta interna, consulta por área e consulta administrativa, além de revisão dos botões operacionais e testes. **Ainda não está aplicada ao banco oficial.** O ambiente experimental está atrasado em relação aos contratos reais: a validação deverá ocorrer com pré-checagem de assinatura e comparação de resultado antes da implantação. Não apagar dados históricos.
+A migração `v733_producao_janela_hoje_amanha_operacional_20261217` foi aplicada no banco oficial após teste transacional das três RPCs e confirmação de reversão. A consulta interna retornou 1.138 itens, sem itens antigos não designados; a consulta administrativa preservou 52 designações no histórico. Benchmarks após a mudança: aproximadamente 297 ms na consulta interna e 559 ms na consulta administrativa (amostras pontuais, não equivalem ao tempo de todos os dispositivos). O ambiente experimental permanece defasado em relação aos contratos oficiais. Não apagar dados históricos.
