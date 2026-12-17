@@ -58,7 +58,7 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=v7.3.2-r11'));assert.ok(html.includes('app.mjs?v=v7.3.2-r11'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.2-r11'));assert.ok(sw.includes('app.mjs?v=v7.3.2-r11'));
+ assert.ok(app.includes('acougue-ui.mjs?v=v7.3.2-r12'));assert.ok(html.includes('app.mjs?v=v7.3.2-r12'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.2-r12'));assert.ok(sw.includes('app.mjs?v=v7.3.2-r12'));
 });
 
 test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
@@ -85,12 +85,12 @@ test('coletor informa unidades confirmadas e peso não convertido sem presumir p
  for(const mudanca of [{complemento_de:'1'},{item_cortado:true},{situacao_separacao:'REVISAR'},{quantidade_designada:'0.30'}])assert.equal(resumoUnidadesPesoParcial([{...g[0],...mudanca},g[7]]),null);
 });
 
-test('sequência por pedido ou SKU mantém linhas individuais, inclusive entre designações',()=>{
+test('sequência por pedido ou SKU mantém linhas individuais dentro de cada designação',()=>{
  const i=(d,p,sku,n,id)=>({loja_id:'9',designacao_id:d,pedido_id:p,sku,descricao:n,item_id:id,unidade_designada:'KG',designacao_enviada_em:'2026-12-16T07:0'+d+':00Z',painel_preparo:true,situacao_separacao:'DESIGNADO'});
  const rows=[i('1','101','20','Patinho','1'),i('1','102','10','Alcatra','2'),i('2','101','10','Alcatra','3'),i('2','103','20','Patinho','4'),i('3','104','10','Alcatra','5'),{...i('3','105','10','Alcatra','6'),situacao_separacao:'SEPARADO'},{...i('3','106','10','Alcatra','7'),painel_preparo:false}];
- assert.deepEqual(filaAcougue(rows,'pedido').map(x=>x.item_id),['1','3','2','4','5']);
- assert.deepEqual(filaAcougue(rows,'produto').map(x=>x.item_id),['2','3','5','1','4']);
- assert.deepEqual(filaAcougue(rows).map(x=>x.item_id),['1','3','2','4','5']);
+ assert.deepEqual(filaAcougue(rows,'pedido').map(x=>x.item_id),['1','2','3','4','5']);
+ assert.deepEqual(filaAcougue(rows,'produto').map(x=>x.item_id),['2','1','3','4','5']);
+ assert.deepEqual(filaAcougue(rows).map(x=>x.item_id),['1','2','3','4','5']);
  assert.equal(rows.length,7);
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes('filaAcougue(rows.filter(recorte),modoFila)'));assert.ok(ui.includes('localStorage.setItem(chaveModo,modoFila)'));assert.ok(ui.includes('[...prioritarias,...orig.filter'));
 });
@@ -105,7 +105,7 @@ test('instalação independente e cache servem a entrada correta de cada aplicat
  assert.equal(a.orientation,undefined);assert.equal(c.orientation,'portrait-primary');
  const html=ler('coletor/acougue.html'),index=ler('coletor/index.html'),app=ler('coletor/app.mjs'),gestao=ler('producao/acougue-gestao.mjs');
  assert.ok(html.includes('href="./manifest-acougue.json"'));assert.ok(index.includes('href="./manifest.json"'));
- assert.ok(html.includes('app.mjs?v=v7.3.2-r11'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
+ assert.ok(html.includes('app.mjs?v=v7.3.2-r12'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
  assert.ok(gestao.includes('./coletor/acougue.html?modo=acougue'));
  const handlers={},sw=ler('coletor/sw.js');
  assert.ok(sw.includes("'./acougue.html'"));assert.ok(sw.includes("'./manifest-acougue.json'"));
