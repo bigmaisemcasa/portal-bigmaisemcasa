@@ -82,4 +82,42 @@ BEGIN
   IF ocorrencias<>1 THEN RAISE EXCEPTION 'Contrato de diagnóstico divergente (%).',ocorrencias;END IF;
   EXECUTE replace(atualizada,antiga,nova);
 END $ajuste$;
+
+-- Pré-filtrar no banco antes de calcular as expressões caras da projeção.
+-- A projeção original e as verificações por loja/perfil permanecem intactas.
+DO $prefiltro$
+DECLARE f text; fn text; antiga text; nova text; ocorrencias int;
+BEGIN
+ FOR fn IN SELECT x FROM (VALUES
+  ('public.bigmais_exp_producao_consulta_v2(uuid,uuid,text)'),
+  ('public.bigmais_exp_producao_departamentos_v1(uuid,uuid,text,jsonb)')
+ ) fns(x)
+ LOOP
+  SELECT pg_get_functiondef(to_regprocedure(fn)) INTO f;
+  IF f IS NULL THEN RAISE EXCEPTION 'Contrato não encontrado: %',fn;END IF;
+  antiga:=$q$  WITH base AS ($q$;
+  nova:=$q$  WITH itens_relevantes AS MATERIALIZED (
+   SELECT i.* FROM bigmais_exp.pedidos_itens i
+   JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk
+   WHERE p.arquivo_id IS NULL
+   AND (
+     p.data_prevista BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date
+                          AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+1
+     OR EXISTS(
+       SELECT 1 FROM bigmais_exp.producao_designacao_itens dx
+       WHERE dx.item_id=i.id AND dx.ativo
+     )
+   )
+  ), base AS ($q$;
+  ocorrencias:=(length(f)-length(replace(f,antiga,'')))/length(antiga);
+  IF ocorrencias<>1 THEN RAISE EXCEPTION 'CTE de % mudou (% vezes)',fn,ocorrencias;END IF;
+  f:=replace(f,antiga,nova);
+  antiga:=$q$FROM bigmais_exp.pedidos_itens i JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk$q$;
+  nova:=$q$FROM itens_relevantes i JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk$q$;
+  ocorrencias:=(length(f)-length(replace(f,antiga,'')))/length(antiga);
+  IF ocorrencias<>1 THEN RAISE EXCEPTION 'Origem de % mudou (% vezes)',fn,ocorrencias;END IF;
+  EXECUTE replace(f,antiga,nova);
+ END LOOP;
+END $prefiltro$;
+
 COMMIT;
