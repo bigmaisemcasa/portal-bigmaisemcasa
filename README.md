@@ -1,0 +1,59 @@
+# Portal Bigmais em Casa
+
+Portal operacional da Bigmais em Casa. Aplicação web estática (GitHub Pages) integrada ao Supabase para dados, autenticação, permissões e rotinas de Produção. A versão oficial é identificada por `versao.json` e `global/js/config.js`.
+
+> Este repositório contém o código da operação real. Mudanças de consulta, cache, permissões e designações devem ser validadas sem apagar histórico ou pendências locais.
+
+## Por onde começar
+
+| Objetivo | Leia / abra |
+|---|---|
+| Aprender a usar o portal | [Manual de utilização](docs/MANUAL-DO-USUARIO.md) |
+| Entender como o sistema funciona | [Arquitetura e mapa dos arquivos](docs/ARQUITETURA-E-MAPA.md) |
+| Ver o que deve ser melhorado | [Auditoria e plano](docs/AUDITORIA-E-PLANO.md) |
+| Saber o que mudou por versão | [Histórico das mudanças](docs/CHANGELOG.md) |
+| Adicionar nova funcionalidade | [Política de documentação](docs/POLITICA-DOCUMENTACAO.md) |
+| Entender cada solicitação de mudança | Pull requests e verificações em `.github/workflows/` |
+
+## Estrutura do código
+
+- **`index.html`**: entrada principal, regiões e diálogos do portal.
+- **`global/js/portal-supabase.js`**: coordenação da sessão e das áreas. Arquivo extenso que precisa de modularização controlada.
+- **`global/js/administracao/`**: usuários, colaboradores, agenda, férias, registros e permissões.
+- **`producao/`**: separação, mapas, designações, filtros, açougue e interfaces.
+- **`coletor/`**: aplicação instalada, autenticação e fila offline; não limpar armazenamento sem sincronizar.
+- **`solicitacoes/`** e **`entregas/`**: fluxos específicos de atendimento e entregadores.
+- **`supabase/functions/`**: API de Produção e importação.
+- **`supabase/producao/`**: scripts SQL e reversões; verificar estado real do banco antes de aplicar.
+- **`tests/`**: testes automatizados de regras e regressões.
+- **`.github/workflows/`**: validações e sincronização entre a origem e o repositório publicado.
+
+## Como rastrear uma funcionalidade
+
+1. Localize o título do botão ou elemento no HTML da área.
+2. Procure o manipulador JavaScript correspondente e identifique permissões e estado da sessão.
+3. Identifique a operação enviada à Edge Function ou RPC do Supabase.
+4. Localize no SQL a função, os filtros por loja, a autorização e as tabelas alteradas ou consultadas.
+5. Consulte os testes e migrações da versão. Não assuma que apenas existir um arquivo SQL significa que a migração está ativa.
+6. Registre qualquer mudança na documentação e rode os testes relevantes antes de publicar.
+
+## Regras operacionais que não podem ser perdidas
+
+- A designação registra o que foi enviado para separação; atualizações comerciais posteriores não podem reescrever sua composição.
+- Um pedido cancelado deve ser tratado pelo fluxo autorizado, preservando os registros históricos.
+- O sistema real de processamento do pedido continua sendo a referência comercial; o portal facilita conferências e atividades.
+- Perfis só podem atuar nas lojas e funcionalidades explicitamente habilitadas.
+- Registros offline pendentes devem ser sincronizados antes de limpeza do navegador, atualização problemática ou troca de equipamento.
+- Produção consulta comercialmente **hoje e amanhã** por padrão no backend; designações ativas históricas permanecem acessíveis. Solicitações e consultas históricas têm escopo próprio.
+
+## Verificação local do código
+
+Com Node.js, os testes de JavaScript podem ser executados na raiz:
+```bash
+node --test tests/*.test.mjs
+```
+Os testes de banco e de dispositivos são uma etapa distinta. Não executar scripts SQL de migração na produção sem verificar dependências, estado do banco, procedimento de reversão e janela operacional.
+
+## Publicação
+
+A origem do código é o repositório pessoal `paixa-o/portal-bigmaisemcasa`, sincronizado para `bigmaisemcasa/portal-bigmaisemcasa`. O GitHub Pages hospeda a interface publicada. Não editar o repositório de destino isoladamente nem utilizar a sincronização como substituto de homologação.

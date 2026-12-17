@@ -6,5 +6,6 @@ Este diretório é o ponto de entrada para manutenção e treinamento. A documen
 - [Mapa técnico do portal](ARQUITETURA-E-MAPA.md): responsabilidades, dependências e cuidados de manutenção.
 - [Auditoria e melhorias](AUDITORIA-E-PLANO.md): achados, riscos e validações.
 - [Política de atualização](POLITICA-DOCUMENTACAO.md): requisitos para cada nova funcionalidade.
+- [Histórico de versões](CHANGELOG.md): mudanças, riscos e reversões por publicação.
 
 **Regra:** não publicar funcionalidade nova ou alteração de fluxo sem revisar manual, mapa técnico, testes e histórico da versão. Documentação não substitui testes em equipamento real.

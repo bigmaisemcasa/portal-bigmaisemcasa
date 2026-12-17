@@ -7,7 +7,7 @@
 1. Abra o endereço do portal fornecido pela empresa.
 2. Entre com sua conta individual; não compartilhe senhas.
 3. Na tela inicial, selecione a área autorizada. Se uma guia não aparecer, solicite revisão de permissão ao responsável.
-4. Use **Meu perfil** para consultar suas informações. Utilize as opções de recuperação de senha quando necessário.
+4. Use **Meu perfil** para consultar suas informações. Para orientações, clique em **Ajuda / Manual** no cabeçalho; o manual abre em outra guia sem encerrar sua sessão. Utilize as opções de recuperação de senha quando necessário.
 5. Ao concluir o trabalho em equipamento compartilhado, encerre a sessão.
 
 ## 2. Tela inicial, agenda e novidades
@@ -35,11 +35,17 @@ Em **Novo estorno**, selecione a solicitação pertinente, confira os valores e 
 A central reúne **Separação**, **Designações**, **Mapas de produção**, **Relatórios**, **Pedidos**, **Importação**, **Açougue**, **Consulta de separação** e **Acesso ao coletor**. O conteúdo depende da loja, da data e das permissões.
 
 ### Separação e designações
-1. Confira a data e a loja antes de selecionar pedidos/produtos.
+1. O filtro de previsão de entrega/retirada abre em **Hoje**. Use **Amanhã** somente quando precisar preparar pedidos previstos para o próximo dia. Pedidos de ontem ou de datas anteriores não devem aparecer na lista operacional, salvo itens vinculados a designações já existentes, cuja execução/histórico precisa ser preservada.
 2. Utilize filtros de elegibilidade, rota, departamento, grupo, pedido ou produto quando disponíveis.
 3. Selecione os itens e revise a prévia da designação.
 4. Confirme o envio e acompanhe seu estado em **Designações**.
 5. Após concluir uma designação, não trate alterações comerciais posteriores como autorização para refazer a separação. O histórico da designação representa o que foi enviado; cancelamentos de pedidos seguem tratamento próprio.
+
+### Filtro de datas da Produção
+- **Hoje:** mostra os pedidos previstos para a data atual (horário de Brasília).
+- **Amanhã:** muda a visualização para a próxima data.
+- **Histórico de designações e relatórios:** as opções anteriores de período permanecem disponíveis apenas nas guias históricas. Elas não representam reimportação nem autorização para refazer uma designação já concluída.
+- **Atenção:** Solicitações, histórico geral de pedidos, coletor e açougue possuem consultas próprias e não são limitados por esse filtro. Não interprete ausência no filtro diário como exclusão do pedido.
 
 ### Mapas e relatórios
 **Mapas de produção** organiza produtos e pedidos para orientar o trabalho. **Relatórios** reúne conferências e históricos. Antes de imprimir, confirme filtros e intervalo para evitar papel desnecessário. A designação é uma etapa de apoio; a conferência final deve seguir o sistema operacional utilizado na separação real.

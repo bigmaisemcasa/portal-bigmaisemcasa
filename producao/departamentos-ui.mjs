@@ -449,8 +449,13 @@ export function abrirDepartamentosProducao({
     return { chave, rotulo, b };
   });
   function atualizarPeriodo() {
+    const historico = abaAtual === 'designacoes' || abaAtual === 'relatorio';
+    // Fora do histórico só mostramos hoje ou amanhã.
+    // Os envios antigos continuam na consulta para permitir conferência histórica.
+    if (!historico && !['hoje','amanha'].includes(periodoSelecionado)) periodoSelecionado = 'hoje';
     const hoje = dataPrevisaoHoje();
     for (const { chave, rotulo, b } of botoesPeriodo) {
+      b.hidden = !historico && ['ontem','todos'].includes(chave);
       const { inicio, fim } = periodoPrevisaoProducao(hoje, chave);
       const ativo = chave === periodoSelecionado;
       b.textContent = rotulo + ' · ' + data(inicio).slice(0, 5) +
@@ -633,7 +638,7 @@ export function abrirDepartamentosProducao({
     for (const f of Object.values(fs)) f.value = '';
     statusPedido.value = ['designacoes','relatorio'].includes(abaAtual) ? '' : 'ELEGIVEIS';
     statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
-    periodoSelecionado = 'todos';
+    periodoSelecionado = ['designacoes','relatorio'].includes(abaAtual) ? 'todos' : 'hoje';
     atualizarPeriodo();
     sit.value = 'PENDENTE';
     pedidosSelecionados.clear();
@@ -908,6 +913,7 @@ export function abrirDepartamentosProducao({
       statusPedido.value = statusPorArea[areaStatus(aba)];
     }
     abaAtual = aba;
+    atualizarPeriodo();
     if (mudou) {
       limparMapa();
       selecionados.clear();

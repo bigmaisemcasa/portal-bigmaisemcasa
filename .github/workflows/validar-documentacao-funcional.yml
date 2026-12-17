@@ -1,0 +1,37 @@
+name: Documentação de nova funcionalidade
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Exigir manual em funcionalidades novas
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+          titulo = os.environ["PR_TITLE"].strip()
+          nova = bool(re.match(r"^(?:feat(?:\([^)]*\))?:|funcionalidade:|implementa(?:ção|r)?:)", titulo, re.I))
+          if not nova:
+              print("Sem prefixo de nova funcionalidade; conferir checklist do PR.")
+              sys.exit(0)
+          arquivos = subprocess.check_output(
+              ["git","diff","--name-only",os.environ["BASE_SHA"],os.environ["HEAD_SHA"]],
+              text=True,
+          ).splitlines()
+          obrigatorio = "docs/MANUAL-DO-USUARIO.md"
+          if obrigatorio not in arquivos:
+              print("Nova funcionalidade deve atualizar "+obrigatorio)
+              sys.exit(1)
+          print("Manual incluído nas alterações desta funcionalidade.")
+          PY

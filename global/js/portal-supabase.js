@@ -241,6 +241,7 @@ function clearSession() {
   limparMeuPerfil();
   fecharAcessoColetor();
   $('meuPerfilAbrir').hidden = true;
+  $('portalManualAjuda').hidden = true;
   previaAgendaHome.limpar();
   gestaoCargos.limpar();
   gestaoEquipeColaboradores.limpar();
@@ -891,6 +892,7 @@ async function abrirSessaoDev83(tipo, ms) {
       $('painelMinhas').hidden = true;
       $('sair').hidden = false;
       $('meuPerfilAbrir').hidden = false;
+      $('portalManualAjuda').hidden = false;
       msg('Ainda não existem lançamentos de entregas para sua chapa.');
       return;
     }
@@ -904,6 +906,7 @@ async function abrirSessaoDev83(tipo, ms) {
     $('painelMinhas').hidden = false;
     $('sair').hidden = false;
     $('meuPerfilAbrir').hidden = false;
+    $('portalManualAjuda').hidden = false;
     msg();
     return;
   }
@@ -954,6 +957,7 @@ async function abrirSessaoDev83(tipo, ms) {
   $('portal').hidden = false;
   $('sair').hidden = false;
   $('meuPerfilAbrir').hidden = false;
+  $('portalManualAjuda').hidden = false;
   msg();
 }
 // Consulta de dados próprios sob demanda, sem armazenar informações pessoais no navegador.
@@ -8029,7 +8033,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.2-r9');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.3-r1');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
