@@ -81,7 +81,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
   const acoes=el('div',null,'gestao-acougue-acoes');acoes.append(nova,relatorio,qr,acesso);
   cab.append(h,el('p','Confira o que foi preparado, trate faltas com o cliente e libere alternativas autorizadas.','nota'),form,notaPeriodo,acoes);
   root.append(cab,status,feedback,resultado);host.replaceChildren(root);
-  let fechado=false,busy=false,decidindo=false,versaoConsulta=0,dialogo=null,timer=null,rows=[],avulsas=[],lojas=[],destinatarios=[],podeEnviar=false,filtro='';
+  let fechado=false,busy=false,decidindo=false,versaoConsulta=0,dialogo=null,timer=null,ultimaTentativa=0,rows=[],avulsas=[],lojas=[],destinatarios=[],podeEnviar=false,filtro='';
   const vivo=()=>!fechado&&atual();
   const req=(op,dados)=>validarServidor({op:'gestao_acougue_'+op,dados},AbortSignal.timeout(35000));
   const estados={DESIGNADO:'Pendente',SEPARADO:'Preparado',DIVERGENCIA:'Indisponível / divergência',REVISAR:'Revisar origem',CANCELADA:'Cancelada',PENDENTE:'Aguardando preparo',PREPARADO:'Preparado',INDISPONIVEL:'Indisponível'};
@@ -91,7 +91,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
     if(!vivo()||busy||decidindo||dialogo)return;
     const pedido=silencioso?filtro:input.value.trim();
     if(!/^\d{0,24}$/.test(pedido)){status.textContent='Informe somente os números do pedido.';return;}
-    const consulta=++versaoConsulta;busy=true;buscar.disabled=true;limpar.disabled=true;
+    const consulta=++versaoConsulta;ultimaTentativa=Date.now();busy=true;buscar.disabled=true;limpar.disabled=true;
     if(!silencioso)status.textContent='Consultando designações…';
     try{
       const [r,a]=await Promise.all([req('listar',{pedido}),req('avulsas',{pedido})]);
@@ -429,9 +429,9 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
     d.addEventListener('close',()=>{dialogo=null;d.remove();if(vivo())carregar();});
     root.append(d);dialogo=d;d.showModal();atualizarBotao();if(pedido.value.trim())consultarPedido();
   }
-  const reconectar=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void carregar(true);};
+  const reconectar=()=>{if(document.visibilityState==='visible'&&navigator.onLine&&!busy&&Date.now()-ultimaTentativa>=90000)void carregar(true);};
   window.addEventListener('online',reconectar);document.addEventListener('visibilitychange',reconectar);
-  carregar();timer=setInterval(reconectar,15000);
+  carregar();timer=setInterval(reconectar,30000);
   const fechar=()=>{fechado=true;clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);dialogo?.close();root.remove();};
   fechar.podeNavegar=()=>!dialogo&&!busy&&!decidindo;
   return fechar;
