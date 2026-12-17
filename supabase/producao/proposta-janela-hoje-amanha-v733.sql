@@ -44,7 +44,7 @@ BEGIN
       p.data_prevista BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date
                           AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+1
       OR EXISTS (
-        SELECT 1 FROM bigmais_exp.producao_designacao_itens dx WHERE dx.item_id=i.id
+        SELECT 1 FROM bigmais_exp.producao_designacao_itens dx WHERE dx.item_id=i.id AND dx.ativo
       )
    )
   ), base AS ($x$;
