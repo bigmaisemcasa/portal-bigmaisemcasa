@@ -18,6 +18,9 @@ O portal é um frontend estático hospedado no GitHub Pages, com JavaScript e CS
 | `tests/` | Testes de regressão JavaScript | Complementar com testes RPC e equipamentos. |
 | `.github/workflows/` | Validação, sincronização e publicação | Evitar publicação automática de candidato sem homologação. |
 
+## Consultas temporais de Produção
+O contrato candidato de corte de dados está em `supabase/producao/proposta-janela-hoje-amanha-v733.sql`. Ele altera apenas a leitura de pedidos operacionais por data, usando `America/Sao_Paulo`, sem alterar o calendário comercial nem as tabelas. Pedidos vinculados a designações escapam desse corte; as RPCs do coletor e do açougue não são alteradas. A interface mantém os filtros históricos nas guias apropriadas. Testar em base alinhada antes de liberar.
+
 ## Regras críticas
 1. Designações encerradas preservam o registro do que foi designado; edição comercial posterior não reescreve o histórico. Pedido cancelado pode ser retirado conforme o fluxo autorizado.
 2. Complementos e saldo físico exigem conferência e reserva atômica; não reutilizar saldo parcial, divergente ou com registros offline pendentes.
