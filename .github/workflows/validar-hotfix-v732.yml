@@ -1,0 +1,30 @@
+name: Validar hotfix 7.3.2 (sem publicação)
+on:
+  push:
+    branches: ['hotfix/7.3.2-consulta-link-evento-proprio']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integracao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxe das interfaces
+        run: |
+          node --check global/js/portal-supabase.js
+          node --check global/js/novidades-portal.js
+          node --check producao/departamentos-ui.mjs
+          node --check producao/acougue-gestao.mjs
+          node --check coletor/app.mjs
+      - name: Regressão da produção, açougue e eventos próprios
+        run: |
+          node --test tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs tests/portal-evento-proprio-v732.test.mjs
+      - name: Conferir versão da candidata
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          assert json.loads(pathlib.Path('versao.json').read_text())['versao']=='v7.3.2'
+          for p in ['index.html','coletor/index.html','coletor/acougue.html','horas/index.html','entregas/motorista/index.html']:
+              assert 'name="portal-versao" content="v7.3.2"' in pathlib.Path(p).read_text(),p
+          PY
