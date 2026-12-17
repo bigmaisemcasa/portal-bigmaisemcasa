@@ -19,14 +19,40 @@ BEGIN
   -- 1) Consulta interna usada por mutações e outras rotinas protegidas.
   fn:='bigmais_exp.producao_itens_internos_v2(bigmais_exp.acessos_auth_exp)';
   SELECT pg_get_functiondef(to_regprocedure(fn)) INTO origem;
-  antiga:=$x$p.data_prevista BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date-2
-                         AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+2$x$;
-  nova:=$x$p.data_prevista BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date
-                         AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+1$x$;
+  -- Filtrar pelo ITEM para não puxar todos os itens de pedidos históricos
+  -- que possuem apenas um item designado.
+  antiga:=$x$  WITH pedidos_relevantes AS MATERIALIZED (
+   SELECT p.id FROM bigmais_exp.pedidos p
+   WHERE p.arquivo_id IS NULL AND (
+     p.data_prevista BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date-2
+                         AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+2
+     OR EXISTS(
+       SELECT 1 FROM bigmais_exp.pedidos_itens pi
+       JOIN bigmais_exp.producao_designacao_itens dx ON dx.item_id=pi.id
+       WHERE pi.pedido_pk=p.id
+     )
+   )
+  ), itens_relevantes AS MATERIALIZED (
+   SELECT i.* FROM bigmais_exp.pedidos_itens i
+   JOIN pedidos_relevantes pr ON pr.id=i.pedido_pk
+  ), base AS ($x$;
+  nova:=$x$  WITH itens_relevantes AS MATERIALIZED (
+   SELECT i.* FROM bigmais_exp.pedidos_itens i
+   JOIN bigmais_exp.pedidos p ON p.id=i.pedido_pk
+   WHERE p.arquivo_id IS NULL
+   AND (
+      p.data_prevista BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date
+                          AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+1
+      OR EXISTS (
+        SELECT 1 FROM bigmais_exp.producao_designacao_itens dx WHERE dx.item_id=i.id
+      )
+   )
+  ), base AS ($x$;
   IF origem IS NULL THEN RAISE EXCEPTION 'Contrato ausente: %',fn;END IF;
   ocorrencias:=(length(origem)-length(replace(origem,antiga,'')))/length(antiga);
-  IF ocorrencias<>1 OR strpos(origem,'JOIN bigmais_exp.producao_designacao_itens dx ON dx.item_id=pi.id')=0
-  THEN RAISE EXCEPTION 'Contrato interno divergente; não aplicar (%).',ocorrencias;END IF;
+  IF ocorrencias<>1 THEN
+     RAISE EXCEPTION 'Contrato interno divergente; não aplicar (%).',ocorrencias;
+  END IF;
   EXECUTE replace(origem,antiga,nova);
 
   -- 2) Consulta com permissões por área. A composição do histórico segue igual.
