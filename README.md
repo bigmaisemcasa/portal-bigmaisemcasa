@@ -10,6 +10,7 @@ Portal operacional da Bigmais em Casa. Aplicação web estática (GitHub Pages) 
 |---|---|
 | Aprender a usar o portal | [Manual de utilização](docs/MANUAL-DO-USUARIO.md) |
 | Entender como o sistema funciona | [Arquitetura e mapa dos arquivos](docs/ARQUITETURA-E-MAPA.md) |
+| Descobrir a ordem dos scripts e entradas do portal | [Mapa de carregamento](docs/MAPA-DE-CARREGAMENTO.md) |
 | Ver o que deve ser melhorado | [Auditoria e plano](docs/AUDITORIA-E-PLANO.md) |
 | Saber o que mudou por versão | [Histórico das mudanças](docs/CHANGELOG.md) |
 | Adicionar nova funcionalidade | [Política de documentação](docs/POLITICA-DOCUMENTACAO.md) |
