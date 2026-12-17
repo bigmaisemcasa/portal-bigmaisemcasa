@@ -19,7 +19,7 @@ O portal é um frontend estático hospedado no GitHub Pages, com JavaScript e CS
 | `.github/workflows/` | Validação, sincronização e publicação | Evitar publicação automática de candidato sem homologação. |
 
 ## Consultas temporais de Produção
-O contrato candidato de corte de dados está em `supabase/producao/proposta-janela-hoje-amanha-v733.sql`. Ele altera apenas a leitura de pedidos operacionais por data, usando `America/Sao_Paulo`, sem alterar o calendário comercial nem as tabelas. Pedidos vinculados a designações escapam desse corte; as RPCs do coletor e do açougue não são alteradas. A interface mantém os filtros históricos nas guias apropriadas. Testar em base alinhada antes de liberar.
+O contrato aplicado de corte de dados está em `supabase/producao/proposta-janela-hoje-amanha-v733.sql` e sua reversão em `supabase/producao/reverter-janela-hoje-amanha-v733.sql`. Ele altera apenas a leitura de pedidos operacionais por data, usando `America/Sao_Paulo`, sem alterar o calendário comercial nem as tabelas. Pedidos vinculados a designações escapam desse corte; as RPCs do coletor e do açougue não são alteradas. A interface mantém os filtros históricos nas guias apropriadas. O banco oficial foi validado transacionalmente com reversão, e a migração foi registrada como `v733_producao_janela_hoje_amanha_operacional_20261217`. Repetir testes em novas alterações e não aplicar scripts sem conferir as definições atuais.
 
 ## Regras críticas
 1. Designações encerradas preservam o registro do que foi designado; edição comercial posterior não reescreve o histórico. Pedido cancelado pode ser retirado conforme o fluxo autorizado.
