@@ -22,3 +22,16 @@ test('autoregistro continua restrito a eventos compartilhados autorizados',()=>{
  assert.match(sql,/AND obs='' AND bigmais_exp\.registro_evento_proprio_autorizado_v1/);
  assert.doesNotMatch(sql,/CREATE OR REPLACE FUNCTION bigmais_exp\.registro_colaborador_alvo_v1/);
 });
+
+test('eventos entre colegas da loja respeitam permissão e preservam hierarquia funcional',()=>{
+ const sql=read('supabase/colaboradores/hotfix-eventos-colegas-loja-v733.sql');
+ assert.match(sql,/colaboradores_pode_v1\('gerenciar_eventos',p_loja\)/);
+ assert.match(sql,/colaboradores_pode_v1\('consultar_colaboradores',p_loja\)/);
+ assert.match(sql,/v\.loja_id=p_loja/);
+ assert.match(sql,/v\.fim_vinculo IS NULL/);
+ assert.match(sql,/e\.status='Ativo'/);
+ assert.match(sql,/registro_evento_destinatario_autorizado_v733/);
+ assert.match(sql,/registro_evento_proprio_autorizado_v1/);
+ assert.doesNotMatch(sql,/CREATE OR REPLACE FUNCTION bigmais_exp\.registro_colaborador_alvo_v1/);
+ assert.doesNotMatch(sql,/CREATE OR REPLACE FUNCTION bigmais_exp\.colaboradores_pode_v1/);
+});
