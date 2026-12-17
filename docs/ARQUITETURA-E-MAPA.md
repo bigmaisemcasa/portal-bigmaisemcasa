@@ -1,0 +1,32 @@
+# Arquitetura e mapa de manutenção
+
+## Visão geral
+O portal é um frontend estático hospedado no GitHub Pages, com JavaScript e CSS por áreas. A persistência e regras de autorização/negócio usam Supabase (PostgreSQL, RPC e Edge Functions). Existem interfaces especializadas para produção, coletor e açougue. Integrações de agenda e automações complementam o sistema.
+
+## Entradas principais
+| Caminho | Responsabilidade | Cuidados |
+|---|---|---|
+| `index.html` | Estrutura e diálogos da aplicação principal | Alterações podem afetar várias áreas. |
+| `global/js/portal-supabase.js` | Orquestração do portal e integração de módulos | Arquivo grande; dividir progressivamente, sem alterar contratos públicos. |
+| `global/js/administracao/` | Colaboradores, registros, agenda, cadastros e permissões | Verificar hierarquia e lojas. |
+| `global/css/` | Estilos compartilhados | Evitar sobrescritas e regressões em mobile. |
+| `producao/` | Gestão, designações, mapas, importação, açougue e filtros | Respeitar elegibilidade, data e imutabilidade. |
+| `coletor/` | Aplicação do coletor, cache e operação offline | Não descartar fila local nem misturar versões do cache. |
+| `solicitacoes/` | DEV/TRC, estornos e documentos | Manter consultas históricas próprias. |
+| `supabase/functions/bigmais-producao/` | API de produção | Filtrar na origem; medir latência por operação. |
+| `supabase/producao/` | SQL e histórico de correções | Conferir migrações efetivamente aplicadas no banco antes de repetir. |
+| `tests/` | Testes de regressão JavaScript | Complementar com testes RPC e equipamentos. |
+| `.github/workflows/` | Validação, sincronização e publicação | Evitar publicação automática de candidato sem homologação. |
+
+## Regras críticas
+1. Designações encerradas preservam o registro do que foi designado; edição comercial posterior não reescreve o histórico. Pedido cancelado pode ser retirado conforme o fluxo autorizado.
+2. Complementos e saldo físico exigem conferência e reserva atômica; não reutilizar saldo parcial, divergente ou com registros offline pendentes.
+3. Acesso depende de perfil, permissão e loja habilitada; não usar apenas ocultação de botões como autorização.
+4. O coletor precisa sincronizar pendências antes de limpeza de cache, troca de versão ou encerramento de sessão.
+5. Restringir o conjunto de pedidos **operacionais** de produção não deve eliminar histórico, pedidos de solicitações nem designações em andamento.
+
+## Como localizar uma funcionalidade
+Começar pelo texto do botão em `index.html`; procurar o handler em `global/js/` ou `producao/`; identificar a chamada RPC/Edge Function; localizar SQL em `supabase/`; conferir testes e permissões. Verificar sempre a versão efetivamente publicada e o estado do banco.
+
+## Antes de refatorar
+Registrar dependências de importação, eventos globais, cache do service worker, chamadas de RPC, parâmetros de URL e perfis de teste. Não remover arquivos só por não serem importados no `index.html`: coletor, tablet e links públicos têm entradas próprias.
