@@ -1,5 +1,13 @@
 # Histórico de mudanças documentadas
 
+## Hotfix de autorização da edição DEV/TRC — 17/12/2026
+- **Diagnóstico confirmado:** a função pública `bigmais_exp_editar_solicitacao_dev813` tem execução autorizada para `authenticated`, mas chama a função interna `bigmais_exp_editar_dev_trc`, cujo `EXECUTE` estava revogado para essa função invocadora. A tentativa falhava com `42501` mesmo em perfil Admin.
+- **Correção no banco:** conceder apenas `EXECUTE` à role técnica `authenticated` na função interna. A `anon` e o `PUBLIC` continuam sem execução; não se alteram permissões de negócio, perfil, loja, SQL das funções, registros de solicitações ou estornos.
+- **Proteções mantidas:** `auth.uid()` ativo, `pode_exp` por operação/loja, status `Em andamento`, ausência de estorno vinculado, revisão otimista e validação dos campos na própria função interna.
+- **Rastreio:** `supabase/solicitacoes/hotfix-grant-edicao-dev-trc-v734.sql`. A correção do formulário anterior continua preservada.
+- **Verificação:** confirmar permissões técnicas após a migração e realizar teste de gravação apenas com usuário autorizado; uma consulta ao banco sem nova edição não deve alterar o protocolo DEV-261217-0020.
+
+
 ## Correção de edição DEV/TRC — 17/12/2026 (hotfix da v7.3.4)
 - **Coleta x entrega em loja:** a validação de endereço deixa de bloquear a edição só porque a consulta de CEP está em andamento. A consulta externa continua auxiliar; CEP, UF e campos obrigatórios seguem validados.
 - **Salvamento:** a interface confere a modalidade, endereço e revisão por uma releitura autorizada após a escrita. Uma resposta inconclusiva não dispara nova gravação automática.
