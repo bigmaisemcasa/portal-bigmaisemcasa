@@ -20,6 +20,7 @@ Portal operacional da Bigmais em Casa. Aplicação web estática (GitHub Pages) 
 - **`index.html`**: entrada principal, regiões e diálogos do portal.
 - **`global/js/portal-supabase.js`**: coordenação da sessão e das áreas. Arquivo extenso que precisa de modularização controlada.
 - **`global/js/administracao/`**: usuários, colaboradores, agenda, férias, registros e permissões.
+- **`global/js/entregas/relatorios.js`**: cálculos puros de relatórios e Excel RH; funções `devRelatorios` e `devRH`, carregadas antes do orquestrador.
 - **`producao/`**: separação, mapas, designações, filtros, açougue e interfaces.
 - **`coletor/`**: aplicação instalada, autenticação e fila offline; não limpar armazenamento sem sincronizar.
 - **`solicitacoes/`** e **`entregas/`**: fluxos específicos de atendimento e entregadores.
