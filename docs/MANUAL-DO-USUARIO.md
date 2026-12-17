@@ -7,7 +7,7 @@
 1. Abra o endereço do portal fornecido pela empresa.
 2. Entre com sua conta individual; não compartilhe senhas.
 3. Na tela inicial, selecione a área autorizada. Se uma guia não aparecer, solicite revisão de permissão ao responsável.
-4. Use **Meu perfil** para consultar suas informações. Utilize as opções de recuperação de senha quando necessário.
+4. Use **Meu perfil** para consultar suas informações. Para orientações, clique em **Ajuda / Manual** no cabeçalho; o manual abre em outra guia sem encerrar sua sessão. Utilize as opções de recuperação de senha quando necessário.
 5. Ao concluir o trabalho em equipamento compartilhado, encerre a sessão.
 
 ## 2. Tela inicial, agenda e novidades
