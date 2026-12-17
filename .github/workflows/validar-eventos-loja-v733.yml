@@ -1,0 +1,14 @@
+name: Validar eventos por loja (7.3.3)
+on:
+  push:
+    branches:
+      - hotfix/7.3.3-eventos-por-loja
+permissions:
+  contents: read
+jobs:
+  validacao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regressão de eventos e produção
+        run: node --test tests/portal-evento-proprio-v732.test.mjs tests/acougue-integracao-v730.test.mjs tests/producao-designacao-pedidos.test.mjs
