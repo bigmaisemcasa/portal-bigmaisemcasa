@@ -178,7 +178,6 @@ const devRelatorios = (() => {
 
 // 10.14C1 — exportação local de comissões, sem rede ou bibliotecas externas.
 const devRH = (() => {
-  const aviso = 'RELATÓRIO DE CONFERÊNCIA — VALIDAR ANTES DO PAGAMENTO';
   const resumoCab = [
     'Competencia',
     'Loja',
@@ -220,20 +219,14 @@ const devRH = (() => {
   const ordem = (a, b) => a.localeCompare(b, 'pt-BR');
   function consolidar(registros, mes, loja = '', historico = false) {
     if (historico !== true) throw Error('Exportação exige histórico validado.');
-    const R =
-      typeof devRelatorios !== 'undefined'
-        ? devRelatorios
-        : typeof require === 'function'
-          ? require('./relatorios-dev.js')
-          : null;
+    // O validador acompanha este gerador no mesmo módulo; não há importação legada.
+    const R = devRelatorios;
     if (historico) {
       if (!R) throw Error('Validação indisponível.');
       R.conferirHistorico(registros, true);
     }
     const somaQ = (a, b) => (historico ? R.somaQuantidade(a, b, true) : soma(a, b));
-    const aviso = historico
-      ? 'RELATÓRIO DE CONFERÊNCIA — VALIDAR ANTES DO PAGAMENTO'
-      : 'RELATÓRIO DE CONFERÊNCIA — VALIDAR ANTES DO PAGAMENTO';
+    const aviso = 'RELATÓRIO DE CONFERÊNCIA — VALIDAR ANTES DO PAGAMENTO';
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes) || typeof loja !== 'string')
       throw Error('Informe uma competência válida.');
     const itens = registros
