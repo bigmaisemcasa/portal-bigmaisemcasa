@@ -85,3 +85,5 @@ Informe a guia, o procedimento, a loja, a data/hora, a mensagem exibida e, se po
 
 ---
 **Manutenção:** revisar este manual em toda publicação que crie, altere ou retire uma funcionalidade. Algumas rotinas dependem de permissões e homologação no dispositivo; este documento não substitui o treinamento supervisionado.
+
+**Fila do açougue:** os modos por pedido e por produto organizam os itens dentro de cada designação, seguindo a ordem de envio. O preparo atual e as sugestões liberadas mantêm prioridade.

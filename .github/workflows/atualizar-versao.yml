@@ -42,3 +42,5 @@ jobs:
           node --check producao/coletor-ui.mjs
           node --check coletor/app.mjs
           node --check coletor/offline.mjs
+          node --check producao/acougue-ui.mjs
+          node --test tests/acougue-integracao-v730.test.mjs

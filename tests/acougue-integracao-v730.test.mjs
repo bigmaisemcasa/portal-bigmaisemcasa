@@ -188,3 +188,10 @@ test('hotfix 7.3.1: consultas menos frequentes e expiração auditada das sugest
  assert.ok(rapido.includes('sem'));
  assert.ok(proj.includes('producao_projetar_envios_v731'));
 });
+
+test('fila mantém designações contíguas nos dois modos, mesmo com pedidos e SKUs repetidos',()=>{
+ const item=(d,p,sku,descricao,n)=>({designacao_id:d,pedido_id:p,sku,descricao,item_id:n,loja_id:'9',unidade_designada:'KG',painel_preparo:true,situacao_separacao:'DESIGNADO',designacao_enviada_em:d==='53'?'2026-12-17T08:00:00Z':'2026-12-17T08:01:00Z'});
+ const rows=[item('54','2414334','1','A','4'),item('53','2414334','2','Z','1'),item('53','2414815','1','A','2'),item('54','2414815','2','Z','5'),item('53','2414334','1','A','3')];
+ assert.deepEqual(filaAcougue(rows,'pedido').map(i=>i.item_id),['3','1','2','4','5']);
+ assert.deepEqual(filaAcougue(rows,'produto').map(i=>i.item_id),['3','2','1','4','5']);
+});

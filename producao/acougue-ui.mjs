@@ -18,16 +18,30 @@ export function valoresAcougue(i) {
   return {unit,porcao,estimada:!(total!==null && qtd===designada)};
 }
 export function filaAcougue(rows,modo='pedido') {
-  const base=rows.filter(i=>carne(i)&&pendente(i)).sort((a,b)=>
-    (a.designacao_enviada_em&&b.designacao_enviada_em?cmp(a.designacao_enviada_em,b.designacao_enviada_em):0)||cmp(a.designacao_id,b.designacao_id)||
-    cmp(a.loja_id,b.loja_id)||cmp(a.pedido_id,b.pedido_id)||
-    cmp(a.descricao,b.descricao)||cmp(a.item_id,b.item_id));
-  // Agrupar somente a sequência visual. Cada linha conserva seu pedido e sua baixa.
-  const grupos=new Map();
-  for(const i of base){const k=modo==='produto'?JSON.stringify([i.loja_id,i.sku||i.descricao,i.unidade_designada]):pedido(i);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(i);}
-  const lotes=[...grupos.values()];
-  if(modo==='produto')lotes.sort((a,b)=>cmp(a[0].descricao,b[0].descricao)||cmp(a[0].sku,b[0].sku)||cmp(a[0].loja_id,b[0].loja_id)||cmp(a[0].unidade_designada,b[0].unidade_designada));
-  return lotes.flat();
+  const base=rows.filter(i=>carne(i)&&pendente(i));
+  const designacoes=new Map();
+  for(const i of base){
+    const k=String(i.designacao_id);
+    if(!designacoes.has(k))designacoes.set(k,[]);
+    designacoes.get(k).push(i);
+  }
+  const envio=g=>g.map(i=>Date.parse(i.designacao_enviada_em)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
+  const lotes=[...designacoes.values()].map(g=>({g,t:envio(g)}));
+  const todosComEnvio=lotes.every(l=>l.t!==undefined);
+  lotes.sort((a,b)=>(todosComEnvio?a.t-b.t:0)||cmp(a.g[0].designacao_id,b.g[0].designacao_id));
+  // A classificação por pedido ou produto nunca atravessa a designação.
+  return lotes.flatMap(({g})=>{
+    g.sort((a,b)=>cmp(a.loja_id,b.loja_id)||cmp(a.pedido_id,b.pedido_id)||cmp(a.descricao,b.descricao)||cmp(a.item_id,b.item_id));
+    const grupos=new Map();
+    for(const i of g){
+      const k=modo==='produto'?JSON.stringify([i.loja_id,i.sku||i.descricao,i.unidade_designada]):pedido(i);
+      if(!grupos.has(k))grupos.set(k,[]);
+      grupos.get(k).push(i);
+    }
+    const internos=[...grupos.values()];
+    if(modo==='produto')internos.sort((a,b)=>cmp(a[0].descricao,b[0].descricao)||cmp(a[0].sku,b[0].sku)||cmp(a[0].loja_id,b[0].loja_id)||cmp(a[0].unidade_designada,b[0].unidade_designada));
+    return internos.flat();
+  });
 }
 
 // Pendências de atendimento são informativas, nunca uma trava global de preparo.
@@ -228,7 +242,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
         n.append(el('span',String(pos+2).padStart(2,'0'),'acougue-num'),texto,el('span',peso(x.quantidade_designada,x.unidade_designada),'acougue-fila-peso'));lista.append(n);
       }
       if(f.length===1)lista.append(el('p','Nenhum outro preparo na fila.','nota'));
-      aside.append(cabFila,lista,el('div',modoFila==='produto'?'Por produto (SKU) · pedidos individuais · sugestões liberadas têm prioridade':'Por pedido · ordem de envio · sugestões liberadas têm prioridade','acougue-lateral-rodape'));
+      aside.append(cabFila,lista,el('div',modoFila==='produto'?'Por designação → produto (SKU) · sugestões liberadas têm prioridade':'Por designação → pedido · sugestões liberadas têm prioridade','acougue-lateral-rodape'));
       layout.append(main,aside);body.append(layout);
     }
     const comSug=ativos.flatMap(x=>(x.sugestoes||[]).filter(s=>s.situacao!=='PENDENTE').map(s=>({x,s})));
