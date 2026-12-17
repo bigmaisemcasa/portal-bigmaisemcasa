@@ -892,7 +892,7 @@ async function abrirSessaoDev83(tipo, ms) {
       $('painelMinhas').hidden = true;
       $('sair').hidden = false;
       $('meuPerfilAbrir').hidden = false;
-  $('portalManualAjuda').hidden = false;
+      $('portalManualAjuda').hidden = false;
       msg('Ainda não existem lançamentos de entregas para sua chapa.');
       return;
     }
@@ -906,7 +906,7 @@ async function abrirSessaoDev83(tipo, ms) {
     $('painelMinhas').hidden = false;
     $('sair').hidden = false;
     $('meuPerfilAbrir').hidden = false;
-  $('portalManualAjuda').hidden = false;
+    $('portalManualAjuda').hidden = false;
     msg();
     return;
   }
