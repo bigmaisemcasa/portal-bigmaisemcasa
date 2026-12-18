@@ -16,7 +16,7 @@ test('avulsas pendentes de outros dias continuam na fila do açougueiro',()=>{
  const hoje=new Date('2026-12-18T12:00:00Z');
  assert.equal(noPeriodoAcougue(avulsas[0],'hoje',hoje),false);
  assert.deepEqual(avulsasPendentesAcougue(avulsas).map(x=>x.id),['3','4','5']);
- assert.doesNotMatch(ler('producao/acougue-ui.mjs'),/avulsas\\.filter\\(recorte\\)/);
+ assert.doesNotMatch(ler('producao/acougue-ui.mjs'),/avulsas\.filter\(recorte\)/);
 });
 
 test('fila por envio e elegibilidade explícita do servidor',()=>{const i=(d,p,n,t)=>({designacao_id:d,item_id:n,pedido_id:p,descricao:n,designacao_enviada_em:t,painel_preparo:true,situacao_separacao:'DESIGNADO'});const rows=[i('2','1','A','2026-12-15T13:01:00Z'),i('1','9','Z','2026-12-15T13:00:00Z'),i('1','9','A','2026-12-15T13:00:00Z'),{...i('3','1','B','2026-12-15T12:00:00Z'),painel_preparo:false,departamento:'ACOUGUE'}];assert.deepEqual(filaAcougue(rows).map(x=>[x.designacao_id,x.descricao]),[['1','A'],['1','Z'],['2','A']]);});
