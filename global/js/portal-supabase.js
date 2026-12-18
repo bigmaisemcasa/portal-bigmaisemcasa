@@ -8030,7 +8030,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
-      const m = await import('../../producao/previa-ui.mjs?v=v7.2.15');
+      const m = await import('../../producao/previa-ui.mjs?v=20261218-em-analise-1');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
         ...opcoes,
