@@ -8,6 +8,9 @@ const id = i => i._avulsa ? 'avulsa:'+i._avulsa.id : String(i.designacao_id) + '
 const pedido = i => [i.loja_id,i.pedido_id].join(':');
 const pendente = i => ['DESIGNADO','EM_SEPARACAO'].includes(i.situacao_separacao) && !i.finalizado_em && i.aguardando_cliente!==true;
 const carne = i => i.painel_preparo === true;
+// Avulsas já chegam filtradas pelo servidor para o açougueiro autorizado.
+// Enquanto pendentes, independem da previsão de entrega do pedido.
+export const avulsasPendentesAcougue = avulsas => avulsas.filter(s => s.situacao === 'PENDENTE');
 const decimal = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) && Number(v)>=0 ? Number(v) : null;
 const moeda = v => v === null ? 'Não informado' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const peso = (v,u) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:u==='KG'?3:0,maximumFractionDigits:3})+' '+(u==='KG'?'kg':u);
@@ -176,7 +179,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
     const alternativas=rows.filter(recorte).filter(i=>!i.finalizado_em&&i.situacao_separacao!=='REVISAR')
       .flatMap(i=>(i.sugestoes||[]).filter(s=>s.situacao==='PENDENTE'&&s.decisao_cliente==='APROVADA'&&s.quantidade_autorizada!=null).map(s=>({...i,_sug:s,descricao:s.descricao,sku:s.sku,ean:s.ean,quantidade_designada:s.quantidade_autorizada,unidade_designada:s.unidade,observacao:s.observacao_autorizada})))
       .sort((a,b)=>cmp(a._sug.decisao_em||a._sug.criado_em,b._sug.decisao_em||b._sug.criado_em)||cmp(a._sug.id,b._sug.id));
-    const livres=avulsas.filter(recorte).filter(s=>s.situacao==='PENDENTE').map(s=>({...s,_avulsa:s,_sug:s,designacao_id:null,item_id:null,quantidade_designada:s.quantidade,unidade_designada:s.unidade}));
+    const livres=avulsasPendentesAcougue(avulsas).map(s=>({...s,_avulsa:s,_sug:s,designacao_id:null,item_id:null,quantidade_designada:s.quantidade,unidade_designada:s.unidade}));
     const prioritarias=[...livres,...alternativas].sort((a,b)=>cmp(a._sug.decisao_em||a._sug.criado_em,b._sug.decisao_em||b._sug.criado_em)||cmp(id(a),id(b)));
     const all=[...prioritarias,...orig.filter(i=>!alternativas.some(s=>s.designacao_id===i.designacao_id&&s.item_id===i.item_id))];
     const atual=all.find(i=>id(i)===atualId);

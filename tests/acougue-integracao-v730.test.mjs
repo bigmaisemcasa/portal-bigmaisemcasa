@@ -2,10 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {noPeriodoAcougue,faixaPeriodoAcougue} from '../producao/acougue-periodo.mjs';
-import {filaAcougue,designacoesProntas,resumoHistoricoAcougue} from '../producao/acougue-ui.mjs';
+import {filaAcougue,avulsasPendentesAcougue,designacoesProntas,resumoHistoricoAcougue} from '../producao/acougue-ui.mjs';
 import {resultadoItemAcougue,mascararQuantidadeAvulsa} from '../producao/acougue-gestao.mjs';
 const ler=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('tablet dia vigente em São Paulo',()=>{const agora=new Date('2026-12-16T01:00:00Z');assert.deepEqual(faixaPeriodoAcougue(undefined,agora),['2026-12-15','2026-12-15']);assert.ok(noPeriodoAcougue({data_prevista:'2026-12-15'},'hoje',agora));assert.equal(noPeriodoAcougue({data_prevista:'2026-12-16'},'hoje',agora),false);});
+test('avulsas pendentes de outros dias continuam na fila do açougueiro',()=>{
+ const avulsas=[
+  {id:'3',situacao:'PENDENTE',data_prevista:'2026-12-17'},
+  {id:'4',situacao:'PENDENTE',data_prevista:'2026-12-18'},
+  {id:'5',situacao:'PENDENTE',data_prevista:'2026-12-19'},
+  {id:'6',situacao:'PREPARADO',data_prevista:'2026-12-18'}
+ ];
+ const hoje=new Date('2026-12-18T12:00:00Z');
+ assert.equal(noPeriodoAcougue(avulsas[0],'hoje',hoje),false);
+ assert.deepEqual(avulsasPendentesAcougue(avulsas).map(x=>x.id),['3','4','5']);
+ assert.doesNotMatch(ler('producao/acougue-ui.mjs'),/avulsas\\.filter\\(recorte\\)/);
+});
+
 test('fila por envio e elegibilidade explícita do servidor',()=>{const i=(d,p,n,t)=>({designacao_id:d,item_id:n,pedido_id:p,descricao:n,designacao_enviada_em:t,painel_preparo:true,situacao_separacao:'DESIGNADO'});const rows=[i('2','1','A','2026-12-15T13:01:00Z'),i('1','9','Z','2026-12-15T13:00:00Z'),i('1','9','A','2026-12-15T13:00:00Z'),{...i('3','1','B','2026-12-15T12:00:00Z'),painel_preparo:false,departamento:'ACOUGUE'}];assert.deepEqual(filaAcougue(rows).map(x=>[x.designacao_id,x.descricao]),[['1','A'],['1','Z'],['2','A']]);});
 test('encerramento e resultado respeitam a autorização',()=>{const i={designacao_id:'1',canal_inicio:'ACOUGUE',situacao_separacao:'DIVERGENCIA'};assert.deepEqual(designacoesProntas([{...i,aguardando_cliente:true}]),[]);assert.deepEqual(designacoesProntas([{...i,sugestoes:[{situacao:'PENDENTE'}]}]),[]);assert.deepEqual(designacoesProntas([i]),['1']);assert.equal(resultadoItemAcougue({...i,sugestoes:[{situacao:'PENDENTE',decisao_cliente:'AGUARDANDO'}]}),'cliente');assert.equal(mascararQuantidadeAvulsa('1500','KG'),'1,500');assert.deepEqual(resumoHistoricoAcougue([{situacao:'PREPARADO'},{situacao:'INDISPONIVEL'},{situacao:'RECUSADA'}]),{preparados:1,faltas:1,recusas:1});});
 test('contratos de integração e isolamento',()=>{const h=ler('index.html'),app=ler('coletor/app.mjs'),sql=ler('supabase/producao/acougue-v730.sql'),edge=ler('supabase/functions/bigmais-producao/handler.mjs');assert.ok(h.indexOf('id="producaoAcougueGestao"')<h.indexOf('id="producaoColetorAcesso"'));assert.match(app,/retomarLocal=false;permitirFallback=false/);assert.match(app,/designacoesPendentes/);assert.match(app,/request: offline.request/);assert.match(edge,/p_canal:'COLETOR'/);assert.match(sql,/producao_acougue_config_v1/);assert.match(sql,/VALUES\(true,false\)/);assert.match(sql,/GRANT EXECUTE ON FUNCTION public.bigmais_exp_acougue_v1/);assert.match(sql,/REVOKE ALL ON FUNCTION.*FROM PUBLIC,anon,authenticated/);assert.match(sql,/d.modo_separacao IS DISTINCT FROM 'PEDIDO'/);assert.match(sql,/sug.decisao_cliente<>'APROVADA'/);assert.match(ler('producao/acougue-ui.mjs'),/noPeriodoAcougue\(i,'hoje'\)/);});
@@ -58,7 +71,7 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=v7.3.2-r12'));assert.ok(html.includes('app.mjs?v=v7.3.2-r12'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.2-r12'));assert.ok(sw.includes('app.mjs?v=v7.3.2-r12'));
+ assert.ok(app.includes('acougue-ui.mjs?v=v7.3.2-r13'));assert.ok(html.includes('app.mjs?v=v7.3.2-r13'));assert.ok(sw.includes('acougue-ui.mjs?v=v7.3.2-r13'));assert.ok(sw.includes('app.mjs?v=v7.3.2-r13'));
 });
 
 test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
@@ -105,7 +118,7 @@ test('instalação independente e cache servem a entrada correta de cada aplicat
  assert.equal(a.orientation,undefined);assert.equal(c.orientation,'portrait-primary');
  const html=ler('coletor/acougue.html'),index=ler('coletor/index.html'),app=ler('coletor/app.mjs'),gestao=ler('producao/acougue-gestao.mjs');
  assert.ok(html.includes('href="./manifest-acougue.json"'));assert.ok(index.includes('href="./manifest.json"'));
- assert.ok(html.includes('app.mjs?v=v7.3.2-r12'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
+ assert.ok(html.includes('app.mjs?v=v7.3.2-r13'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
  assert.ok(gestao.includes('./coletor/acougue.html?modo=acougue'));
  const handlers={},sw=ler('coletor/sw.js');
  assert.ok(sw.includes("'./acougue.html'"));assert.ok(sw.includes("'./manifest-acougue.json'"));
