@@ -7,6 +7,8 @@ on:
       - '.github/workflows/validar-dominio-pages.yml'
       - 'global/js/portal-supabase.js'
       - 'tests/dominio-personalizado.test.mjs'
+      - 'tests/consulta-cliente-dominio.test.mjs'
+      - 'supabase/functions/bigmais-consulta-cliente/**'
   push:
     branches: [main]
     paths:
@@ -14,6 +16,8 @@ on:
       - '.github/workflows/validar-dominio-pages.yml'
       - 'global/js/portal-supabase.js'
       - 'tests/dominio-personalizado.test.mjs'
+      - 'tests/consulta-cliente-dominio.test.mjs'
+      - 'supabase/functions/bigmais-consulta-cliente/**'
 
 permissions:
   contents: read
@@ -26,4 +30,4 @@ jobs:
       - name: Validar JS e dominio do espelho
         run: |
           node --check global/js/portal-supabase.js
-          node --test tests/dominio-personalizado.test.mjs
+          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs
