@@ -1,5 +1,14 @@
 # Histórico de mudanças documentadas
 
+## Revisão de manutenção e manual — 19/12/2026 (hotfix da 7.3.4, sem migração)
+- **Produção > Pedidos:** **Limpar filtros** agora volta para o dia atual no horário de Brasília. Antes apagava as datas e poderia pesquisar todos os períodos sem intenção. Pesquisa histórica continua possível mediante preenchimento explícito.
+- **Janela de Separação:** mantém **Hoje** como padrão e **Amanhã** opcional; a RPC já restringe itens comerciais a hoje/amanhã e preserva designações existentes. **Não** altera coletor, tablet, regras de sugestão, importação nem tabelas.
+- **Manual de uso:** ampliado por guias e tarefas para treinamento, incluindo exemplos de DEV/TRC, estorno, entregas/RH, colaboradores, Produção, açougue, coletor, Consulta de separação, horas e administração.
+- **Manutenção:** adicionado catálogo de arquivos e fluxos, auditoria com prioridades e workflow para validação em PR/main. Política exige revisão do manual em toda mudança funcional visível, mesmo quando classificada como correção.
+- **Cache:** atualizadas apenas as referências do painel Pedidos e do orquestrador principal para carregar o ajuste.
+- **Verificação:** suíte automatizada e testes de regressão do novo filtro; confirmar em navegador autorizado após implantação. Sem exclusão de documentos ou alteração do banco.
+
+
 ## Hotfix de autorização da edição DEV/TRC — 17/12/2026
 - **Diagnóstico confirmado:** a função pública `bigmais_exp_editar_solicitacao_dev813` tem execução autorizada para `authenticated`, mas chama a função interna `bigmais_exp_editar_dev_trc`, cujo `EXECUTE` estava revogado para essa função invocadora. A tentativa falhava com `42501` mesmo em perfil Admin.
 - **Correção no banco:** conceder apenas `EXECUTE` à role técnica `authenticated` na função interna. A `anon` e o `PUBLIC` continuam sem execução; não se alteram permissões de negócio, perfil, loja, SQL das funções, registros de solicitações ou estornos.

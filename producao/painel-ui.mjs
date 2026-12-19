@@ -93,7 +93,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
     );
     return partes.year + '-' + partes.month + '-' + partes.day;
   }
-  // Inicia no dia operacional; limpar filtros continua permitindo todos os períodos.
+  // Inicia no dia operacional; limpar filtros também volta para Hoje. Outros períodos exigem escolha explícita.
   const hoje = dataPrevisaoHoje();
   fs.inicio.value = hoje;
   fs.fim.value = hoje;
@@ -104,8 +104,9 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
   consultar.type = 'submit';
   const limpar = bot('Limpar filtros', () => {
     form.reset();
-    fs.inicio.value = '';
-    fs.fim.value = '';
+    const hojeAtual = dataPrevisaoHoje();
+    fs.inicio.value = hojeAtual;
+    fs.fim.value = hojeAtual;
     carregar(0);
   });
   filtrosAcoes.append(consultar, limpar);

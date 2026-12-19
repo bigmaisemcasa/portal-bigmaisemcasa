@@ -1,7 +1,24 @@
 name: Validar janela operacional de Produção
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'producao/**'
+      - 'global/js/portal-supabase.js'
+      - 'index.html'
+      - 'tests/producao-*.test.mjs'
+      - 'docs/MANUAL-DO-USUARIO.md'
+      - 'docs/ARQUITETURA-E-MAPA.md'
+      - 'docs/AUDITORIA-E-PLANO.md'
+      - '.github/workflows/validar-janela-producao.yml'
   push:
-    branches: [perf/producao-periodo-operacional-20261217]
+    branches: [main]
+    paths:
+      - 'producao/**'
+      - 'global/js/portal-supabase.js'
+      - 'index.html'
+      - 'tests/producao-*.test.mjs'
+      - '.github/workflows/validar-janela-producao.yml'
 permissions:
   contents: read
 jobs:
@@ -12,16 +29,19 @@ jobs:
       - name: Verificar sintaxe das interfaces
         run: |
           node --check producao/departamentos-ui.mjs
+          node --check producao/painel-ui.mjs
           node --check producao/coletor-ui.mjs
           node --check producao/acougue-ui.mjs
           node --check coletor/app.mjs
           node --check global/js/portal-supabase.js
-      - name: Regressões operacionais
-        run: node --test tests/producao-periodo-operacional.test.mjs tests/producao-designacao-pedidos.test.mjs tests/acougue-integracao-v730.test.mjs tests/portal-evento-proprio-v732.test.mjs tests/estorno-comprovante.test.mjs
+      - name: Regressões operacionais e de filtros de datas
+        run: node --test tests/*.test.mjs
       - name: Documentação obrigatória
         run: |
           test -s docs/MANUAL-DO-USUARIO.md
           test -s docs/ARQUITETURA-E-MAPA.md
           test -s docs/POLITICA-DOCUMENTACAO.md
+          test -s docs/AUDITORIA-E-PLANO.md
           grep -q 'Hoje' docs/MANUAL-DO-USUARIO.md
           grep -q 'Amanhã' docs/MANUAL-DO-USUARIO.md
+          grep -q 'Limpar filtros' docs/MANUAL-DO-USUARIO.md

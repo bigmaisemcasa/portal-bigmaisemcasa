@@ -3,6 +3,8 @@
 ## Visão geral
 O portal é um frontend estático hospedado no GitHub Pages, com JavaScript e CSS por áreas. A persistência e regras de autorização/negócio usam Supabase (PostgreSQL, RPC e Edge Functions). Existem interfaces especializadas para produção, coletor e açougue. Integrações de agenda e automações complementam o sistema.
 
+Para rastreamento por **guia visível → arquivo → API → regras → teste**, consulte também o [Catálogo de módulos e fluxos](CATALOGO-DE-MODULOS-E-FLUXOS.md). O catálogo separa código realmente carregado das entradas legadas ainda dependentes de verificação.
+
 ## Entradas principais
 | Caminho | Responsabilidade | Cuidados |
 |---|---|---|

@@ -9,7 +9,7 @@ Descreva o que mudou e a área afetada.
 
 ## Documentação
 - [ ] Atualizei `docs/MANUAL-DO-USUARIO.md` quando o usuário ganha, perde ou modifica uma funcionalidade.
-- [ ] Atualizei `docs/ARQUITETURA-E-MAPA.md` quando a construção, endpoints ou integrações mudam.
+- [ ] Atualizei `docs/ARQUITETURA-E-MAPA.md` e `docs/CATALOGO-DE-MODULOS-E-FLUXOS.md` quando a construção, endpoints, cache ou integrações mudam.
 - [ ] Atualizei `docs/CHANGELOG.md` e novidades quando apropriado.
 - [ ] Se não há impacto no manual, explique aqui o motivo.
 

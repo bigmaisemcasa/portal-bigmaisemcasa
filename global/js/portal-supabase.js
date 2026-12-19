@@ -8038,7 +8038,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=v7.2.15');
+      const m = await import('../../producao/painel-ui.mjs?v=v7.3.4-painel-hoje-20261219');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {

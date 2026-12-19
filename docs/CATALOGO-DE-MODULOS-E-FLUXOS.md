@@ -1,0 +1,175 @@
+# Catálogo de módulos e fluxos — guia para manutenção
+
+**Base analisada:** código oficial sincronizado até 18/12/2026, revisto em 19/12/2026. **Objetivo:** permitir que um profissional de TI encontre rapidamente cada funcionalidade, seu código, suas integrações, os testes e os cuidados operacionais. Este catálogo descreve responsabilidades e pontos de entrada; não afirma que todos os fluxos foram testados em navegador autenticado.
+
+## 1. Antes de abrir o código
+
+O portal é um **frontend estático em GitHub Pages** com **Supabase** como serviço de autenticação, banco PostgreSQL, RPCs e funções Edge. O repositório de origem é **paixa-o/portal-bigmaisemcasa**; o conteúdo de **main** é sincronizado por workflow para **bigmaisemcasa/portal-bigmaisemcasa**. O site público parte de https://bigmaisemcasa.github.io/portal-bigmaisemcasa/.
+
+Arquivos de orientação: [Manual dos usuários](MANUAL-DO-USUARIO.md) · [Mapa de carregamento](MAPA-DE-CARREGAMENTO.md) · [Arquitetura](ARQUITETURA-E-MAPA.md) · [Auditoria e prioridades](AUDITORIA-E-PLANO.md) · [Política de documentação](POLITICA-DOCUMENTACAO.md).
+
+**Regra de referência:** conferir sempre código **e** estado do banco. Uma função ou migração versionada pode existir no repositório e no banco sem estar ativa na interface; gatilhos podem estar desabilitados. Da mesma forma, arquivos nomeados `-dev` podem ser dependências de versões publicadas. Não inferir estado operacional só pelo nome.
+
+## 2. Entradas do sistema e responsabilidades
+
+| URL / entrada | Finalidade | Código principal | Observações |
+|---|---|---|---|
+| `index.html` | Portal autenticado, tela inicial, áreas e diálogos | `global/js/portal-supabase.js`; `global/js/administracao/` | Reúne vários scripts clássicos e importações assíncronas; verificar ordem. |
+| `consulta-separacao/index.html` | Consulta simplificada por número do pedido, no celular | `consulta-separacao/consulta.js`, `consulta-separacao/sw.js` | Consulta do dia, atualiza periodicamente, mostra sugestões inclusive vencidas sem avisar o separador. |
+| `coletor/index.html` | Separação em coletor com fila offline | `coletor/app.mjs`, `coletor/offline.mjs`, `coletor/orientacao.mjs` | Preservar pendências; QR Code, cache e versão próprios. |
+| `coletor/acougue.html` | Preparo de carnes no tablet | `coletor/app.mjs`, `producao/acougue-ui.mjs` | Compartilha entrada do app do coletor com modo de operação diferente. |
+| `entregas/motorista/index.html` | Consulta individual do motorista | `entregas/motorista/motorista.js` | Permissões e interface independentes da gestão de entregas. |
+| `horas/index.html` | Calculadora de horas em página própria | `horas/horas.js` | Integração com o portal em `horas/integrado.js`; diferenças de contexto. |
+| `acompanhar/index.html` | Acompanhamento simplificado | `acompanhar/consulta.mjs` | Revisar endpoints de consulta antes de alterar. |
+| `solicitacoes/index.html`, `entregas/index.html` | Endereços compatíveis com links antigos | Redirecionam para `index.html` | Não excluir sem mapear links/QR Codes externos. |
+| `solicitacoes/devolucao/index.html`, `solicitacoes/estorno/index.html` | Entradas de compatibilidade | HTML específico | Conferir comportamento atual antes de alterar. |
+| `recuperar-senha.html`, `admin/usuarios.html` | Recuperação e administração auxiliar | `global/js/recuperar-senha-nativo.js`; `admin/admin.js` | Verificar permissão e navegação. |
+
+## 3. Portal principal: sequência de responsabilidades
+
+**Entrada:** o usuário abre `index.html`, identifica-se, recebe contexto de acesso e abre uma guia. O componente principal altera janelas e distribui chamadas às áreas. O servidor deve confirmar permissão; ocultar um botão é apenas experiência visual.
+
+### Núcleo e utilitários
+| Arquivo | O que procurar nele |
+|---|---|
+| `global/js/config.js` | Versão e identificação de ambiente. |
+| `global/js/portal-supabase.js` | Orquestração geral: sessão, navegação, chamadas, formulários, produção e integrações. Arquivo amplo; extrair somente blocos testáveis. |
+| `global/js/servico-supabase.js`, `global/js/api.js` | Requisições e contratos de comunicação, conforme chamadas existentes. |
+| `global/js/auth.js`, `global/js/sessao.js`, `global/js/politica-sessao.js` | Autenticação, restauração e expiração de sessão; verificar quais são realmente carregados por cada entrada. |
+| `global/js/validacoes.js`, `global/js/mascaras.js`, `global/js/formatadores.js`, `global/js/utilitarios.js` | Regras de preenchimento, formatação e funções compartilhadas. |
+| `global/js/documentos-operacionais.js` | Geração/organização de documentos da operação. |
+| `global/js/eventos-atualizacao.js` | Eventos de atualização e comunicação entre componentes. |
+| `global/js/novidades-portal.js` | Texto das novidades mostrado após login; atualizar quando houver mudança relevante para o usuário. |
+| `global/js/pwa.js`, `sw.js`, `manifest.json` | Instalação e atualização da entrada principal; não confundir com PWA do coletor. |
+| `global/js/paginacao.js`, `global/js/paginacao-dev.js` | Paginação; verificar entradas antes de consolidar. |
+
+### Administração, colaboradores e agenda
+| Arquivo | Responsabilidade funcional |
+|---|---|
+| `global/js/administracao/navegacao-central.js` | Navegação e atalhos da central administrativa. Existe revisão isolada no PR #9, ainda não integrada nesta linha de base. |
+| `global/js/administracao/permissoes.js` | Preparação do controle de permissões das áreas administrativas. |
+| `global/js/administracao/regras-acesso.js`, `formularios-acesso.js` | Regras e formulários para perfis, acessos e vínculos. |
+| `global/js/administracao/cadastros.js`, `filtros.js` | Cadastro e filtros de listas administrativas. |
+| `global/js/administracao/funcionarios-locais.js` | Funcionários, lojas, vínculos e situação. |
+| `global/js/administracao/equipe-colaboradores.js` | Lista e ficha central de colaboradores. |
+| `global/js/administracao/jornadas-colaboradores.js` | Jornadas e histórico de horários. |
+| `global/js/administracao/registros-colaboradores.js` | Registros, férias, eventos funcionais e documentos da pessoa. |
+| `global/js/administracao/agenda-real.js` | Calendário e eventos de agenda. |
+| `global/js/administracao/cargos-funcionais.js` | Catálogo de cargos profissionais. |
+| `global/js/administracao/regras-acesso.js` | Regras e composição dos acessos efetivos, sem presumir que cargo = permissão. |
+
+**Caminho de investigação:** `index.html` (botão) → manipulador em `global/js/administracao/` ou orquestrador → RPC Supabase de usuários/colaboradores → checagem de perfil e lojas → teste específico da ação. Para agenda externa, consultar `supabase/functions/agenda-externa-sync/` e `supabase/colaboradores/agenda-externa-*.sql`; a agenda externa não deve ter edição espelhada pelo portal.
+
+### Solicitações, DEV/TRC e estorno
+| Arquivo | Responsabilidade |
+|---|---|
+| `solicitacoes/formularios.js` | Criação e edição de solicitações, validação de modalidade/endereço e campos. |
+| `solicitacoes/consulta.js` | Pesquisa de pedidos e solicitações. |
+| `solicitacoes/regras-operacionais.js` | Regras de apresentação e validação operacional. |
+| `solicitacoes/operacoes-documentos.js` | Ações associadas a documentos e protocolos. |
+| `solicitacoes/comprovantes.js` | Comprovantes e visualização/geração associados aos estornos. |
+| `solicitacoes/comunicacoes.js` | Mensagens e canais auxiliares de atendimento. |
+| `solicitacoes/*-dev.js` | Arquivos históricos / auxiliares; só remover após verificar referências por página. |
+| `supabase/solicitacoes/` | Scripts SQL de negócio e grants; confrontar com banco aplicado. |
+
+**Fluxo:** pesquisa pedido → valida loja/cliente → seleciona itens → grava DEV/TRC → acompanha/edita (quando permitido) → documento → estorno vinculado e comprovante, se aplicável. **Alto risco:** gravação duplicada, alteração de endereço sem confirmação, estorno repetido e permissões de loja.
+
+### Entregas, comissão e RH
+| Arquivo | Responsabilidade |
+|---|---|
+| `entregas/regras-operacionais.js` | Regras dos registros de entregas. |
+| `entregas/competencias-relatorios.js` | Competências e preparação de dados de relatório. |
+| `global/js/entregas/relatorios.js` | Filtros, validação, consolidação e geração do Excel RH, sem chamada ao banco. |
+| `entregas/motorista/motorista.js` | Consulta do motorista na entrada própria. |
+| `entregas/*-dev.js` | Candidatos de auditoria de uso; manter até comprovar ausência de referências. |
+
+**Fluxo:** lançamento → histórico por pessoa e função → consolidação do filtro/competência → PDF/Excel → revisão e fechamento. O Excel gerado pelo módulo local teve comparação binária de regressão na v7.3.4; alterações futuras exigem repetir esse teste.
+
+## 4. Produção: entradas e cadeia de dados
+
+| Área visível | Módulo frontend | API / banco (visão geral) | Atenção |
+|---|---|---|---|
+| **Separação** | `producao/departamentos-ui.mjs` | Edge `bigmais-producao` e RPC `bigmais_exp_producao_departamentos_v1` | Elegibilidade, filtro Hoje/Amanhã e designação por pedido/departamento. |
+| **Designações** | `producao/departamentos-ui.mjs` | RPCs de produção e tabelas de designação | Preservar histórico e execução; nunca recalcular envio por reimportação. |
+| **Mapas** | `producao/mapas-producao.mjs`, `departamentos-ui.mjs` | Itens já consultados conforme permissão | Seleção de grupo, impressão e economia de papel. |
+| **Relatórios** | `producao/departamentos-ui.mjs` | Histórico de designações e execução | Datas antigas são necessárias apenas em consulta histórica. |
+| **Pedidos** | `producao/painel-ui.mjs` | RPC `bigmais_exp_producao_painel_v2` | Hoje por padrão; limpar filtros volta ao dia atual, histórico sob escolha explícita. |
+| **Importação** | `producao/previa-ui.mjs`, `producao/importador-csv.mjs` | Edge `bigmais-producao`, rotinas SQL de importação | Completo + Rotas; preservar revisão e não duplicar pedidos. |
+| **Açougue** | `producao/acougue-gestao.mjs`, `acougue-ui.mjs`, `acougue-periodo.mjs` | RPC `bigmais_exp_acougue_v1`, tabelas de sugestões | Ordens de preparo, pendências avulsas, prazo de 2 h. |
+| **Consulta de separação** | `consulta-separacao/consulta.js` | Edge `bigmais-consulta-separacao` → RPC `bigmais_consultar_separacao_v1` | Página pública de consulta pelo número, só hoje; não altera status. |
+| **Coletor** | `coletor/app.mjs`, `offline.mjs`, `producao/coletor-ui.mjs` | RPC `bigmais_exp_producao_coletor_v1` | Fila offline e idempotência; sem perda após atualização. |
+
+### Arquivos internos importantes da Produção
+- `producao/grupos-separacao.mjs`: identificação e revisão dos grupos.
+- `producao/permissoes.mjs`: regras auxiliares de exibição de acesso.
+- `producao/previa-ui.mjs`: prévia / confirmação de operações e importação.
+- `producao/producao.css`: apresentação das áreas de Produção.
+- `supabase/functions/bigmais-producao/index.ts`, `handler.mjs` e `importador-csv.mjs`: ponto de entrada, despacho e leitura de arquivos na API.
+- `supabase/producao/*.sql`: migrações, otimizações, histórico e reversões; nunca executar todo o diretório por ordem alfabética.
+
+### Limitação de datas em vigor
+1. A interface operacional oferece **Hoje** como padrão; **Amanhã** é explícito.
+2. As principais RPCs de itens consultam pedidos previstos para **hoje e amanhã no servidor** e preservam itens vinculados a designações anteriores. A interface filtra a data selecionada sobre esse conjunto autorizado.
+3. As guias de designações/relatórios permitem consultar períodos anteriores; essa necessidade histórica não autoriza voltar a carregar pedidos comerciais antigos não designados como rotina operacional.
+4. O painel **Pedidos** usa data inicial/final de Hoje na entrada. O botão **Limpar filtros** deve restaurar Hoje, não consultar o histórico inteiro sem intenção. O usuário ainda pode selecionar uma data específica manualmente.
+5. O filtro deve ser validado na RPC; um filtro exclusivamente no navegador não resolve sobrecarga do servidor.
+
+**Evolução opcional e de maior risco:** parametrizar a RPC operacional para retornar **somente hoje** quando Amanhã não foi escolhido. Hoje a RPC reúne hoje+amanhã antes de filtrar a apresentação; reduzir mais exige contrato explícito, teste de troca de data e garantia de leitura de designações anteriores. Não fazer por alteração cosmética do frontend.
+
+### Designações e mudanças do pedido
+- O banco contém tabelas de itens designados, snapshots de envio, cabeçalhos e controle de pedidos retirados.
+- Registros anteriores e posteriores às alterações de imutabilidade têm garantias diferentes: verificar quais designações de fato possuem snapshot.
+- Rotinas com o sufixo `v740` podem existir mesmo quando parte dos gatilhos de 7.4.0 está desabilitada ou o frontend de candidato não foi integrado. **Nunca deduzir publicação pelo nome da função**.
+- O pedido cancelado é exceção operacional; preservar baixas físicas e conferir fila offline antes de qualquer retirada.
+- Sugestões com duas horas e consulta simplificada são fluxos distintos: a gestão recebe o resultado do prazo; o separador pode continuar visualizando a identificação da sugestão sem aviso de vencimento.
+
+## 5. CSS e interfaces: onde procurar
+
+**Folhas diretamente carregadas no portal principal:** `global/css/portal.css`, `pwa.css`, `relatorios-entregas.css`, `formularios-e-relatorios.css`, `administracao.css`, `acoes-solicitacoes.css`, `menus-acoes.css`, `tabelas-e-protocolos.css`, `janelas-e-tabelas.css`, `documentos-e-dialogos.css`, `solicitacoes-responsivo.css`, `estrutura-modais.css`, `foco-formularios.css`, `conforto-visual.css`, além de `producao/producao.css` e `horas/integrado.css`.
+
+**Outras entradas** carregam arquivos como `global/css/variaveis.css`, `base.css`, `layout.css`, `componentes.css`, `identidade-visual.css`, `paineis.css`, `coletor/estilo.css`, `coletor/acougue.css`, `entregas/motorista/estilo.css` e `horas/estilo.css`.
+
+**Candidatos à análise, sem autorização para exclusão:** folhas nomeadas `*-dev*.css`, `revisao-dev*.css`, `fidelidade-dev*.css`, `relatorios-original-dev*.css` e similares, além de scripts auxiliares antigos. A existência de seletores iguais não basta para considerar duplicidade: podem representar responsividade, estados, ordem de precedência ou versões legadas. Validar por entrada, dispositivo e impressão.
+
+## 6. Atualização do aplicativo e cache
+
+Há **service workers separados**:
+- `sw.js` para o portal principal, com navegação sem cache persistente de conteúdo comercial;
+- `coletor/sw.js` para o coletor/tablet, mantendo arquivos estáticos próprios e sem cache de API;
+- `consulta-separacao/sw.js` para a consulta pública;
+- rotinas próprias em páginas secundárias quando presentes.
+
+As consultas de API não devem ser armazenadas como se fossem dados permanentes. Ao mudar um módulo, avaliar seu `?v=...` no HTML ou no importador. **Nunca apagar o armazenamento do coletor para corrigir um cache sem antes confirmar a sincronização de pendências.** O número de versão do coletor pode diferir do portal; não alinhar só por aparência.
+
+## 7. Testes, publicação e rastreabilidade
+
+| Local | Por que existe |
+|---|---|
+| `tests/producao-periodo-operacional.test.mjs` | Janela de datas, histórico e interface da Produção. |
+| `tests/producao-painel-filtros-hoje.test.mjs` | Hoje no painel Pedidos, Limpar filtros e documentação operacional. |
+| `tests/producao-designacao-pedidos.test.mjs` | Regras de designação por pedido. |
+| `tests/acougue-integracao-v730.test.mjs` | Integração de açougue e tablet. |
+| `tests/consulta-separacao-parcial.test.mjs` | PARCIAL apenas UN e exibição de sugestões. |
+| `tests/entregas-relatorios-*.test.mjs` | Integridade dos cálculos e arquivos do RH. |
+| `tests/solicitacoes-edicao-endereco.test.mjs` | Edição de DEV/TRC e confirmação. |
+| `tests/portal-evento-proprio-v732.test.mjs` | Evento e permissão. |
+| `tests/estorno-comprovante.test.mjs` | Confirmação e comprovante de estorno. |
+| `.github/workflows/validar-janela-producao.yml` | Verificação de sintaxe e regressões da Produção em PR/main. |
+| `.github/workflows/validar-documentacao-funcional.yml` | Exige atualizar manual quando um PR apresenta nova funcionalidade. |
+| `.github/workflows/atualizar-versao.yml` | Confere versão e configuração do pacote oficial. |
+| `.github/workflows/sync-bigmais.yml` | Sincroniza o main da origem para o repositório oficial. |
+
+**Antes de publicar qualquer mudança:**
+1. Verifique as branches e PRs pendentes para não sobrepor trabalhos, especialmente o candidato de designações 7.4.0 e a revisão de navegação administrativa.
+2. Identifique o botão e a entrada HTML; procure o manipulador, RPC e SQL aplicado. Relacione entradas independentes e perfis afetados.
+3. Anote o comportamento anterior e o esperado; inclua testes automáticos e matriz de autorização/loja.
+4. Não execute migração SQL antiga sem comparar assinaturas, dependências, migrações e gatilhos atuais.
+5. Atualize **manual de uso** se houver mudança perceptível ao colaborador; atualize mapa técnico, changelog e novidades quando apropriado.
+6. Confirme CI, publicação da origem, sincronização e GitHub Pages oficial. Só depois anuncie como ativo.
+7. Quando a área for coletor, tablet, impressão, estorno ou designação, inclua verificação em equipamento/perfil real, não apenas testes de código.
+
+## 8. Padrão para código novo
+
+Cada nova funcionalidade deve indicar: **(a)** objetivo e usuário; **(b)** arquivo de entrada e handler; **(c)** operação de API/RPC; **(d)** regras de autorização e loja; **(e)** efeitos em dados; **(f)** comportamento diante de erro/repetição/offline; **(g)** testes; **(h)** instrução de uso no manual; **(i)** como reverter. Funções puras podem ser extraídas do orquestrador gradualmente, com contrato e testes, mas não reunir refatoração ampla com correção emergencial de Produção.
+
+**Não remover nem renomear arquivos enquanto existirem referências em páginas auxiliares, QR Codes, service workers, URLs salvas ou caches instalados.** Priorizar clareza sem comprometer a operação.

@@ -2,6 +2,8 @@
 
 Este documento explica **quando e de onde** os componentes principais são carregados. É voltado para um profissional que precisa localizar rapidamente uma alteração no portal.
 
+Para identificação detalhada de cada guia, RPC, folha CSS e serviço, consulte o [Catálogo de módulos e fluxos](CATALOGO-DE-MODULOS-E-FLUXOS.md).
+
 ## Entrada e navegação
 
 - **`index.html`** é a entrada principal do portal, com login, guias, janelas e atalhos.

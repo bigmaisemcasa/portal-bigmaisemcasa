@@ -26,3 +26,49 @@ Inspeção do código e de informações de execução disponíveis, sem simular
 
 ## Pendências
 A migração `v733_producao_janela_hoje_amanha_operacional_20261217` foi aplicada no banco oficial após teste transacional das três RPCs e confirmação de reversão. A consulta interna retornou 1.138 itens, sem itens antigos não designados; a consulta administrativa preservou 52 designações no histórico. Benchmarks após a mudança: aproximadamente 297 ms na consulta interna e 559 ms na consulta administrativa (amostras pontuais, não equivalem ao tempo de todos os dispositivos). O ambiente experimental permanece defasado em relação aos contratos oficiais. Não apagar dados históricos.
+
+
+---
+
+## Revisão ampliada — 19/12/2026
+
+### Fontes e alcance
+- Conferidos repositórios de origem e publicação: ambos no commit `fd56c8a` no início da revisão, antes desta candidata.
+- Inventário de árvore: **270 entradas** entre diretórios, código, SQL, documentação, testes e arquivos de apoio.
+- Lidos/inspecionados: HTML principal, páginas independentes (coletor, açougue, motorista, horas, consulta de separação), controladores de Produção, manual, fluxos de documentação, scripts de cache, histórico de mudanças, e definições ativas das RPCs de consulta no Supabase oficial.
+- Consultado o estado do banco **sem executar alterações**: **1.241 pedidos**, **120 designações** e **482 itens com snapshot** neste instante; em **19/12/2026**, não havia pedidos com previsão para hoje ou amanhã na consulta pontual. São contagens temporais, **não** métricas de operação contínua.
+- Não foi feito inventário automático de uso de todos os seletores CSS em navegadores, nem teste autenticado de todas as combinações de perfis/lojas, equipamento físico e fila offline. Os itens que dependem disso continuam pendentes.
+
+### Achados atualizados e decisões
+
+| Priorização | Evidência | Decisão nesta etapa | Trabalho futuro / aceite |
+|---|---|---|---|
+| **Alta** | Em `Produção > Pedidos`, `Limpar filtros` apagava inicio/fim e podia consultar todos os períodos. A RPC aceita intervalo opcional. | **Corrigido nesta candidata:** limpar restaura a data de **Hoje** em ambos os campos, preservando escolha manual de outro período. | Testar em dispositivo e confirmar que a requisição contém as datas; usar teste automatizado de regressão. |
+| **Alta** | `producao/departamentos-ui.mjs` usa Hoje na tela, mas as RPCs de itens selecionam **hoje e amanhã** no servidor, além das designações existentes. | **Manter contrato em vigor**; não aplicar corte apenas no navegador nem eliminar designações históricas. | Opcional: desenhar contrato paginado/parametrizado para obter só Hoje quando o botão Amanhã não foi usado, com mensuração e teste de transição de data. |
+| **Alta** | O orquestrador `global/js/portal-supabase.js` possui **10.611 linhas** e responsabilidades misturadas. | Criado catálogo detalhado de módulos e chamadas; sem extração ampla no portal ativo. | Modularizar um controlador por PR, com paridade de sessão, navegação e permissões. |
+| **Alta** | Snapshots coexistem com registros legados e diversas funções SQL `v740`; nem todo caminho de 7.4.0 está ativo no frontend. | Documentar os dois regimes, preservar designações e não reinterpretar o histórico. | Teste transacional controlado de alteração/cancelamento e sincronização antes de ativar novo fluxo completo. |
+| **Alta** | O workflow `validar-janela-producao.yml` estava configurado para *push* apenas numa branch antiga de desempenho. | **Corrigido nesta candidata:** executa em PR/main quando mudam Produção e documentos relevantes, com testes gerais. | Exigir execução verde no PR e na publicação. |
+| **Média** | A página principal carrega **16 folhas CSS** diretas (incluindo Produção e Horas), e há outras de páginas autônomas e arquivos `-dev`. | Inventário de responsabilidades e regras de não-exclusão. | Levantar referências/ordem de cascata, `@media`, PWA e impressão antes de remover qualquer arquivo. |
+| **Média** | CSS/JS referenciados têm parâmetros de cache `?v=` distintos entre módulos, e o coletor tem cache estático próprio. | Mudança de cache **somente** para o módulo Pedidos afetado e seu orquestrador; sem tocar no coletor. | Criar matriz de versões por entrada, com teste no iPhone/Android e pendências offline preservadas. |
+| **Média** | Existem redirecionadores antigos de Solicitações e Entregas, além de páginas independentes acessadas por QR Code. | **Não remover** com base apenas no nome ou na ausência no menu inicial. | Analisar navegação externa, links salvos, SW e logs antes de qualquer consolidação. |
+| **Média** | O manual anterior cobria áreas gerais, mas faltava passo a passo por função e explicação de muitas guias. | **Manual ampliado** para acesso, agenda, colaboradores, DEV/TRC, estorno, entregas, Produção, coletor, açougue, consulta rápida, horas e administração, incluindo erros e treinamento. | Validar texto com operadores de cada área e atualizar a cada alteração visível. |
+| **Média** | A regra de manual obrigatório em PRs de `feat:` já existe, mas mudanças operacionais rotuladas como `fix:` ainda dependem do checklist humano. | Reforçada a política de documentação e o modelo de PR; não tratar o teste como cobertura universal de mudanças funcionais. | Auditar PRs e exigir justificativa expressa para ausência de atualização do manual. |
+| **Média** | Testes são bons para sintaxe e contratos, porém insuficientes para todas as combinações de permissão, tela, impressão e dispositivos. | Incluir teste específico para reset de data e manter suíte ampla no workflow. | Matriz de navegação por Admin, gestores, separadores, RH e lojas distintas. |
+
+### Regra temporal acordada para Produção
+
+**Escolha operacional recomendada:** **Hoje por padrão; Amanhã sob seleção explícita.** Sem carregamento operacional automático de ontem. A RPC de Separação ainda reúne dados de hoje e amanhã, e a interface seleciona um dia; isso está **dentro da janela máxima acordada**, embora o volume possa ser reduzido adicionalmente em trabalho futuro. Para não destruir informações legítimas, manter fora dessa regra os **dados de designações já enviadas**, histórico consultado, registros do coletor, sugestões avulsas pendentes e Solicitações.
+
+Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico para gestão, mas **Limpar filtros não pode gerar consulta ampla sem confirmação**. Dados comerciais antigos não designados não devem repovoar automaticamente Separação.
+
+### Pontos ainda sujeitos à homologação operacional
+
+1. **Permissões e lojas:** Admin e perfis restritos, usuário em duas lojas, páginas independentes e dados individualizados.
+2. **Produção e designações:** nova designação com snapshot, edição posterior, pedido cancelado, item iniciado no coletor e impressão.
+3. **PWA e offline:** atualização do portal, instalação iPhone, cache do coletor e sincronização sem perda de ações.
+4. **Documentos:** DEV/TRC após edição, comprovante de estorno, planilha de RH e impressão de mapas.
+5. **Desempenho:** latência real da API por operação; medir antes de mexer em consultas, índices e gatilhos.
+6. **CSS/legados:** auditoria de referências em todas as páginas antes de qualquer exclusão.
+7. **Ajuda:** conferir acesso ao manual no cabeçalho, celular e perfis autorizados.
+
+**Conclusão técnica:** nesta fase há um ajuste pequeno e verificável em Produção, ampliação expressiva de orientação ao usuário e uma trilha técnica de manutenção. Não há migração de banco, exclusão de arquivos, alteração de permissões, refatoração invasiva, nem atualização de lógica do coletor e do açougue. Essas áreas continuam preservadas para evitar regressões.
