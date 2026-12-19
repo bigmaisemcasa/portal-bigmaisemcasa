@@ -1,5 +1,12 @@
 # Histórico de mudanças documentadas
 
+## Candidata de consulta operacional v3 — 19/12/2026 (sem alteração na tela)
+- Preparado contrato aditivo `bigmais_exp_producao_consulta_operacional_v3` para Separação e Mapas com período exato Hoje/Amanhã e conservação de designações ainda não finalizadas.
+- A RPC v2 permanece como leitura histórica; nenhuma mutação de pedidos, designações ou escopo por loja foi realizada.
+- Verificações transacionais com rollback aprovaram contrato, limites de loja para Admin e delegado e segurança de execução da candidata.
+- A v3 ainda **não** é consumida pela Edge Function ou frontend. Impacto na experiência do usuário e latência real: **nenhum ganho anunciado** até homologação.
+
+
 ## Auditoria de carga e documentação obrigatória — 19/12/2026 (sem alteração funcional)
 - **Diagnóstico do banco:** script somente leitura para medir itens da janela Hoje/Amanhã e vínculos de designação históricos; sem excluir ou modificar pedidos, itens e designações.
 - **Achado prioritário:** 913 itens vinculados a designações antigas ainda entram na pré-seleção em dia sem pedidos comerciais; 896 pertencem a designações com `finalizado_em` preenchido. Separar consultas operacionais e históricas é pré-requisito para evitar regressões.

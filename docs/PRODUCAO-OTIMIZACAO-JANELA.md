@@ -62,3 +62,22 @@ O linter de segurança sinalizou funções `SECURITY DEFINER` com execução par
 - Diagnóstico e plano registrados para profissionais de TI.
 - **A otimização “somente Hoje no SQL” ainda não está implantada.** As RPCs continuam preservando Hoje + Amanhã e designações antigas conforme a implementação anterior.
 - A próxima alteração operacional deve ser pequena, aditiva e testada, nunca uma remoção geral de itens históricos.
+
+
+## 7. Candidata de leitura operacional v3 — fase sombra (19/12/2026)
+
+**Contrato aditivo versionado, ainda não conectado ao portal:** `public.bigmais_exp_producao_consulta_operacional_v3(uuid,uuid,text,text)`.
+O SQL `supabase/producao/candidata-consulta-operacional-v3.sql` captura a definição exata da v2, verifica seu MD5 e gera a variante **sem reescrever a v2**. O código mantém as mesmas verificações de sessão, autorização por área, lojas, privacidade, projeção de campos e versão de importação. A chamada aceita **somente** áreas `departamentos` e `mapas`, com período `hoje` ou `amanha`; qualquer valor diferente é rejeitado.
+
+O pré-filtro da variante reduz os pedidos comerciais à data civil escolhida (`America/Sao_Paulo`) e mantém itens de designações vinculadas que **não estejam finalizadas nem canceladas**. Toda designação finalizada permanece consultável pelo contrato histórico **v2**. O endpoint Edge atual, a área administrativa legada e as demais abas continuam consultando as RPCs anteriores; **a presença da v3 no Supabase não altera a tela do usuário**.
+
+A função fica restrita a `service_role`, sem `EXECUTE` para `PUBLIC`, `anon` ou `authenticated`. Os testes em `supabase/producao/testar-consulta-operacional-v3.sql` são agregados, não exibem dados de colaboradores e comprovam equivalência de esquema, subconjunto de itens, escopo por loja (Admin/delegado), bloqueio de datas/áreas indevidas e grants. Os testes iniciais foram executados em transação com `ROLLBACK`. Reversão exclusivamente da candidata: `supabase/producao/reverter-consulta-operacional-v3.sql`, **apenas se nenhum cliente passar a utilizá-la**.
+
+**Simulação com pedidos reais de datas anteriores, sem alterar pedidos:**
+
+| Dia simulado | Pré-seleção v2 | Seleção v3 projetada |
+|---|---:|---:|
+| 18/12/2026 | 2.467 itens | 1.860 itens |
+| 19/12/2026 | 913 itens | 17 itens |
+
+Esses totais são de seleção de `pedidos_itens` e vínculos de designação, **não** tempos de resposta, nem a contagem efetiva de um usuário/loja, pois a RPC também aplica autorização e importações. Antes de ativar a v3 no Edge/frontend, medir latência real por loja, testar troca de guias e Hoje/Amanhã, verificar que histórico continue no v2, assegurar que designações canceladas/seladas não mudem, e homologar coletor/tablet/offline. Se a medição ou verificação falhar, **não ativar a v3**.

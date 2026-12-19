@@ -204,3 +204,7 @@ As Edge Functions `bigmais-recuperacao` e `bigmais-primeiro-acesso` utilizam o `
 ### Diagnóstico de leitura diária da Produção — manutenção
 
 Documento de decisão: [Otimização da janela](PRODUCAO-OTIMIZACAO-JANELA.md). Script seguro: `supabase/producao/diagnostico-janelas-dia-v1.sql` (somente `SELECT`, sem objetos novos). Serve para contagem de itens comerciais Hoje/Amanhã e vínculos históricos ainda marcados como ativos. Em 19/12/2026, **913** vínculos históricos ainda participariam da consulta, embora não houvesse pedidos comerciais do dia ou do seguinte; **896** desses vínculos tinham `finalizado_em` na designação. `situacao` e `ativo` não devem ser interpretados isoladamente como execução pendente. Somente uma RPC de leitura separada da histórica pode reduzir isso sem risco; medir e validar permissões antes.
+
+### Consulta operacional v3 — procedimento para TI
+
+Candidata em `supabase/producao/candidata-consulta-operacional-v3.sql` (somente nova função; mantém v2 intacta). Teste de contrato em `supabase/producao/testar-consulta-operacional-v3.sql`, teste JS em `tests/producao-rpc-shadow-v3.test.mjs` e script de reversão em `supabase/producao/reverter-consulta-operacional-v3.sql`. A nova assinatura tem `p_periodo` e rejeita qualquer área diferente de Separação/Mapas. O pré-filtro ocorre antes da projeção, selecionando um dia exato mais itens de designações não finalizadas; histórico permanece na v2. **Ainda não há ligação da v3 no Edge nem na interface**. Ver runbook e comparativo em [otimização de janela](PRODUCAO-OTIMIZACAO-JANELA.md).

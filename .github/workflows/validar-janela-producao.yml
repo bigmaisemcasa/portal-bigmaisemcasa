@@ -12,6 +12,8 @@ on:
       - 'docs/AUDITORIA-E-PLANO.md'
       - 'docs/PRODUCAO-OTIMIZACAO-JANELA.md'
       - 'supabase/producao/diagnostico-janelas-dia-v1.sql'
+      - 'supabase/producao/candidata-consulta-operacional-v3.sql'
+      - 'supabase/producao/testar-consulta-operacional-v3.sql'
       - '.github/workflows/validar-janela-producao.yml'
   push:
     branches: [main]

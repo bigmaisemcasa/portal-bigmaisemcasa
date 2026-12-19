@@ -111,3 +111,10 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 - **Manual obrigatório:** CI aprimorado para exigir `docs/MANUAL-DO-USUARIO.md` em `feat:`; se outros arquivos operacionais forem alterados sem atualização do manual, exige justificativa explícita e detalhada no PR. Mudanças documentais e SQL somente leitura não precisam alterar o manual de treinamento.
 
 **Pendência prioritária:** medir com pedidos de um dia operacional e testar contrato de leitura por área/data em separação, histórico, coletor, impressões e usuários multiloja antes de qualquer migração SQL. Sem esta evidência, não publicar mudança de conjunto de itens.
+
+### Fase de consulta operacional sombra v3 (19/12/2026)
+
+- Preparada `public.bigmais_exp_producao_consulta_operacional_v3` como **candidata aditiva** sem clientes: novo período Hoje/Amanhã e separação de designações finalizadas para a RPC histórica v2. A atualização não modifica a v2, a consulta administrativa legada, a mutação nem o coletor.
+- Proteção de acesso: somente `service_role` pode executar a candidata; autenticação e escopo por loja são os mesmos da v2. Área histórica é rejeitada na v3.
+- Ensaios de seleção com dados de 18 e 19/12 apontaram 2.467→1.860 e 913→17 itens, respectivamente; são volumes **projetados**, não ganho de performance medido.
+- Teste transacional em Supabase (rollback) passou para resposta administrativa, mapas, período e consulta delegada sem extrapolar lojas. Testes físicos e a integração Edge/JS ainda não realizados. Se houver atualização das funções durante a homologação, conferir o MD5 guardado e refazer análise de diff.
