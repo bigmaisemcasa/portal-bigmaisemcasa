@@ -12,8 +12,15 @@ test('sincronizacao injeta CNAME no espelho antes do push oficial', () => {
   assert.ok(workflow.indexOf("printf 'portalbigmaisemcasa.com.br\\n' > CNAME") < workflow.indexOf('git push --force bigmais HEAD:refs/heads/main'));
 });
 
-test('dominio nao e reivindicado no repositorio pessoal', () => {
-  assert.equal(existsSync(new URL('../CNAME', import.meta.url)), false);
+test('CNAME pertence somente ao espelho oficial e e preservado nas publicacoes', () => {
+  const path = new URL('../CNAME', import.meta.url);
+  if (process.env.GITHUB_REPOSITORY === 'bigmaisemcasa/portal-bigmaisemcasa') {
+    assert.equal(existsSync(path), true);
+    assert.equal(readFileSync(path, 'utf8').trim(), 'portalbigmaisemcasa.com.br');
+  } else {
+    // O main pessoal nao deve disputar o mesmo dominio em outro site Pages.
+    assert.equal(existsSync(path), false);
+  }
 });
 
 test('primeiro acesso permite callback do dominio personalizado', () => {
