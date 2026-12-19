@@ -14,6 +14,9 @@ on:
       - 'docs/PRODUCAO-OTIMIZACAO-JANELA.md'
       - 'supabase/producao/diagnostico-janelas-dia-v1.sql'
       - 'supabase/producao/candidata-consulta-operacional-v3.sql'
+      - 'supabase/producao/candidata-consulta-admin-operacional-v4.sql'
+      - 'supabase/producao/testar-consulta-admin-operacional-v4.sql'
+      - 'supabase/producao/diagnostico-escopo-lojas-8-9-v1.sql'
       - 'supabase/producao/testar-consulta-operacional-v3.sql'
       - '.github/workflows/validar-janela-producao.yml'
   push:

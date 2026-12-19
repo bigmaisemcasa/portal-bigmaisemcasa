@@ -131,3 +131,12 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 - Descoberta confirmada: para Admin, a função administrativa v1 devolve `diagnostico` e coleções completas de designações/habilitações; a v3 não as devolve. **Por segurança, a integração inicial não afeta Admin.**
 - Para perfis delegados autorizados, o acesso a Separação/Mapas passa pelo endpoint `consulta_operacional_v3`, com período exato e reconsulta na troca Hoje/Amanhã; histórico e mutações permanecem no contrato v2. Os seletores de outros dias são limpos para evitar associação indevida.
 - **Pendência de homologação:** testes reais de um perfil de loja única, dupla loja e navegação móvel; medidas de tempo por loja/aba no dia com pedidos. A v3 não é retroativa e nunca remove designações do banco.
+
+
+### Investigação do fluxo Admin e lojas 8/9 — 19/12/2026
+
+- **Admin:** a v1 usa um bloco de listagem de aproximadamente 30 KB que preserva metadados e monitoramento, e outros ramos para alterações de estado. A v3 não devolve tudo que a gestão precisa. Foi preparada uma **v4 independente e só leitura**, removendo ramos de mutação e filtrando no banco itens pela data operacional sem eliminar designações não finalizadas. O hash da função original é obrigatório.
+- **Teste inicial:** homologação de criação e resposta em transação revertida, confirmando preservação integral de `designacoes`, `habilitacoes`, `colaboradores`, `revisao` e diagnóstico, além do bloqueio de usuário delegado, sessão inválida e data fora de Hoje/Amanhã.
+- **Lojas:** 5 perfis operacionais ativos no banco, sendo 2 com lojas adicionais; autorizações agregadas de 3 perfis para loja 8 e 4 para loja 9. Sem identificar pessoas ou alterar cadastro. A atribuição individual e o respeito aos filtros exigem homologação física por sessão e loja.
+- **Segurança:** candidata restrita a `service_role`; sem mudança de grants ou RLS existentes. Não modificar/limpar histórico, designações independentes, filas offline ou as permissões Admin.
+- **Pendente:** instalação aditiva da v4 somente após CI; comparação de tamanho/latência e integração administrativa por guias em outro ciclo.

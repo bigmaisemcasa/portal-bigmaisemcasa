@@ -1,5 +1,12 @@
 # Histórico de mudanças documentadas
 
+## Preparação da leitura administrativa v4 — 19/12/2026 (sem mudança no portal)
+- Criada candidata de leitura Admin que conserva o contrato de gestão e extrai apenas os itens comerciais de Hoje/Amanhã junto a designações ainda abertas.
+- Preservadas v1, v2, v3, operações de gravação e acesso a designações antigas. O teste SQL foi executado em transação com `ROLLBACK`, sem alterar a base.
+- Acrescentados scripts de verificação de perfil Admin, lojas 8/9 e bloqueio de execução direta de RPC privilegiada, além de testes Node.
+- **Sem uso pela interface ou Edge nesta etapa.** Antes de ativar, é obrigatória comparação em uso real, com perfis e dispositivos autorizados.
+
+
 ## Produção: integração delegada da consulta v3 — 19/12/2026
 - A leitura delegada em Separação/Mapas consulta Hoje por padrão e Amanhã quando selecionado, usando uma nova requisição após a mudança de dia.
 - Admin, Designações, Relatórios, gestão do açougue e coletor mantêm as consultas anteriores; designações, permissões, pedidos e ações de gravação não foram modificados.
