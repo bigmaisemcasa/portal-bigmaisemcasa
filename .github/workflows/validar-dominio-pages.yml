@@ -8,7 +8,8 @@ on:
       - 'global/js/portal-supabase.js'
       - 'tests/dominio-personalizado.test.mjs'
       - 'tests/consulta-cliente-dominio.test.mjs'
-      - 'supabase/functions/bigmais-consulta-cliente/**'
+      - 'tests/supabase-origens-dominio.test.mjs'
+      - 'supabase/functions/**'
   push:
     branches: [main]
     paths:
@@ -17,7 +18,8 @@ on:
       - 'global/js/portal-supabase.js'
       - 'tests/dominio-personalizado.test.mjs'
       - 'tests/consulta-cliente-dominio.test.mjs'
-      - 'supabase/functions/bigmais-consulta-cliente/**'
+      - 'tests/supabase-origens-dominio.test.mjs'
+      - 'supabase/functions/**'
 
 permissions:
   contents: read
@@ -30,4 +32,4 @@ jobs:
       - name: Validar JS e dominio do espelho
         run: |
           node --check global/js/portal-supabase.js
-          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs
+          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs tests/supabase-origens-dominio.test.mjs

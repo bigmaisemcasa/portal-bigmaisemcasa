@@ -1,7 +1,7 @@
 // Servidor de produção: o navegador não fornece dados normalizados nem a autoria.
 // Nenhuma informação do cliente é registrada em logs.
 const BASE='https://vhjmucuhtgljqskxuhim.supabase.co';
-const ORIGENS=new Set(['https://bigmaisemcasa.github.io','https://paixa-o.github.io']);
+const ORIGENS=new Set(['https://bigmaisemcasa.github.io','https://paixa-o.github.io','https://portalbigmaisemcasa.com.br']);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HASH=/^[0-9a-f]{64}$/;
 const REV=/^(0|[1-9][0-9]{0,18})$/;
