@@ -4,7 +4,7 @@
 
 ## 1. Antes de abrir o código
 
-O portal é um **frontend estático em GitHub Pages** com **Supabase** como serviço de autenticação, banco PostgreSQL, RPCs e funções Edge. O repositório de origem é **paixa-o/portal-bigmaisemcasa**; o conteúdo de **main** é sincronizado por workflow para **bigmaisemcasa/portal-bigmaisemcasa**. O site público parte de https://bigmaisemcasa.github.io/portal-bigmaisemcasa/.
+O portal é um **frontend estático em GitHub Pages** com **Supabase** como serviço de autenticação, banco PostgreSQL, RPCs e funções Edge. O repositório de origem é **paixa-o/portal-bigmaisemcasa**; o conteúdo de **main** é sincronizado por workflow para **bigmaisemcasa/portal-bigmaisemcasa**. O domínio personalizado em implantação é https://portalbigmaisemcasa.com.br/; o endereço anterior de projeto é https://bigmaisemcasa.github.io/portal-bigmaisemcasa/. O GitHub Pages oficial publica da raiz do repositório em `main`.
 
 Arquivos de orientação: [Manual dos usuários](MANUAL-DO-USUARIO.md) · [Mapa de carregamento](MAPA-DE-CARREGAMENTO.md) · [Arquitetura](ARQUITETURA-E-MAPA.md) · [Auditoria e prioridades](AUDITORIA-E-PLANO.md) · [Política de documentação](POLITICA-DOCUMENTACAO.md).
 
@@ -157,7 +157,7 @@ As consultas de API não devem ser armazenadas como se fossem dados permanentes.
 | `.github/workflows/validar-janela-producao.yml` | Verificação de sintaxe e regressões da Produção em PR/main. |
 | `.github/workflows/validar-documentacao-funcional.yml` | Exige atualizar manual quando um PR apresenta nova funcionalidade. |
 | `.github/workflows/atualizar-versao.yml` | Confere versão e configuração do pacote oficial. |
-| `.github/workflows/sync-bigmais.yml` | Sincroniza o main da origem para o repositório oficial. |
+| `.github/workflows/sync-bigmais.yml` | Sincroniza o main da origem para o repositório oficial e injeta `CNAME` no commit do espelho. O domínio **não** deve ser associado ao Pages do repositório pessoal. |
 
 **Antes de publicar qualquer mudança:**
 1. Verifique as branches e PRs pendentes para não sobrepor trabalhos, especialmente o candidato de designações 7.4.0 e a revisão de navegação administrativa.
@@ -173,3 +173,10 @@ As consultas de API não devem ser armazenadas como se fossem dados permanentes.
 Cada nova funcionalidade deve indicar: **(a)** objetivo e usuário; **(b)** arquivo de entrada e handler; **(c)** operação de API/RPC; **(d)** regras de autorização e loja; **(e)** efeitos em dados; **(f)** comportamento diante de erro/repetição/offline; **(g)** testes; **(h)** instrução de uso no manual; **(i)** como reverter. Funções puras podem ser extraídas do orquestrador gradualmente, com contrato e testes, mas não reunir refatoração ampla com correção emergencial de Produção.
 
 **Não remover nem renomear arquivos enquanto existirem referências em páginas auxiliares, QR Codes, service workers, URLs salvas ou caches instalados.** Priorizar clareza sem comprometer a operação.
+
+
+### Domínio personalizado — preservação no espelho (19/12/2026)
+
+O repositório oficial `bigmaisemcasa/portal-bigmaisemcasa` usa `portalbigmaisemcasa.com.br`. O workflow de sincronização força o destino `main`; por isso, após o checkout da origem, ele **cria e comita o arquivo `CNAME` somente no checkout transitório**, antes do push ao repositório oficial. O `main` pessoal não ganha o arquivo e evita reivindicar o mesmo domínio em um possível site Pages pessoal. O SHA do espelho será diferente do SHA de origem devido ao commit sintético de configuração; conferir por conteúdo e ancestralidade, não por igualdade de SHA. Não criar outro `CNAME` em `paixa-o/portal-bigmaisemcasa` sem avaliar Pages na origem.
+
+DNS Registro.br: quatro registros A `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` no ápice e `www` CNAME para `bigmaisemcasa.github.io`. Em GitHub Settings > Pages confirmar DNS, certificado e **Enforce HTTPS** antes de divulgar. Verificar `/recuperar-senha.html`, primeiro acesso, link individual `/acompanhar/#...`, PWA, coletor/tablet, QR Codes, e configuração de redirecionamento permitida no Supabase Auth. Nenhum token deve ser incluído em links de teste ou na documentação.

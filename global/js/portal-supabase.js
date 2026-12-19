@@ -7646,6 +7646,7 @@ $('ativar51Form').addEventListener('submit', async (e) => {
   const callback = new URL('./recuperar-senha.html', location.href).href;
   if (
     ![
+      'https://portalbigmaisemcasa.com.br/recuperar-senha.html',
       'https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html',
       'https://paixa-o.github.io/portal-bigmaisemcasa/recuperar-senha.html',
     ].includes(callback)

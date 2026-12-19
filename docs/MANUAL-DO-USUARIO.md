@@ -37,6 +37,8 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 
 **Meu perfil** mostra seus próprios dados cadastrais e informações disponíveis à sua conta. Serve para consulta; não substitui as opções administrativas de alteração cadastral.
 
+**Mudança de endereço (dezembro de 2026):** o domínio personalizado `https://portalbigmaisemcasa.com.br/` está em implantação. Durante a validação do DNS, do HTTPS e da autenticação, o acesso antigo `https://bigmaisemcasa.github.io/portal-bigmaisemcasa/` permanece como referência; abra somente os endereços divulgados pela gestão. Ao trocar de domínio, pode ser necessário entrar novamente com sua conta. Aplicativos instalados na tela inicial podem exigir nova instalação. No coletor e no tablet, sincronize as pendências offline antes de trocar o atalho ou apagar qualquer dado local.
+
 ### Instalar no celular
 Quando aparecer **Instalar aplicativo**, siga as instruções do navegador. Em iPhones, abra o portal no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Em Android, procure **Instalar** ou **Adicionar à tela inicial** no menu do navegador. A possibilidade e a aparência variam conforme o aparelho. A instalação não significa funcionamento integral sem internet.
 
@@ -282,7 +284,7 @@ A gestão pode consultar datas históricas e imprimir o **Relatório de conferê
 
 ## 11. Consulta simplificada de separação
 
-Endereço oficial: https://bigmaisemcasa.github.io/portal-bigmaisemcasa/consulta-separacao/
+Endereço personalizado em implantação: https://portalbigmaisemcasa.com.br/consulta-separacao/ (alternativa durante a migração: https://bigmaisemcasa.github.io/portal-bigmaisemcasa/consulta-separacao/).
 
 **Somente pedidos do dia vigente:** essa página é voltada à conferência rápida, inclusive no celular, sem entrar no portal administrativo. Ela exibe apenas o que foi designado ao pedido consultado e disponível para a **data atual**.
 

@@ -43,6 +43,13 @@ jobs:
         run: |
           git remote add bigmais https://x-access-token:${BIGMAIS_TOKEN}@github.com/bigmaisemcasa/portal-bigmaisemcasa.git
 
+          # O Pages oficial usa dominio proprio. Nao criar CNAME na origem,
+          # que pode publicar outro Pages e disputar o mesmo dominio.
+          # Cada espelho recebe um commit local apenas com o CNAME.
+          printf 'portalbigmaisemcasa.com.br\n' > CNAME
+          git add -f CNAME
+          git commit -m "chore: preservar dominio do GitHub Pages oficial"
+
           git push --force bigmais HEAD:refs/heads/main
 
           git push --force bigmais --tags
