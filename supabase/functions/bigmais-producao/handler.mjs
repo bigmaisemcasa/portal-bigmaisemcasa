@@ -111,6 +111,24 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    }
    if(!comum&&typeof d?.op==='string'&&(d.op.startsWith('coletor_')||d.op.startsWith('acougue_')))falhar(403,'Acesso ao coletor indisponível.');
 
+   // Admin v4: somente listagem de Hoje/Amanhã; não roteia alterações nem histórico.
+   // A propria RPC exige sessão Admin e a ação gerenciar_usuarios.
+   if(d?.op==='consulta_admin_operacional_v4'){
+    if(permissoesV2!==true||pilotoReal!==true)falhar(403,'Consulta administrativa indisponível.');
+    if(typeof d!=='object'||Array.isArray(d)
+      ||Object.keys(d).some(k=>!['op','periodo'].includes(k))
+      ||!['hoje','amanha'].includes(d.periodo))falhar(400,'Período administrativo inválido.');
+    const r=await api('/rest/v1/rpc/bigmais_exp_producao_admin_operacional_v4',secret,null,
+      {p_auth_id:u.id,p_session_id:cl.session_id,p_periodo:d.periodo},65000);
+    if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'
+      ||typeof r.revisao!=='string'||!Array.isArray(r.itens)
+      ||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)
+      ||!Array.isArray(r.habilitacoes)||!Array.isArray(r.status_elegiveis)
+      ||!r.diagnostico||typeof r.diagnostico!=='object'||Array.isArray(r.diagnostico))
+      falhar(409,'Consulta administrativa não confirmada.');
+    return reply({ok:true,...r});
+   }
+
    // Leitura operacional v3: mantém as RPCs de histórico e mutação anteriores intactas.
    // A v3 também valida internamente sessão, autorização por área e escopo de lojas.
    if(d?.op==='consulta_operacional_v3'){

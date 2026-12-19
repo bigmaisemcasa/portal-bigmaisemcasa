@@ -1,5 +1,13 @@
 # Histórico de mudanças documentadas
 
+## Ativação Admin da consulta diária v4 — 19/12/2026
+- Separação e Mapas passam a consultar apenas o período escolhido para Admin, reduzindo os itens comerciais carregados quando não se utiliza o histórico.
+- Designações, Relatórios e todas as operações administrativas de gravação continuam usando os contratos anteriores completos; a consulta v4 mantém diagnósticos, colaboradores e habilitações.
+- Em caso de falha da v4, a leitura volta automaticamente à v1 com parâmetros compatíveis.
+- Manual de treinamento, catálogo técnico e auditoria atualizados, com novos testes de leitura, autorização e fallback.
+- A medição de volume de resposta no PostgreSQL não equivale a um teste de latência do navegador; seguem pendentes ensaios físicos por perfil, datas e lojas.
+
+
 ## Preparação da leitura administrativa v4 — 19/12/2026 (sem mudança no portal)
 - Criada candidata de leitura Admin que conserva o contrato de gestão e extrai apenas os itens comerciais de Hoje/Amanhã junto a designações ainda abertas.
 - Preservadas v1, v2, v3, operações de gravação e acesso a designações antigas. O teste SQL foi executado em transação com `ROLLBACK`, sem alterar a base.

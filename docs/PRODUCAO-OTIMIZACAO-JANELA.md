@@ -121,4 +121,26 @@ A primeira ativação da v3 está **limitada aos acessos delegados** que usam Se
 
 **Escopo por lojas:** leitura agregada da autorização atual encontrou 5 perfis operacionais ativos, 2 com lojas adicionais, 3 sem; nas lojas 8 e 9, 3 e 4 perfis autorizados respectivamente. Isso não revela os funcionários e **não prova** comportamento no navegador; para isso ainda são necessários ensaios de permissão e interface com usuários reais autorizados. Script de auditoria read-only: `supabase/producao/diagnostico-escopo-lojas-8-9-v1.sql`.
 
-**Próximo passo antes de alterar a tela Admin:** instalar a v4 como alternativa sem consumidor, repetir o teste SQL e medir tamanho/tempo de resposta em dia com pedidos. Depois implementar roteamento Admin por guia, distinguindo Separação/Mapas de Designações/Relatórios; nunca reutilizar o conjunto parcial em histórico, e documentar reversão por troca de roteamento. A v4 não está atualmente ligada a nenhum endpoint ou botão. Reversão exclusiva da função candidata, se não houver consumidores: `supabase/producao/reverter-consulta-admin-operacional-v4.sql`.
+**Próximo passo antes de alterar a tela Admin:** instalar a v4 como alternativa sem consumidor, repetir o teste SQL e medir tamanho/tempo de resposta em dia com pedidos. Depois implementar roteamento Admin por guia, distinguindo Separação/Mapas de Designações/Relatórios; nunca reutilizar o conjunto parcial em histórico, e documentar reversão por troca de roteamento. Na fase inicial, a v4 ainda não estava ligada ao endpoint; a integração posterior é detalhada na seção 11. Reversão exclusiva da função candidata, se não houver consumidores: `supabase/producao/reverter-consulta-admin-operacional-v4.sql`.
+
+
+## 11. Ativação controlada da consulta Admin v4 — fallback e histórico (19/12/2026)
+
+**Primeiro resultado pós-migração:** a função `bigmais_exp_producao_admin_operacional_v4` foi instalada sob migração `20261219203917_producao_admin_consulta_operacional_shadow_v4_20261219`. O hash da v1 permaneceu `3af3fed9510eee0bbbe51445e852d862`. A comparação das respostas `jsonb` da amostra Admin apresentou:
+
+| Medida | v1 antiga | v4 Hoje |
+|---|---:|---:|
+| Linhas de itens do banco | 913 | 17 |
+| `pg_column_size` estimado | 2.509.656 bytes | 73.360 bytes |
+| Designações no contrato | 120 | 120 |
+| Habilitações no contrato | 9 | 9 |
+
+O teste comparou integralmente as coleções de designações e habilitações, a revisão e a presença do diagnóstico. **Não é métrica de latência HTTP ou de carregamento da interface**. A v4 de Amanhã apresentou as mesmas 17 linhas nesta amostra sem pedidos previstos.
+
+**Integração limitada:** o módulo principal seleciona a v4 apenas quando o **Admin abre Separação ou Mapas**. A Edge Function `bigmais-producao` valida JWT, conta administrativa e período `hoje`/`amanha`, encaminhando a leitura à função protegida por `service_role`. A própria v4 valida a sessão Admin e a ação `gerenciar_usuarios`. As guias Designações e Relatórios continuam em v1; os delegados continuam em v3/v2. A interface é reaberta ao alternar entre uma guia operacional e uma histórica, evitando que uma resposta parcial seja reutilizada em outro fluxo. A troca Hoje/Amanhã limpa itens e seleções e solicita uma nova resposta.
+
+**Proteção de disponibilidade:** se a chamada v4 do Admin falhar, o orquestrador realiza uma tentativa pela **v1 antiga com `p_dados={}`**, pois a operação `listar` não aceita parâmetros extras. A interface mantém a filtragem de data do lado do cliente nesse fallback, sem interromper designações ou mudar o backend de escrita. Erros de sessão expirada permanecem sujeitos à autenticação em ambas as consultas. O coletor e o tablet não foram modificados.
+
+**Rollback:** restaurar no `global/js/portal-supabase.js` o roteamento da leitura Admin para `{op:'departamentos',dados:{}}` e versionar `index.html`. Deixar v4 instalada, mas sem chamadas, até avaliar o incidente. A Edge continua aceitando v1 e v2; nunca remover designações ou desabilitar autenticação para fazer uma consulta voltar.
+
+**Validação exigida após publicação:** testes por usuário Admin real em Separação Hoje e Amanhã, alternância com Designações e Relatórios antigos, impressão de mapa, geração de designações autorizadas com revisão correta, simulação de falha da v4 e confirmação de fallback. Ver também `tests/producao-admin-v4-integracao.test.mjs` e `tests/producao-admin-consulta-v4.test.mjs`. A publicação não substitui homologação de equipamento.

@@ -30,7 +30,7 @@ test('v4 nao inclui rotas de mutacao, preserva seguranca do RPC e a UI atual',()
   assert.match(candidato,/bloco ~\* '\\m\(INSERT\|UPDATE\|DELETE\|TRUNCATE\|DROP\|CREATE\)\\M'/);
   assert.match(candidato,/REVOKE ALL ON FUNCTION public\.bigmais_exp_producao_admin_operacional_v4\(uuid,uuid,text\) FROM PUBLIC, anon, authenticated/);
   assert.match(candidato,/GRANT EXECUTE ON FUNCTION public\.bigmais_exp_producao_admin_operacional_v4\(uuid,uuid,text\) TO service_role/);
-  assert.doesNotMatch(ler('supabase/functions/bigmais-producao/handler.mjs'),/bigmais_exp_producao_admin_operacional_v4/);
+  assert.match(ler('supabase/functions/bigmais-producao/handler.mjs'),/bigmais_exp_producao_admin_operacional_v4/);
   assert.doesNotMatch(ler('global/js/portal-supabase.js'),/bigmais_exp_producao_admin_operacional_v4/);
   const rollback=ler('supabase/producao/reverter-consulta-admin-operacional-v4.sql').replace(/^--.*$/gm,'');
   assert.match(rollback,/DROP FUNCTION IF EXISTS public\.bigmais_exp_producao_admin_operacional_v4/);

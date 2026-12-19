@@ -7937,6 +7937,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   // Liberação gradual: somente leitores delegados em Separação/Mapas usam v3.
   // Admin, Designações e Relatórios continuam com seus contratos completos.
   const consultaV3Delegada = delegado && ['departamentos','mapas'].includes(modo);
+  const consultaAdminV4 = !delegado && ['departamentos','mapas'].includes(modo);
   let operacoesDelegadas = [];
   const status = $('producaoStatus615');
   if (previaProducaoFecharV1?.podeNavegar && !previaProducaoFecharV1.podeNavegar()) {
@@ -7947,7 +7948,10 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     !delegado &&
     !$('painelProducao').hidden &&
     previaProducaoFecharV1?.mostrarAba &&
-    ['departamentos', 'designacoes', 'mapas', 'relatorio'].includes(modo)
+    ['departamentos', 'designacoes', 'mapas', 'relatorio'].includes(modo) &&
+    // A resposta v4 e so operacional. Abrir nova instancia ao entrar ou sair da visao diaria.
+    !['departamentos','mapas'].includes(modo) &&
+    !['departamentos','mapas'].includes(previaProducaoFecharV1?.estadoNavegacao?.()?.aba)
   ) {
     if (previaProducaoFecharV1.mostrarAba(modo)) {
       producaoAba615(modo);
@@ -7991,6 +7995,17 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     if(modo==='acougue'){
       if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
+    }
+    if (consultaAdminV4 && body.op === 'departamentos') {
+      return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,
+        {op:'consulta_admin_operacional_v4',periodo:body.dados?.periodo},signal)
+        .catch((erro)=>{
+          if(signal?.aborted||!atual())throw erro;
+          // Retorno compatível: o listar da v1 NÃO aceita parametros adicionais.
+          // O modulo continua filtrando Hoje/Amanha localmente quando o fallback ocorrer.
+          return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,
+            {op:'departamentos',dados:{}},signal);
+        });
     }
     if (delegado) {
       if (modo === 'painel' && ['painel', 'detalhe'].includes(body.op))
@@ -8048,7 +8063,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.4-v3-delegada-20261219');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.4-v4-admin-20261219');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8056,7 +8071,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         navegacaoInicial: navegacao?.aba === modo ? navegacao : null,
         somenteLeitura: delegado,
         operacoesDelegadas,
-        consultaOperacionalV3: consultaV3Delegada,
+        consultaOperacionalV3: consultaV3Delegada || consultaAdminV4,
         // A mesma instância é reutilizada ao navegar entre as quatro abas.
         configurarGrupos: !delegado ? async (op, dados) => {
           if (!atual() || !token || permissions?.perfil !== 'admin') throw Error('Configuração não autorizada.');

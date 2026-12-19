@@ -140,3 +140,10 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 - **Lojas:** 5 perfis operacionais ativos no banco, sendo 2 com lojas adicionais; autorizações agregadas de 3 perfis para loja 8 e 4 para loja 9. Sem identificar pessoas ou alterar cadastro. A atribuição individual e o respeito aos filtros exigem homologação física por sessão e loja.
 - **Segurança:** candidata restrita a `service_role`; sem mudança de grants ou RLS existentes. Não modificar/limpar histórico, designações independentes, filas offline ou as permissões Admin.
 - **Pendente:** instalação aditiva da v4 somente após CI; comparação de tamanho/latência e integração administrativa por guias em outro ciclo.
+
+### Consulta Admin v4 integrada — 19/12/2026
+
+- O caminho Admin de Separação/Mapas passou a ter consulta por dia via v4, com tentativa automática de leitura pela v1 caso a v4 falhe. Requer conta Admin e sessão ativa; v4 não concede privilégio a perfis delegados.
+- As designações, habilitações, colaboradores, monitoramento e revisão de importação são preservados. Histórico de Designações/Relatórios continua na v1, sem reusar o conjunto operacional reduzido. Mutações, tablet, coletor e permissões existentes continuam intocados.
+- Medição da amostra Admin no Postgres: 913 para 17 itens e 2.509.656 para 73.360 bytes no JSONB, **sem comprovação de latência real**. É necessária homologação no navegador e com pedidos em dia de operação.
+- Reversão: retirar o roteamento Admin v4 no orquestrador, atualizar versão do HTML e continuar usando v1. Não realizar DML para reverter consulta.
