@@ -13,6 +13,7 @@ Portal operacional da Bigmais em Casa. Aplicação web estática (GitHub Pages) 
 | Localizar a implementação de cada guia | [Catálogo de módulos e fluxos](docs/CATALOGO-DE-MODULOS-E-FLUXOS.md) |
 | Descobrir a ordem dos scripts e entradas do portal | [Mapa de carregamento](docs/MAPA-DE-CARREGAMENTO.md) |
 | Ver o que deve ser melhorado | [Auditoria e plano](docs/AUDITORIA-E-PLANO.md) |
+| Medir a carga da Produção | [Diagnóstico de janela operacional](docs/PRODUCAO-OTIMIZACAO-JANELA.md) |
 | Saber o que mudou por versão | [Histórico das mudanças](docs/CHANGELOG.md) |
 | Adicionar nova funcionalidade | [Política de documentação](docs/POLITICA-DOCUMENTACAO.md) |
 | Entender cada solicitação de mudança | Pull requests e verificações em `.github/workflows/` |
@@ -60,3 +61,7 @@ Os testes de banco e de dispositivos são uma etapa distinta. Não executar scri
 ## Publicação
 
 A origem do código é o repositório pessoal `paixa-o/portal-bigmaisemcasa`, sincronizado para `bigmaisemcasa/portal-bigmaisemcasa`. O GitHub Pages hospeda a interface publicada. Não editar o repositório de destino isoladamente nem utilizar a sincronização como substituto de homologação.
+
+### Plano de otimização da Produção
+
+A investigação de carregamentos desnecessários está em [Produção — diagnóstico de janela](docs/PRODUCAO-OTIMIZACAO-JANELA.md). O script `supabase/producao/diagnostico-janelas-dia-v1.sql` é somente leitura; não altera dados. Consulte também os testes da política de atualização do manual: `python3 tests/validar_documentacao_pr_test.py`.

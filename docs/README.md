@@ -7,6 +7,7 @@ Este diretório é o ponto de entrada para manutenção e treinamento. A documen
 - [Catálogo de módulos e fluxos](CATALOGO-DE-MODULOS-E-FLUXOS.md): roteiro por guia, arquivo, API, testes, cache e riscos para profissionais de TI.
 - [Mapa de carregamento](MAPA-DE-CARREGAMENTO.md): ordem dos scripts e entradas independentes.
 - [Auditoria e melhorias](AUDITORIA-E-PLANO.md): achados, riscos e validações.
+- [Otimização da janela de Produção](PRODUCAO-OTIMIZACAO-JANELA.md): diagnóstico do banco, critérios para leitura somente Hoje, reversão e riscos de designações antigas.
 - [Política de atualização](POLITICA-DOCUMENTACAO.md): requisitos para cada nova funcionalidade.
 - [Histórico de versões](CHANGELOG.md): mudanças, riscos e reversões por publicação.
 

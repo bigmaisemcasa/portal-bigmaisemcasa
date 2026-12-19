@@ -1,7 +1,7 @@
 # Política de atualização da documentação
 
 ## Obrigatória para novas funcionalidades
-Os pull requests de funcionalidades novas devem usar título com prefixo **feat:**. A verificação de GitHub Actions em `.github/workflows/validar-documentacao-funcional.yml` exige que o manual tenha sido alterado nesses PRs. **Qualquer alteração de uso visível ao colaborador — mesmo quando for um `fix:`, `perf:` ou hotfix — também obriga revisão do manual.** Nesses casos, o checklist é obrigatório porque o prefixo, sozinho, não permite que o CI reconheça todo impacto funcional.
+Os pull requests de funcionalidades novas devem usar título com prefixo **feat:**. A verificação de GitHub Actions em `.github/workflows/validar-documentacao-funcional.yml` exige que o manual tenha sido alterado nesses PRs. **Qualquer alteração de uso visível ao colaborador — mesmo quando for um `fix:`, `perf:` ou hotfix — também obriga revisão do manual.** O CI agora identifica mudanças em arquivos operacionais e exige o manual atualizado **ou uma justificativa específica no corpo do PR**, quando o comportamento para os usuários não tiver mudado. Para `feat:` não existe dispensa.
 1. Atualizar `docs/MANUAL-DO-USUARIO.md`: onde encontrar, quem pode acessar, procedimento, mensagens e cuidados.
 2. Atualizar `docs/ARQUITETURA-E-MAPA.md` se houver mudança em arquivos, endpoints, permissões ou integrações.
 3. Registrar alteração no histórico da versão e atualizar testes de regressão.
@@ -9,6 +9,8 @@ Os pull requests de funcionalidades novas devem usar título com prefixo **feat:
 5. Validar publicação e acesso no perfil correspondente antes de declarar a funcionalidade disponível.
 6. Atualizar o [Catálogo de módulos e fluxos](CATALOGO-DE-MODULOS-E-FLUXOS.md) se uma guia, arquivo, API, service worker, regra de data ou teste ganhar nova responsabilidade.
 7. O manual deve ser **operacional, sem explicações de código**, e incluir o caminho para abrir a guia, botões usados, passo a passo, resultado, mensagens e cuidados. Detalhes técnicos ficam no catálogo e no mapa de arquitetura.
+
+**Dispensa técnica em mudança sem impacto de uso:** escrever no corpo do PR, com pelo menos uma frase completa (25 caracteres após o marcador): `Manual: sem impacto operacional. O ajuste apenas organiza métodos internos, sem alterar ações ou informações exibidas ao colaborador.` A frase deve descrever o motivo real. A verificação está em `scripts/validar_documentacao_pr.py`, com testes em `tests/validar_documentacao_pr_test.py`. Um título `feat:` sempre exige atualização efetiva do manual.
 
 ## Princípios
 - Não documentar funcionalidade planejada como se já estivesse publicada.

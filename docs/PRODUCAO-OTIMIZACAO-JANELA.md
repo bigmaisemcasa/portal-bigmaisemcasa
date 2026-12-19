@@ -1,0 +1,64 @@
+# Otimização segura da consulta operacional — Produção
+
+**Levantamento:** 19/12/2026 (fuso `America/Sao_Paulo`). **Situação:** diagnóstico read-only realizado; **nenhuma alteração nas RPCs ou nos pedidos nesta etapa**.  
+**Objetivo:** consultar apenas pedidos de **Hoje** na Separação por padrão e carregar **Amanhã** somente após escolha explícita, sem prejudicar designações, histórico, açougue e coletor.
+
+## 1. Resultado real da medição inicial
+
+O script `supabase/producao/diagnostico-janelas-dia-v1.sql` foi executado sobre o Supabase oficial sem alterar registros.
+
+| Medida pontual de 19/12/2026 | Total |
+|---|---:|
+| Pedidos comerciais previstos para Hoje | 0 |
+| Pedidos comerciais previstos para Amanhã | 0 |
+| Itens comerciais previstos para Hoje | 0 |
+| Itens comerciais previstos para Amanhã | 0 |
+| Itens vinculados a designações ativas, fora da janela | **913** |
+| Desses, itens em designações com `finalizado_em` preenchido | **896** |
+| Itens em designações sem `finalizado_em` | **17** |
+| Designações abrangidas fora da janela | 109 |
+
+**Interpretação:** o ganho máximo ao remover *apenas Amanhã* é zero nesta amostra sem pedidos próximos. O custo relevante é a inclusão de **itens de designações históricas** na consulta compartilhada. O campo `producao_designacao_itens.ativo` representa vínculo ativo do item, **não comprova sozinho que a designação ainda está em execução**. Nesta amostra, as designações possuíam `situacao='RASCUNHO'` mesmo quando `finalizado_em` já estava preenchido; não usar somente `situacao` como critério de finalização.
+
+Esses números são **instantâneos**, não metas, capacidade máxima nem métricas de um dia operacional. Repetir após importação em dia com pedidos reais antes de prometer redução em latência.
+
+## 2. Caminho da requisição atual
+
+`global/js/portal-supabase.js` → `producao/departamentos-ui.mjs` → função Edge `bigmais-producao` → RPC `public.bigmais_exp_producao_consulta_v2` para acesso delegado, ou `public.bigmais_exp_producao_departamentos_v1` para fluxo legado, com chamada de listagem equivalente.
+
+As RPCs de leitura atualmente pré-selecionam pedidos de **Hoje/Amanhã** mais itens com vínculo `di.ativo` em designações anteriores. A interface escolhe Hoje, Amanhã ou datas do histórico **depois da resposta**. A mesma instância de `departamentos-ui.mjs` é reutilizada por Separação, Designações, Mapas e Relatórios; não se pode reduzir o conjunto antes de distinguir os usos dessas guias.
+
+O painel de **Pedidos** possui RPC e filtros próprios; o botão **Limpar filtros** já volta a Hoje. A **Consulta simplificada** permanece exclusiva do dia atual. **Não alterar esses fluxos** para resolver a consulta compartilhada.
+
+## 3. Contrato proposto para o próximo incremento
+
+1. Criar uma **RPC de consulta nova e somente leitura** com período exato (`hoje` ou `amanha`), mantendo a RPC v2 atual para compatibilidade e histórico. Não mudar a assinatura de uma RPC consumida por dispositivos antigos.
+2. No servidor, validar período e sessão/perfil/lojas **antes** de consultar itens. Para a visão operacional, incluir: (a) itens comerciais com previsão exata escolhida; (b) vínculos necessários de **designações realmente não finalizadas** fora desse dia, com validação de conclusão e cancelamento. Nunca derivar esse critério apenas de `di.ativo` ou `situacao`.
+3. Para **Designações/Relatórios**, manter a consulta histórica integral e os snapshots independentes: mesmo quando pedido comercial é reimportado, editado ou cancelado, a designação não deve ser reconstruída. Apenas remoção autorizada de pedido cancelado segue sua regra específica.
+4. A Edge Function `bigmais-producao` deverá aceitar um parâmetro de período **somente nas operações de leitura compatíveis**, sem passar parâmetro de usuário diretamente a SQL dinâmico e sem ampliar CORS, grants ou acesso por loja.
+5. `departamentos-ui.mjs` deverá carregar novamente os dados apenas quando necessário ao trocar Hoje/Amanhã ou mudar para aba histórica. Estado de seleção, paginação, mapa e designação pendente precisam de testes; nunca confirmar gravação após uma consulta incompleta.
+6. Não modificar `bigmais_exp.producao_itens_internos_v2`, rotinas de mutação, coletor e tablet durante a primeira fase. A rotina interna atende fluxos protegidos e requer revisão independente.
+7. Publicar com reversão simples: voltar a frontend/Edge para a consulta v2 anterior. A RPC antiga e os dados históricos devem permanecer intactos.
+
+## 4. Validação antes de publicação
+
+**Medições obrigatórias:** repetir o SQL de diagnóstico em dia operacional; registrar linhas na resposta, tempo de rede + servidor e quantidade de pedidos por loja. Comparar Hoje, Amanhã, histórico e designações antigas, especialmente quando existem designações finalizadas com `di.ativo=true`.
+
+**Cenários obrigatórios:** perfil Admin, usuário com uma loja e usuário com lojas 8/9; novo envio, alteração comercial após envio, cancelamento autorizado, designação finalizada antiga, designação não finalizada antiga, data de Brasília ao virar a meia-noite, impressão, mapas, coletor com pendência offline, tablet do açougue e consulta simplificada do dia.
+
+**Requisitos de segurança:** não criar função `SECURITY DEFINER` pública sem autorizações explícitas. Se uma nova RPC for criada, conceder `EXECUTE` somente ao papel técnico indispensável e revisar Search Path. Não implementar ajuste de permissão para “fazer passar” o filtro.
+
+**Critério de aprovação:** nenhum item elegível perdido, nenhum pedido de loja não autorizada exposto, designações seladas e snapshots preservados, comparação representativa de volume e latência, testes regressivos aprovados.
+
+## 5. Questões técnicas paralelas observadas
+
+O inventário de índices confirma `pedidos_loja_prevista_idx`, índices de `pedido_pk` e índice de `item_id` para vínculo ativo. **Não adicionar outro índice sem EXPLAIN e volume representativo.** O linter de desempenho apontou 18 chaves estrangeiras sem índice de cobertura e 13 índices sem uso observado; essas advertências não autorizam criar ou excluir índices automaticamente.
+
+O linter de segurança sinalizou funções `SECURITY DEFINER` com execução para `anon` (2) e `authenticated` (66), além de proteção contra senhas vazadas não ativada. Algumas funções são acessos públicos intencionais, outras fazem autenticação interna; inspecionar função a função antes de revogar permissões. Consulte os <https://supabase.com/docs/guides/database/database-linter> avisos originais. O diagnóstico não alterou autenticação, RLS, política de lojas, grants nem senha de ninguém.
+
+## 6. Estado desta etapa
+
+- Diagnóstico SQL versionado e testado em modo somente leitura.
+- Diagnóstico e plano registrados para profissionais de TI.
+- **A otimização “somente Hoje no SQL” ainda não está implantada.** As RPCs continuam preservando Hoje + Amanhã e designações antigas conforme a implementação anterior.
+- A próxima alteração operacional deve ser pequena, aditiva e testada, nunca uma remoção geral de itens históricos.

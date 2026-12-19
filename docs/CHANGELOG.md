@@ -1,5 +1,12 @@
 # Histórico de mudanças documentadas
 
+## Auditoria de carga e documentação obrigatória — 19/12/2026 (sem alteração funcional)
+- **Diagnóstico do banco:** script somente leitura para medir itens da janela Hoje/Amanhã e vínculos de designação históricos; sem excluir ou modificar pedidos, itens e designações.
+- **Achado prioritário:** 913 itens vinculados a designações antigas ainda entram na pré-seleção em dia sem pedidos comerciais; 896 pertencem a designações com `finalizado_em` preenchido. Separar consultas operacionais e históricas é pré-requisito para evitar regressões.
+- **Documentação e CI:** reforçada obrigação de atualizar manual para funcionalidades novas e justificar explicitamente no PR correções/refatorações operacionais sem impacto para usuários. Criados teste unitário da política e guia técnico de otimização segura.
+- **Não alterado:** RPCs, Edge Functions, filtros da tela, PWA, autenticação, regras por loja, Supabase e histórico. **Nenhum ganho de latência anunciado ou medido com pedidos reais nesta etapa.**
+
+
 ## Continuidade da auditoria e rotas públicas — 19/12/2026 (candidata, após domínio próprio)
 - **Coletor:** corrige a whitelist de callback do primeiro acesso quando acessado pelo domínio próprio, preservando as origens anteriores e o fluxo de código único.
 - **PWA:** atualiza somente os identificadores do código e do cache estático do coletor/tablet afetado; fila de ações offline não é apagada por esta mudança.

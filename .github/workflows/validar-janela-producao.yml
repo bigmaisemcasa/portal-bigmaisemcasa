@@ -10,6 +10,8 @@ on:
       - 'docs/MANUAL-DO-USUARIO.md'
       - 'docs/ARQUITETURA-E-MAPA.md'
       - 'docs/AUDITORIA-E-PLANO.md'
+      - 'docs/PRODUCAO-OTIMIZACAO-JANELA.md'
+      - 'supabase/producao/diagnostico-janelas-dia-v1.sql'
       - '.github/workflows/validar-janela-producao.yml'
   push:
     branches: [main]
@@ -42,6 +44,7 @@ jobs:
           test -s docs/ARQUITETURA-E-MAPA.md
           test -s docs/POLITICA-DOCUMENTACAO.md
           test -s docs/AUDITORIA-E-PLANO.md
+          test -s docs/PRODUCAO-OTIMIZACAO-JANELA.md
           grep -q 'Hoje' docs/MANUAL-DO-USUARIO.md
           grep -q 'Amanhã' docs/MANUAL-DO-USUARIO.md
           grep -q 'Limpar filtros' docs/MANUAL-DO-USUARIO.md

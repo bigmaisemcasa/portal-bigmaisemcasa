@@ -98,3 +98,16 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 6. **Produção:** Hoje por padrão, Amanhã ao escolher, nada de ontem na Separação operacional, histórico de designações preservado mesmo após mudanças comerciais. Comparar número de linhas transferidas antes de parametrizar SQL.
 
 **Limite deste levantamento:** a leitura estática, os testes do GitHub e a consulta read-only às definições SQL não substituem cenários físicos em coletor, tablet, iPhone e perfis multiloja. Sem migração SQL, alteração de permissões ou remoção de arquivos nesta etapa.
+
+---
+
+## Auditoria de consulta e qualidade — 19/12/2026, ciclo seguinte
+
+- **Medição read-only:** mesmo sem pedidos comerciais previstos para Hoje ou Amanhã na consulta pontual, a seleção de itens retornaria **913 vínculos antigos** de designação com `ativo=true`; **896** ligados a designações com `finalizado_em` preenchido e **17** sem essa data. A situação cadastral `RASCUNHO` coexistia com finalização; não usar apenas esse texto para determinar operação em curso.
+- **Consequência:** restringir a cláusula comercial de Hoje/Amanhã para só Hoje não removerá os 913 vínculos antigos; a consulta compartilhada precisa separar a lista operacional e a leitura de histórico antes de reduzir volume no servidor.
+- **Estado:** **nenhuma alteração de RPC, grants, dados ou interface operacional** nesta fase. Ver diagnóstico em [Produção — janela](PRODUCAO-OTIMIZACAO-JANELA.md) e SQL somente leitura `supabase/producao/diagnostico-janelas-dia-v1.sql`. É proibido transformar a proposta em filtro simples por `situacao`, `ativo` ou `finalizado_em` sem teste de legado/coletor.
+- **Arquitetura:** confirmar que o frontend reaproveita uma só instância da consulta entre Separação, Designações, Mapas e Relatórios, inclusive acesso delegado. Uma nova RPC somente Hoje deve coexistir com v2 histórica e demandar nova consulta na troca de aba/dia.
+- **Segurança e desempenho:** linter de desempenho apontou 18 FKs sem índice de cobertura e 13 índices considerados sem uso. Linter de segurança gerou avisos para funções `SECURITY DEFINER` acessíveis a `anon` (2) e `authenticated` (66) e proteção contra senha vazada. Esses são **alertas para revisão individual**, não falhas exploradas ou autorização para mudar permissões automaticamente.
+- **Manual obrigatório:** CI aprimorado para exigir `docs/MANUAL-DO-USUARIO.md` em `feat:`; se outros arquivos operacionais forem alterados sem atualização do manual, exige justificativa explícita e detalhada no PR. Mudanças documentais e SQL somente leitura não precisam alterar o manual de treinamento.
+
+**Pendência prioritária:** medir com pedidos de um dia operacional e testar contrato de leitura por área/data em separação, histórico, coletor, impressões e usuários multiloja antes de qualquer migração SQL. Sem esta evidência, não publicar mudança de conjunto de itens.
