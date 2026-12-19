@@ -223,6 +223,7 @@ export function abrirDepartamentosProducao({
   somenteLeitura = false,
   operacoesDelegadas = [],
   configurarGrupos = null,
+  consultaOperacionalV3 = false,
 }) {
   const podeOperar = (op) => !somenteLeitura || operacoesDelegadas.includes(op);
   const el = (tag, text, cls) => {
@@ -422,7 +423,27 @@ export function abrirDepartamentosProducao({
     );
     return partes.year + '-' + partes.month + '-' + partes.day;
   }
-  let periodoSelecionado = 'hoje';
+  // Restaurar o dia antes da primeira consulta; jamais receber Hoje e exibir Amanhã.
+  let periodoSelecionado = consultaOperacionalV3 && ['hoje','amanha'].includes(navegacaoInicial?.periodo)
+    ? navegacaoInicial.periodo : 'hoje';
+  function atualizarConjuntoPorPeriodo(anterior) {
+    if (!consultaOperacionalV3 || !['departamentos','mapas'].includes(abaAtual)
+        || anterior === periodoSelecionado) return false;
+    dados = null;
+    selecionados.clear();
+    pedidosSelecionados.clear();
+    produtosSelecionados.clear();
+    gruposSelecionados.clear();
+    pendente = null;
+    limparMapa();
+    lista.replaceChildren();
+    indicadores.replaceChildren();
+    histRows.replaceChildren();
+    relatorioConteudo.replaceChildren();
+    renderPedidos();
+    carregar();
+    return true;
+  }
   const periodoBox = el('div', undefined, 'producao-periodo-rapido');
   const periodoTitulo = el('span', 'Previsão de entrega / retirada');
   periodoTitulo.id = 'producaoPeriodoTitulo';
@@ -437,11 +458,13 @@ export function abrirDepartamentosProducao({
   ].map(([chave, rotulo]) => {
     const b = bot('', () => {
       if (ocupado || encerrado) return;
+      const anterior = periodoSelecionado;
       periodoSelecionado = chave;
       atualizarPeriodo();
       selecionados.clear();
       pendente = null;
       limparMapa();
+      if (atualizarConjuntoPorPeriodo(anterior)) return;
       renderPedidos();
       render();
     });
@@ -638,6 +661,7 @@ export function abrirDepartamentosProducao({
     for (const f of Object.values(fs)) f.value = '';
     statusPedido.value = ['designacoes','relatorio'].includes(abaAtual) ? '' : 'ELEGIVEIS';
     statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
+    const anterior = periodoSelecionado;
     periodoSelecionado = ['designacoes','relatorio'].includes(abaAtual) ? 'todos' : 'hoje';
     atualizarPeriodo();
     sit.value = 'PENDENTE';
@@ -650,6 +674,7 @@ export function abrirDepartamentosProducao({
     selecionados.clear();
     pendente = null;
     limparMapa();
+    if (atualizarConjuntoPorPeriodo(anterior)) return;
     renderPedidos();
     render();
   });
@@ -908,6 +933,8 @@ export function abrirDepartamentosProducao({
   function mostrarAba(aba) {
     if (ocupado || encerrado) return false;
     const mudou = abaAtual !== aba;
+    // Uma consulta operacional parcial nunca pode virar histórico por reutilização.
+    if (consultaOperacionalV3 && mudou) return false;
     if (mudou) {
       statusPorArea[areaStatus(abaAtual)] = statusPedido.value;
       statusPedido.value = statusPorArea[areaStatus(aba)];
@@ -2106,7 +2133,7 @@ export function abrirDepartamentosProducao({
     limparMapa();
     try {
       const iniciou = performance.now();
-      const r = await request('departamentos', {}, g);
+      const r = await request('departamentos', consultaOperacionalV3 ? { periodo: periodoSelecionado } : {}, g);
       if (!r) return;
       const duracao = Math.max(0,Math.round(performance.now()-iniciou));
       if (

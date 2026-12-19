@@ -1,5 +1,12 @@
 # Histórico de mudanças documentadas
 
+## Produção: integração delegada da consulta v3 — 19/12/2026
+- A leitura delegada em Separação/Mapas consulta Hoje por padrão e Amanhã quando selecionado, usando uma nova requisição após a mudança de dia.
+- Admin, Designações, Relatórios, gestão do açougue e coletor mantêm as consultas anteriores; designações, permissões, pedidos e ações de gravação não foram modificados.
+- Adicionada validação estrita de área, período e sessão ao endpoint v3 da Produção. As URLs antigas e a consulta v2 permanecem disponíveis para retorno.
+- O manual e o catálogo técnico foram revisados, com testes regressivos e roteiro de reversão. A confirmação de velocidade, seleção e apresentação no equipamento depende de homologação funcional em sessão autorizada.
+
+
 ## Consulta operacional v3 instalada em modo sombra — 19/12/2026 (sem alteração na tela)
 - Preparado contrato aditivo `bigmais_exp_producao_consulta_operacional_v3` para Separação e Mapas com período exato Hoje/Amanhã e conservação de designações ainda não finalizadas.
 - A RPC v2 permanece como leitura histórica; nenhuma mutação de pedidos, designações ou escopo por loja foi realizada.

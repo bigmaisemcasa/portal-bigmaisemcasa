@@ -125,3 +125,9 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 - Verificado no Supabase: `anon` e `authenticated` **sem EXECUTE** na candidata; `service_role` autorizado. Regressões de contratos Admin/delegado, áreas e datas e subconjunto por loja passaram.
 - O JSON PostgreSQL da amostra caiu de **2.271.424 para 27.152 bytes** e de **913 para 17 itens**. Esta medida não demonstra redução de tempo no navegador e não é equivalente ao tráfego HTTP.
 - **Risco remanescente:** roteamento da Edge, recarga ao mudar Hoje/Amanhã/histórico, identidade do usuário multi-loja, seleção de itens e preservação dos snapshots. A consulta operacional ativa ainda utiliza os contratos antigos; nova publicação de frontend requer homologação separada.
+
+### Integração restrita da v3 — 19/12/2026
+
+- Descoberta confirmada: para Admin, a função administrativa v1 devolve `diagnostico` e coleções completas de designações/habilitações; a v3 não as devolve. **Por segurança, a integração inicial não afeta Admin.**
+- Para perfis delegados autorizados, o acesso a Separação/Mapas passa pelo endpoint `consulta_operacional_v3`, com período exato e reconsulta na troca Hoje/Amanhã; histórico e mutações permanecem no contrato v2. Os seletores de outros dias são limpos para evitar associação indevida.
+- **Pendência de homologação:** testes reais de um perfil de loja única, dupla loja e navegação móvel; medidas de tempo por loja/aba no dia com pedidos. A v3 não é retroativa e nunca remove designações do banco.

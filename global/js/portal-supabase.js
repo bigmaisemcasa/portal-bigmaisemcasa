@@ -7934,6 +7934,9 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   if (busy || !abas.length || previaProducaoAbrindoV1) return;
   if (!abas.includes(modo)) modo = abas[0];
   const delegado = !acRoot54();
+  // Liberação gradual: somente leitores delegados em Separação/Mapas usam v3.
+  // Admin, Designações e Relatórios continuam com seus contratos completos.
+  const consultaV3Delegada = delegado && ['departamentos','mapas'].includes(modo);
   let operacoesDelegadas = [];
   const status = $('producaoStatus615');
   if (previaProducaoFecharV1?.podeNavegar && !previaProducaoFecharV1.podeNavegar()) {
@@ -7993,7 +7996,9 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (modo === 'painel' && ['painel', 'detalhe'].includes(body.op))
         body = { ...body, op: body.op + '_v2' };
       else if (modo !== 'painel' && body.op === 'departamentos')
-        body = { op: 'consulta_area_v2', area: modo };
+        body = consultaV3Delegada
+          ? { op: 'consulta_operacional_v3', area: modo, periodo: body.dados?.periodo }
+          : { op: 'consulta_area_v2', area: modo };
       else if (
         operacoesDelegadas.includes(body.op) &&
         portalProducaoOperacoesDelegadas(permissions, modo).includes(body.op)
@@ -8043,7 +8048,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.3-r2');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.4-v3-delegada-20261219');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8051,6 +8056,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         navegacaoInicial: navegacao?.aba === modo ? navegacao : null,
         somenteLeitura: delegado,
         operacoesDelegadas,
+        consultaOperacionalV3: consultaV3Delegada,
         // A mesma instância é reutilizada ao navegar entre as quatro abas.
         configurarGrupos: !delegado ? async (op, dados) => {
           if (!atual() || !token || permissions?.perfil !== 'admin') throw Error('Configuração não autorizada.');

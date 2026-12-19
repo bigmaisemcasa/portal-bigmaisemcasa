@@ -6,6 +6,7 @@ on:
       - 'producao/**'
       - 'global/js/portal-supabase.js'
       - 'index.html'
+      - 'supabase/functions/bigmais-producao/handler.mjs'
       - 'tests/producao-*.test.mjs'
       - 'docs/MANUAL-DO-USUARIO.md'
       - 'docs/ARQUITETURA-E-MAPA.md'
@@ -21,6 +22,7 @@ on:
       - 'producao/**'
       - 'global/js/portal-supabase.js'
       - 'index.html'
+      - 'supabase/functions/bigmais-producao/handler.mjs'
       - 'tests/producao-*.test.mjs'
       - '.github/workflows/validar-janela-producao.yml'
 permissions:

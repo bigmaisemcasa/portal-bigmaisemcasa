@@ -111,6 +111,29 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    }
    if(!comum&&typeof d?.op==='string'&&(d.op.startsWith('coletor_')||d.op.startsWith('acougue_')))falhar(403,'Acesso ao coletor indisponível.');
 
+   // Leitura operacional v3: mantém as RPCs de histórico e mutação anteriores intactas.
+   // A v3 também valida internamente sessão, autorização por área e escopo de lojas.
+   if(d?.op==='consulta_operacional_v3'){
+    if(permissoesV2!==true||pilotoReal!==true)falhar(403,'Consulta operacional indisponível.');
+    if(!d||typeof d!=='object'||Array.isArray(d)
+      ||Object.keys(d).some(k=>!['op','area','periodo'].includes(k))
+      ||!['departamentos','mapas'].includes(d.area)
+      ||!['hoje','amanha'].includes(d.periodo))falhar(400,'Período ou área inválidos.');
+    const c=contexto(await api('/rest/v1/rpc/bigmais_exp_producao_contexto_v2',secret,null,
+      {p_auth_id:u.id,p_session_id:cl.session_id,p_area:d.area}));
+    if(c.piloto_real!==true||c.area!==d.area||typeof c.administrador!=='boolean'
+      ||!Array.isArray(c.acoes)||c.acoes.some(k=>typeof k!=='string')
+      ||new Set(c.acoes).size!==c.acoes.length
+      ||!c.lojas.length||new Set(c.lojas.map(l=>l.id)).size!==c.lojas.length)falhar(403,'Contexto de produção inválido.');
+    const r=await api('/rest/v1/rpc/bigmais_exp_producao_consulta_operacional_v3',secret,null,
+      {p_auth_id:u.id,p_session_id:cl.session_id,p_area:d.area,p_periodo:d.periodo},65000);
+    if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'||r.area!==d.area
+      ||typeof r.revisao!=='string'||!Array.isArray(r.itens)
+      ||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)
+      ||!Array.isArray(r.habilitacoes)||!Array.isArray(r.status_elegiveis))falhar(409,'Consulta operacional não confirmada.');
+    return reply({ok:true,...r});
+   }
+
    const v2=d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.op==='string'&&d.op.endsWith('_v2');
    const areas=['departamentos','designacoes','mapas','relatorio','painel','importacao'];
    let area;

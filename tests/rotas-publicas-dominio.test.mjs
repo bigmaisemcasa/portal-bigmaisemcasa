@@ -59,7 +59,8 @@ test('apps instaláveis preservam identidades separadas', () => {
 test('produção inicia hoje, permite amanhã de forma explícita, sem consulta comercial automática de ontem', () => {
   const producao = ler('producao/departamentos-ui.mjs');
   const painel = ler('producao/painel-ui.mjs');
-  assert.match(producao, /let periodoSelecionado = 'hoje'/);
+  assert.match(producao, /let periodoSelecionado = consultaOperacionalV3/);
+  assert.match(producao, /\? navegacaoInicial\.periodo : 'hoje'/);
   assert.match(producao, /\['amanha', 'Amanhã'\]/);
   assert.match(producao, /b\.hidden = !historico && \['ontem','todos'\]\.includes\(chave\)/);
   assert.match(painel, /fs\.inicio\.value = hoje/);

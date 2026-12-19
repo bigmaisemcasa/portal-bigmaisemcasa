@@ -186,7 +186,8 @@ A **Central de Produção** contém as guias **Separação**, **Designações**,
 - **Hoje** é o período padrão para a consulta operacional de separação, na data de Brasília.
 - **Amanhã** é uma escolha explícita para trabalho antecipado. Não é necessário abrir amanhã quando a equipe só separará pedidos de hoje.
 - **Ontem** e **Todos os 3 dias** são opções de conferência histórica em **Designações** e **Relatórios**; não são filtros padrão para novos trabalhos de separação.
-- As consultas operacionais do banco consideram hoje/amanhã e preservam itens vinculados a designações existentes. Isso evita que uma atividade iniciada desapareça do histórico.
+- Para os perfis operacionais autorizados, ao tocar em **Hoje** ou **Amanhã**, aguarde a nova consulta: a lista é atualizada para o dia escolhido antes de selecionar itens ou gerar um mapa. Ao mudar a data, seleções de produtos/pedidos que pertenciam ao dia anterior são limpas para evitar enviar o pedido errado. O perfil administrativo mantém a consulta completa nesta etapa.
+- Designações finalizadas e pedidos antigos continuam disponíveis em **Designações** e **Relatórios**. Uma lista menor na Separação não significa que uma designação foi apagada.
 - Outras áreas, como Solicitações, importação, relatórios históricos, coletor e açougue, possuem necessidades próprias. Uma lista vazia na Produção não comprova que o pedido foi apagado.
 
 ### Separação — selecionar e enviar

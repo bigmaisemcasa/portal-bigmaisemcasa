@@ -39,12 +39,13 @@ test('Dados históricos permanecem consultáveis por escolha explícita', () => 
 
 test('As designações e a janela operacional principal não foram alteradas', () => {
   const d = ler('producao/departamentos-ui.mjs');
-  assert.match(d, /periodoSelecionado = 'hoje'/);
+  assert.match(d, /periodoSelecionado = consultaOperacionalV3/);
+  assert.match(d, /\? navegacaoInicial\.periodo : 'hoje'/);
   assert.match(d, /b\.hidden = !historico && \['ontem','todos'\]\.includes\(chave\)/);
   const script = ler('global/js/portal-supabase.js');
   const html = ler('index.html');
   assert.match(script, /painel-ui\.mjs\?v=v7\.3\.4-painel-hoje-20261219/);
-  assert.match(html, /portal-supabase\.js\?v=v7\.3\.4-edicao1-status-em-analise-20261218-painel-hoje-20261219/);
+  assert.match(html, /portal-supabase\.js\?v=v7\.3\.4-edicao1-status-em-analise-20261218-painel-hoje-v3-20261219/);
 });
 
 test('Manual de treinamento detalha todos os módulos operacionais', () => {
