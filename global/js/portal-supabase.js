@@ -7938,6 +7938,8 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   // Admin, Designações e Relatórios continuam com seus contratos completos.
   const consultaV3Delegada = delegado && ['departamentos','mapas'].includes(modo);
   const consultaAdminV4 = !delegado && ['departamentos','mapas'].includes(modo);
+  // Apenas a rota efetivamente utilizada; não armazena identidades nem dados comerciais.
+  let rotaUltimaConsulta = delegado ? 'delegado-v2' : 'admin-v1';
   let operacoesDelegadas = [];
   const status = $('producaoStatus615');
   if (previaProducaoFecharV1?.podeNavegar && !previaProducaoFecharV1.podeNavegar()) {
@@ -7997,12 +7999,14 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
     }
     if (consultaAdminV4 && body.op === 'departamentos') {
+      rotaUltimaConsulta = 'admin-v4';
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,
         {op:'consulta_admin_operacional_v4',periodo:body.dados?.periodo},signal)
         .catch((erro)=>{
           if(signal?.aborted||!atual())throw erro;
           // Retorno compatível: o listar da v1 NÃO aceita parametros adicionais.
           // O modulo continua filtrando Hoje/Amanha localmente quando o fallback ocorrer.
+          rotaUltimaConsulta = 'admin-v1-fallback';
           return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,
             {op:'departamentos',dados:{}},signal);
         });
@@ -8010,10 +8014,12 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     if (delegado) {
       if (modo === 'painel' && ['painel', 'detalhe'].includes(body.op))
         body = { ...body, op: body.op + '_v2' };
-      else if (modo !== 'painel' && body.op === 'departamentos')
+      else if (modo !== 'painel' && body.op === 'departamentos') {
+        rotaUltimaConsulta = consultaV3Delegada ? 'delegado-v3' : 'delegado-v2';
         body = consultaV3Delegada
           ? { op: 'consulta_operacional_v3', area: modo, periodo: body.dados?.periodo }
           : { op: 'consulta_area_v2', area: modo };
+      }
       else if (
         operacoesDelegadas.includes(body.op) &&
         portalProducaoOperacoesDelegadas(permissions, modo).includes(body.op)
@@ -8022,6 +8028,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       else throw Error('Operação não autorizada para esta área.');
     }
     if(body.op==='cancelar_designacao')body={...body,op:'cancelar_designacao_v2'};
+    if (!delegado && body.op === 'departamentos') rotaUltimaConsulta = 'admin-v1';
     return portalValidarProducao(BASE, EDGE_PUBLIC_KEY, () => token, atual, body, signal);
   };
 
@@ -8040,6 +8047,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     const opcoes = {
       autorizar,
       validarServidor,
+      obterRotaConsulta: () => rotaUltimaConsulta,
       atual,
       host: $('producaoConteudo615'),
       onClose: () => {
@@ -8063,7 +8071,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.4-v4-admin-20261219');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.4-metricas-consulta-20261219');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,

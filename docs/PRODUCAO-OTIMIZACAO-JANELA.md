@@ -144,3 +144,19 @@ O teste comparou integralmente as coleções de designações e habilitações, 
 **Rollback:** restaurar no `global/js/portal-supabase.js` o roteamento da leitura Admin para `{op:'departamentos',dados:{}}` e versionar `index.html`. Deixar v4 instalada, mas sem chamadas, até avaliar o incidente. A Edge continua aceitando v1 e v2; nunca remover designações ou desabilitar autenticação para fazer uma consulta voltar.
 
 **Validação exigida após publicação:** testes por usuário Admin real em Separação Hoje e Amanhã, alternância com Designações e Relatórios antigos, impressão de mapa, geração de designações autorizadas com revisão correta, simulação de falha da v4 e confirmação de fallback. Ver também `tests/producao-admin-v4-integracao.test.mjs` e `tests/producao-admin-consulta-v4.test.mjs`. A publicação não substitui homologação de equipamento.
+
+## 12. Instrumentação local de desempenho por contrato (19/12/2026)
+
+O navegador registra até oito consultas bem-sucedidas **nesta abertura da área**, em memória volátil; nada é enviado a outro serviço, gravado em tabelas ou persistido em localStorage. O painel recolhido em **Produção > Separação** e **Mapas** mostra, conforme a permissão, **Desempenho da consulta** ou **Diagnóstico operacional**.
+
+- **Consulta**: admin-v4, admin-v1-fallback, admin-v1, delegado-v3, delegado-v2 (apenas rótulos predefinidos, não dados de usuários).
+- **Período**: Hoje/Amanhã nas guias operacionais; períodos históricos nas guias de histórico.
+- **Itens**: total de linhas retornadas à interface já autorizada.
+- **Resposta**: duração da chamada no navegador, incluindo tráfego e processamento do servidor.
+- **Preparação**: intervalo restante até concluir validação, filtros e construção JS/DOM (não é pintura da tela).
+- **Total**: desde o começo do carregamento até o fim da preparação da interface; não representa tempo SQL isolado.
+
+A v4 continua com fallback seguro na v1 em caso de falha. A medição identifica **a rota realmente usada** no retorno final, sem mudar payloads, grants, autenticação, RPC, separação de designações ou fluxo de escrita. Não se registam número de pedido, CPF, nome, token, loja nem identificador de sessão. O histórico das medições é descartado ao sair da instância da interface ou atualizar a página.
+
+**Homologação necessária para concluir o comparativo:** medir no navegador real o Admin e usuários das lojas 8 e 9, em dia de pedidos reais, comparar Hoje/Amanhã, validar Mapas/Designações/impressão e coletor com pendências offline. A coleta local não constitui ainda um ganho comprovado de velocidade. A implantação é somente de interface; a Edge v20 e as funções SQL v3/v4 não precisam de atualização. Para reverter, restaurar os arquivos producao/departamentos-ui.mjs, global/js/portal-supabase.js e a versão do script no index.html, sem tocar no banco.
+

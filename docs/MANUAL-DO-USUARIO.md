@@ -188,6 +188,7 @@ A **Central de Produção** contém as guias **Separação**, **Designações**,
 - **Ontem** e **Todos os 3 dias** são opções de conferência histórica em **Designações** e **Relatórios**; não são filtros padrão para novos trabalhos de separação.
 - Nas guias **Separação** e **Mapas**, tanto o Admin quanto os perfis operacionais autorizados consultam apenas a data escolhida: **Hoje** por padrão ou **Amanhã** ao tocar no botão. Aguarde o carregamento antes de marcar produtos ou imprimir mapas. Ao trocar de dia, as seleções anteriores são limpas para evitar misturar pedidos. Se a consulta otimizada do Admin estiver temporariamente indisponível, o portal usa a consulta anterior como alternativa, mantendo os filtros da data escolhida.
 - Designações finalizadas e pedidos antigos continuam disponíveis em **Designações** e **Relatórios**. Uma lista menor na Separação não significa que uma designação foi apagada.
+- Ao carregar **Separação** ou **Mapas**, a opção recolhida **Desempenho da consulta** (ou **Diagnóstico operacional**, quando disponível ao Admin) permite conferir o tempo de resposta, preparação da tela e total de carregamento desta abertura. Use-a apenas quando precisar relatar lentidão: não é necessário abri-la para trabalhar. Essas medições são locais, sem nomes, pedidos ou envio de dados a outro serviço.
 - Outras áreas, como Solicitações, importação, relatórios históricos, coletor e açougue, possuem necessidades próprias. Uma lista vazia na Produção não comprova que o pedido foi apagado.
 
 ### Separação — selecionar e enviar

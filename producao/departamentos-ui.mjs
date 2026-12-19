@@ -212,6 +212,24 @@ export function periodoPrevisaoProducao(hoje, escolha = 'hoje') {
   return { inicio: hoje, fim: hoje };
 }
 
+// Medições locais da sessão: somente rota, período, quantidades e duração.
+// Não persiste dados de clientes, pedidos, sessões ou colaboradores.
+const ROTAS_MEDICAO = new Set(['admin-v4', 'admin-v1-fallback', 'admin-v1', 'delegado-v3', 'delegado-v2']);
+export function normalizarMedicaoConsultaProducao({rota, periodo, itens, redeMs, totalMs, em = Date.now()}) {
+  const numero = (v) => Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : 0;
+  const resposta = numero(redeMs);
+  const total = Math.max(resposta, numero(totalMs));
+  return {
+    rota: ROTAS_MEDICAO.has(rota) ? rota : 'legado',
+    periodo: ['hoje', 'amanha', 'ontem', 'todos'].includes(periodo) ? periodo : 'historico',
+    itens: numero(itens),
+    respostaMs: resposta,
+    preparacaoMs: total - resposta,
+    totalMs: total,
+    em: Number.isFinite(em) ? em : Date.now(),
+  };
+}
+
 // Interface de produção por departamento.
 export function abrirDepartamentosProducao({
   validarServidor,
@@ -224,6 +242,7 @@ export function abrirDepartamentosProducao({
   operacoesDelegadas = [],
   configurarGrupos = null,
   consultaOperacionalV3 = false,
+  obterRotaConsulta = () => 'legado',
 }) {
   const podeOperar = (op) => !somenteLeitura || operacoesDelegadas.includes(op);
   const el = (tag, text, cls) => {
@@ -846,7 +865,8 @@ export function abrirDepartamentosProducao({
   );
   let paginaItens = 0, assinaturaItens = '';
   let paginaDesignacoes=0,paginaAlteracoes=0,paginaHabilitacoes=0;
-  let ultimaConsulta = null, falhasConsulta = 0;
+  let falhasConsulta = 0;
+  const historicoDesempenho = [];
   let ultimaRenderizacao=0,maxRenderizacao=0,totalRenderizacoes=0;
   const metricasInterface=el('p',undefined,'nota');
   const diagnostico = el('details', undefined, 'painel secao-original-dev producao-bloco-v615');
@@ -857,26 +877,40 @@ export function abrirDepartamentosProducao({
   diagnostico.addEventListener('toggle',()=>{if(diagnostico.open&&!encerrado)renderDiagnostico();});
   function renderDiagnostico() {
     const d = dados?.diagnostico;
-    diagnostico.hidden = somenteLeitura || abaAtual !== 'departamentos' || !d ||
-      !Array.isArray(d.anteriores) || !['janela_pedidos','janela_itens','sem_rota','sem_previsao','itens_sem_departamento','itens_sem_catalogo','itens_un_fracionaria'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0);
+    const completo = abaAtual === 'departamentos' && !somenteLeitura && !!d && Array.isArray(d.anteriores) &&
+      ['janela_pedidos','janela_itens','sem_rota','sem_previsao','itens_sem_departamento','itens_sem_catalogo','itens_un_fracionaria'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0);
+    diagnostico.hidden = !['departamentos', 'mapas'].includes(abaAtual) || (!completo && !historicoDesempenho.length);
     diagnosticoCorpo.replaceChildren();
     if (diagnostico.hidden) return;
-    const anteriores = d.anteriores.filter(x=>Number.isSafeInteger(x.pedidos)&&x.pedidos>0);
+    const anteriores = completo ? d.anteriores.filter(x=>Number.isSafeInteger(x.pedidos)&&x.pedidos>0) : [];
     const total = anteriores.reduce((n,x)=>n+x.pedidos,0);
-    diagnosticoTitulo.textContent = 'Diagnóstico operacional · ' + total + ' pedido(s) anteriores para conferir';
-    if(!diagnostico.open)return;
+    diagnosticoTitulo.textContent = completo
+      ? 'Diagnóstico operacional · ' + total + ' pedido(s) anteriores para conferir'
+      : 'Desempenho da consulta';
+    if (!diagnostico.open) return;
+    if (historicoDesempenho.length) {
+      const nomes = {
+        'admin-v4':'Admin v4', 'admin-v1-fallback':'Admin v1 (alternativa)',
+        'admin-v1':'Admin v1 (histórico)', 'delegado-v3':'Operacional v3',
+        'delegado-v2':'Operacional v2 (histórico)', 'legado':'Consulta anterior'
+      };
+      const periodos = {hoje:'Hoje',amanha:'Amanhã',ontem:'Ontem',todos:'Todos',historico:'Histórico'};
+      diagnosticoCorpo.append(
+        el('h4','Carregamentos desta abertura'),
+        table(['Consulta','Período','Itens','Resposta','Preparação','Total'],
+          historicoDesempenho.slice().reverse().map(m=>[
+            nomes[m.rota],periodos[m.periodo],String(m.itens),
+            m.respostaMs+' ms',m.preparacaoMs+' ms',m.totalMs+' ms'
+          ])),
+        el('p','Resposta: ida ao servidor e leitura do retorno. Preparação: validação e montagem JS/DOM. Total: até a interface terminar de montar; não mede pintura de tela nem tempo isolado SQL. Sem dados pessoais e sem envio de métricas.','nota')
+      );
+    }
+    diagnosticoCorpo.append(el('p','Falhas de consulta nesta abertura: '+falhasConsulta,'nota'));
+    if (!completo) return;
     const lot = d.ultima_importacao;
     const horario = lot?.concluido_em && Number.isFinite(Date.parse(lot.concluido_em))
       ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(lot.concluido_em))
       : 'Não informado';
-    if (ultimaConsulta) diagnosticoCorpo.append(
-      el('h4','Monitoramento desta sessão'),
-      table(['Indicador','Valor'],[
-        ['Última consulta confirmada',new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'medium',timeZone:'America/Sao_Paulo'}).format(new Date(ultimaConsulta.em))],
-        ['Tempo total de resposta (rede + servidor)',(ultimaConsulta.ms/1000).toFixed(2)+' s'],
-        ['Falhas de consulta nesta abertura',String(falhasConsulta)],
-        ['Versão da interface','otimizacao3']
-      ]),el('p','Medição local da consulta de produção; não representa latência isolada do banco nem de outros equipamentos.','nota'));
     const m = d.monitoramento_servidor;
     const linhasServidor = linhasMonitoramentoServidor(m);
     diagnosticoCorpo.append(el('h4','Monitoramento acumulado do servidor'));
@@ -2127,6 +2161,8 @@ export function abrirDepartamentosProducao({
   async function carregar() {
     if (ocupado || encerrado || !atual()) return;
     const g = ++geracao;
+    const iniciouCarregamento = performance.now();
+    let tempoRespostaMs = null, consultaConfirmada = false;
     travar(true);
     mensagem('Consultando itens…');
     atualizarPeriodo();
@@ -2136,6 +2172,7 @@ export function abrirDepartamentosProducao({
       const r = await request('departamentos', consultaOperacionalV3 ? { periodo: periodoSelecionado } : {}, g);
       if (!r) return;
       const duracao = Math.max(0,Math.round(performance.now()-iniciou));
+      tempoRespostaMs = duracao;
       if (
         r.modo !== 'DEPARTAMENTOS' ||
         !Array.isArray(r.itens) ||
@@ -2148,7 +2185,6 @@ export function abrirDepartamentosProducao({
       for (const i of r.itens) grupoSeparacao(i);
       if (!Array.isArray(r.status_elegiveis) || !r.status_elegiveis.length || r.status_elegiveis.some(s=>!statusConfiguraveis.slice(0,6).some(([k])=>k===s))) throw Error('Configuração de elegibilidade indisponível.');
       dados = r;
-      ultimaConsulta = {em:Date.now(),ms:duracao};
       paginaItens=0;
       assinaturaItens='';
       selecionados.clear();
@@ -2185,6 +2221,7 @@ export function abrirDepartamentosProducao({
       }
       renderPedidos();
       mensagem('Consulta concluída.');
+      consultaConfirmada = true;
       return true;
     } catch (e) {
       if (vivo(g)) {
@@ -2207,6 +2244,15 @@ export function abrirDepartamentosProducao({
       if (vivo(g)) {
         travar(false);
         render();
+        if (consultaConfirmada && dados && tempoRespostaMs !== null) {
+          historicoDesempenho.push(normalizarMedicaoConsultaProducao({
+            rota: obterRotaConsulta(), periodo: periodoSelecionado,
+            itens: dados.itens.length, redeMs: tempoRespostaMs,
+            totalMs: performance.now() - iniciouCarregamento, em: Date.now()
+          }));
+          if (historicoDesempenho.length > 8) historicoDesempenho.shift();
+          renderDiagnostico();
+        }
       }
     }
   }
