@@ -9,6 +9,7 @@ on:
       - 'tests/dominio-personalizado.test.mjs'
       - 'tests/consulta-cliente-dominio.test.mjs'
       - 'tests/supabase-origens-dominio.test.mjs'
+      - 'tests/retorno-dominio-auth.test.mjs'
       - 'supabase/functions/**'
   push:
     branches: [main]
@@ -19,6 +20,7 @@ on:
       - 'tests/dominio-personalizado.test.mjs'
       - 'tests/consulta-cliente-dominio.test.mjs'
       - 'tests/supabase-origens-dominio.test.mjs'
+      - 'tests/retorno-dominio-auth.test.mjs'
       - 'supabase/functions/**'
 
 permissions:
@@ -32,4 +34,4 @@ jobs:
       - name: Validar JS e dominio do espelho
         run: |
           node --check global/js/portal-supabase.js
-          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs tests/supabase-origens-dominio.test.mjs
+          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs tests/supabase-origens-dominio.test.mjs tests/retorno-dominio-auth.test.mjs

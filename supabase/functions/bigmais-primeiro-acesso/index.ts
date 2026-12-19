@@ -45,7 +45,7 @@ Deno.serve(async req=>{
   if(!d||typeof d!=='object'||Array.isArray(d))throw Error();
   const rpc=(n:string,args:unknown,t:string|null=null)=>api('/rest/v1/rpc/'+n,t?pub:secret,t,args);
   if(b.op==='ativarFuncionarioExperimental'){
-   const login=str(d.login).trim().toLowerCase(),codigo=str(d.codigo).trim().toLowerCase(),redirect=previewEnabled&&origin===previewOrigin?previewCallback:(Deno.env.get('BIGMAIS_RECUPERACAO_URL')||'');
+   const login=str(d.login).trim().toLowerCase(),codigo=str(d.codigo).trim().toLowerCase(),redirect=previewEnabled&&origin===previewOrigin?previewCallback:origin==='https://portalbigmaisemcasa.com.br'?'https://portalbigmaisemcasa.com.br/recuperar-senha.html':(Deno.env.get('BIGMAIS_RECUPERACAO_URL')||'');
    if(!loginRe.test(login)||!/^[a-f0-9]{32}$/.test(codigo)||!callbacks.has(redirect))throw Error();
    const a=await rpc('bigmais_exp_ativacao50',{p_login:login,p_codigo:codigo,p_fase:'verificar',p_uid:null});
    if(!uuid.test(a?.auth_id??''))throw Error();

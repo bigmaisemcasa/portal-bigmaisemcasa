@@ -65,7 +65,7 @@ Deno.serve(async req=>{
    return reply({ok:true});
   }
   if(!uuid.test(d.auth_id??'')||!/^[a-f0-9]{32}$/.test(d.revisao??''))return denied();
-  const redirect=previewEnabled&&origin===previewOrigin?previewCallback:(Deno.env.get('BIGMAIS_RECUPERACAO_URL')||'');
+  const redirect=previewEnabled&&origin===previewOrigin?previewCallback:origin==='https://portalbigmaisemcasa.com.br'?'https://portalbigmaisemcasa.com.br/recuperar-senha.html':(Deno.env.get('BIGMAIS_RECUPERACAO_URL')||'');
   if(!allowedCallbacks.has(redirect))return reply({ok:false,mensagem:'Endereço de recuperação ainda não configurado.'},503);
   const target=await rpc('bigmais_exp_autorizar_link_nativo819',{p_ator:u.id,p_auth_id:d.auth_id,p_revisao:d.revisao});
   if(target?.auth_id!==d.auth_id||typeof target.login!=='string'||!loginRe.test(target.login)||!/^[^\s]+@example\.com$/i.test(target.email??''))return denied();

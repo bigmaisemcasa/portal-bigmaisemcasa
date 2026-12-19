@@ -35,6 +35,8 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 
 **Primeiro acesso / Já tenho um código** é utilizado quando o cadastro foi preparado previamente e a conta precisa ser ativada. Siga as etapas que aparecerem na tela e defina sua senha. **Esqueci minha senha** permite iniciar a recuperação de acesso. Caso o código esteja vencido, não tente contornar a validação; peça um novo procedimento ao responsável.
 
+**Segurança dos links de acesso:** no domínio personalizado, os links de primeiro acesso e de recuperação devem levar a `https://portalbigmaisemcasa.com.br/recuperar-senha.html`. Não compartilhe códigos de ativação, links individuais ou senhas em grupos ou com pessoas que não sejam o destinatário. Se o link não abrir ou apontar a um endereço inesperado, peça ao administrador que confira a autorização antes de gerar outro.
+
 **Meu perfil** mostra seus próprios dados cadastrais e informações disponíveis à sua conta. Serve para consulta; não substitui as opções administrativas de alteração cadastral.
 
 **Mudança de endereço (dezembro de 2026):** o domínio personalizado `https://portalbigmaisemcasa.com.br/` está em implantação. Durante a validação do DNS, do HTTPS e da autenticação, o acesso antigo `https://bigmaisemcasa.github.io/portal-bigmaisemcasa/` permanece como referência; abra somente os endereços divulgados pela gestão. Ao trocar de domínio, pode ser necessário entrar novamente com sua conta. Aplicativos instalados na tela inicial podem exigir nova instalação. No coletor e no tablet, sincronize as pendências offline antes de trocar o atalho ou apagar qualquer dado local.
