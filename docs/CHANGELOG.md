@@ -1,10 +1,10 @@
 # Histórico de mudanças documentadas
 
-## Candidata de consulta operacional v3 — 19/12/2026 (sem alteração na tela)
+## Consulta operacional v3 instalada em modo sombra — 19/12/2026 (sem alteração na tela)
 - Preparado contrato aditivo `bigmais_exp_producao_consulta_operacional_v3` para Separação e Mapas com período exato Hoje/Amanhã e conservação de designações ainda não finalizadas.
 - A RPC v2 permanece como leitura histórica; nenhuma mutação de pedidos, designações ou escopo por loja foi realizada.
 - Verificações transacionais com rollback aprovaram contrato, limites de loja para Admin e delegado e segurança de execução da candidata.
-- A v3 ainda **não** é consumida pela Edge Function ou frontend. Impacto na experiência do usuário e latência real: **nenhum ganho anunciado** até homologação.
+- A v3 foi instalada e verificada na migração `20261219154235_producao_consulta_operacional_shadow_v3_20261219`, mas ainda **não** é consumida pela Edge Function ou frontend. Os testes agregados de sessão e lojas passaram; o volume da resposta de exemplo caiu de 2.271.424 bytes (913 itens) para 27.152 bytes (17 itens), sem prova de ganho de latência. Impacto na experiência do usuário e latência real: **nenhum ganho anunciado** até homologação.
 
 
 ## Auditoria de carga e documentação obrigatória — 19/12/2026 (sem alteração funcional)

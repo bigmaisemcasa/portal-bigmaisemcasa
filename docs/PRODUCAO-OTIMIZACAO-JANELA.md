@@ -60,7 +60,7 @@ O linter de segurança sinalizou funções `SECURITY DEFINER` com execução par
 
 - Diagnóstico SQL versionado e testado em modo somente leitura.
 - Diagnóstico e plano registrados para profissionais de TI.
-- **A otimização “somente Hoje no SQL” ainda não está implantada.** As RPCs continuam preservando Hoje + Amanhã e designações antigas conforme a implementação anterior.
+- **A interface ainda utiliza a v2/v1 legadas**, que continuam incluindo Hoje + Amanhã e os vínculos de designações antigas. A **v3 está instalada em modo sombra**, sem consumidores na Edge Function ou no frontend; não existe mudança funcional perceptível.
 - A próxima alteração operacional deve ser pequena, aditiva e testada, nunca uma remoção geral de itens históricos.
 
 
@@ -81,3 +81,20 @@ A função fica restrita a `service_role`, sem `EXECUTE` para `PUBLIC`, `anon` o
 | 19/12/2026 | 913 itens | 17 itens |
 
 Esses totais são de seleção de `pedidos_itens` e vínculos de designação, **não** tempos de resposta, nem a contagem efetiva de um usuário/loja, pois a RPC também aplica autorização e importações. Antes de ativar a v3 no Edge/frontend, medir latência real por loja, testar troca de guias e Hoje/Amanhã, verificar que histórico continue no v2, assegurar que designações canceladas/seladas não mudem, e homologar coletor/tablet/offline. Se a medição ou verificação falhar, **não ativar a v3**.
+
+## 8. Resultado da instalação da candidata sombra (19/12/2026)
+
+**Supabase oficial:** migração aditiva `20261219154235_producao_consulta_operacional_shadow_v3_20261219` concluída e registrada no histórico. Foi criada **somente** `public.bigmais_exp_producao_consulta_operacional_v3(uuid,uuid,text,text)`; a consulta v2 mantém o MD5 original `ddab21e7951c278d10c62cdb2a15c736`. A função v3 continua sem ligação no endpoint de Produção ou na interface. `anon` e `authenticated` não têm EXECUTE; `service_role` é o único papel de API autorizado, com as mesmas verificações internas de sessão e lojas da v2.
+
+**Homologação SQL:** os testes de retorno, subconjunto, bloqueio de áreas/datas, sessão administrativa, perfil operacional e não ampliação do escopo de lojas passaram primeiro dentro de transações com `ROLLBACK` e novamente após a implantação. Não houve alteração em registros de pedidos, designações, coletor ou permissões existentes.
+
+**Comparação do JSON de resposta do PostgreSQL em 19/12/2026 (amostra de consulta de Hoje, área Separação):**
+
+| Amostra autorizada | RPC v2 — itens | RPC v3 — itens | Tamanho estimado v2 | Tamanho estimado v3 |
+|---|---:|---:|---:|---:|
+| Admin | 913 | 17 | 2.271.424 bytes | 27.152 bytes |
+| Atendimento delegado (amostra) | 913 | 17 | 2.271.424 bytes | 27.152 bytes |
+
+Tamanhos obtidos por `pg_column_size(jsonb)`. Não são tamanhos de resposta HTTP nem medição isolada de latência SQL; a seleção reflete um dia sem pedidos previstos e pode variar de acordo com loja, sessão e novos pedidos. O benefício real em tempo e rede **não está homologado para produção**. Em especial, para uma consulta delegada multiloja, o teste comprovou que v3 não adicionou nenhum item fora dos autorizados pela v2, mas não substitui testes por um usuário de loja única.
+
+**Próxima etapa de integração:** adaptar a Edge Function para receber a escolha Hoje/Amanhã e encaminhar à v3 apenas a leitura operacional; na transição de abas para histórico, recuperar a v2. A interface reutiliza dados entre abas e não pode passar a usar a v3 sem reconsulta controlada. A operação segue inalterada nesta etapa; a futura ativação deverá possuir retorno imediato à v2, teste por lojas 8/9 e reconciliação de designações.

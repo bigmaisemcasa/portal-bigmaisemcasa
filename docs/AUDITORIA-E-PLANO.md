@@ -118,3 +118,10 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 - Proteção de acesso: somente `service_role` pode executar a candidata; autenticação e escopo por loja são os mesmos da v2. Área histórica é rejeitada na v3.
 - Ensaios de seleção com dados de 18 e 19/12 apontaram 2.467→1.860 e 913→17 itens, respectivamente; são volumes **projetados**, não ganho de performance medido.
 - Teste transacional em Supabase (rollback) passou para resposta administrativa, mapas, período e consulta delegada sem extrapolar lojas. Testes físicos e a integração Edge/JS ainda não realizados. Se houver atualização das funções durante a homologação, conferir o MD5 guardado e refazer análise de diff.
+
+### Implantação de alternativa somente leitura — 19/12/2026
+
+- Instalada a nova RPC **v3 em modo sombra**, apenas para leitura operacional por serviço, sem consumidor na interface ou na Edge Function. A v2 permanece inalterada (hash conferido), e nenhum pedido/designação foi atualizado.
+- Verificado no Supabase: `anon` e `authenticated` **sem EXECUTE** na candidata; `service_role` autorizado. Regressões de contratos Admin/delegado, áreas e datas e subconjunto por loja passaram.
+- O JSON PostgreSQL da amostra caiu de **2.271.424 para 27.152 bytes** e de **913 para 17 itens**. Esta medida não demonstra redução de tempo no navegador e não é equivalente ao tráfego HTTP.
+- **Risco remanescente:** roteamento da Edge, recarga ao mudar Hoje/Amanhã/histórico, identidade do usuário multi-loja, seleção de itens e preservação dos snapshots. A consulta operacional ativa ainda utiliza os contratos antigos; nova publicação de frontend requer homologação separada.

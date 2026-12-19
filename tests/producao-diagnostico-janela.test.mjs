@@ -26,5 +26,6 @@ test('plano reconhece que dados históricos não podem ser excluídos da visão 
   assert.match(plano, /896/);
   assert.match(plano, /RPC.*somente leitura/);
   assert.match(plano, /Designações\/Relatórios/);
-  assert.match(plano, /não está implantada/i);
+  assert.match(plano, /interface ainda utiliza a v2\/v1/i);
+  assert.match(plano, /v3 está instalada em modo sombra/i);
 });
