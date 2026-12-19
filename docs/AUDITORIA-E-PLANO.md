@@ -124,7 +124,7 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 - Instalada a nova RPC **v3 em modo sombra**, apenas para leitura operacional por serviço, sem consumidor na interface ou na Edge Function. A v2 permanece inalterada (hash conferido), e nenhum pedido/designação foi atualizado.
 - Verificado no Supabase: `anon` e `authenticated` **sem EXECUTE** na candidata; `service_role` autorizado. Regressões de contratos Admin/delegado, áreas e datas e subconjunto por loja passaram.
 - O JSON PostgreSQL da amostra caiu de **2.271.424 para 27.152 bytes** e de **913 para 17 itens**. Esta medida não demonstra redução de tempo no navegador e não é equivalente ao tráfego HTTP.
-- **Risco remanescente:** roteamento da Edge, recarga ao mudar Hoje/Amanhã/histórico, identidade do usuário multi-loja, seleção de itens e preservação dos snapshots. A consulta operacional ativa ainda utiliza os contratos antigos; nova publicação de frontend requer homologação separada.
+- **Risco remanescente:** roteamento da Edge, recarga ao mudar Hoje/Amanhã/histórico, identidade do usuário multi-loja, seleção de itens e preservação dos snapshots. Naquela etapa, a consulta operacional ainda utilizava os contratos antigos. A integração delegada posterior está registrada no tópico seguinte e requer validação em equipamento real.
 
 ### Integração restrita da v3 — 19/12/2026
 

@@ -66,10 +66,10 @@ O linter de segurança sinalizou funções `SECURITY DEFINER` com execução par
 
 ## 7. Candidata de leitura operacional v3 — fase sombra (19/12/2026)
 
-**Contrato aditivo versionado, ainda não conectado ao portal:** `public.bigmais_exp_producao_consulta_operacional_v3(uuid,uuid,text,text)`.
+**Contrato aditivo inicialmente preparado em modo sombra (antes da integração controlada descrita na seção 9):** `public.bigmais_exp_producao_consulta_operacional_v3(uuid,uuid,text,text)`.
 O SQL `supabase/producao/candidata-consulta-operacional-v3.sql` captura a definição exata da v2, verifica seu MD5 e gera a variante **sem reescrever a v2**. O código mantém as mesmas verificações de sessão, autorização por área, lojas, privacidade, projeção de campos e versão de importação. A chamada aceita **somente** áreas `departamentos` e `mapas`, com período `hoje` ou `amanha`; qualquer valor diferente é rejeitado.
 
-O pré-filtro da variante reduz os pedidos comerciais à data civil escolhida (`America/Sao_Paulo`) e mantém itens de designações vinculadas que **não estejam finalizadas nem canceladas**. Toda designação finalizada permanece consultável pelo contrato histórico **v2**. O endpoint Edge atual, a área administrativa legada e as demais abas continuam consultando as RPCs anteriores; **a presença da v3 no Supabase não altera a tela do usuário**.
+O pré-filtro da variante reduz os pedidos comerciais à data civil escolhida (`America/Sao_Paulo`) e mantém itens de designações vinculadas que **não estejam finalizadas nem canceladas**. Toda designação finalizada permanece consultável pelo contrato histórico **v2**. Na etapa inicial, a Edge ainda não utilizava a v3. Depois da integração restrita registrada na seção 9, somente os perfis operacionais delegados nas guias Separação e Mapas usam a nova consulta. Admin, Designações e Relatórios continuam nos contratos completos anteriores.
 
 A função fica restrita a `service_role`, sem `EXECUTE` para `PUBLIC`, `anon` ou `authenticated`. Os testes em `supabase/producao/testar-consulta-operacional-v3.sql` são agregados, não exibem dados de colaboradores e comprovam equivalência de esquema, subconjunto de itens, escopo por loja (Admin/delegado), bloqueio de datas/áreas indevidas e grants. Os testes iniciais foram executados em transação com `ROLLBACK`. Reversão exclusivamente da candidata: `supabase/producao/reverter-consulta-operacional-v3.sql`, **apenas se nenhum cliente passar a utilizá-la**.
 
@@ -80,11 +80,11 @@ A função fica restrita a `service_role`, sem `EXECUTE` para `PUBLIC`, `anon` o
 | 18/12/2026 | 2.467 itens | 1.860 itens |
 | 19/12/2026 | 913 itens | 17 itens |
 
-Esses totais são de seleção de `pedidos_itens` e vínculos de designação, **não** tempos de resposta, nem a contagem efetiva de um usuário/loja, pois a RPC também aplica autorização e importações. Antes de ativar a v3 no Edge/frontend, medir latência real por loja, testar troca de guias e Hoje/Amanhã, verificar que histórico continue no v2, assegurar que designações canceladas/seladas não mudem, e homologar coletor/tablet/offline. Se a medição ou verificação falhar, **não ativar a v3**.
+Esses totais são de seleção de `pedidos_itens` e vínculos de designação, **não** tempos de resposta, nem a contagem efetiva de um usuário/loja, pois a RPC também aplica autorização e importações. A ativação inicial foi limitada aos perfis delegados após testes SQL e automáticos. **Antes de ampliar a outros perfis**, medir latência real por loja, testar a navegação Hoje/Amanhã e as guias históricas, comprovar que designações seladas não mudem e homologar em dispositivo com coletor/tablet. Se ocorrer regressão, usar a reversão documentada na seção 9.
 
 ## 8. Resultado da instalação da candidata sombra (19/12/2026)
 
-**Supabase oficial:** migração aditiva `20261219154235_producao_consulta_operacional_shadow_v3_20261219` concluída e registrada no histórico. Foi criada **somente** `public.bigmais_exp_producao_consulta_operacional_v3(uuid,uuid,text,text)`; a consulta v2 mantém o MD5 original `ddab21e7951c278d10c62cdb2a15c736`. A função v3 continua sem ligação no endpoint de Produção ou na interface. `anon` e `authenticated` não têm EXECUTE; `service_role` é o único papel de API autorizado, com as mesmas verificações internas de sessão e lojas da v2.
+**Supabase oficial:** migração aditiva `20261219154235_producao_consulta_operacional_shadow_v3_20261219` concluída e registrada no histórico. Foi criada **somente** `public.bigmais_exp_producao_consulta_operacional_v3(uuid,uuid,text,text)`; a consulta v2 mantém o MD5 original `ddab21e7951c278d10c62cdb2a15c736`. Na data desta medição, a função v3 estava sem ligação à Edge/interface; a liberação delegada posterior está registrada na seção 9. `anon` e `authenticated` não têm EXECUTE; `service_role` é o único papel de API autorizado, com as mesmas verificações internas de sessão e lojas da v2.
 
 **Homologação SQL:** os testes de retorno, subconjunto, bloqueio de áreas/datas, sessão administrativa, perfil operacional e não ampliação do escopo de lojas passaram primeiro dentro de transações com `ROLLBACK` e novamente após a implantação. Não houve alteração em registros de pedidos, designações, coletor ou permissões existentes.
 
@@ -95,9 +95,9 @@ Esses totais são de seleção de `pedidos_itens` e vínculos de designação, *
 | Admin | 913 | 17 | 2.271.424 bytes | 27.152 bytes |
 | Atendimento delegado (amostra) | 913 | 17 | 2.271.424 bytes | 27.152 bytes |
 
-Tamanhos obtidos por `pg_column_size(jsonb)`. Não são tamanhos de resposta HTTP nem medição isolada de latência SQL; a seleção reflete um dia sem pedidos previstos e pode variar de acordo com loja, sessão e novos pedidos. O benefício real em tempo e rede **não está homologado para produção**. Em especial, para uma consulta delegada multiloja, o teste comprovou que v3 não adicionou nenhum item fora dos autorizados pela v2, mas não substitui testes por um usuário de loja única.
+Tamanhos obtidos por `pg_column_size(jsonb)`. Não são tamanhos de resposta HTTP nem medição isolada de latência SQL; a seleção reflete um dia sem pedidos previstos e pode variar de acordo com loja, sessão e novos pedidos. A melhoria real de tempo e rede ainda exige medição e homologação em uso operacional. Em especial, para uma consulta delegada multiloja, o teste comprovou que v3 não adicionou nenhum item fora dos autorizados pela v2, mas não substitui testes por um usuário de loja única.
 
-**Próxima etapa de integração:** adaptar a Edge Function para receber a escolha Hoje/Amanhã e encaminhar à v3 apenas a leitura operacional; na transição de abas para histórico, recuperar a v2. A interface reutiliza dados entre abas e não pode passar a usar a v3 sem reconsulta controlada. A operação segue inalterada nesta etapa; a futura ativação deverá possuir retorno imediato à v2, teste por lojas 8/9 e reconciliação de designações.
+**Integração parcial concluída na seção 9:** a Edge recebe Hoje/Amanhã para as leituras delegadas; a interface refaz a consulta ao trocar o dia, enquanto o histórico permanece na v2. O fluxo administrativo permanece intacto. A expansão exige validação real de usuários vinculados às lojas 8/9 e de designações, com reversão do roteamento para v2 caso apareça alguma regressão.
 
 ## 9. Integração gradual por perfil — consulta v3 delegada (19/12/2026)
 
