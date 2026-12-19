@@ -250,7 +250,7 @@ $('ativacao').addEventListener('submit', async (e) => {
   }
   const callback = new URL('../recuperar-senha.html', location.href);
   if (
-    !['https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html','https://paixa-o.github.io/portal-bigmaisemcasa/recuperar-senha.html'].includes(callback.href)
+    !['https://portalbigmaisemcasa.com.br/recuperar-senha.html','https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html','https://paixa-o.github.io/portal-bigmaisemcasa/recuperar-senha.html'].includes(callback.href)
   ) {
     msg('Primeiro acesso disponível no coletor publicado no endereço autorizado.');
     return;

@@ -6,6 +6,10 @@ on:
       - '.github/workflows/sync-bigmais.yml'
       - '.github/workflows/validar-dominio-pages.yml'
       - 'global/js/portal-supabase.js'
+      - 'coletor/**'
+      - 'consulta-separacao/**'
+      - 'index.html'
+      - 'tests/rotas-publicas-dominio.test.mjs'
       - 'tests/dominio-personalizado.test.mjs'
       - 'tests/consulta-cliente-dominio.test.mjs'
       - 'tests/supabase-origens-dominio.test.mjs'
@@ -17,6 +21,10 @@ on:
       - '.github/workflows/sync-bigmais.yml'
       - '.github/workflows/validar-dominio-pages.yml'
       - 'global/js/portal-supabase.js'
+      - 'coletor/**'
+      - 'consulta-separacao/**'
+      - 'index.html'
+      - 'tests/rotas-publicas-dominio.test.mjs'
       - 'tests/dominio-personalizado.test.mjs'
       - 'tests/consulta-cliente-dominio.test.mjs'
       - 'tests/supabase-origens-dominio.test.mjs'
@@ -34,4 +42,4 @@ jobs:
       - name: Validar JS e dominio do espelho
         run: |
           node --check global/js/portal-supabase.js
-          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs tests/supabase-origens-dominio.test.mjs tests/retorno-dominio-auth.test.mjs
+          node --test tests/dominio-personalizado.test.mjs tests/consulta-cliente-dominio.test.mjs tests/supabase-origens-dominio.test.mjs tests/retorno-dominio-auth.test.mjs tests/rotas-publicas-dominio.test.mjs

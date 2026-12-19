@@ -39,7 +39,7 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 
 **Meu perfil** mostra seus próprios dados cadastrais e informações disponíveis à sua conta. Serve para consulta; não substitui as opções administrativas de alteração cadastral.
 
-**Mudança de endereço (dezembro de 2026):** o domínio personalizado `https://portalbigmaisemcasa.com.br/` está em implantação. Durante a validação do DNS, do HTTPS e da autenticação, o acesso antigo `https://bigmaisemcasa.github.io/portal-bigmaisemcasa/` permanece como referência; abra somente os endereços divulgados pela gestão. Ao trocar de domínio, pode ser necessário entrar novamente com sua conta. Aplicativos instalados na tela inicial podem exigir nova instalação. No coletor e no tablet, sincronize as pendências offline antes de trocar o atalho ou apagar qualquer dado local.
+**Endereço oficial (desde dezembro de 2026):** acesse `https://portalbigmaisemcasa.com.br/`. O endereço antigo do GitHub é mantido como compatibilidade para links já distribuídos; novos compartilhamentos devem usar o domínio próprio. Ao mudar de endereço, o navegador poderá pedir novo login e aplicativos antigos poderão solicitar atualização de nome ou reinstalação. **Portal principal, coletor, tablet do açougue e Consulta de separação são entradas instaláveis distintas**: instale cada uma a partir da própria página. Nunca desinstale o coletor ou limpe o armazenamento de um equipamento com pendências offline; confirme a sincronização primeiro.
 
 ### Instalar no celular
 Quando aparecer **Instalar aplicativo**, siga as instruções do navegador. Em iPhones, abra o portal no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Em Android, procure **Instalar** ou **Adicionar à tela inicial** no menu do navegador. A possibilidade e a aparência variam conforme o aparelho. A instalação não significa funcionamento integral sem internet.
@@ -243,7 +243,7 @@ Importar novamente não deve duplicar pedidos reconhecidos nem alterar a composi
 
 ## 9. Coletor de separação
 
-O **coletor** é a interface usada pela pessoa responsável pela atividade designada. Abra pelo acesso da Produção, pelo QR Code autorizado ou pelo aplicativo instalado no equipamento.
+O **coletor** é a interface usada pela pessoa responsável pela atividade designada. Abra pelo acesso da Produção, pelo QR Code autorizado ou pelo aplicativo instalado no equipamento. O QR Code e o endereço exibido no portal devem levar a `https://portalbigmaisemcasa.com.br/coletor/index.html`. O primeiro acesso com código também funciona no domínio próprio; não compartilhe o código fora do atendimento individual.
 
 1. Entre com sua conta e confira a designação correta.
 2. Veja os itens pendentes e leia o código de barras ou pesquise o produto quando necessário.
@@ -286,7 +286,7 @@ A gestão pode consultar datas históricas e imprimir o **Relatório de conferê
 
 ## 11. Consulta simplificada de separação
 
-Endereço personalizado em implantação: https://portalbigmaisemcasa.com.br/consulta-separacao/ (alternativa durante a migração: https://bigmaisemcasa.github.io/portal-bigmaisemcasa/consulta-separacao/).
+**Endereço oficial:** https://portalbigmaisemcasa.com.br/consulta-separacao/ (o endereço antigo do GitHub permanece apenas como compatibilidade).
 
 **Somente pedidos do dia vigente:** essa página é voltada à conferência rápida, inclusive no celular, sem entrar no portal administrativo. Ela exibe apenas o que foi designado ao pedido consultado e disponível para a **data atual**.
 
@@ -299,7 +299,7 @@ Endereço personalizado em implantação: https://portalbigmaisemcasa.com.br/con
 7. As sugestões vêm destacadas em amarelo e exibem o SKU. Elas podem continuar visíveis mesmo após o prazo de atendimento, sem aviso de vencimento ao separador.
 8. Use **Nova consulta** para trocar o número do pedido.
 
-A página atualiza periodicamente quando está visível. Se indicar que o pedido não foi encontrado para hoje, confirme o número, a data do pedido e a designação; pedidos de outros dias não são exibidos nessa consulta. Também é possível compartilhar o link ou imprimir o QR Code. Em iPhone, a instalação é feita pelo Safari em **Compartilhar > Adicionar à Tela de Início**.
+A página atualiza periodicamente quando está visível. Se indicar que o pedido não foi encontrado para hoje, confirme o número, a data do pedido e a designação; pedidos de outros dias não são exibidos nessa consulta. Em **Compartilhar acesso / QR Code**, copie o endereço próprio ou imprima o QR Code para instalar a página correta; ele não substitui o aplicativo principal do portal. Em iPhone, a instalação é feita pelo Safari em **Compartilhar > Adicionar à Tela de Início**.
 
 **Não confunda as informações desse painel com uma aprovação do cliente, uma alteração de pedido ou um registro de separação final.**
 

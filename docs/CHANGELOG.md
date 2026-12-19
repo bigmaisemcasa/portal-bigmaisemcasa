@@ -1,5 +1,13 @@
 # Histórico de mudanças documentadas
 
+## Continuidade da auditoria e rotas públicas — 19/12/2026 (candidata, após domínio próprio)
+- **Coletor:** corrige a whitelist de callback do primeiro acesso quando acessado pelo domínio próprio, preservando as origens anteriores e o fluxo de código único.
+- **PWA:** atualiza somente os identificadores do código e do cache estático do coletor/tablet afetado; fila de ações offline não é apagada por esta mudança.
+- **Compartilhamento:** QR Codes e URLs exibidas para coletor e Consulta de Separação passam a apontar diretamente a `portalbigmaisemcasa.com.br`.
+- **Produção:** confirmado diretamente nas RPCs atuais o filtro comercial Hoje/Amanhã (fuso `America/Sao_Paulo`) e a exceção de designações ativas; sem mudança no SQL ou nas regras já acordadas.
+- **Documentação e CI:** manual atualizado, catálogo de entradas ampliado, novos testes automatizados e inventário de riscos. Sem exclusão de páginas, alterações em contas, lojas ou permissões.
+
+
 ## Revisão de manutenção e manual — 19/12/2026 (hotfix da 7.3.4, sem migração)
 - **Produção > Pedidos:** **Limpar filtros** agora volta para o dia atual no horário de Brasília. Antes apagava as datas e poderia pesquisar todos os períodos sem intenção. Pesquisa histórica continua possível mediante preenchimento explícito.
 - **Janela de Separação:** mantém **Hoje** como padrão e **Amanhã** opcional; a RPC já restringe itens comerciais a hoje/amanhã e preserva designações existentes. **Não** altera coletor, tablet, regras de sugestão, importação nem tabelas.

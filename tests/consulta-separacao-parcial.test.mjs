@@ -81,7 +81,7 @@ test('sugestões permanecem visíveis, sem expor vencimento ou decisão comercia
 
 test('HTML referencia o script atualizado e não cria filtro de outras datas', () => {
   const html = ler('consulta-separacao/index.html');
-  assert.match(html, /consulta\.js\?v=3/);
+  assert.match(html, /consulta\.js\?v=4/);
   assert.match(html, /\.item\.parcial/);
   assert.match(html, /inputmode="numeric"/);
   assert.doesNotMatch(html, /type="date"/);

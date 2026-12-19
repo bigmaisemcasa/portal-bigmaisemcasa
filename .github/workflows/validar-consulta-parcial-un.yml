@@ -30,13 +30,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html=Path('consulta-separacao/index.html').read_text()
-          assert 'consulta.js?v=3' in html
+          assert 'consulta.js?v=4' in html
           assert '.item.parcial' in html
           assert 'inputmode="numeric"' in html
           assert Path('consulta-separacao/sw.js').is_file()
           manual=Path('docs/MANUAL-DO-USUARIO.md').read_text()
-          assert 'Produtos em unidades (UN)' in manual
-          assert 'Produtos por peso (KG)' in manual
+          assert 'unidades (UN)' in manual
+          assert 'peso (KG)' in manual
           assert 'Somente pedidos do dia vigente' in manual
           assert 'Ajuste da Consulta de separação' in Path('docs/CHANGELOG.md').read_text()
           print('Página e documentação conferidas.')

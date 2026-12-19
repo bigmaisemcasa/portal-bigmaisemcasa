@@ -72,3 +72,29 @@ Na guia **Pedidos**, campos de data permitem pesquisa intencional do histórico 
 7. **Ajuda:** conferir acesso ao manual no cabeçalho, celular e perfis autorizados.
 
 **Conclusão técnica:** nesta fase há um ajuste pequeno e verificável em Produção, ampliação expressiva de orientação ao usuário e uma trilha técnica de manutenção. Não há migração de banco, exclusão de arquivos, alteração de permissões, refatoração invasiva, nem atualização de lógica do coletor e do açougue. Essas áreas continuam preservadas para evitar regressões.
+
+---
+
+## Continuidade da auditoria — 19/12/2026, após ativação do domínio
+
+### Revisão de rotas, manutenção e datas
+
+| Prioridade | Constatação verificada | Decisão e proteção |
+|---|---|---|
+| **Alta — corrigida na candidata** | `coletor/app.mjs` bloqueava o callback de primeiro acesso no domínio próprio por aceitar somente URLs `github.io`. | Acrescentar callback **exato** HTTPS do domínio novo, manter os dois antigos, atualizar versão/cache dos dois HTMLs do coletor e preservar fila offline. Provar por regressão automatizada; não consumir código real no teste. |
+| **Média — corrigida na candidata** | O modal de QR Code do coletor exibia URL antiga; a Consulta de Separação copiava o link antigo e trazia QR Code estático anterior. | Atualizar endereço exibido, QR Codes SVG de destino e identificadores de cache do conteúdo afetado. A URL antiga continua como compatibilidade. |
+| **Média — identificada, sem exclusão** | PWA principal, coletor, tablet e Consulta possuem manifestos e service workers independentes; a instalação antiga pode mostrar proposta de renomeação. | Documentar cada entrada, não unir manifestos nem remover caches offline; validar instalação e atalhos no navegador e no celular. |
+| **Alta — pendente de medição** | As RPCs `bigmais_exp_producao_consulta_v2` e `bigmais_exp_producao_departamentos_v1` selecionam hoje+amanhã via `America/Sao_Paulo`, além de itens com designação ativa. | **Manter** hoje na UI e amanhã opcional; próxima otimização deverá filtrar por data **antes** de montar o conjunto de itens, por parâmetro validado no servidor, sem eliminar designações ou romper rotas históricas. Medir tamanho e tempo por área/loja antes/depois. |
+| **Média — pendente** | Orquestrador grande, 16 CSS no HTML principal, arquivos de redirecionamento legados e coexistência v7.4.0/v7.3.4 no banco. | Não apagar sem testes de dependência, árvore de chamadas, comparação de comportamento e plano de reversão. |
+| **Média — pendente** | CI exige manual para PR `feat:` mas não consegue provar que todo `fix:` com impacto foi documentado. | Política obriga revisão manual e justificativa explícita no PR; ampliar automação apenas quando houver regra testável que não bloqueie correções emergenciais. |
+
+### Homologação recomendada por perfil e entrada
+
+1. **Admin e gestores por loja:** login, filtros e atuação apenas nas lojas vinculadas, edição de DEV/TRC, consulta pessoal versus administrativa, impressão.
+2. **Separador/coletor:** instalação a partir da entrada certa, primeiro acesso com conta de teste, leitura EAN e SKU, sincronização de pendência offline sem perda, retorno após atualização do service worker.
+3. **Açougue/tablet:** somente designações do dia em operação, snapshots independentes, cancelamento autorizado, sugestões expiradas e alternativa aprovada sem duplicidade.
+4. **Consulta simplificada:** somente pedidos designados para hoje, parcial apenas UN, sugestão destacada sem indicar expiração, link/QR no domínio próprio.
+5. **Cliente:** acompanhamento pelo link individual protegido, sem vazar identificação de outro protocolo.
+6. **Produção:** Hoje por padrão, Amanhã ao escolher, nada de ontem na Separação operacional, histórico de designações preservado mesmo após mudanças comerciais. Comparar número de linhas transferidas antes de parametrizar SQL.
+
+**Limite deste levantamento:** a leitura estática, os testes do GitHub e a consulta read-only às definições SQL não substituem cenários físicos em coletor, tablet, iPhone e perfis multiloja. Sem migração SQL, alteração de permissões ou remoção de arquivos nesta etapa.
