@@ -8,3 +8,20 @@ test('ordem dos scripts',()=>{assert.ok(index.indexOf('src="global/js/produtos/g
 test('navegacao e perfil',()=>{for(const id of ['tabProdutos','painelProdutos','gestaoProdutosDialog'])assert.match(index,new RegExp('id="'+id+'"'));assert.match(portal,/\['admin','atendimento'\]/);assert.match(portal,/gestaoProdutos\.abrir\(\)/);});
 test('impressao de cestas e protecao',()=>{assert.match(catalogo,/104,1/);assert.match(catalogo,/Argox/);assert.match(catalogo,/cestas_gravar_v1/);assert.match(catalogo,/pesoDigitadoKg/);});
 test('rotas anteriores permanecem',()=>{assert.match(portal,/function setModule\(deliveries\)/);assert.match(portal,/fecharAcessoColetor\(\)/);assert.match(portal,/producaoAbasPermitidas\(\)/);});
+
+test('busca de cestas aceita plurais e preserva filtro contra produtos comuns',()=>{
+  const fonte=r('global/js/produtos/gestao-catalogo.js');
+  assert.match(fonte,/\/\\b\(cestas\?\|kits\?\|combos\?\)\\b\/i/);
+  const filtro=/\b(cestas?|kits?|combos?)\b/i;
+  for(const descricao of [
+    'CESTAS BÁSICAS PADRÃO 30KG (20 itens / 41 volumes)',
+    'CESTA BÁSICA PADRÃO',
+    'KIT FESTA',
+    'KITS SORTIDOS',
+    'COMBO FAMÍLIA',
+    'COMBOS PROMOCIONAIS'
+  ]) assert.ok(filtro.test(descricao),descricao);
+  assert.equal(filtro.test('ARROZ BRANCO'),false);
+  assert.equal(filtro.test('CESTARIA DECORATIVA'),false);
+  assert.match(r('index.html'),/gestao-catalogo\.js\?v=v736-busca-cestas-plural-1/);
+});

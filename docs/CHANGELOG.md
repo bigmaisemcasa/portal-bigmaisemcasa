@@ -1,3 +1,9 @@
+## Correção pontual — 21/12/2026 — Busca de Cestas (7.3.6)
+
+- Busca passa a aceitar CESTAS, KITS e COMBOS, além do singular. O SKU 43872 agora pode ser selecionado para criar sua composição.
+- Mensagens de cesta não localizada e composição ainda não cadastrada diferenciadas.
+- Sem alteração em pedidos, produtos ou designações.
+
 ## 7.3.6 — 21/12/2026 — Agenda, etiquetas de balança e manual
 
 - Coletor: leitura de etiquetas de balança para produtos por unidade, sem usar valor variável e sem alterar designações.

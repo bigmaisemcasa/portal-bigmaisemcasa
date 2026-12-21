@@ -438,10 +438,10 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         });
         if(!r||!Array.isArray(r.registros))throw Error('Busca de cestas indisponível.');
         // Não confundir um produto comum com uma cesta: composição só para cesta, kit ou combo.
-        const candidatos=r.registros.filter(p=>/\b(cesta|kit|combo)\b/i.test(p.descricao||''));
+        const candidatos=r.registros.filter(p=>/\b(cestas?|kits?|combos?)\b/i.test(p.descricao||''));
         resultados.replaceChildren();
         if(!candidatos.length){
-          resultados.append(el('p','Nenhuma cesta encontrada. Pesquise por parte do nome ou pelo SKU exato.','nota'));
+          resultados.append(el('p','Nenhuma cesta encontrada. Pesquise por cesta, cestas, kit, combo ou pelo SKU exato.','nota'));
           msg('A busca por cesta também aceita nomes, não apenas números de SKU.');return;
         }
         const lista=el('div',null,'prod-cesta-resultados');
@@ -466,7 +466,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
         const d=await rpc('bigmais_exp_cestas_listar_v1',{p_busca:null});
         if(!Array.isArray(d))throw Error('Não foi possível consultar as composições cadastradas.');
         const box=$('#prodCestasLista');if(!box)return;
-        box.replaceChildren(el('p',d.length?'Composições já cadastradas:':'Ainda não existem composições cadastradas.','nota'));
+        box.replaceChildren(el('p',d.length?'Composições já cadastradas:':'Ainda não existem composições cadastradas. Busque uma cesta acima para criar a primeira.','nota'));
         for(const item of d.slice(0,60)){
           const b=el('button',item.sku+' · '+item.descricao,'sec');
           b.type='button';b.onclick=()=>executar(()=>carregarCesta(item.produto_id));
