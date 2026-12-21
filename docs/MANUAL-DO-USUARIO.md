@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 21/12/2026 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 21/12/2026 · **Versão do portal:** 7.3.6 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -24,6 +24,8 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 14. [Erros comuns e como agir](#14-erros-comuns-e-como-agir)
 15. [Glossário](#15-glossário)
 16. [Roteiro de treinamento de novos usuários](#16-roteiro-de-treinamento-de-novos-usuários)
+17. [Produtos, composição de cestas e etiquetas](#17-produtos-composição-de-cestas-e-etiquetas-735)
+18. [Participantes na Agenda e etiquetas de balança](#18-participantes-na-agenda-e-etiquetas-de-balança-736)
 
 ## 1. Primeiro acesso, entrada e instalação
 
@@ -414,3 +416,14 @@ Este documento é a referência de treinamento da operação. **Toda nova funcio
 **Imprimir:** selecione **A4** para resumo ou **Argox** para etiqueta térmica. A Argox usa texto preto sobre fundo branco, uma etiqueta por cesta em referência **104,1 × 152,4 mm**, margens zero, escala 100%. A impressão de 20 itens depende do comprimento das descrições; se não couber legivelmente, o portal orienta usar A4. Não use duas páginas por folha. Teste na impressora antes de produzir um lote.
 
 **Importante:** o catálogo não finaliza pedidos, não altera designações registradas e não substitui o sistema comercial.
+
+
+## 18. Participantes na Agenda e etiquetas de balança (7.3.6)
+
+**Adicionar participantes em evento:** acesse **Colaboradores**, abra a ficha de um colaborador autorizado e inicie um registro de evento. Marque **Incluir na agenda interna do setor**, abra **Outros participantes**, pesquise pelo nome e escolha até 30 colaboradores vinculados à mesma loja. O titular da ficha continua responsável principal. Ao salvar, o compromisso e os convidados são registrados juntos. Para atualizar participantes de eventos permitidos, abra **Agenda > Detalhes** e use **Salvar participantes**. Não é possível convidar pessoas de outras lojas sem vínculo válido.
+
+**Consultar detalhes:** em **Agenda interna** ou **Colaboradores > Agenda**, use **Detalhes** para visualizar titular, convidados, horários e demais dados disponíveis. A edição respeita o perfil, a loja autorizada e a situação do evento; compromissos externos sincronizados continuam somente para consulta.
+
+**Etiquetas de balança no coletor:** quando um EAN13 de balança válido identificar um produto com cadastro **Unidade**, conte e informe a quantidade inteira de unidades separadas. Para produtos em **Kg**, informe o peso líquido real. O campo variável da etiqueta nunca é usado como quantidade. O dígito verificador é conferido; códigos sem correspondência ou ambíguos continuam sem seleção automática. O SKU e o EAN completos têm prioridade.
+
+**Manual em PDF:** no portal autenticado, use **Ajuda / Manual** para ler as orientações resumidas da página aberta e **Abrir manual completo em PDF** para o treinamento de novos colaboradores. Este manual deve ser atualizado em toda implementação funcional.

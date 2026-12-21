@@ -1,5 +1,5 @@
 // Fila persistente por usuário autenticado; sem armazenamento de credenciais.
-import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v7.2.18';
+import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v736-balanca-un';
 function cacheProduto(catalogo, loja, codigo, produto) {
   const n = { ...catalogo, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
   if (produto.ean) n[loja + '|' + produto.ean] = produto;

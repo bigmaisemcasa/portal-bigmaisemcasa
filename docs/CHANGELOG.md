@@ -1,3 +1,10 @@
+## 7.3.6 — 21/12/2026 — Agenda, etiquetas de balança e manual
+
+- Coletor: leitura de etiquetas de balança para produtos por unidade, sem usar valor variável e sem alterar designações.
+- Agenda: participantes adicionais por loja, seleção compacta e consulta de detalhes, com autorização do servidor e controle de revisão.
+- Manual completo em PDF e ajuda contextual por guia; versão de cache do coletor incrementada.
+- Supabase oficial: três migrações da Agenda e alteração pontual de catálogo em duas RPCs existentes.
+
 ## 7.3.5 — 21/12/2026 — Produtos e cestas no portal oficial
 
 - Gestão de Produtos e composição de cestas, com consulta, edição, exclusão protegida, filtros, departamentos e auditoria.

@@ -36,7 +36,7 @@ test('a janela no banco preserva envios anteriores e a lista integral de designa
 test('manual atualizado está disponível pelo cabeçalho apenas com sessão ativa', () => {
   const html=ler('index.html'),portal=ler('global/js/portal-supabase.js');
   assert.match(html,/id="portalManualAjuda"/);
-  assert.match(html,/docs\/MANUAL-DO-USUARIO\.md/);
+  assert.match(html,/docs\/MANUAL-DO-USUARIO\.pdf/);
   assert.match(html,/id="portalManualAjuda"[^>]+target="_blank"/);
   assert.equal((portal.match(/\$\('portalManualAjuda'\)\.hidden = false;/g)||[]).length,3);
   assert.equal((portal.match(/\$\('portalManualAjuda'\)\.hidden = true;/g)||[]).length,1);

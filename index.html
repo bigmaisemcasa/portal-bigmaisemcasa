@@ -3,7 +3,7 @@
 <html lang="pt-BR">
   <head>
     
-    <meta name="portal-versao" content="v7.3.5" />
+    <meta name="portal-versao" content="v7.3.6" />
     <meta name="portal-comunicacao" content="producao" />
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
@@ -11,6 +11,7 @@
     <title>Portal Bigmais em Casa</title>
     <link href="global/css/portal.css?v=v7.2.0" rel="stylesheet" />
     <link href="global/css/gestao-produtos.css?v=v735-cestas" rel="stylesheet" />
+    <link href="global/css/ajuda-contextual.css?v=v736-agenda-manual" rel="stylesheet" />
     <link href="global/css/pwa.css?v=v7.2.0" rel="stylesheet" />
     <link href="manifest.json" rel="manifest" />
     <link href="global/assets/icon.svg" rel="icon" />
@@ -71,7 +72,7 @@
         <strong id="usuario58"></strong><span>Acesso conforme perfil e lojas autorizadas</span>
       </div>
       <div class="acoes-cabecalho">
-        <span class="badge-versao-cabecalho">v7.3.5</span
+        <span class="badge-versao-cabecalho">v7.3.6</span
         ><button class="btn-cabecalho-primario" hidden="" id="entNovoFuncionarioDev3" type="button">
           + Cadastrar entregador</button
         ><button aria-pressed="false" class="btn-cabecalho-secundario" id="tabHome54" type="button">
@@ -84,7 +85,7 @@
           ><button class="btn-cabecalho-secundario" id="estAtalhoDev5" type="button">
             + Novo Estorno
           </button></span
-        ><a class="btn-cabecalho-secundario" hidden id="portalManualAjuda" href="https://github.com/paixa-o/portal-bigmaisemcasa/blob/main/docs/MANUAL-DO-USUARIO.md" target="_blank" rel="noopener noreferrer" title="Manual de utilização">Ajuda / Manual</a>
+        ><a class="btn-cabecalho-secundario" hidden id="portalManualAjuda" href="docs/MANUAL-DO-USUARIO.pdf" target="_blank" rel="noopener noreferrer" title="Manual de utilização">Ajuda / Manual</a>
         <button class="btn-cabecalho-secundario" hidden id="novidadesPortalAbrir" type="button">Novidades do portal</button>
         <button class="btn-cabecalho-secundario meu-perfil-atalho" hidden id="meuPerfilAbrir" type="button" title="Meu perfil" aria-label="Meu perfil">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.4"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/><rect x="2.5" y="2.5" width="19" height="19" rx="9.5"/></svg>
@@ -183,7 +184,7 @@
           </div>
         </section>
         <p class="nota">Acesso restrito à equipe autorizada.</p>
-        <div class="rodape-login">Portal Bigmais em Casa • v7.3.5</div>
+        <div class="rodape-login">Portal Bigmais em Casa • v7.3.6</div>
         <section
           aria-label="Instalação do aplicativo"
           class="pwa-controles"
@@ -2960,7 +2961,7 @@
         </div>
       </dialog>
     </main>
-    <footer class="rodape-home">Portal Bigmais em Casa • v7.3.5</footer>
+    <footer class="rodape-home">Portal Bigmais em Casa • v7.3.6</footer>
     <dialog class="dialogAmplo modal-operacional-dev" id="func48Editor" data-modal-layout-dev24>
       <div data-modal-body-dev24>
         <h2>Editar cadastro do funcionário</h2>
@@ -3812,6 +3813,11 @@
               ><input type="checkbox" id="colRegistroCompartilhar" checked /> Incluir na agenda
               interna do setor</label
             >
+            <div id="colRegistroParticipantesWrap" class="col-registro-participantes" hidden>
+              <strong>Outros participantes</strong>
+              <p class="nota">O colaborador selecionado é o responsável principal. Você também pode convidar outras pessoas da mesma loja.</p>
+              <div id="colRegistroParticipantes"></div>
+            </div>
             <div id="colRegistroRecorrencia" hidden class="fields">
               <label>Frequência<select id="colRegistroFreq"></select></label>
               <label id="colRegistroAteWrap" hidden
@@ -3867,8 +3873,9 @@
       </form>
       <h3>Histórico e vigências programadas</h3><div id="colFeriasRegraHistorico" class="tableWrap"></div>
     </dialog>
-    <script src="global/js/administracao/registros-colaboradores.js?v=v7.2.0-ferias-regras1"></script>
-    <script src="global/js/administracao/equipe-colaboradores.js?v=v7.2.0"></script>
+    <script src="global/js/administracao/seletor-participantes.js?v=v736-agenda"></script>
+    <script src="global/js/administracao/registros-colaboradores.js?v=v736-agenda"></script>
+    <script src="global/js/administracao/equipe-colaboradores.js?v=v736-agenda"></script>
     <dialog
       id="agendaEditarDialog"
       class="dialogAmplo modal-operacional-dev"
@@ -3900,14 +3907,15 @@
         </div>
       </form>
     </dialog>
-    <script src="global/js/administracao/agenda-real.js?v=v7.2.0-feriados2"></script>
+    <script src="global/js/administracao/agenda-real.js?v=v736-agenda"></script>
     <script src="global/js/administracao/cargos-funcionais.js?v=v7.2.0"></script>
     <script src="horas/integrado.js?v=v7.2.0-jornada42h1"></script>
-    <script src="global/js/novidades-portal.js?v=v735-produtos-cestas"></script>
+    <script src="global/js/novidades-portal.js?v=v736-coletor-agenda"></script>
     <!-- Cálculos de entregas e montagem do Excel RH; sem rede, antes do orquestrador. -->
     <script src="global/js/entregas/relatorios.js?v=v7.3.4-r1"></script>
     <script src="global/js/produtos/gestao-catalogo.js?v=v735-argox-20-itens"></script>
-    <script src="global/js/portal-supabase.js?v=v735-produtos-cestas"></script>
+    <script src="global/js/portal-supabase.js?v=v736-agenda"></script>
+    <script src="global/js/ajuda-contextual.js?v=v736-manual"></script>
     <script src="global/js/administracao/navegacao-central.js?v=v7.2.0"></script>
     <script src="global/js/pwa.js?v=v7.2.0"></script>
   </body>

@@ -1,0 +1,883 @@
+%PDF-1.4
+%ASCII
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 16 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 868 >>
+stream
+q
+0.76 0.015 0.22 rg 0 640 595 202 re f
+1 1 1 rg BT /F2 17 Tf 50 792 Td (BIGMAIS EM CASA) Tj ET
+1 1 1 rg BT /F2 25 Tf 50 714 Td (MANUAL DO USUARIO) Tj ET
+1 1 1 rg BT /F1 12 Tf 50 678 Td (Portal Bigmais em Casa  -  Versao 7.3.6) Tj ET
+0.13 0.19 0.27 rg BT /F1 12 Tf 50 548 Td (Guia pratico para equipes de loja, separacao, acougue,) Tj ET
+0.13 0.19 0.27 rg BT /F1 12 Tf 50 529 Td (atendimento, motoristas, gestores e administracao.) Tj ET
+0.76 0.015 0.22 rg 50 462 6 42 re f
+0.13 0.19 0.27 rg BT /F2 12 Tf 65 492 Td (Acesso, permissoes, agendas, pedidos, coletor,) Tj ET
+0.13 0.19 0.27 rg BT /F1 11 Tf 65 474 Td (cadastro de produtos, cestas e impressao.) Tj ET
+0.20 0.30 0.41 rg BT /F2 10 Tf 50 136 Td (Edicao oficial  |  21 de dezembro de 2026) Tj ET
+0.40 0.45 0.50 rg BT /F1 9.7 Tf 50 112 Td (O sistema comercial continua sendo a fonte oficial dos pedidos.) Tj ET
+Q
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 4916 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 759 Td (Edi\347\343o: 21/12/2026 \267 Vers\343o do portal: 7.3.6 \267 Aplica\347\343o: portal oficial e p\341ginas auxiliares \267 P\372blico:) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 744.7 Td (colaboradores de loja, separadores, a\347ougue, atendimento, motoristas, gestores, RH e administra\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 720.4 Td (Este guia ensina como usar o portal. N\343o \351 um manual de inform\341tica: apresenta a finalidade das \341reas, os) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 706.1 Td (bot\365es, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que voc\352 visualiza depende da) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 691.8 Td (sua fun\347\343o, da loja autorizada e das permiss\365es da sua conta. Se uma op\347\343o descrita aqui n\343o aparecer, n\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 677.5 Td (significa necessariamente que exista um erro.) Tj ET
+0.20 0.30 0.41 rg BT /F3 9.5 Tf 64 653.2 Td (Regra essencial: o Portal Bigmais em Casa facilita organiza\347\343o, comunica\347\343o, acompanhamento e) Tj ET
+0.20 0.30 0.41 rg BT /F3 9.5 Tf 64 639.2 Td (confer\352ncia. O processamento comercial definitivo e a separa\347\343o real dos pedidos continuam obedecendo) Tj ET
+0.20 0.30 0.41 rg BT /F3 9.5 Tf 64 625.2 Td (aos sistemas e procedimentos oficiais da empresa.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 588.2 Td (\315ndice r\341pido) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 576.2 m 545 576.2 l S
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 557.2 Td (1. Primeiro acesso, entrada e instala\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 541.2 Td (2. Tela inicial, agenda e novidades) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 525.2 Td (3. Colaboradores e vida funcional) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 509.2 Td (4. Solicita\347\365es de devolu\347\343o e troca) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 493.2 Td (5. Estornos, comprovantes e comunica\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 477.2 Td (6. Entregas, relat\363rios e fechamento) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 461.2 Td (7. Produ\347\343o: separa\347\343o e designa\347\365es) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 445.2 Td (8. Produ\347\343o: mapas, relat\363rios, pedidos e importa\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 429.2 Td (9. Coletor de separa\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 413.2 Td (10. A\347ougue e tablet de preparo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 397.2 Td (11. Consulta simplificada de separa\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 381.2 Td (12. Calculadora de horas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 365.2 Td (13. Administra\347\343o, perfis, lojas e acessos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 349.2 Td (14. Erros comuns e como agir) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 333.2 Td (15. Gloss\341rio) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 317.2 Td (16. Roteiro de treinamento de novos usu\341rios) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 301.2 Td (17. Produtos, composi\347\343o de cestas e etiquetas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 285.2 Td (18. Participantes na Agenda e etiquetas de balan\347a) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 251.2 Td (1. Primeiro acesso, entrada e instala\347\343o) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 239.2 m 545 239.2 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 212.2 Td (Como entrar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 191.7 Td (1. Abra o endere\347o do portal fornecido pela empresa no navegador.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 175.7 Td (2. Informe seus dados de acesso individuais e escolha Entrar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 159.7 Td (3. Depois da identifica\347\343o, use a tela inicial para abrir a \341rea relacionada ao seu trabalho.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 143.7 Td (4. Ao finalizar em um equipamento compartilhado, escolha Sair. N\343o compartilhe sua senha ou sua sess\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 122.7 Td (Primeiro acesso / J\341 tenho um c\363digo \351 utilizado quando o cadastro foi preparado previamente e a conta) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 108.4 Td (precisa ser ativada. Siga as etapas que aparecerem na tela e defina sua senha. Esqueci minha senha permite) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 94.1 Td (iniciar a recupera\347\343o de acesso. Caso o c\363digo esteja vencido, n\343o tente contornar a valida\347\343o; pe\347a um) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (2 / 16) Tj ET
+Q
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 5598 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (novo procedimento ao respons\341vel.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 739.7 Td (Seguran\347a dos links de acesso: no dom\355nio personalizado, os links de primeiro acesso e de recupera\347\343o devem) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 725.4 Td (levar a https://portalbigmaisemcasa.com.br/recuperar-senha.html. N\343o compartilhe c\363digos de ativa\347\343o,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 711.1 Td (links individuais ou senhas em grupos ou com pessoas que n\343o sejam o destinat\341rio. Se o link n\343o abrir ou) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 696.8 Td (apontar a um endere\347o inesperado, pe\347a ao administrador que confira a autoriza\347\343o antes de gerar outro.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 672.5 Td (Meu perfil mostra seus pr\363prios dados cadastrais e informa\347\365es dispon\355veis \340 sua conta. Serve para) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 658.2 Td (consulta; n\343o substitui as op\347\365es administrativas de altera\347\343o cadastral.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 633.9 Td (Endere\347o oficial \(desde dezembro de 2026\): acesse https://portalbigmaisemcasa.com.br/. O endere\347o antigo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 619.6 Td (do GitHub \351 mantido como compatibilidade para links j\341 distribu\355dos; novos compartilhamentos devem usar o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 605.3 Td (dom\355nio pr\363prio. Ao mudar de endere\347o, o navegador poder\341 pedir novo login e aplicativos antigos poder\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 591 Td (solicitar atualiza\347\343o de nome ou reinstala\347\343o. Portal principal, coletor, tablet do a\347ougue e Consulta de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 576.7 Td (separa\347\343o s\343o entradas instal\341veis distintas: instale cada uma a partir da pr\363pria p\341gina. Nunca desinstale o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 562.4 Td (coletor ou limpe o armazenamento de um equipamento com pend\352ncias offline; confirme a sincroniza\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 548.1 Td (primeiro.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 515.8 Td (Instalar no celular) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 495.3 Td (Quando aparecer Instalar aplicativo, siga as instru\347\365es do navegador. Em iPhones, abra o portal no Safari,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 481 Td (toque em Compartilhar e escolha Adicionar \340 Tela de In\355cio. Em Android, procure Instalar ou Adicionar \340 tela) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 466.7 Td (inicial no menu do navegador. A possibilidade e a apar\352ncia variam conforme o aparelho. A instala\347\343o n\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 452.4 Td (significa funcionamento integral sem internet.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 428.1 Td (Ajuda / Manual abre este documento em outra guia. Novidades do portal explica as mudan\347as comunicadas aos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 413.8 Td (usu\341rios; selecione Entendi quando terminar ou Ler depois quando quiser consultar posteriormente.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 376.5 Td (2. Tela inicial, agenda e novidades) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 364.5 m 545 364.5 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 345.5 Td (A p\341gina inicial apresenta atalhos autorizados, compromissos pr\363ximos e um resumo das solicita\347\365es em) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 331.2 Td (andamento. Use Ver agenda completa ou Ver solicita\347\365es para ir \340 tela correspondente. Um atalho de Minhas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 316.9 Td (entregas poder\341 aparecer para quem possui acesso individual ao hist\363rico de entregas/comiss\365es.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 284.6 Td (Agenda interna) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 264.1 Td (1. Entre em Agenda pelo menu ou pela tela inicial.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 248.1 Td (2. Navegue pelos meses com as setas e utilize Hoje para retornar ao dia atual.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 232.1 Td (3. Use Eventos em lista ou o calend\341rio para consultar compromissos. O dia corrente tem destaque) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 218.1 Td (pr\363prio.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 202.1 Td (4. Clique na data ou no evento para conferir t\355tulo, hor\341rio e informa\347\365es exibidas.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 186.1 Td (5. Se tiver autoriza\347\343o, escolha + Novo evento, preencha os campos e confirme o salvamento.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 170.1 Td (6. Para editar ou gerenciar um evento, abra-o e utilize a op\347\343o dispon\355vel \340 sua fun\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 149.1 Td (Eventos de agenda s\343o diferentes de registros funcionais de colaboradores: criar um evento n\343o concede) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 134.8 Td (permiss\343o para lan\347ar advert\352ncias, f\351rias ou outros registros de RH. Eventos compartilhados seguem as) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 120.5 Td (lojas autorizadas do usu\341rio.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (3 / 16) Tj ET
+Q
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 5029 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Agenda externa do colaborador) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 735.5 Td (Quando habilitada, a ficha do colaborador poder\341 mostrar informa\347\365es de uma agenda externa vinculada.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 721.2 Td (Trata-se de consulta: altera\347\365es de compromissos recebidos devem ser realizadas na agenda de origem. A) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 706.9 Td (sincroniza\347\343o pode n\343o ser instant\342nea e depende da integra\347\343o autorizada pela empresa.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 669.6 Td (3. Colaboradores e vida funcional) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 657.6 m 545 657.6 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 638.6 Td (A \341rea Colaboradores permite visualizar fichas dos profissionais autorizados, seus v\355nculos e as) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 624.3 Td (informa\347\365es de RH pertinentes ao seu perfil. Alguns acessos s\343o exclusivamente para consulta.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 592 Td (Localizar uma pessoa) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 571.5 Td (1. Abra Colaboradores.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 555.5 Td (2. Utilize busca e filtros dispon\355veis, inclusive por loja ou situa\347\343o, quando exibidos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 539.5 Td (3. Clique no nome ou na a\347\343o de consulta para abrir a ficha.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 523.5 Td (4. Use as partes da ficha: Resumo, Jornada de trabalho, Registros e eventos e Hist\363rico do v\355nculo,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 509.5 Td (conforme dispon\355veis.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 488.5 Td (Se a pessoa n\343o aparecer, verifique primeiro loja, v\355nculo, filtros e autoriza\347\343o. N\343o crie um segundo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 474.2 Td (cadastro sem pesquisar o existente.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 441.9 Td (Cadastro, cargo e v\355nculo setorial) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 421.4 Td (+ Novo colaborador inicia o cadastro, quando permitido. Preencha a identifica\347\343o, informa\347\365es profissionais e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 407.1 Td (a loja/setor correspondentes. Em Vincular funcion\341rio existente ao setor, procure algu\351m j\341 cadastrado) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 392.8 Td (antes de criar uma segunda ficha. Gerenciar v\355nculo setorial permite, quando autorizado, atualizar o v\355nculo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 378.5 Td (profissional com registro de hist\363rico. Cargos funcionais organiza os cargos que podem ser utilizados nos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 364.2 Td (cadastros; n\343o confunda cargo profissional com perfil de acesso ao portal.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 331.9 Td (Registros e eventos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 311.4 Td (1. Na ficha, escolha Registros e eventos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 295.4 Td (2. Use + Novo registro para uma anota\347\343o funcional, se tiver permiss\343o; confira a categoria, data e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 281.4 Td (demais informa\347\365es antes de salvar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 265.4 Td (3. Use + Novo evento para lan\347ar um compromisso de agenda, n\343o um registro funcional.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 249.4 Td (4. Consulte o Hist\363rico de registros autorizados para conferir o que j\341 foi lan\347ado.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 233.4 Td (5. Para alterar algo existente, verifique se a a\347\343o est\341 habilitada e se a mudan\347a ser\341 registrada no) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 219.4 Td (hist\363rico.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 198.4 Td (Importante: o portal pode impedir a edi\347\343o de registros que n\343o perten\347am \340 sua loja ou ao seu n\355vel de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 184.1 Td (permiss\343o. N\343o utilize a conta de outra pessoa para executar uma a\347\343o bloqueada.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 151.8 Td (F\351rias) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 131.3 Td (A guia F\351rias e as op\347\365es da ficha permitem consultar per\355odos lan\347ados e, conforme permiss\343o, registrar,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 117 Td (editar, marcar f\351rias previamente agendadas e imprimir documenta\347\343o. Para conferir uma programa\347\343o:) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 92.7 Td (1. Localize a pessoa e confirme a loja e o per\355odo.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (4 / 16) Tj ET
+Q
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 5195 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 764 Td (2. Verifique as datas de in\355cio e t\351rmino, a condi\347\343o de f\351rias marcadas, o retorno previsto e os avisos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 750 Td (da tela.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 734 Td (3. Se necess\341rio, consulte Regras de f\351rias e as datas sugeridas pelo portal.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 718 Td (4. Use Imprimir relat\363rio de f\351rias do colaborador para uma pessoa ou Imprimir relat\363rio geral para as) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 704 Td (f\351rias cadastradas do conjunto autorizado.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 688 Td (5. Revise o documento antes de entregar ou arquivar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 667 Td (A confer\352ncia de requisitos legais, per\355odos aquisitivos e prazos de RH permanece sob responsabilidade do) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 652.7 Td (setor competente; os c\341lculos da tela s\343o um aux\355lio.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 620.4 Td (Jornada, folgas e agenda) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 599.9 Td (Jornada de trabalho mostra hor\341rios semanais e altera\347\365es vigentes. Hist\363rico de jornadas permite) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 585.6 Td (conferir programa\347\365es anteriores. Nova jornada semanal \351 destinada a perfis autorizados; verifique os dias,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 571.3 Td (intervalos, hor\341rio de in\355cio e sa\355da antes de salvar. O menu tamb\351m pode reunir Folgas e Agenda para) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 557 Td (consultar o planejamento da equipe. Mudan\347as de hor\341rio n\343o devem apagar o hist\363rico anterior.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 519.7 Td (4. Solicita\347\365es de devolu\347\343o e troca) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 507.7 m 545 507.7 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 488.7 Td (A guia Solicita\347\365es concentra as rotinas de DEV \(devolu\347\343o\) e TRC \(troca\), seus documentos, filtros e o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 474.4 Td (acompanhamento do andamento. Ela utiliza a base de pedidos importados, mas tamb\351m pode conter) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 460.1 Td (procedimentos de cadastro manual quando necess\341rio.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 427.8 Td (Localizar uma solicita\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 407.3 Td (1. Abra Solicita\347\365es.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 391.3 Td (2. Use a busca, os filtros e o hist\363rico para localizar um pedido ou protocolo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 375.3 Td (3. Confira o n\372mero do pedido, a loja, o cliente e a situa\347\343o antes de abrir o registro.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 359.3 Td (4. Utilize Atualizar solicita\347\365es quando precisar conferir altera\347\365es recentes.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 330.3 Td (Criar DEV ou TRC) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 309.8 Td (1. Escolha a a\347\343o de Nova solicita\347\343o correspondente.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 293.8 Td (2. Informe o pedido e confirme a loja corretamente localizada. Um n\372mero de pedido n\343o substitui a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 279.8 Td (identifica\347\343o de sua loja.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 263.8 Td (3. Confira os dados retornados do cliente, pedido e nota fiscal, se dispon\355veis. Caso algo esteja) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 249.8 Td (incompleto, revise o sistema de origem.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 233.8 Td (4. Utilize Buscar produto para pesquisar a lista, selecione o produto correto, informe a quantidade e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 219.8 Td (clique em Adicionar produto.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 203.8 Td (5. Preencha motivo, observa\347\365es e os demais campos exigidos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 187.8 Td (6. Escolha se a mercadoria ser\341 Entregue em loja ou se precisar\341 de coleta/atendimento no endere\347o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 171.8 Td (7. Revise todos os dados e selecione Criar solicita\347\343o uma \372nica vez; aguarde a confirma\347\343o e o protocolo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 150.8 Td (Documentos do cliente: confira CPF/CNPJ e dados fiscais antes de concluir. Uma mensagem de documento) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 136.5 Td (incompleto ou inv\341lido precisa ser conferida com a origem; n\343o invente dados. A aus\352ncia de um pedido na lista) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 122.2 Td (operacional di\341ria da Produ\347\343o n\343o significa sua inexist\352ncia em Solicita\347\365es.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (5 / 16) Tj ET
+Q
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Length 5000 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Editar uma DEV/TRC em andamento) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (1. Abra o protocolo e escolha Editar, quando dispon\355vel.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 719.5 Td (2. Para mudar de entrega em loja para coleta no endere\347o, desmarque Entregue em loja.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 703.5 Td (3. Preencha CEP, rua, n\372mero, bairro, cidade e UF. O complemento \351 opcional.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 687.5 Td (4. Buscar CEP pode auxiliar o preenchimento, mas n\343o dispensa a confer\352ncia manual.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 671.5 Td (5. Escolha Salvar altera\347\365es e verifique se o resumo foi atualizado. Confira tamb\351m o canhoto/documento) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 657.5 Td (quando pertinente.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 641.5 Td (6. Para voltar a receber em loja, marque novamente Entregue em loja e confirme.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 620.5 Td (A edi\347\343o depende de permiss\343o, solicita\347\343o em andamento e aus\352ncia de bloqueio por estorno. Se a grava\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 606.2 Td (n\343o for confirmada, reabra e consulte o registro antes de tentar novamente. Repetir uma opera\347\343o com) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 591.9 Td (resultado incerto pode gerar retrabalho.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 559.6 Td (Situa\347\365es e documentos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 539.1 Td (O hist\363rico acompanha a evolu\347\343o das solicita\347\365es. As op\347\365es de visualizar, imprimir, copiar dados ou) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 524.8 Td (comunicar-se com o cliente variam conforme a situa\347\343o e a autoriza\347\343o do operador. Consulte o documento) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 510.5 Td (produzido para confirmar os itens e a modalidade antes de entregar ao cliente.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 473.2 Td (5. Estornos, comprovantes e comunica\347\343o) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 461.2 m 545 461.2 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 442.2 Td (O estorno \351 um procedimento financeiro vinculado \340 solicita\347\343o e requer confer\352ncia adicional.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 417.9 Td (1. Em Solicita\347\365es, escolha + Novo Estorno ou a a\347\343o equivalente da solicita\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 401.9 Td (2. Selecione a devolu\347\343o correta e confira a identidade do pedido e da loja.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 385.9 Td (3. Preencha Dados fiscais e valores, motivo e observa\347\343o quando exigidos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 369.9 Td (4. Analise a Pr\351via financeira. A op\347\343o de estorno total pode copiar o valor do pedido, mas \351 necess\341rio) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 355.9 Td (conferir o resultado antes de prosseguir.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 339.9 Td (5. Use Salvar estorno e depois Concluir estorno somente se a confer\352ncia estiver correta e sua conta) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 325.9 Td (tiver autoriza\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 309.9 Td (6. Abra o Comprovante, use Baixar PDF ou Imprimir / Salvar PDF para arquivar a documenta\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 295.9 Td (correspondente.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 279.9 Td (7. Quando necess\341rio, utilize Copiar mensagem, Abrir WhatsApp ou a op\347\343o de compartilhar o PDF e a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 265.9 Td (mensagem. Confira o destinat\341rio e o conte\372do antes de enviar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 244.9 Td (Nunca repita um estorno ap\363s erro sem consultar o hist\363rico, porque o sistema pode ter registrado a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 230.6 Td (opera\347\343o mesmo que o navegador n\343o tenha exibido a confirma\347\343o. A op\347\343o de WhatsApp prepara uma) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 216.3 Td (comunica\347\343o, mas n\343o garante envio autom\341tico ao cliente.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 179 Td (6. Entregas, relat\363rios e fechamento) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 167 m 545 167 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 148 Td (A \341rea de Entregas acompanha lan\347amentos, equipe, comiss\365es e documentos gerenciais. O acesso a valores e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 133.7 Td (a relat\363rios depende da permiss\343o recebida.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (6 / 16) Tj ET
+Q
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 16 0 R >>
+endobj
+18 0 obj
+<< /Length 4951 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Lan\347amento de Entregas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (1. Abra Lan\347amento de Entregas, Equipe e Comiss\365es.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 719.5 Td (2. Use + Novo lan\347amento ou + Lan\347ar Entregas.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 703.5 Td (3. Confira colaborador, fun\347\343o realizada, loja, data, quantidade e demais campos dispon\355veis.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 687.5 Td (4. Revise os totais antes de salvar. Caso exista bloqueio, verifique o cadastro e a tarifa da fun\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 671.5 Td (5. Consulte Hist\363rico de Lan\347amentos para localizar um registro anterior, corrigir dados autorizados ou) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 657.5 Td (evitar lan\347amentos duplicados.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 628.5 Td (Pesquisa e relat\363rios) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 608 Td (Utilize filtros por per\355odo, colaborador e loja. Gerar relat\363rio do filtro produz um relat\363rio com os) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 593.7 Td (registros escolhidos. A visualiza\347\343o pode mostrar um Resumo por entregador e fun\347\343o hist\363rica e um) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 579.4 Td (Detalhamento do per\355odo filtrado. Confira se o intervalo e os colaboradores correspondem ao que se deseja) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 565.1 Td (contabilizar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 540.8 Td (Relat\363rio de Uso do Setor \(PDF\) re\372ne informa\347\365es para confer\352ncia/impress\343o. Relat\363rio mensal do RH) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 526.5 Td (\(Excel + e-mail\) gera uma planilha de confer\352ncia. O bot\343o Gerar e baixar Excel \(.xlsx\) prepara o arquivo; a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 512.2 Td (Pr\351via de e-mail para o RH auxilia a reda\347\343o da mensagem. Copiar assunto e Copiar mensagem apenas copiam o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 497.9 Td (texto; n\343o enviam automaticamente o e-mail.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 465.6 Td (Fechamento mensal de entregas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 445.1 Td (1. Acesse Fechamento mensal de entregas.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 429.1 Td (2. Escolha a compet\352ncia desejada e clique em Conferir fechamento.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 413.1 Td (3. Analise as Inconsist\352ncias e regularize o que for necess\341rio antes de concluir.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 397.1 Td (4. Se permitido e ap\363s confer\352ncia, use Fechar compet\352ncia.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 381.1 Td (5. A op\347\343o Reabrir compet\352ncia depende de autoriza\347\343o e deve ser utilizada apenas com justificativa e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 367.1 Td (procedimento interno.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 351.1 Td (6. Na etapa de encaminhamento ao financeiro, confirme o relat\363rio e o destinat\341rio antes da a\347\343o de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 337.1 Td (envio/registro.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 316.1 Td (Minhas entregas \351 a consulta individual do colaborador autorizado. Ela n\343o concede acesso aos lan\347amentos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 301.8 Td (dos demais.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 269.5 Td (Equipe, cargos e tarifas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 249 Td (As op\347\365es Funcion\341rios e tarifas, Entregadores e tarifas e cadastros relacionados permitem revisar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 234.7 Td (v\355nculos e valores hist\363ricos. Antes de alterar uma tarifa, confirme a compet\352ncia em que ela dever\341) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 220.4 Td (produzir efeito. N\343o utilize altera\347\365es cadastrais para reescrever sem confer\352ncia valores de fechamento) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 206.1 Td (anterior.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 168.8 Td (7. Produ\347\343o: separa\347\343o e designa\347\365es) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 156.8 m 545 156.8 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 137.8 Td (A Central de Produ\347\343o cont\351m as guias Separa\347\343o, Designa\347\365es, Mapas de produ\347\343o, Relat\363rios, Pedidos,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 123.5 Td (Importa\347\343o, A\347ougue, Consulta de separa\347\343o e Acesso ao coletor, conforme os direitos de acesso.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (7 / 16) Tj ET
+Q
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 18 0 R >>
+endobj
+20 0 obj
+<< /Length 6208 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Quais pedidos aparecem) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (\225 Hoje \351 o per\355odo padr\343o para a consulta operacional de separa\347\343o, na data de Bras\355lia.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 719.5 Td (\225 Amanh\343 \351 uma escolha expl\355cita para trabalho antecipado. N\343o \351 necess\341rio abrir amanh\343 quando a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 705.5 Td (equipe s\363 separar\341 pedidos de hoje.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 689.5 Td (\225 Ontem e Todos os 3 dias s\343o op\347\365es de confer\352ncia hist\363rica em Designa\347\365es e Relat\363rios; n\343o s\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 675.5 Td (filtros padr\343o para novos trabalhos de separa\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 659.5 Td (\225 Nas guias Separa\347\343o e Mapas, tanto o Admin quanto os perfis operacionais autorizados consultam) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 645.5 Td (apenas a data escolhida: Hoje por padr\343o ou Amanh\343 ao tocar no bot\343o. Aguarde o carregamento antes de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 631.5 Td (marcar produtos ou imprimir mapas. Ao trocar de dia, as sele\347\365es anteriores s\343o limpas para evitar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 617.5 Td (misturar pedidos. Se a consulta otimizada do Admin estiver temporariamente indispon\355vel, o portal usa a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 603.5 Td (consulta anterior como alternativa, mantendo os filtros da data escolhida.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 587.5 Td (\225 Designa\347\365es finalizadas e pedidos antigos continuam dispon\355veis em Designa\347\365es e Relat\363rios. Uma lista) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 573.5 Td (menor na Separa\347\343o n\343o significa que uma designa\347\343o foi apagada.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 557.5 Td (\225 Ao carregar Separa\347\343o ou Mapas, a op\347\343o recolhida Desempenho da consulta \(ou Diagn\363stico) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 543.5 Td (operacional, quando dispon\355vel ao Admin\) permite conferir o tempo de resposta, prepara\347\343o da tela e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 529.5 Td (total de carregamento desta abertura. Use-a apenas quando precisar relatar lentid\343o: n\343o \351 necess\341rio) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 515.5 Td (abri-la para trabalhar. Essas medi\347\365es s\343o locais, sem nomes, pedidos ou envio de dados a outro servi\347o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 499.5 Td (\225 Outras \341reas, como Solicita\347\365es, importa\347\343o, relat\363rios hist\363ricos, coletor e a\347ougue, possuem) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 485.5 Td (necessidades pr\363prias. Uma lista vazia na Produ\347\343o n\343o comprova que o pedido foi apagado.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 456.5 Td (Separa\347\343o \227 selecionar e enviar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 436 Td (1. Entre em Produ\347\343o > Separa\347\343o e confirme a data desejada: normalmente Hoje.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 420 Td (2. Confira loja e situa\347\343o do pedido. O filtro Eleg\355veis para separa\347\343o evita misturar pedidos sem) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 406 Td (condi\347\343o de preparo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 390 Td (3. Refine por rota/retirada, departamento, grupo, pedido, produto ou separador quando necess\341rio.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 374 Td (4. Marque os itens pretendidos e confira quantidade, unidade, grupo e pedido.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 358 Td (5. Defina a modalidade de designa\347\343o dispon\355vel: por pedido ou por departamento.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 342 Td (6. Abra a pr\351via e confira atentamente a lista antes de confirmar o envio.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 326 Td (7. Ap\363s o envio, acompanhe a atividade em Designa\347\365es.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 305 Td (A separa\347\343o por pedido pode reunir rotas, grupos e departamentos diferentes da mesma loja em uma) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 290.7 Td (designa\347\343o quando as regras da tela permitirem. A separa\347\343o por departamento continua sujeita \340s) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 276.4 Td (compatibilidades de rota, grupo e departamento. O portal deve impedir misturas n\343o autorizadas entre lojas.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 244.1 Td (Grupos e elegibilidade) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 223.6 Td (Gerenciar grupos de separa\347\343o organiza a distribui\347\343o de produtos por respons\341veis ou tipo de preparo,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 209.3 Td (quando a pessoa tem permiss\343o. Configurar elegibilidade define quais situa\347\365es comerciais permitem entrar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 195 Td (na rotina de separa\347\343o. Cancelados, entregues e pagamento pendente n\343o devem ser liberados) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 180.7 Td (automaticamente como pedidos eleg\355veis.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 148.4 Td (Designa\347\365es \227 execu\347\343o e hist\363rico) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 127.9 Td (A designa\347\343o representa os itens enviados para a equipe, n\343o a confirma\347\343o comercial de que o pedido foi) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 113.6 Td (definitivamente separado. Em Designa\347\365es, consulte quem recebeu a atividade, os itens, o andamento e as) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 99.3 Td (a\347\365es dispon\355veis ao respons\341vel. Uma designa\347\343o pode aparecer em situa\347\343o pendente, em separa\347\343o,) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (8 / 16) Tj ET
+Q
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 20 0 R >>
+endobj
+22 0 obj
+<< /Length 5285 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (conclu\355da ou cancelada, entre outras indica\347\365es.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 739.7 Td (Depois de enviar:) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 720.4 Td (\225 N\343o considere uma edi\347\343o posterior de rota, quantidade ou produto no banco comercial como ordem) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 706.4 Td (para refazer uma designa\347\343o j\341 enviada.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 690.4 Td (\225 Uma designa\347\343o conclu\355da continua sendo registro do que foi encaminhado, mesmo que a situa\347\343o do) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 676.4 Td (pedido mude no sistema comercial.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 660.4 Td (\225 Um pedido cancelado tem tratamento operacional espec\355fico. N\343o tente apagar itens executados ou) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 646.4 Td (limpar baixas do coletor para faz\352-lo desaparecer.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 630.4 Td (\225 Se precisar cancelar ou encerrar administrativamente uma atividade, confira se houve trabalho f\355sico,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 616.4 Td (se o coletor sincronizou e se a a\347\343o est\341 autorizada.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 600.4 Td (\225 Designa\347\365es e pedidos antigos podem ser acessados em consulta hist\363rica; n\343o se deve repeti-los) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 586.4 Td (apenas porque um filtro reapresentou seus dados.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 565.4 Td (Aten\347\343o: existem registros anteriores \340s rotinas de c\363pia independente. A presen\347a de uma prote\347\343o nova) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 551.1 Td (no sistema n\343o significa que todo hist\363rico foi regravado ou convertido. Na d\372vida, confira o registro de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 536.8 Td (envio e o sistema comercial.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 499.5 Td (8. Produ\347\343o: mapas, relat\363rios, pedidos e importa\347\343o) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 487.5 m 545 487.5 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 460.5 Td (Mapas de produ\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 440 Td (Os Mapas de produ\347\343o agrupam produtos ou pedidos para impress\343o e confer\352ncia. Utilize os filtros por) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 425.7 Td (produto, pedido, rota, grupo e departamento dispon\355veis antes de gerar o mapa. Confira o tipo de mapa e o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 411.4 Td (per\355odo para economizar papel.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 387.1 Td (No mapa Completo \227 Hortifrutti / Unidades e Separador, a coluna Separador aparece logo ap\363s a coluna Tem?.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 372.8 Td (O campo Tem? \351 refer\352ncia para a confer\352ncia f\355sica. O mapa \351 instrumento de apoio e n\343o substitui o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 358.5 Td (registro no sistema comercial.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 326.2 Td (Relat\363rios) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 305.7 Td (A guia Relat\363rios mostra dados e hist\363ricos da Produ\347\343o. \311 apropriada para verificar designa\347\365es passadas,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 291.4 Td (acompanhar atividades, comparar datas e imprimir relat\363rios. Os filtros hist\363ricos n\343o devem ser usados) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 277.1 Td (como sele\347\343o autom\341tica de trabalho novo. Antes de imprimir, revise os intervalos e as lojas.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 244.8 Td (Pedidos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 224.3 Td (A guia Pedidos permite pesquisar os pedidos comerciais importados e suas informa\347\365es relevantes. O painel) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 210 Td (abre com previs\343o do dia atual; use os campos de data e filtros quando precisar de uma consulta espec\355fica.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 195.7 Td (Limpar filtros deve devolver a consulta ao dia atual, sem abrir uma pesquisa indiscriminada por todas as) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 181.4 Td (datas. Pesquisas hist\363ricas devem ser intencionais e realizadas apenas quando necess\341rias.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 149.1 Td (Importa\347\343o \227 atualizar a base de pedidos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 128.6 Td (A importa\347\343o \351 uma atualiza\347\343o da base compartilhada de pedidos, utilizada por diferentes \341reas do portal, e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 114.3 Td (n\343o apenas um procedimento para cadastrar uma DEV/TRC.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 90 Td (1. Acesse Produ\347\343o > Importa\347\343o ou a op\347\343o correspondente de atualiza\347\343o da base em Solicita\347\365es.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (9 / 16) Tj ET
+Q
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 22 0 R >>
+endobj
+24 0 obj
+<< /Length 5460 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 764 Td (2. Utilize os relat\363rios Completo e Rotas da mesma extra\347\343o, nas vers\365es aceitas pela tela.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 748 Td (3. Confira se os arquivos correspondem \340s lojas autorizadas e se est\343o \355ntegros antes de enviar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 732 Td (4. Execute a importa\347\343o e aguarde a mensagem de conclus\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 716 Td (5. Revise os avisos sobre linhas rejeitadas, pedidos sem informa\347\365es v\341lidas, quantidade de registros) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 702 Td (inclu\355dos e atualizados.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 686 Td (6. Se a consulta apresentar informa\347\343o desatualizada, use Atualizar dados ap\363s a importa\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 670 Td (7. Em caso de falha parcial, n\343o repita sem conferir primeiro o resultado registrado.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 649 Td (Importar novamente n\343o deve duplicar pedidos reconhecidos nem alterar a composi\347\343o de uma designa\347\343o j\341) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 634.7 Td (conclu\355da. Pedidos EM AN\301LISE, com pagamento pendente, cancelados ou entregues n\343o devem ser) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 620.4 Td (considerados automaticamente eleg\355veis para separa\347\343o. A importa\347\343o de pedidos comerciais n\343o significa) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 606.1 Td (que todos aparecer\343o na lista di\341ria de Produ\347\343o.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 568.8 Td (9. Coletor de separa\347\343o) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 556.8 m 545 556.8 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 537.8 Td (O coletor \351 a interface usada pela pessoa respons\341vel pela atividade designada. Abra pelo acesso da) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 523.5 Td (Produ\347\343o, pelo QR Code autorizado ou pelo aplicativo instalado no equipamento. O QR Code e o endere\347o exibido) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 509.2 Td (no portal devem levar a https://portalbigmaisemcasa.com.br/coletor/index.html. O primeiro acesso com) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 494.9 Td (c\363digo tamb\351m funciona no dom\355nio pr\363prio; n\343o compartilhe o c\363digo fora do atendimento individual.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 470.6 Td (1. Entre com sua conta e confira a designa\347\343o correta.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 454.6 Td (2. Veja os itens pendentes e leia o c\363digo de barras ou pesquise o produto quando necess\341rio.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 438.6 Td (3. Confirme SKU/EAN e a descri\347\343o antes de registrar uma quantidade.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 422.6 Td (4. Para etiquetas e EAN com zeros \340 esquerda, utilize o leitor normalmente; n\343o elimine zeros do c\363digo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 406.6 Td (5. Registre a separa\347\343o, falta ou diverg\352ncia conforme os comandos da tela.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 390.6 Td (6. Verifique sugest\365es apresentadas, usando a identifica\347\343o por c\363digo e descri\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 374.6 Td (7. Ao concluir, confira o estado da atividade e se todos os registros foram sincronizados.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 345.6 Td (Conex\343o e atualiza\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 325.1 Td (O coletor possui mecanismos de opera\347\343o offline. Se a internet cair, n\343o limpe dados do navegador, n\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 310.8 Td (desinstale o aplicativo nem troque de equipamento sem conferir pend\352ncias de envio. Uma a\347\343o feita offline) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 296.5 Td (pode precisar de sincroniza\347\343o para ser vis\355vel aos demais.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 272.2 Td (Em equipamentos compat\355veis, a aplica\347\343o tenta manter a orienta\347\343o vertical. Quando o navegador n\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 257.9 Td (permitir, use o bloqueio de rota\347\343o do pr\363prio dispositivo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 233.6 Td (N\343o use a designa\347\343o como autoriza\347\343o para repetir fisicamente produtos de um pedido que j\341 foi finalizado) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 219.3 Td (no sistema comercial. Em caso de conflito, avise o respons\341vel.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 182 Td (10. A\347ougue e tablet de preparo) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 170 m 545 170 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 151 Td (A guia Produ\347\343o > A\347ougue organiza a prepara\347\343o de carnes e alternativas, com uma interface pr\363pria para) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 136.7 Td (gest\343o e outra para o tablet. A equipe deve operar somente sobre o dia ou as designa\347\365es de preparo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 122.4 Td (pertinentes.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (10 / 16) Tj ET
+Q
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 24 0 R >>
+endobj
+26 0 obj
+<< /Length 5103 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Gest\343o do a\347ougue) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (1. Abra A\347ougue e confira a data, o pedido e a situa\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 719.5 Td (2. Utilize os filtros para localizar preparos pendentes, conclu\355dos e faltas.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 703.5 Td (3. Consulte o separador designado e o grupo/ordem de preparo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 687.5 Td (4. Para orientar o tablet, utilize o link/QR Code do painel, conforme autorizado.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 671.5 Td (5. Em caso de indisponibilidade, registre a falta e envie uma alternativa quando o processo permitir.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 655.5 Td (6. O atendimento conversa com o cliente e registra a decis\343o; o preparo alternativo deve seguir a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 641.5 Td (autoriza\347\343o recebida.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 625.5 Td (7. Nova sugest\343o avulsa atende situa\347\365es que exigem um envio manual independente da sugest\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 611.5 Td (vinculada.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 582.5 Td (Tablet) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 562 Td (No tablet, a equipe v\352 o produto que deve ser preparado. Use Confirmar preparo somente quando ele foi) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 547.7 Td (efetivamente executado; use Indispon\355vel quando n\343o houver o produto ou n\343o for poss\355vel prepar\341-lo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 533.4 Td (Antes de confirmar alternativas, verifique a quantidade e a identifica\347\343o. A ordem de envio das designa\347\365es e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 519.1 Td (as prioridades de preparo devem ser respeitadas.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 486.8 Td (Prazo de duas horas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 466.3 Td (Sugest\365es vinculadas que permanecem aguardando resposta por duas horas s\343o encerradas automaticamente) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 452 Td (no fluxo de atendimento. Uma alternativa j\341 aprovada n\343o \351 cancelada simplesmente por essa regra. Se o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 437.7 Td (cliente responder depois do vencimento, utilize a op\347\343o avulsa autorizada quando necess\341ria.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 413.4 Td (Diferen\347a importante: o separador que usa a Consulta de separa\347\343o continua vendo sugest\365es associadas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 399.1 Td (aos produtos, inclusive as vencidas, mas n\343o v\352 a indica\347\343o de vencimento ou a negocia\347\343o com o cliente. A) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 384.8 Td (visualiza\347\343o da sugest\343o serve para reconhecer o item; n\343o substitui a autoriza\347\343o comercial.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 352.5 Td (Relat\363rio e hist\363rico) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 332 Td (A gest\343o pode consultar datas hist\363ricas e imprimir o Relat\363rio de confer\352ncia, verificando originais,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 317.7 Td (preparados, faltas e sugest\365es. N\343o remova um preparo conclu\355do para corrigir uma informa\347\343o comercial.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 303.4 Td (Consulte o hist\363rico e comunique a diverg\352ncia.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 266.1 Td (11. Consulta simplificada de separa\347\343o) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 254.1 m 545 254.1 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 235.1 Td (Endere\347o oficial: https://portalbigmaisemcasa.com.br/consulta-separacao/ \(o endere\347o antigo do GitHub) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 220.8 Td (permanece apenas como compatibilidade\).) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 196.5 Td (Somente pedidos do dia vigente: essa p\341gina \351 voltada \340 confer\352ncia r\341pida, inclusive no celular, sem entrar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 182.2 Td (no portal administrativo. Ela exibe apenas o que foi designado ao pedido consultado e dispon\355vel para a data) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 167.9 Td (atual.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 143.6 Td (1. Digite o N\372mero do pedido no campo num\351rico.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 127.6 Td (2. Toque em Consultar pedido.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 111.6 Td (3. Confira nome, SKU, EAN, quantidade e situa\347\343o do produto.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 95.6 Td (4. Leia TEM, N\303O TEM ou PENDENTE, conforme a confer\352ncia dispon\355vel.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (11 / 16) Tj ET
+Q
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 26 0 R >>
+endobj
+28 0 obj
+<< /Length 5486 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 764 Td (5. Para itens em unidades \(UN\), uma quantidade encontrada maior que zero e menor que a quantidade) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 750 Td (designada aparece como PARCIAL, com Encontrado e Faltam.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 734 Td (6. Itens por peso \(KG\) mant\352m a indica\347\343o existente; n\343o h\341 indicador de parcialidade por peso.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 718 Td (7. As sugest\365es v\352m destacadas em amarelo e exibem o SKU. Elas podem continuar vis\355veis mesmo ap\363s o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 704 Td (prazo de atendimento, sem aviso de vencimento ao separador.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 688 Td (8. Use Nova consulta para trocar o n\372mero do pedido.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 667 Td (A p\341gina atualiza periodicamente quando est\341 vis\355vel. Se indicar que o pedido n\343o foi encontrado para hoje,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 652.7 Td (confirme o n\372mero, a data do pedido e a designa\347\343o; pedidos de outros dias n\343o s\343o exibidos nessa consulta.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 638.4 Td (Em Compartilhar acesso / QR Code, copie o endere\347o pr\363prio ou imprima o QR Code para instalar a p\341gina) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 624.1 Td (correta; ele n\343o substitui o aplicativo principal do portal. Em iPhone, a instala\347\343o \351 feita pelo Safari em) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 609.8 Td (Compartilhar > Adicionar \340 Tela de In\355cio.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 585.5 Td (N\343o confunda as informa\347\365es desse painel com uma aprova\347\343o do cliente, uma altera\347\343o de pedido ou um) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 571.2 Td (registro de separa\347\343o final.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 533.9 Td (12. Calculadora de horas) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 521.9 m 545 521.9 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 502.9 Td (A Calculadora de horas, acess\355vel na \341rea autorizada do portal ou na p\341gina pr\363pria, auxilia a confer\352ncia de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 488.6 Td (jornada.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 464.3 Td (1. Confirme a refer\352ncia de jornada indicada na tela.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 448.3 Td (2. Preencha in\355cio, intervalo de almo\347o e sa\355da nos campos correspondentes.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 432.3 Td (3. Consulte o resultado de horas trabalhadas, diferen\347as e horas extras calculadas.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 416.3 Td (4. Confira eventuais folgas e o hist\363rico de jornada oficial antes de interpretar a diferen\347a.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 395.3 Td (A refer\352ncia operacional configurada contempla 42 horas semanais, cinco dias trabalhados, intervalo de 1h30) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 381 Td (e limite di\341rio de hora extra de 1h36, conforme a regra da empresa informada na implanta\347\343o. O c\341lculo \351 uma) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 366.7 Td (ferramenta de orienta\347\343o e n\343o substitui o controle de ponto ou valida\347\343o do RH.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 329.4 Td (13. Administra\347\343o, perfis, lojas e acessos) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 317.4 m 545 317.4 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 298.4 Td (A Central administrativa re\372ne controles de usu\341rios, permiss\365es e cadastros que afetam a opera\347\343o de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 284.1 Td (outras \341reas. A maior parte das a\347\365es \351 reservada a perfis autorizados.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 251.8 Td (Funcion\341rios e contas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 231.3 Td (Use Funcion\341rios das lojas, Usu\341rios e acessos, Funcion\341rios sem acesso e Cadastros individuais para) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 217 Td (pesquisar e organizar os v\355nculos. + Novo funcion\341rio \351 diferente de + Vincular conta existente: sempre) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 202.7 Td (procure cadastro e conta antes de criar outro. Usu\341rios importados \227 aguardando ativa\347\343o re\372ne contas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 188.4 Td (ainda n\343o conclu\355das; Solicita\347\365es de redefini\347\343o de senha auxilia a recupera\347\343o de acesso, conforme) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 174.1 Td (permiss\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 141.8 Td (Perfis e permiss\365es) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 121.3 Td (Perfis e permiss\365es e Perfis personalizados determinam as fun\347\365es permitidas. Configurar acesso, Aplicar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 107 Td (perfil e Reaplicar perfil selecionado podem mudar quais guias e opera\347\365es aparecem para uma pessoa. O cargo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 92.7 Td (profissional, por si s\363, n\343o concede todos os acessos de inform\341tica.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (12 / 16) Tj ET
+Q
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 28 0 R >>
+endobj
+30 0 obj
+<< /Length 5715 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Lojas e lojas adicionais) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 735.5 Td (Lojas, Consultar / cadastrar lojas e Lojas adicionais controlam quais lojas est\343o vinculadas ao usu\341rio. Um) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 721.2 Td (profissional pode atuar em mais de uma loja quando o v\355nculo e as permiss\365es correspondentes forem) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 706.9 Td (autorizados. Cada consulta continua sujeita ao escopo de loja e perfil: vincular uma segunda loja n\343o deve) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 692.6 Td (transformar uma pessoa em administradora de todas as unidades.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 660.3 Td (Separadores, entregadores e tarifas) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 639.8 Td (A ficha do funcion\341rio poder\341 conter Habilitar separador, Salvar atua\347\365es em entregas, Funcion\341rios e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 625.5 Td (tarifas e Entregadores e tarifas, conforme permiss\343o. Configure os v\355nculos corretos antes de designar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 611.2 Td (tarefas. Se algu\351m n\343o aparecer numa sele\347\343o, verifique o v\355nculo de loja, o cadastro e a habilita\347\343o de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 596.9 Td (acesso.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 564.6 Td (Cuidados obrigat\363rios de administra\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 544.1 Td (\225 Confira a identidade do usu\341rio e a loja antes de salvar permiss\365es.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 528.1 Td (\225 Utilize o menor acesso suficiente para a fun\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 512.1 Td (\225 N\343o remova o hist\363rico funcional para corrigir um dado atual.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 496.1 Td (\225 N\343o compartilhe credenciais administrativas nem gere contas duplicadas sem necessidade.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 480.1 Td (\225 Depois de alterar perfis, pe\347a que o usu\341rio atualize sua sess\343o e confirme as guias dispon\355veis.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 464.1 Td (\225 Em opera\347\365es de cancelamento, estorno, fechamento ou redefini\347\343o de senha, verifique a confirma\347\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 450.1 Td (antes de repetir a a\347\343o.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 416.1 Td (14. Erros comuns e como agir) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 404.1 m 545 404.1 l S
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 385.1 Td (Situa\347\343o percebida \225 O que conferir primeiro \225 Pr\363ximo passo seguro) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 367.1 Td (Uma guia ou bot\343o n\343o aparece \225 Perfil, loja autorizada e v\355nculo \225 Solicitar revis\343o ao gestor; n\343o entrar com) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 354.1 Td (conta de outra pessoa.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 336.1 Td (Um pedido n\343o aparece na Separa\347\343o \225 Data \(Hoje/Amanh\343\), loja, elegibilidade e filtros \225 Consultar) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 323.1 Td (pedido/Hist\363rico sem repetir a designa\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 305.1 Td (Pedido n\343o aparece na Consulta de separa\347\343o \225 N\372mero digitado e previs\343o para hoje \225 Procurar o respons\341vel,) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 292.1 Td (pois essa p\341gina n\343o consulta outros dias.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 274.1 Td (Um produto est\341 PARCIAL \225 Quantidade designada e encontrada em UN \225 Conferir no sistema real quanto falta) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 261.1 Td (separar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 243.1 Td (Sugest\343o j\341 passou de duas horas \225 Situa\347\343o na gest\343o do a\347ougue \225 Se necess\341rio, atendimento registra) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 230.1 Td (sugest\343o avulsa; separador n\343o precisa ver vencimento.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 212.1 Td (Importa\347\343o n\343o atualiza a listagem \225 Arquivos Completo/Rotas, mesma extra\347\343o, conclus\343o e filtros \225 Verificar o) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 199.1 Td (resultado e usar Atualizar dados antes de reenviar arquivos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 181.1 Td (DEV/TRC n\343o salva endere\347o \225 Entregue em loja, CEP, n\372mero, bairro, cidade, UF e conex\343o \225 Reabrir e conferir a) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 168.1 Td (solicita\347\343o antes de gravar novamente.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 150.1 Td (Estorno ou fechamento deu erro \225 Protocolo e hist\363rico de opera\347\365es \225 Conferir se registrou antes de repetir.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 132.1 Td (Coletor perdeu internet \225 Conex\343o e registros pendentes \225 Preservar o armazenamento local e sincronizar; n\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 119.1 Td (limpar cache.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 101.1 Td (Tela instalada mostra vers\343o antiga \225 Atualiza\347\343o do navegador e do aplicativo \225 Reabrir com conex\343o; em coletor,) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 88.1 Td (preservar fila offline antes de qualquer limpeza.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (13 / 16) Tj ET
+Q
+endstream
+endobj
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 30 0 R >>
+endobj
+32 0 obj
+<< /Length 5499 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 764 Td (Evento n\343o autorizado \225 Tipo de evento, loja e perfil \225 Consultar o gestor; evento de agenda difere de registro) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 751 Td (funcional.) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 733 Td (Conta n\343o entra \225 Senha, primeiro acesso e recupera\347\343o \225 Usar o procedimento individual, nunca compartilhar) Tj ET
+0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 720 Td (acesso.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 684 Td (15. Gloss\341rio) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 672 m 545 672 l S
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 653 Td (\225 Pedido: registro comercial recebido/importado do sistema da empresa.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 637 Td (\225 Loja autorizada: unidade cujos dados e opera\347\365es um usu\341rio pode acessar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 621 Td (\225 Eleg\355vel: pedido ou item que atende \340s regras atuais para entrar em determinada opera\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 605 Td (\225 Designa\347\343o: lista de itens encaminhados para execu\347\343o pela equipe; n\343o representa por si s\363 a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 591 Td (separa\347\343o final no sistema comercial.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 575 Td (\225 Separador: colaborador encarregado de executar ou conferir os itens atribu\355dos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 559 Td (\225 Coletor: interface de leitura e registro da execu\347\343o da designa\347\343o; pode conservar pend\352ncias offline.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 543 Td (\225 Mapa de produ\347\343o: listagem para organizar, imprimir e conferir produtos e pedidos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 527 Td (\225 SKU: c\363digo interno de identifica\347\343o de produto.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 511 Td (\225 EAN: c\363digo de barras do produto; zeros iniciais fazem parte do c\363digo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 495 Td (\225 UN: quantidade em unidades inteiras.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 479 Td (\225 KG: quantidade em peso; a Consulta de separa\347\343o n\343o destaca parcialidade por peso.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 463 Td (\225 PARCIAL: na consulta simplificada, parte das unidades designadas j\341 foi encontrada, mas ainda h\341) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 449 Td (unidades pendentes.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 433 Td (\225 DEV: solicita\347\343o de devolu\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 417 Td (\225 TRC: solicita\347\343o de troca.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 401 Td (\225 Estorno: procedimento financeiro associado a uma devolu\347\343o/troca, sujeito a confer\352ncia e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 387 Td (autoriza\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 371 Td (\225 Sugest\343o vinculada: alternativa apresentada a partir de um item indispon\355vel do preparo.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 355 Td (\225 Sugest\343o avulsa: alternativa enviada manualmente, quando o fluxo exigir.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 339 Td (\225 Compet\352ncia: m\352s de refer\352ncia de um fechamento ou relat\363rio.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 323 Td (\225 Hist\363rico: consulta do que foi registrado anteriormente; n\343o significa autoriza\347\343o para repetir uma) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 309 Td (tarefa.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 275 Td (16. Roteiro de treinamento de novos usu\341rios) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 263 m 545 263 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 244 Td (Orienta\347\343o para quem recebe o treinamento:) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 224.7 Td (1. Fazer login com a pr\363pria conta; localizar Meu perfil, Ajuda / Manual e Sair.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 208.7 Td (2. Abrir a guia correspondente \340 fun\347\343o e reconhecer os filtros de loja e data.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 192.7 Td (3. Fazer uma consulta sem gravar dados, usando informa\347\365es autorizadas de treinamento.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 176.7 Td (4. Observar como identificar o status de um registro e qual sistema \351 a fonte final de confirma\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 160.7 Td (5. Conhecer a diferen\347a entre consultar, salvar, concluir, cancelar, imprimir e enviar.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 144.7 Td (6. Aprender o procedimento seguro para erros de comunica\347\343o e para opera\347\365es de resultado incerto.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 128.7 Td (7. Se utiliza coletor, treinar sincroniza\347\343o e preserva\347\343o de pend\352ncias offline.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 112.7 Td (8. Se trabalha com Produ\347\343o, entender Hoje/Amanh\343, designa\347\365es, sugest\365es e pedidos cancelados.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 96.7 Td (9. Confirmar com o respons\341vel quais a\347\365es pode executar e em quais lojas.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (14 / 16) Tj ET
+Q
+endstream
+endobj
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 32 0 R >>
+endobj
+34 0 obj
+<< /Length 5631 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (Para pedir suporte: informe a \341rea, a\347\343o executada, loja, data/hora, n\372mero de pedido/protocolo quando) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 749.7 Td (apropriado e o texto da mensagem. Envie uma captura sem expor dados pessoais, senhas ou informa\347\365es) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 735.4 Td (sens\355veis.) Tj ET
+0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 690.1 Td (Manuten\347\343o deste manual) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 664.6 Td (Este documento \351 a refer\352ncia de treinamento da opera\347\343o. Toda nova funcionalidade e toda altera\347\343o de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 650.3 Td (comportamento vis\355vel ao usu\341rio devem atualizar a se\347\343o correspondente, com caminho para acessar, passo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 636 Td (a passo, permiss\365es, resultado esperado e alertas. Altera\347\365es exclusivamente internas devem registrar) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 621.7 Td (explicitamente que n\343o modificam o uso. As revis\365es de c\363digo e os testes s\343o documentados em arquivos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 607.4 Td (t\351cnicos separados; este manual deve permanecer acess\355vel, objetivo e compreens\355vel para novos) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 593.1 Td (colaboradores.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 550.8 Td (17. Produtos, composi\347\343o de cestas e etiquetas \(7.3.5\)) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 538.8 m 545 538.8 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 519.8 Td (Acesso: pelo cart\343o Produtos na tela inicial ou pela guia Produtos. Perfis administrativos podem consultar e) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 505.5 Td (alterar registros; perfis de atendimento autorizados apenas consultam.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 481.2 Td (Consultar: pesquise por nome, SKU ou EAN, selecione departamento e unidade e pressione Consultar. Os) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 466.9 Td (resultados aparecem em ordem alfab\351tica com pagina\347\343o. Se tiver perfil administrador, use Editar para) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 452.6 Td (alterar descri\347\343o, EAN, unidade ou departamento. O SKU \351 fixo. A exclus\343o exige confirmar digitando o SKU e \351) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 438.3 Td (bloqueada quando houver v\355nculos com pedidos, cestas ou produ\347\343o.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 414 Td (Cadastrar/importar: a guia Cadastrar / importar aceita um produto por vez ou arquivo CSV UTF-8 com) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 399.7 Td (cabe\347alho sku;ean;descricao;unidade;departamento e at\351 100 itens por envio. Unidade \351 escolhida entre) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 385.4 Td (Unidade e Kg. Tamb\351m \351 poss\355vel criar novo departamento. Cadastros existentes n\343o s\343o sobrescritos.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 361.1 Td (Compor cesta: em Cestas e etiquetas, selecione o produto que representa a cesta e inclua at\351 20 itens da) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 346.8 Td (composi\347\343o gen\351rica, observando descri\347\343o, quantidade, peso unit\341rio e volumes. Digite o peso em gramas com) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 332.5 Td (v\355rgula m\363vel: 150 produz 0,150 kg; 1000 produz 1,000 kg. A capa-fardo \351 embalagem, n\343o alimento. Salve a) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 318.2 Td (composi\347\343o antes de imprimir.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 293.9 Td (Imprimir: selecione A4 para resumo ou Argox para etiqueta t\351rmica. A Argox usa texto preto sobre fundo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 279.6 Td (branco, uma etiqueta por cesta em refer\352ncia 104,1 \327 152,4 mm, margens zero, escala 100%. A impress\343o de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 265.3 Td (20 itens depende do comprimento das descri\347\365es; se n\343o couber legivelmente, o portal orienta usar A4. N\343o) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 251 Td (use duas p\341ginas por folha. Teste na impressora antes de produzir um lote.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 226.7 Td (Importante: o cat\341logo n\343o finaliza pedidos, n\343o altera designa\347\365es registradas e n\343o substitui o sistema) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 212.4 Td (comercial.) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 170.1 Td (18. Participantes na Agenda e etiquetas de balan\347a \(7.3.6\)) Tj ET
+0.85 0.87 0.89 RG 0.55 w 50 158.1 m 545 158.1 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 139.1 Td (Adicionar participantes em evento: acesse Colaboradores, abra a ficha de um colaborador autorizado e inicie) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 124.8 Td (um registro de evento. Marque Incluir na agenda interna do setor, abra Outros participantes, pesquise pelo) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 110.5 Td (nome e escolha at\351 30 colaboradores vinculados \340 mesma loja. O titular da ficha continua respons\341vel) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 96.2 Td (principal. Ao salvar, o compromisso e os convidados s\343o registrados juntos. Para atualizar participantes de) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (15 / 16) Tj ET
+Q
+endstream
+endobj
+35 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 34 0 R >>
+endobj
+36 0 obj
+<< /Length 2321 >>
+stream
+q
+0.76 0.015 0.22 rg 0 808 595 34 re f
+1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (eventos permitidos, abra Agenda > Detalhes e use Salvar participantes. N\343o \351 poss\355vel convidar pessoas de) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 749.7 Td (outras lojas sem v\355nculo v\341lido.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 725.4 Td (Consultar detalhes: em Agenda interna ou Colaboradores > Agenda, use Detalhes para visualizar titular,) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 711.1 Td (convidados, hor\341rios e demais dados dispon\355veis. A edi\347\343o respeita o perfil, a loja autorizada e a situa\347\343o do) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 696.8 Td (evento; compromissos externos sincronizados continuam somente para consulta.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 672.5 Td (Etiquetas de balan\347a no coletor: quando um EAN13 de balan\347a v\341lido identificar um produto com cadastro) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 658.2 Td (Unidade, conte e informe a quantidade inteira de unidades separadas. Para produtos em Kg, informe o peso) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 643.9 Td (l\355quido real. O campo vari\341vel da etiqueta nunca \351 usado como quantidade. O d\355gito verificador \351 conferido;) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 629.6 Td (c\363digos sem correspond\352ncia ou amb\355guos continuam sem sele\347\343o autom\341tica. O SKU e o EAN completos t\352m) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 615.3 Td (prioridade.) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 591 Td (Manual em PDF: no portal autenticado, use Ajuda / Manual para ler as orienta\347\365es resumidas da p\341gina) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 576.7 Td (aberta e Abrir manual completo em PDF para o treinamento de novos colaboradores. Este manual deve ser) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 562.4 Td (atualizado em toda implementa\347\343o funcional.) Tj ET
+0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (16 / 16) Tj ET
+Q
+endstream
+endobj
+37 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 36 0 R >>
+endobj
+38 0 obj
+<< /Title (Manual de utilizacao - Portal Bigmais em Casa v7.3.6) /Author (Bigmais em Casa) /Subject (Manual operacional atualizado 21/12/2026) >>
+endobj
+xref
+0 39
+0000000000 65535 f 
+0000000016 00000 n 
+0000000065 00000 n 
+0000000227 00000 n 
+0000000324 00000 n 
+0000000426 00000 n 
+0000000531 00000 n 
+0000001449 00000 n 
+0000001595 00000 n 
+0000006562 00000 n 
+0000006708 00000 n 
+0000012358 00000 n 
+0000012506 00000 n 
+0000017587 00000 n 
+0000017735 00000 n 
+0000022982 00000 n 
+0000023130 00000 n 
+0000028182 00000 n 
+0000028330 00000 n 
+0000033333 00000 n 
+0000033481 00000 n 
+0000039741 00000 n 
+0000039889 00000 n 
+0000045226 00000 n 
+0000045374 00000 n 
+0000050886 00000 n 
+0000051034 00000 n 
+0000056189 00000 n 
+0000056337 00000 n 
+0000061875 00000 n 
+0000062023 00000 n 
+0000067790 00000 n 
+0000067938 00000 n 
+0000073489 00000 n 
+0000073637 00000 n 
+0000079320 00000 n 
+0000079468 00000 n 
+0000081841 00000 n 
+0000081989 00000 n 
+trailer
+<< /Size 39 /Root 1 0 R /Info 38 0 R >>
+startxref
+82151
+%%EOF

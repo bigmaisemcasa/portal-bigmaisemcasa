@@ -343,7 +343,9 @@ function portalCriarRegistrosReais({
     modoEvento = false,
     modoCadastroRapido = '',
     host = null,
-    slot = null;
+    slot = null,
+    seletorParticipantes = null,
+    opcoesParticipantes = [];
   const conteudo = $('colRegistroConteudo'),
     origemConteudo = conteudo.parentElement,
     referencia = conteudo.nextSibling;
@@ -469,6 +471,7 @@ function portalCriarRegistrosReais({
 
   function limpar() {
     validacaoGeracao++;validacaoChave='';
+    seletorParticipantes?.destruir();seletorParticipantes=null;opcoesParticipantes=[];
     geracao++;
     pessoa = null;
     dados = null;
@@ -549,6 +552,7 @@ function portalCriarRegistrosReais({
     if (!podeAgenda) comp.checked = false;
     if (podeAgenda && !podePrivado) comp.checked = true;
     $('colRegistroEvento').hidden = !evento;
+    $('colRegistroParticipantesWrap').hidden = !podeAgenda || !comp.checked || !!edicao;
     $('colRegistroFeriasWrap').hidden = tipo.value !== 'ferias';
     $('colRegistroFeriasMarcadas').disabled = tipo.value !== 'ferias';
     if (tipo.value !== 'ferias') $('colRegistroFeriasMarcadas').checked = false;
@@ -573,6 +577,7 @@ function portalCriarRegistrosReais({
   }
   function montar(d) {
     dados = portalValidarRegistrosReais(d, pessoa);
+    seletorParticipantes?.destruir();seletorParticipantes=null;opcoesParticipantes=[];
     edicao = null;
     form.reset();
     $('colRegistroFormTitulo').textContent = 'Novo registro';
@@ -881,6 +886,22 @@ function portalCriarRegistrosReais({
       );
       if (vigente(t, g)) {
         montar(data);
+        if(dados.vigente&&dados.acoes.includes('gerenciar_eventos')){
+          // A opção é consultada no servidor, na loja do responsável principal.
+          const principal=p.id,lojaAtual=dados.loja,instante=geracao,sessaoAtual=sessao();
+          post('/rest/v1/rpc/bigmais_exp_agenda_participantes_opcoes_v1',
+            {p_pessoa:principal,p_loja:lojaAtual},true)
+          .then(({data:lista})=>{
+            if(sessao()!==sessaoAtual||geracao!==instante||!aberto()||pessoa?.id!==principal)return;
+            if(!Array.isArray(lista))throw Error('Lista de participantes inválida.');
+            opcoesParticipantes=lista;
+            seletorParticipantes=portalSeletorParticipantes({
+              host:$('colRegistroParticipantes'),opcoes:lista,selecionados:[]
+            });
+          })
+          .catch(()=>{if(sessao()===sessaoAtual&&geracao===instante&&aberto())
+            $('colRegistroParticipantes').textContent='Não foi possível listar participantes. Tente reabrir o evento.';});
+        }
         if (
           categoriaInicial &&
           Array.from(categoria.options).some((o) => o.value === categoriaInicial)
@@ -980,17 +1001,22 @@ function portalCriarRegistrosReais({
           if(!r.valido){$('colRegistroMsg').textContent=r.motivo;return;}
         }catch(err){if(vigente(t,g))$('colRegistroMsg').textContent=err.message||'Não foi possível validar as férias.';return;}
       }
+      const participantes=!alvo&&payload.compartilhar_agenda?seletorParticipantes?.obter()||[]:[];
+      if(participantes.length>30)throw Error('Selecione até 30 participantes adicionais.');
       const { data } = alvo
         ? await post(
             '/rest/v1/rpc/bigmais_exp_colaboradores_registro_alterar_v1',
             { p_registro: alvo.id, p_revisao: alvo.revisao, p_acao: 'editar', p_dados: payload },
             true
           )
-        : await post(
-            '/rest/v1/rpc/bigmais_exp_colaboradores_registro_criar_v1',
-            { p_pessoa: p.id, p_dados: payload },
-            true
-          );
+        : participantes.length
+          ? await post('/rest/v1/rpc/bigmais_exp_evento_criar_com_participantes_v1',
+              {p_pessoa:p.id,p_dados:payload,p_pessoas:participantes},true)
+          : await post(
+              '/rest/v1/rpc/bigmais_exp_colaboradores_registro_criar_v1',
+              { p_pessoa: p.id, p_dados: payload },
+              true
+            );
       if (!vigente(t, g)) return;
       if (
         data?.pessoa !== p.id ||

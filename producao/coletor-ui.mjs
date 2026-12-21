@@ -53,7 +53,7 @@ export function localizarBipe(grupos, codigo) {
       g.length &&
       g.every(
         (i) =>
-          i.unidade_designada === 'KG' &&
+          ['KG', 'UN'].includes(i.unidade_designada) &&
           i.piloto_real === true && eanCurtoCorrespondeEtiqueta(i.ean, etiqueta)
       )
   );
@@ -1253,7 +1253,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
           ? 'Quantidade acima da solicitada para produto vendido por unidade.'
           : 'Informe uma quantidade válida.';
       ok.disabled = buscando || !i || !v;
-      integral.disabled = !i || buscando || !!etiqueta;
+      integral.disabled = !i || buscando || (!!etiqueta && pesavel);
       marcarFalta.disabled = !i || buscando;
     }
     function trocar() {
@@ -1396,7 +1396,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
         q.focus();
       }
     });
-    integral.hidden = !!etiqueta;
+    integral.hidden = !!etiqueta && pesavel;
     const marcarFalta = bot(
       'Marcar falta',
       () => {
@@ -1452,7 +1452,9 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     corpo.append(
       label('Pedido do cliente', pedido),
       ...(etiqueta
-        ? [el('p', 'Etiqueta identificada. Informe o peso líquido real em KG.', 'coletor-unidades')]
+        ? [el('p', pesavel
+          ? 'Etiqueta de balança identificada. Informe o peso líquido real em KG; o valor variável da etiqueta não define a quantidade.'
+          : 'Etiqueta de balança identificada para produto vendido por unidade. Conte as unidades separadas; não utilize o peso ou preço da etiqueta como quantidade.', 'coletor-unidades')]
         : []),
       pesoInfo,
       precoInfo,

@@ -64,6 +64,7 @@ const gestaoEquipeColaboradores = portalCriarEquipeColaboradores({
   ocupado: () => busy,
   definirOcupado: setBusy,
   editarEvento: (i, acao, origem) => gestaoAgendaReal.abrirEditorExterno(i, acao, origem),
+  detalharEvento: (i, origem) => gestaoAgendaReal.abrirDetalhesExterno(i, origem),
   podeEditarCadastro: () => acRoot54() && acCan54('editar_usuarios'),
   editarCadastro: abrirCadastroColaboradorV1,
   atualizarAgenda: () => {

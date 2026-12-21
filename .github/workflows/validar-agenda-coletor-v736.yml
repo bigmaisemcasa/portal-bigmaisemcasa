@@ -1,0 +1,24 @@
+name: Validar Agenda Coletor e Manual 7.3.6
+on:
+  push:
+    paths: ['global/js/administracao/**','producao/coletor-ui.mjs','coletor/**','global/js/ajuda-contextual.js','docs/MANUAL-DO-USUARIO.pdf','tests/agenda-coletor-manual-v736.test.mjs']
+  pull_request:
+    paths: ['global/js/administracao/**','producao/coletor-ui.mjs','coletor/**','global/js/ajuda-contextual.js','docs/MANUAL-DO-USUARIO.pdf','tests/agenda-coletor-manual-v736.test.mjs']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check global/js/administracao/agenda-real.js
+          node --check global/js/administracao/equipe-colaboradores.js
+          node --check global/js/administracao/registros-colaboradores.js
+          node --check global/js/administracao/seletor-participantes.js
+          node --check global/js/ajuda-contextual.js
+          node --check coletor/app.mjs
+          node --test tests/agenda-coletor-manual-v736.test.mjs

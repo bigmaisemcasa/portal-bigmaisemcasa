@@ -239,7 +239,7 @@ function portalOcorrenciasDia(itens, dia) {
   return itens.filter((i) => i.inicio <= dia && i.fim >= dia);
 }
 // Tabela compartilhada pela agenda completa e pela aba de colaboradores.
-function portalTabelaAgendaReal(itens, lojas, editar) {
+function portalTabelaAgendaReal(itens, lojas, editar, detalhar) {
   const data = (v) => v.split('-').reverse().join('/');
   const frequencias = {
     unica: '',
@@ -253,6 +253,7 @@ function portalTabelaAgendaReal(itens, lojas, editar) {
     head = table.createTHead().insertRow(),
     body = table.createTBody();
   const gerenciar = typeof editar === 'function' && itens.some((i) => i.pode_editar);
+  const verDetalhes = typeof detalhar === 'function';
   for (const titulo of [
     'Data',
     'Horário',
@@ -260,7 +261,7 @@ function portalTabelaAgendaReal(itens, lojas, editar) {
     'Colaborador',
     'Loja',
     'Frequência',
-    ...(gerenciar ? ['Ações'] : []),
+    ...(gerenciar || verDetalhes ? ['Ações'] : []),
   ]) {
     const th = document.createElement('th');
     th.textContent = titulo;
@@ -286,9 +287,17 @@ function portalTabelaAgendaReal(itens, lojas, editar) {
         td.append(tag);
       } else td.textContent = v;
     }
-    if (gerenciar) {
+    if (gerenciar || verDetalhes) {
       const td = tr.insertCell();
-      if (i.pode_editar) {
+      if (verDetalhes && i.categoria === 'evento') {
+        const detalhes = document.createElement('button');
+        detalhes.type = 'button';
+        detalhes.className = 'sec';
+        detalhes.textContent = 'Detalhes';
+        detalhes.onclick = () => detalhar(i);
+        td.append(detalhes);
+      }
+      if (gerenciar && i.pode_editar) {
         const acoes = document.createElement('div');
         acoes.className = 'col-agenda-acoes';
         for (const [acao, nome, icone] of [
@@ -354,6 +363,7 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
     $('agendaListaTodos').hidden = true;
     $('agendaListaTitulo').textContent = 'Eventos em lista';
     fecharEditor();
+    if(detalheDialog?.open)detalheDialog.close();
     lista.replaceChildren();
     $('agendaRealMsg').textContent = '';
     $('agendaRealResumo').textContent = '';
@@ -492,7 +502,7 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
       return;
     }
     lista.append(
-      portalTabelaAgendaReal(itens.slice(pagina * 20, (pagina + 1) * 20), dados.lojas, abrirEditor)
+      portalTabelaAgendaReal(itens.slice(pagina * 20, (pagina + 1) * 20), dados.lojas, abrirEditor, abrirDetalhes)
     );
     sync();
   }
@@ -646,6 +656,93 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
         ? 'Aplica a todas as ocorrências de hoje em diante. Exceções individuais permanecem; o passado não muda.'
         : 'Aplica apenas à data selecionada. As demais ocorrências permanecem.';
   }
+  let detalheDialog=null, detalheCorpo=null, detalheAviso=null;
+  function detalheLinha(label,valor,alvo) {
+    const p=document.createElement('p'),strong=document.createElement('strong');
+    strong.textContent=label+': ';p.append(strong,document.createTextNode(String(valor||'—')));alvo.append(p);
+  }
+  async function abrirDetalhes(i, origem=null) {
+    const origemValida=()=>origem?origem.valida():!painel.hidden&&dados?.itens.includes(i);
+    if(!podeAcessar()||!origemValida()||i.categoria!=='evento')return;
+    if(!detalheDialog){
+      detalheDialog=document.createElement('dialog');
+      detalheDialog.className='agenda-detalhes-dialog dialogAmplo modal-operacional-dev';
+      detalheDialog.setAttribute('aria-labelledby','agendaDetalhesTitulo');
+      const titulo=document.createElement('h2');titulo.id='agendaDetalhesTitulo';titulo.textContent='Detalhes do evento';
+      detalheCorpo=document.createElement('div');detalheCorpo.className='agenda-detalhes-conteudo';
+      detalheAviso=document.createElement('p');detalheAviso.setAttribute('role','status');detalheAviso.setAttribute('aria-live','polite');
+      const fechar=document.createElement('button');fechar.type='button';fechar.className='sec';fechar.textContent='Fechar';
+      fechar.onclick=()=>detalheDialog.close();
+      detalheDialog.append(titulo,detalheCorpo,detalheAviso,fechar);document.body.append(detalheDialog);
+    }
+    detalheCorpo.replaceChildren();
+    detalheLinha('Evento',i.titulo,detalheCorpo);
+    detalheLinha('Data',data(i.inicio)+(i.fim!==i.inicio?' a '+data(i.fim):''),detalheCorpo);
+    detalheLinha('Horário',i.hora_inicio?i.hora_inicio+' às '+i.hora_fim:'Dia inteiro',detalheCorpo);
+    detalheLinha('Responsável principal',i.nome,detalheCorpo);
+    detalheLinha('Loja',(origem?.lojas||dados?.lojas||[]).find(l=>l.id===i.loja)?.rotulo||i.loja,detalheCorpo);
+    detalheLinha('Frequência',frequencias[i.frequencia]||'Única',detalheCorpo);
+    detalheAviso.textContent='';
+    detalheDialog.showModal();
+    if(String(i.registro).startsWith('google:')){
+      detalheAviso.textContent='Evento sincronizado com a agenda externa. Para alterar, utilize a agenda de origem.';
+      return;
+    }
+    const momento=geracao,perfil=escopo(),original=sessao();
+    detalheAviso.textContent='Consultando participantes...';
+    try{
+      const {data:r}=await post('/rest/v1/rpc/bigmais_exp_agenda_participantes_v1',
+        {p_registro:i.registro,p_acao:'consultar',p_pessoas:[],p_revisao:null},true);
+      if(!detalheDialog.open||(!origem&&geracao!==momento)||!origemValida()||escopo()!==perfil||sessao()!==original)return;
+      if(!r||r.registro!==i.registro||!Array.isArray(r.participantes))throw Error('Participantes não confirmados.');
+      const participantes=document.createElement('section'),h=document.createElement('h3');
+      h.textContent='Participantes adicionais';participantes.append(h);
+      if(!r.participantes.length)participantes.append(document.createTextNode('Nenhum participante adicional registrado.'));
+      else {
+        const p=document.createElement('p');p.className='agenda-participantes-lista-resumo';
+        p.textContent=r.participantes.slice(0,5).map(x=>x.nome).join(' · ')+(r.participantes.length>5?' · +'+(r.participantes.length-5)+' pessoas':'');
+        participantes.append(p);
+        if(r.participantes.length>5){
+          const detalhes=document.createElement('details'),sum=document.createElement('summary');
+          sum.textContent='Ver todos os participantes';detalhes.append(sum);
+          const ul=document.createElement('ul');
+          for(const x of r.participantes){const li=document.createElement('li');li.textContent=x.nome;ul.append(li);}
+          detalhes.append(ul);participantes.append(detalhes);
+        }
+      }
+      detalheCorpo.append(participantes);
+      detalheAviso.textContent=r.pode_editar?'É possível alterar os participantes deste evento.':'Este evento está disponível somente para consulta.';
+      if(r.pode_editar&&i.pode_editar&&Array.isArray(r.disponiveis)){
+        const box=document.createElement('section'),subtitle=document.createElement('h3');
+        subtitle.textContent='Vincular colaboradores';box.append(subtitle);
+        const form=document.createElement('form');form.className='agenda-participantes-form';
+        const host=document.createElement('div');form.append(host);
+        const seletor=portalSeletorParticipantes({host,opcoes:r.disponiveis,selecionados:r.participantes.map(x=>x.id)});
+        const salvar=document.createElement('button');salvar.type='submit';salvar.textContent='Salvar participantes';
+        form.append(salvar);
+        form.onsubmit=async e=>{
+          e.preventDefault();
+          if(!detalheDialog.open||ocupado()||emCurso||!podeAcessar()||!origemValida())return;
+          const pessoas=seletor.obter();
+          if(pessoas.length>30)return detalheAviso.textContent='Selecione até 30 participantes adicionais.';
+          if(!confirm('Salvar participantes adicionais deste evento? O responsável principal será mantido.'))return;
+          salvar.disabled=true;detalheAviso.textContent='Salvando participantes...';
+          try{
+            const {data:resp}=await post('/rest/v1/rpc/bigmais_exp_agenda_participantes_v1',
+              {p_registro:i.registro,p_acao:'salvar',p_pessoas:pessoas,p_revisao:r.revisao},true);
+            if(!resp||resp.registro!==i.registro)throw Error('Alteração não confirmada.');
+            detalheDialog.close();
+            if(origem)await origem.atualizar('');
+            else {$('agendaRealMsg').textContent='Participantes atualizados.';await consultar(diaSelecionado);}
+          }catch(err){detalheAviso.textContent=(err.message||'Gravação não confirmada.')+' Reabra os detalhes e confira o evento.';}
+          finally{salvar.disabled=false;}
+        };
+        box.append(form);detalheCorpo.append(box);
+      }
+    }catch(err){
+      if(detalheDialog.open)detalheAviso.textContent='Não foi possível carregar os participantes: '+(err.message||'erro na consulta.');
+    }
+  }
   function abrirEditor(i, acao = 'editar', origem = null) {
     if (
       !podeAcessar() ||
@@ -779,6 +876,7 @@ function portalCriarAgendaReal({ post, sessao, contexto, podeAcessar, ocupado, d
     estadoNavegacao: () => dados ? {inicio:$('agendaRealInicio').value,fim:$('agendaRealFim').value,
       loja:$('agendaRealLoja').value,categoria:$('agendaRealCategoria').value,dia:diaSelecionado} : null,
     abrirEditorExterno: (i, acao, origem) => abrirEditor(i, acao, origem),
+    abrirDetalhesExterno: (i, origem) => abrirDetalhes(i, origem),
   };
 }
 
