@@ -65,3 +65,8 @@ A origem do código é o repositório pessoal `paixa-o/portal-bigmaisemcasa`, si
 ### Plano de otimização da Produção
 
 A investigação de carregamentos desnecessários está em [Produção — diagnóstico de janela](docs/PRODUCAO-OTIMIZACAO-JANELA.md). O script `supabase/producao/diagnostico-janelas-dia-v1.sql` é somente leitura; não altera dados. Consulte também os testes da política de atualização do manual: `python3 tests/validar_documentacao_pr_test.py`.
+
+
+## Auditoria de paridade da versão 7.3.7
+
+A revisão de funcionalidades trazidas do desenvolvimento, permissões de Produtos, impressão de cestas e contratos ainda exclusivos do ambiente experimental está documentada em [Auditoria de paridade e pendências (21/12/2026)](docs/AUDITORIA-PARIDADE-PORTAIS-20261221.md). Não reutilize endpoints, chaves nem funções Edge experimentais no portal oficial.

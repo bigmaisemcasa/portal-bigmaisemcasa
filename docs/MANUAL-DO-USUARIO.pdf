@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Count 16 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R] >>
+<< /Type /Pages /Count 17 /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 40 0 R] >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -22,7 +22,7 @@ q
 0.76 0.015 0.22 rg 0 640 595 202 re f
 1 1 1 rg BT /F2 17 Tf 50 792 Td (BIGMAIS EM CASA) Tj ET
 1 1 1 rg BT /F2 25 Tf 50 714 Td (MANUAL DO USUARIO) Tj ET
-1 1 1 rg BT /F1 12 Tf 50 678 Td (Portal Bigmais em Casa  -  Versao 7.3.6) Tj ET
+1 1 1 rg BT /F1 12 Tf 50 678 Td (Portal Bigmais em Casa  -  Versao 7.3.7) Tj ET
 0.13 0.19 0.27 rg BT /F1 12 Tf 50 548 Td (Guia pratico para equipes de loja, separacao, acougue,) Tj ET
 0.13 0.19 0.27 rg BT /F1 12 Tf 50 529 Td (atendimento, motoristas, gestores e administracao.) Tj ET
 0.76 0.015 0.22 rg 50 462 6 42 re f
@@ -42,9 +42,9 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
-0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 759 Td (Edi\347\343o: 21/12/2026 \267 Vers\343o do portal: 7.3.6 \267 Aplica\347\343o: portal oficial e p\341ginas auxiliares \267 P\372blico:) Tj ET
+0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 759 Td (Edi\347\343o: 21/12/2026 \267 Vers\343o do portal: 7.3.7 \267 Aplica\347\343o: portal oficial e p\341ginas auxiliares \267 P\372blico:) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 744.7 Td (colaboradores de loja, separadores, a\347ougue, atendimento, motoristas, gestores, RH e administra\347\343o.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 720.4 Td (Este guia ensina como usar o portal. N\343o \351 um manual de inform\341tica: apresenta a finalidade das \341reas, os) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 706.1 Td (bot\365es, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que voc\352 visualiza depende da) Tj ET
@@ -84,7 +84,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 108.4 Td (precisa ser ativada. Siga as etapas que aparecerem na tela e defina sua senha. Esqueci minha senha permite) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 94.1 Td (iniciar a recupera\347\343o de acesso. Caso o c\363digo esteja vencido, n\343o tente contornar a valida\347\343o; pe\347a um) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (2 / 16) Tj ET
 Q
 endstream
@@ -98,7 +98,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (novo procedimento ao respons\341vel.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 739.7 Td (Seguran\347a dos links de acesso: no dom\355nio personalizado, os links de primeiro acesso e de recupera\347\343o devem) Tj ET
@@ -138,7 +138,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 134.8 Td (permiss\343o para lan\347ar advert\352ncias, f\351rias ou outros registros de RH. Eventos compartilhados seguem as) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 120.5 Td (lojas autorizadas do usu\341rio.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (3 / 16) Tj ET
 Q
 endstream
@@ -152,7 +152,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Agenda externa do colaborador) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 735.5 Td (Quando habilitada, a ficha do colaborador poder\341 mostrar informa\347\365es de uma agenda externa vinculada.) Tj ET
@@ -191,7 +191,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 117 Td (editar, marcar f\351rias previamente agendadas e imprimir documenta\347\343o. Para conferir uma programa\347\343o:) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 92.7 Td (1. Localize a pessoa e confirme a loja e o per\355odo.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (4 / 16) Tj ET
 Q
 endstream
@@ -205,7 +205,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 764 Td (2. Verifique as datas de in\355cio e t\351rmino, a condi\347\343o de f\351rias marcadas, o retorno previsto e os avisos) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 750 Td (da tela.) Tj ET
@@ -245,7 +245,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 136.5 Td (incompleto ou inv\341lido precisa ser conferida com a origem; n\343o invente dados. A aus\352ncia de um pedido na lista) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 122.2 Td (operacional di\341ria da Produ\347\343o n\343o significa sua inexist\352ncia em Solicita\347\365es.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (5 / 16) Tj ET
 Q
 endstream
@@ -259,7 +259,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Editar uma DEV/TRC em andamento) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (1. Abra o protocolo e escolha Editar, quando dispon\355vel.) Tj ET
@@ -298,7 +298,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 148 Td (A \341rea de Entregas acompanha lan\347amentos, equipe, comiss\365es e documentos gerenciais. O acesso a valores e) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 133.7 Td (a relat\363rios depende da permiss\343o recebida.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (6 / 16) Tj ET
 Q
 endstream
@@ -312,7 +312,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Lan\347amento de Entregas) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (1. Abra Lan\347amento de Entregas, Equipe e Comiss\365es.) Tj ET
@@ -351,7 +351,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 137.8 Td (A Central de Produ\347\343o cont\351m as guias Separa\347\343o, Designa\347\365es, Mapas de produ\347\343o, Relat\363rios, Pedidos,) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 123.5 Td (Importa\347\343o, A\347ougue, Consulta de separa\347\343o e Acesso ao coletor, conforme os direitos de acesso.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (7 / 16) Tj ET
 Q
 endstream
@@ -365,7 +365,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Quais pedidos aparecem) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (\225 Hoje \351 o per\355odo padr\343o para a consulta operacional de separa\347\343o, na data de Bras\355lia.) Tj ET
@@ -408,7 +408,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 113.6 Td (definitivamente separado. Em Designa\347\365es, consulte quem recebeu a atividade, os itens, o andamento e as) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 99.3 Td (a\347\365es dispon\355veis ao respons\341vel. Uma designa\347\343o pode aparecer em situa\347\343o pendente, em separa\347\343o,) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (8 / 16) Tj ET
 Q
 endstream
@@ -422,7 +422,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (conclu\355da ou cancelada, entre outras indica\347\365es.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 739.7 Td (Depois de enviar:) Tj ET
@@ -462,7 +462,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 114.3 Td (n\343o apenas um procedimento para cadastrar uma DEV/TRC.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 90 Td (1. Acesse Produ\347\343o > Importa\347\343o ou a op\347\343o correspondente de atualiza\347\343o da base em Solicita\347\365es.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (9 / 16) Tj ET
 Q
 endstream
@@ -476,7 +476,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 764 Td (2. Utilize os relat\363rios Completo e Rotas da mesma extra\347\343o, nas vers\365es aceitas pela tela.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 748 Td (3. Confira se os arquivos correspondem \340s lojas autorizadas e se est\343o \355ntegros antes de enviar.) Tj ET
@@ -516,7 +516,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 136.7 Td (gest\343o e outra para o tablet. A equipe deve operar somente sobre o dia ou as designa\347\365es de preparo) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 122.4 Td (pertinentes.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (10 / 16) Tj ET
 Q
 endstream
@@ -530,7 +530,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Gest\343o do a\347ougue) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 735.5 Td (1. Abra A\347ougue e confira a data, o pedido e a situa\347\343o.) Tj ET
@@ -570,7 +570,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 111.6 Td (3. Confira nome, SKU, EAN, quantidade e situa\347\343o do produto.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 95.6 Td (4. Leia TEM, N\303O TEM ou PENDENTE, conforme a confer\352ncia dispon\355vel.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (11 / 16) Tj ET
 Q
 endstream
@@ -584,7 +584,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 764 Td (5. Para itens em unidades \(UN\), uma quantidade encontrada maior que zero e menor que a quantidade) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 750 Td (designada aparece como PARCIAL, com Encontrado e Faltam.) Tj ET
@@ -625,7 +625,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 107 Td (perfil e Reaplicar perfil selecionado podem mudar quais guias e opera\347\365es aparecem para uma pessoa. O cargo) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 92.7 Td (profissional, por si s\363, n\343o concede todos os acessos de inform\341tica.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (12 / 16) Tj ET
 Q
 endstream
@@ -639,7 +639,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F2 11.5 Tf 50 756 Td (Lojas e lojas adicionais) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 735.5 Td (Lojas, Consultar / cadastrar lojas e Lojas adicionais controlam quais lojas est\343o vinculadas ao usu\341rio. Um) Tj ET
@@ -682,7 +682,7 @@ q
 0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 101.1 Td (Tela instalada mostra vers\343o antiga \225 Atualiza\347\343o do navegador e do aplicativo \225 Reabrir com conex\343o; em coletor,) Tj ET
 0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 88.1 Td (preservar fila offline antes de qualquer limpeza.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (13 / 16) Tj ET
 Q
 endstream
@@ -696,7 +696,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 764 Td (Evento n\343o autorizado \225 Tipo de evento, loja e perfil \225 Consultar o gestor; evento de agenda difere de registro) Tj ET
 0.13 0.19 0.27 rg BT /F1 8.9 Tf 56 751 Td (funcional.) Tj ET
@@ -740,7 +740,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 112.7 Td (8. Se trabalha com Produ\347\343o, entender Hoje/Amanh\343, designa\347\365es, sugest\365es e pedidos cancelados.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.5 Tf 63 96.7 Td (9. Confirmar com o respons\341vel quais a\347\365es pode executar e em quais lojas.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (14 / 16) Tj ET
 Q
 endstream
@@ -754,7 +754,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (Para pedir suporte: informe a \341rea, a\347\343o executada, loja, data/hora, n\372mero de pedido/protocolo quando) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 749.7 Td (apropriado e o texto da mensagem. Envie uma captura sem expor dados pessoais, senhas ou informa\347\365es) Tj ET
@@ -787,14 +787,14 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 251 Td (use duas p\341ginas por folha. Teste na impressora antes de produzir um lote.) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 226.7 Td (Importante: o cat\341logo n\343o finaliza pedidos, n\343o altera designa\347\365es registradas e n\343o substitui o sistema) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 212.4 Td (comercial.) Tj ET
-0.76 0.015 0.22 rg BT /F2 14 Tf 50 170.1 Td (18. Participantes na Agenda e etiquetas de balan\347a \(7.3.6\)) Tj ET
+0.76 0.015 0.22 rg BT /F2 14 Tf 50 170.1 Td (18. Participantes na Agenda e etiquetas de balan\347a \(7.3.7\)) Tj ET
 0.85 0.87 0.89 RG 0.55 w 50 158.1 m 545 158.1 l S
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 139.1 Td (Adicionar participantes em evento: acesse Colaboradores, abra a ficha de um colaborador autorizado e inicie) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 124.8 Td (um registro de evento. Marque Incluir na agenda interna do setor, abra Outros participantes, pesquise pelo) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 110.5 Td (nome e escolha at\351 30 colaboradores vinculados \340 mesma loja. O titular da ficha continua respons\341vel) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 96.2 Td (principal. Ao salvar, o compromisso e os convidados s\343o registrados juntos. Para atualizar participantes de) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (15 / 16) Tj ET
 Q
 endstream
@@ -808,7 +808,7 @@ stream
 q
 0.76 0.015 0.22 rg 0 808 595 34 re f
 1 1 1 rg BT /F2 10.7 Tf 50 821 Td (BIGMAIS EM CASA  |  MANUAL DE UTILIZACAO) Tj ET
-0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.6) Tj ET
+0.20 0.30 0.41 rg BT /F2 8.5 Tf 50 789 Td (PORTAL OFICIAL  /  VERSAO 7.3.7) Tj ET
 0.85 0.87 0.89 RG 0.7 w 50 779 m 545 779 l S
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 764 Td (eventos permitidos, abra Agenda > Detalhes e use Salvar participantes. N\343o \351 poss\355vel convidar pessoas de) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 749.7 Td (outras lojas sem v\355nculo v\341lido.) Tj ET
@@ -824,7 +824,7 @@ q
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 576.7 Td (aberta e Abrir manual completo em PDF para o treinamento de novos colaboradores. Este manual deve ser) Tj ET
 0.13 0.19 0.27 rg BT /F1 9.6 Tf 50 562.4 Td (atualizado em toda implementa\347\343o funcional.) Tj ET
 0.78 0.81 0.84 RG 0.6 w 50 59 m 545 59 l S
-0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.6) Tj ET
+0.40 0.45 0.50 rg BT /F1 8 Tf 50 43 Td (Portal Bigmais em Casa  |  Manual operacional 7.3.7) Tj ET
 0.40 0.45 0.50 rg BT /F1 8 Tf 500 43 Td (16 / 16) Tj ET
 Q
 endstream
@@ -833,51 +833,97 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 36 0 R >>
 endobj
 38 0 obj
-<< /Title (Manual de utilizacao - Portal Bigmais em Casa v7.3.6) /Author (Bigmais em Casa) /Subject (Manual operacional atualizado 21/12/2026) >>
+<< /Title (Manual de utilizacao - Portal Bigmais em Casa v7.3.7) /Author (Bigmais em Casa) /Subject (Manual operacional atualizado 21/12/2026) >>
+endobj
+39 0 obj
+<< /Length 3191 >>
+stream
+q
+0.76 0.015 0.22 rg 0 807 595 35 re f
+1 1 1 rg BT /F2 10.5 Tf 50 820 Td (BIGMAIS EM CASA  |  MANUAL OPERACIONAL) Tj ET
+0.86 0.88 0.90 RG 0.6 w 50 788 m 545 788 l S
+0.76 0.015 0.22 rg BT /F2 19 Tf 50 758 Td (ATUALIZACAO OPERACIONAL 7.3.7) Tj ET
+0.13 0.20 0.29 rg BT /F2 12 Tf 50 714 Td (Acessos rapidos no portal) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 690 Td (A tela inicial de login apresenta seis atalhos:) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 673 Td (Calculo de Horas; Consulta de protocolos; Consulta de separacao;) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 656 Td (App do Coletor; App do Acougue; Minhas Entregas.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 639 Td (Cada aplicativo mantem sua propria autenticacao e restricoes.) Tj ET
+0.13 0.20 0.29 rg BT /F2 12 Tf 50 614 Td (Permissoes de Produtos) Tj ET
+0.13 0.20 0.29 rg BT /F2 10 Tf 50 590 Td (ADMINISTRADOR \(acesso admin + perfil admin\):) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 573 Td (Consultar, cadastrar, importar, editar, excluir, criar departamentos,) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 556 Td (salvar composicoes, conferir SKUs e imprimir A4 ou Argox.) Tj ET
+0.13 0.20 0.29 rg BT /F2 10 Tf 50 539 Td (ATENDIMENTO \(perfil atendimento e acao consultar\):) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 522 Td (Consultar produtos e cestas, conferir SKUs e imprimir.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 505 Td (Sem autorizacao para cadastrar, editar, excluir ou salvar composicoes.) Tj ET
+0.13 0.20 0.29 rg BT /F2 10 Tf 50 488 Td (DEMAIS PERFIS:) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 471 Td (Sem acesso ao modulo Produtos. O banco valida toda operacao.) Tj ET
+0.13 0.20 0.29 rg BT /F2 12 Tf 50 446 Td (Etiquetas Argox: orientacao de impressao) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 422 Td (Impressao GENERICA: somente Qtd. e Produto; nao usa SKU vazio.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 405 Td (Impressao COM MARCAS: Qtd., SKU e Produto para conferencia.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 388 Td (Maior largura para descricoes, fontes legiveis \(minimo 9 pt\),) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 371 Td (letras pretas e fundo branco, sem cinza nem sombras.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 354 Td (A impressao mede a altura real antes de liberar a etiqueta.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 337 Td (Se nao couber, utilize A4. Imprima uma unidade antes do lote.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 320 Td (No SKU 43872, capa-fardo e embalagem: fora dos totais de itens) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 303 Td (e volumes. Escala de impressao: 100%; margens: zero.) Tj ET
+0.13 0.20 0.29 rg BT /F2 12 Tf 50 278 Td (Novidades por pagina e paridade) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 254 Td (Novidades da tela inicial mostram o comunicado completo.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 237 Td (Em cada modulo, sao exibidas apenas as mudancas pertinentes.) Tj ET
+0.13 0.20 0.29 rg BT /F1 10 Tf 50 220 Td (Rotinas experimentais de designacao 7.4 nao foram promovidas.) Tj ET
+0.84 0.86 0.89 RG 0.7 w 50 55 m 545 55 l S
+0.4 0.45 0.5 rg BT /F1 8 Tf 50 42 Td (Portal Bigmais em Casa - v7.3.7 - 21/12/2026) Tj ET
+0.4 0.45 0.5 rg BT /F1 8 Tf 500 42 Td (17 / 17) Tj ET
+Q
+endstream
+endobj
+40 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 39 0 R >>
 endobj
 xref
-0 39
+0 41
 0000000000 65535 f 
 0000000016 00000 n 
 0000000065 00000 n 
-0000000227 00000 n 
-0000000324 00000 n 
-0000000426 00000 n 
-0000000531 00000 n 
-0000001449 00000 n 
-0000001595 00000 n 
-0000006562 00000 n 
-0000006708 00000 n 
-0000012358 00000 n 
-0000012506 00000 n 
-0000017587 00000 n 
-0000017735 00000 n 
-0000022982 00000 n 
-0000023130 00000 n 
-0000028182 00000 n 
-0000028330 00000 n 
-0000033333 00000 n 
-0000033481 00000 n 
-0000039741 00000 n 
-0000039889 00000 n 
-0000045226 00000 n 
-0000045374 00000 n 
-0000050886 00000 n 
-0000051034 00000 n 
-0000056189 00000 n 
-0000056337 00000 n 
-0000061875 00000 n 
-0000062023 00000 n 
-0000067790 00000 n 
-0000067938 00000 n 
-0000073489 00000 n 
-0000073637 00000 n 
-0000079320 00000 n 
-0000079468 00000 n 
-0000081841 00000 n 
-0000081989 00000 n 
+0000000234 00000 n 
+0000000331 00000 n 
+0000000433 00000 n 
+0000000538 00000 n 
+0000001456 00000 n 
+0000001602 00000 n 
+0000006569 00000 n 
+0000006715 00000 n 
+0000012365 00000 n 
+0000012513 00000 n 
+0000017594 00000 n 
+0000017742 00000 n 
+0000022989 00000 n 
+0000023137 00000 n 
+0000028189 00000 n 
+0000028337 00000 n 
+0000033340 00000 n 
+0000033488 00000 n 
+0000039748 00000 n 
+0000039896 00000 n 
+0000045233 00000 n 
+0000045381 00000 n 
+0000050893 00000 n 
+0000051041 00000 n 
+0000056196 00000 n 
+0000056344 00000 n 
+0000061882 00000 n 
+0000062030 00000 n 
+0000067797 00000 n 
+0000067945 00000 n 
+0000073496 00000 n 
+0000073644 00000 n 
+0000079327 00000 n 
+0000079475 00000 n 
+0000081848 00000 n 
+0000081996 00000 n 
+0000082158 00000 n 
+0000085401 00000 n 
 trailer
-<< /Size 39 /Root 1 0 R /Info 38 0 R >>
+<< /Size 41 /Root 1 0 R /Info 38 0 R >>
 startxref
-82151
+85549
 %%EOF

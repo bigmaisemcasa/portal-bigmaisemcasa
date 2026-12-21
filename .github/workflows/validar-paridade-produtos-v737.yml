@@ -1,0 +1,35 @@
+name: Validar Paridade, Etiquetas e Permissões v7.3.7
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'global/js/produtos/**'
+      - 'global/js/novidades-portal.js'
+      - 'global/js/portal-supabase.js'
+      - 'tests/paridade-produtos-v737.test.mjs'
+      - 'docs/MANUAL-DO-USUARIO.pdf'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'global/js/produtos/**'
+      - 'global/js/novidades-portal.js'
+      - 'global/js/portal-supabase.js'
+      - 'tests/paridade-produtos-v737.test.mjs'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar sintaxe
+        run: |
+          node --check global/js/produtos/gestao-catalogo.js
+          node --check global/js/novidades-portal.js
+          node --check global/js/portal-supabase.js
+      - name: Testes de módulos, impressão e manual
+        run: |
+          node --test tests/paridade-produtos-v737.test.mjs tests/produtos-cestas-producao-v735.test.mjs tests/agenda-coletor-manual-v736.test.mjs

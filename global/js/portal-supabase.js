@@ -34,10 +34,12 @@ const gestaoProdutos = portalCriarGestaoProdutos({
   podeAcessar: () => !!token && temAcao('consultar'),
   ocupado: () => busy,
 });
+let moduloNovidadesAtual = 'home';
 const novidadesPortal = portalCriarNovidades({
   ambiente: BASE,
   identidade: () => token ? portalLerUidEventos(token) : null,
   obterStorage: () => localStorage,
+  escopo: () => moduloNovidadesAtual,
 });
 const gestaoCargos = portalCriarGestaoCargos({
   post: (...args) => post(...args),
@@ -2488,6 +2490,10 @@ function syncEntControls() {
   syncEnt31();
 }
 function setModule(deliveries) {
+  moduloNovidadesAtual = deliveries === 'home' ? 'home' : deliveries === false ? 'solicitacoes'
+    : deliveries === true ? 'entregas' : deliveries === 'ac' || deliveries === 'cad' ? 'acessos'
+    : String(deliveries || 'home');
+  novidadesPortal.atualizarEscopo();
   const podeAbrirProdutos = deliveries === 'produtos' && !!token && temAcao('consultar')
     && ['admin','atendimento'].includes(permissions?.perfil);
   $('painelProdutos').hidden = !podeAbrirProdutos;

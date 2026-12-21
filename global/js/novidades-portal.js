@@ -3,10 +3,16 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v736-agenda-coletor",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.6",
+  "id": "2026-12-v737-paridade-etiquetas",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.7",
   "introducao": "Na Produção, os pedidos previstos para hoje aparecem por padrão, e os de amanhã podem ser selecionados. Designações antigas e dados históricos permanecem preservados. As demais áreas mantêm suas consultas.",
   "blocos": [
+    ["Produtos e permissões — 7.3.7", [
+      "Administrador: consulta, cadastro, edição, importação, exclusão protegida, composição de cestas e impressão.",
+      "Atendimento: consulta, conferência de SKU e impressão, sem permissão para alterar cadastros ou composições.",
+      "Etiqueta Argox: impressão genérica em duas colunas, sem SKU vazio, com maior área para descrição e maior espaçamento, preservando preto e branco e controle de altura.",
+      "Acesso rápido: os atalhos para Consulta de protocolos, Consulta de separação, App do Coletor e App do Açougue estão disponíveis na entrada do portal."
+    ]],
     ["Agenda e Coletor — 7.3.6", ["Agenda: eventos podem incluir participantes adicionais autorizados da mesma loja, sem alterar o responsável principal. Consulte Detalhes na Agenda e em Colaboradores.", "Coletor: etiqueta de balança com EAN válido identifica produtos por Unidade ou Kg; o valor variável nunca substitui a quantidade ou o peso real informado.", "Manual completo em PDF no portal, com Ajuda contextual por área."]],
     ["Produtos e Cestas — 7.3.5", ["Nova área Produtos para consulta por nome, SKU, EAN, departamento e unidade.", "Administradores podem cadastrar, importar, editar e excluir produtos sem vínculos, com auditoria e confirmação de SKU.", "Componha cestas, registre pesos com vírgula móvel (150 = 0,150 kg) e imprima A4 ou etiquetas Argox monocromáticas.", "Etiquetas Argox comportam até 20 itens se couberem com boa legibilidade. Caso contrário, utilize a impressão A4."]],
     ["Organização interna — 7.3.4", ["Os cálculos de entregas e o Excel de conferência do RH foram organizados em módulo próprio, sem mudança no preenchimento ou nos relatórios.", "O acesso à Produção, ao coletor, ao açougue e às demais guias permanece igual."]],
@@ -106,7 +112,7 @@ function portalChaveNovidades(ambiente, uid, id) {
   return 'bigmais:novidades:'+ambiente+':'+uid.toLowerCase()+':'+id;
 }
 
-function portalCriarNovidades({ambiente, identidade, obterStorage, doc=document, comunicado=PORTAL_COMUNICADO_ATUAL}) {
+function portalCriarNovidades({ambiente, identidade, obterStorage, escopo=()=> 'home', doc=document, comunicado=PORTAL_COMUNICADO_ATUAL}) {
   const dialog=doc.getElementById('novidadesPortalDialog');
   const botao=doc.getElementById('novidadesPortalAbrir');
   const corpo=doc.getElementById('novidadesPortalConteudo');
@@ -114,22 +120,44 @@ function portalCriarNovidades({ambiente, identidade, obterStorage, doc=document,
   const depois=doc.getElementById('novidadesPortalDepois');
   let chaveAberta=null;
   const lidosNaPagina=new Set();
-  const chave=()=>comunicado?portalChaveNovidades(ambiente,identidade(),comunicado.id):null;
+  const modulo=()=>String(escopo()||'home');
+  const chave=()=>comunicado?portalChaveNovidades(ambiente,identidade(),comunicado.id+'-'+modulo()):null;
+  const mapa=Object.freeze({
+    solicitacoes:/solicita|troca|devolu|base compartilhada|pedido/i,
+    entregas:/entrega|motorista|rh/i,
+    producao:/produ|coletor|açougue|designa|separa|mapa/i,
+    agenda:/agenda|colaborador|jornada|férias|folga/i,
+    colaboradores:/colaborador|agenda|jornada|férias|folga/i,
+    acessos:/acesso|permiss|funcionário|cadastro/i,
+    horas:/jornada|hora|rh/i,
+    produtos:/produto|catálogo|cesta/i
+  });
+  function blocosAtuais(){
+    if(modulo()==='home')return comunicado.blocos;
+    const regra=mapa[modulo()];
+    return regra?comunicado.blocos.filter(([titulo])=>regra.test(titulo)):[];
+  }
+  function atualizarEscopo(){
+    botao.textContent=modulo()==='home'?'Novidades do portal':'Novidades desta página';
+    if(dialog.open)fechar();
+  }
   function lido(k){
     if(lidosNaPagina.has(k))return true;
     try{return obterStorage().getItem(k)==='1';}catch{return false;}
   }
   function el(tag,txt){const e=doc.createElement(tag);e.textContent=txt;return e;}
   function montar(){
-    corpo.replaceChildren(el('p',comunicado.introducao));
-    for(const [titulo,itens] of comunicado.blocos){
+    const blocos=blocosAtuais();
+    corpo.replaceChildren(el('p',modulo()==='home'?comunicado.introducao:
+      (blocos.length?'Mudanças relacionadas à página aberta.':'Não há novidades específicas registradas para esta página.')));
+    for(const [titulo,itens] of blocos){
       const sec=doc.createElement('section'),ul=doc.createElement('ul');
       sec.append(el('h3',titulo));
       for(const item of itens)ul.append(el('li',item));
       sec.append(ul);corpo.append(sec);
     }
     corpo.append(el('p',comunicado.encerramento));
-    doc.getElementById('novidadesPortalTitulo').textContent=comunicado.titulo;
+    doc.getElementById('novidadesPortalTitulo').textContent=modulo()==='home'?comunicado.titulo:'Novidades desta página';
   }
   function abrir(manual=false){
     const k=chave();
@@ -155,5 +183,5 @@ function portalCriarNovidades({ambiente, identidade, obterStorage, doc=document,
   confirmar.addEventListener('click',reconhecer);
   depois.addEventListener('click',fechar);
   dialog.addEventListener('cancel',e=>{e.preventDefault();fechar();});
-  return {abrir,limpar(){fechar();botao.hidden=true;corpo.replaceChildren();}};
+  return {abrir,atualizarEscopo,limpar(){fechar();botao.hidden=true;corpo.replaceChildren();}};
 }

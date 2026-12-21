@@ -1,3 +1,11 @@
+## 7.3.7 — 21/12/2026 — Acessos rápidos, Produtos e impressão Argox
+
+- Restabelecidos no login oficial os quatro atalhos validados no desenvolvimento: Consulta de protocolos, Consulta de separação, App do Coletor e App do Açougue, mantendo autenticação específica.
+- Permissões de Produtos documentadas e exibidas conforme perfil: Admin gerencia catálogo/composições; Atendimento consulta, confere e imprime; demais sem acesso.
+- Argox genérica: duas colunas sem SKU vazio; tipografia e espaçamento mais legíveis com verificação de altura e impressão A4 alternativa; Argox com marcas continua exibindo SKU.
+- Novidades filtradas por página com comunicado geral mantido na tela inicial.
+- Auditoria de paridade entre repositórios e Supabase: ajustes operacionais experimentais não foram copiados em massa.
+
 ## Correção pontual — 21/12/2026 — Busca de Cestas (7.3.6)
 
 - Busca passa a aceitar CESTAS, KITS e COMBOS, além do singular. O SKU 43872 agora pode ser selecionado para criar sua composição.

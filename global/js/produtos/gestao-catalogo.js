@@ -19,7 +19,10 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     }
   };
   const podeLer=()=>podeAcessar()&&['admin','atendimento'].includes(contexto()?.perfil)&&contexto()?.acoes?.includes('consultar');
+  // Permissões: Admin gerencia; Atendimento consulta/imprime; demais perfis sem acesso.
+  // O servidor exige também tipo_acesso=admin para gravações administrativas.
   const podeEditar=()=>podeLer()&&contexto()?.perfil==='admin';
+  const podeImprimir=()=>podeLer();
   const msg=(s,erro=false)=>{if(aviso){aviso.textContent=s;aviso.dataset.erro=String(erro);}};
   const trim=x=>String(x??'').trim();
   // O campo de peso utiliza milésimos de quilo (gramas).
@@ -47,8 +50,11 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     dialog=document.getElementById('gestaoProdutosDialog');
     if(!dialog)throw Error('Área de Produtos não encontrada no portal.');
     dialog.setAttribute('aria-labelledby','prodTitulo');
-    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
+    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p><p id="prodPermissoesResumo" class="nota"></p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
     corpo=$('#prodCorpo');aviso=$('#prodAviso');
+    $('#prodPermissoesResumo').textContent=podeEditar()
+      ? 'Admin: consultar, cadastrar, importar, editar, excluir, gerenciar composições e imprimir.'
+      : 'Consulta: pesquisar produtos e cestas, conferir SKUs e imprimir; alterações restritas ao administrador.';
     dialog.querySelectorAll('[data-prod-aba]').forEach(b=>b.onclick=()=>selecionar(b.dataset.prodAba));
   }
   function selecionar(tipo) {
@@ -509,6 +515,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     desenhoItens();
   }
   function imprimir(argox) {
+    if(!podeImprimir())return msg('Impressão não autorizada para este perfil.',true);
     let validos;try{validos=validarItens();}catch(e){return msg(e.message,true);}
     const quantidade=Number($('#prodQtd')?.value),modo=$('#prodTipoImpressao')?.value||'generica';
     if(!Number.isInteger(quantidade)||quantidade<1||quantidade>100)return msg('Informe de 1 a 100 cestas.',true);
@@ -531,7 +538,8 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     // não interferem no desenho monocromático nem repetem o cabeçalho.
     const linhasTermicas=argox?sortidos.map(x=>
       '<div class="prod-etiqueta-linha'+(x.embalagem?' prod-etiqueta-embalagem':'')+'">'+
-      '<span>'+x.quantidade+'×</span><span>'+escapar(x.sku)+'</span><span>'+escapar(x.descricao)+'</span></div>'
+      '<span>'+x.quantidade+'×</span>'+(conferido?'<span>'+escapar(x.sku)+'</span>':'')+
+      '<span>'+escapar(x.descricao)+'</span></div>'
     ).join(''):'';
     const celulas=argox?'':sortidos.map(x=>
       '<tr'+(x.embalagem?' class="embalagem"':'')+'><td>'+x.quantidade+'×</td><td>'+
@@ -540,7 +548,7 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     ).join('');
     const tabela=argox?
       '<div class="prod-etiqueta-itens"><div class="prod-etiqueta-cabecalho">'+
-      '<span>Qtd.</span><span>SKU</span><span>Produto</span></div>'+linhasTermicas+'</div>':
+      '<span>Qtd.</span>'+(conferido?'<span>SKU</span>':'')+'<span>Produto</span></div>'+linhasTermicas+'</div>':
       '<table class="tabela-a4"><thead><tr><th>Por cesta</th><th>Total do lote</th><th>SKU</th><th>Produto</th>'+
       '</tr></thead><tbody>'+celulas+'</tbody></table>';
     const etiqueta=n=>'<section class="prod-folha-cesta"><h1>'+modelo+'</h1><p class="prod-print-sub">'+
@@ -557,19 +565,20 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     // A fonte do nome do produto nunca desce abaixo de 9pt.
     // O perfil é escolhido pela altura REAL renderizada, não pelo tamanho do texto.
     const perfis=argox?[
-      {fonte:sortidos.length<=16?10.5:10,compacto:false},
+      {fonte:sortidos.length<=16?11.2:10.5,compacto:false},
+      {fonte:10,compacto:true},
       {fonte:9.6,compacto:true},
       {fonte:9,compacto:true}
     ]:[{fonte:9.5,compacto:false}];
     function estiloDeImpressao(perfil){
       const fontePontos=perfil.fonte,fonte=fontePontos+'pt',compacto=perfil.compacto;
-      const paddingLinha=compacto?'0.16mm':'0.75mm';
-      const espacamentoLinha=compacto?'1.14':'1.23';
-      const fonteTitulo=compacto?'11.5':'13';
+      const paddingLinha=compacto?'0.42mm':'0.65mm';
+      const espacamentoLinha=compacto?'1.20':'1.24';
+      const fonteTitulo=compacto?'12':'13';
       const fonteSub=compacto?'8.2':'9';
       const fonteResumo=compacto?'8.2':'9';
       const fonteNota=compacto?'7.5':'8';
-      const colunas=conferido?'13% 18% minmax(0,1fr)':'13% 9% minmax(0,1fr)';
+      const colunas=conferido?'14% 20% minmax(0,1fr)':'14% minmax(0,1fr)';
       return '@media screen{#prodAreaImprimir{display:none!important}}'+
         '@media print{@page{size:'+tamanho+';margin:0}html,body{background:white!important;padding:0!important;margin:0!important}'+
         'body> :not(#prodAreaImprimir){display:none!important}#prodAreaImprimir{display:block!important;width:'+(argox?'104.1mm':'100%')+'!important;color:#000;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
@@ -602,11 +611,11 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
           '#prodAreaImprimir .prod-etiqueta-cabecalho{font-size:'+(compacto?'9':'9.5')+'pt!important;font-weight:800!important;'+
           'line-height:1.16!important;border:0!important;border-bottom:0.28mm solid #000!important;padding:0 0 '+(compacto?'0.35mm':'1mm')+'!important}'+
           '#prodAreaImprimir .prod-etiqueta-linha{font-size:'+fonte+'!important;line-height:'+espacamentoLinha+'!important;'+
-          'font-weight:650!important;padding:'+paddingLinha+' 0!important;border:0!important;border-bottom:0.18mm solid #000!important}'+
+          'font-weight:700!important;padding:'+paddingLinha+' 0!important;border:0!important;border-bottom:0.18mm solid #000!important}'+
           '#prodAreaImprimir .prod-etiqueta-cabecalho span,#prodAreaImprimir .prod-etiqueta-linha span{'+
           'display:block!important;min-width:0!important;max-width:100%!important;overflow-wrap:break-word!important;'+
           'white-space:normal!important;padding:0 0.8mm 0 0!important;margin:0!important;border:0!important}'+
-          '#prodAreaImprimir .prod-etiqueta-linha span:first-child,#prodAreaImprimir .prod-etiqueta-linha span:nth-child(2){'+
+          '#prodAreaImprimir .prod-etiqueta-linha span:first-child'+(conferido?',#prodAreaImprimir .prod-etiqueta-linha span:nth-child(2)':'')+'{'+
           'font-weight:800!important}'+
           '#prodAreaImprimir .prod-folha-cesta{background:#fff!important;border:0!important}'+
           '#prodAreaImprimir .prod-print-nota{font-size:'+fonteNota+'pt!important;font-weight:600!important;color:#000!important;'+
@@ -676,6 +685,10 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   return {abrir(){
     if(!podeLer()||ocupado()||document.getElementById('painelProdutos')?.hidden)return false;
     if(!dialog)prepararPainel();
+    // Recalcular o aviso se uma nova pessoa entrar no mesmo navegador.
+    $('#prodPermissoesResumo').textContent=podeEditar()
+      ? 'Admin: consultar, cadastrar, importar, editar, excluir, gerenciar composições e imprimir.'
+      : 'Consulta: pesquisar produtos e cestas, conferir SKUs e imprimir; alterações restritas ao administrador.';
     if(dialog.dataset.prodAtivo==='true')return true;
     abertura++;cesta=null;itens=[];marcas.clear();csv=[];
     dialog.dataset.prodAtivo='true';

@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 21/12/2026 · **Versão do portal:** 7.3.6 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 21/12/2026 · **Versão do portal:** 7.3.7 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -26,6 +26,7 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 16. [Roteiro de treinamento de novos usuários](#16-roteiro-de-treinamento-de-novos-usuários)
 17. [Produtos, composição de cestas e etiquetas](#17-produtos-composição-de-cestas-e-etiquetas-735)
 18. [Participantes na Agenda e etiquetas de balança](#18-participantes-na-agenda-e-etiquetas-de-balança-736)
+19. [Atalhos, permissões de Produtos e etiquetas](#19-atalhos-permissões-de-produtos-e-etiquetas-737)
 
 ## 1. Primeiro acesso, entrada e instalação
 
@@ -427,3 +428,24 @@ Este documento é a referência de treinamento da operação. **Toda nova funcio
 **Etiquetas de balança no coletor:** quando um EAN13 de balança válido identificar um produto com cadastro **Unidade**, conte e informe a quantidade inteira de unidades separadas. Para produtos em **Kg**, informe o peso líquido real. O campo variável da etiqueta nunca é usado como quantidade. O dígito verificador é conferido; códigos sem correspondência ou ambíguos continuam sem seleção automática. O SKU e o EAN completos têm prioridade.
 
 **Manual em PDF:** no portal autenticado, use **Ajuda / Manual** para ler as orientações resumidas da página aberta e **Abrir manual completo em PDF** para o treinamento de novos colaboradores. Este manual deve ser atualizado em toda implementação funcional.
+
+
+## 19. Atalhos, permissões de Produtos e etiquetas (7.3.7)
+
+### Acesso rápido na entrada
+Mesmo sem entrar no portal principal, a tela de acesso oferece os atalhos **Cálculo de Horas**, **Consulta de protocolos**, **Consulta de separação**, **App do Coletor**, **App do Açougue** e **Minhas Entregas**. Cada aplicação conserva sua autenticação ou restrições próprias: um atalho não concede acesso nem substitui o login exigido pelo serviço.
+
+### Quem pode usar Produtos
+| Perfil e requisitos | Consultar catálogo/cestas | Conferir SKUs e imprimir A4/Argox | Cadastrar/importar/editar/excluir | Salvar composições/criar departamentos |
+|---|---|---|---|---|
+| **Administrador**: perfil `admin`, acesso administrativo válido e ação `consultar` | Sim | Sim | Sim | Sim |
+| **Atendimento**: perfil `atendimento` e ação `consultar` | Sim | Sim | Não | Não |
+| **Demais perfis**, sem essas autorizações | Não | Não | Não | Não |
+
+As funções de consulta e alteração validam a autorização novamente no Supabase. A tela esconde botões de edição para quem não pode alterar o catálogo; a função de exclusão exige confirmação do SKU e impede apagar produtos vinculados. Um usuário não obtém novas permissões por abrir uma URL diretamente. Para mudar o acesso de um colaborador, um administrador deve revisar seu tipo de acesso, perfil e ações no cadastro administrativo; **a edição não é delegada automaticamente a todos os usuários da loja**.
+
+### Impressão de cestas
+Na impressão **Argox genérica**, somente **Qtd.** e **Produto** aparecem: o SKU vazio não ocupa uma coluna. O texto tem mais largura e a etiqueta utiliza espaçamento maior sempre que o tamanho real do conteúdo permitir. Nas etiquetas **com marcas**, a coluna SKU continua presente. O portal mantém preto puro sobre branco, uma página por etiqueta, fonte de produto de pelo menos 9 pt, aferição de altura e alternativa A4 caso não caiba. Para a cesta de 30 kg (SKU 43872), a capa-fardo é uma embalagem extra; não conta como item nem volume. Faça uma impressão de teste no rolo de 104,1 × 152,4 mm, em escala 100% e margens zero.
+
+### Novidades por página
+Na tela inicial, **Novidades do portal** mostra o histórico completo. Nas demais áreas, **Novidades desta página** exibe apenas alterações relacionadas ao módulo. **Ajuda / Manual** continua abrindo instruções da página e o manual completo em PDF.
