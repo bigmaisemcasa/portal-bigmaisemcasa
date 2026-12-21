@@ -1,3 +1,10 @@
+## 7.3.5 — 21/12/2026 — Produtos e cestas no portal oficial
+
+- Gestão de Produtos e composição de cestas, com consulta, edição, exclusão protegida, filtros, departamentos e auditoria.
+- Etiqueta Argox monocromática com capacidade condicionada à legibilidade de até 20 itens e alternativa A4.
+- Quatro migrações aditivas aplicadas ao Supabase oficial; pedidos e designações preservados.
+- Manual do usuário atualizado.
+
 # Histórico de mudanças documentadas
 
 ## Ativação Admin da consulta diária v4 — 19/12/2026

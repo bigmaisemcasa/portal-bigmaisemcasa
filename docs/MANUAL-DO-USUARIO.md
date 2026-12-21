@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 19/12/2026 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 21/12/2026 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -399,3 +399,18 @@ A ficha do funcionário poderá conter **Habilitar separador**, **Salvar atuaç�
 ### Manutenção deste manual
 
 Este documento é a referência de treinamento da operação. **Toda nova funcionalidade e toda alteração de comportamento visível ao usuário devem atualizar a seção correspondente**, com caminho para acessar, passo a passo, permissões, resultado esperado e alertas. Alterações exclusivamente internas devem registrar explicitamente que não modificam o uso. As revisões de código e os testes são documentados em arquivos técnicos separados; este manual deve permanecer acessível, objetivo e compreensível para novos colaboradores.
+
+
+## 17. Produtos, composição de cestas e etiquetas (7.3.5)
+
+**Acesso:** pelo cartão **Produtos** na tela inicial ou pela guia Produtos. Perfis administrativos podem consultar e alterar registros; perfis de atendimento autorizados apenas consultam.
+
+**Consultar:** pesquise por nome, SKU ou EAN, selecione departamento e unidade e pressione **Consultar**. Os resultados aparecem em ordem alfabética com paginação. Se tiver perfil administrador, use **Editar** para alterar descrição, EAN, unidade ou departamento. O SKU é fixo. A exclusão exige confirmar digitando o SKU e é bloqueada quando houver vínculos com pedidos, cestas ou produção.
+
+**Cadastrar/importar:** a guia **Cadastrar / importar** aceita um produto por vez ou arquivo CSV UTF-8 com cabeçalho `sku;ean;descricao;unidade;departamento` e até 100 itens por envio. Unidade é escolhida entre **Unidade** e **Kg**. Também é possível criar novo departamento. Cadastros existentes não são sobrescritos.
+
+**Compor cesta:** em **Cestas e etiquetas**, selecione o produto que representa a cesta e inclua até 20 itens da composição genérica, observando descrição, quantidade, peso unitário e volumes. Digite o peso em gramas com vírgula móvel: `150` produz `0,150 kg`; `1000` produz `1,000 kg`. A capa-fardo é embalagem, não alimento. Salve a composição antes de imprimir.
+
+**Imprimir:** selecione **A4** para resumo ou **Argox** para etiqueta térmica. A Argox usa texto preto sobre fundo branco, uma etiqueta por cesta em referência **104,1 × 152,4 mm**, margens zero, escala 100%. A impressão de 20 itens depende do comprimento das descrições; se não couber legivelmente, o portal orienta usar A4. Não use duas páginas por folha. Teste na impressora antes de produzir um lote.
+
+**Importante:** o catálogo não finaliza pedidos, não altera designações registradas e não substitui o sistema comercial.

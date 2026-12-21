@@ -1,0 +1,125 @@
+/* Módulo Produtos no mesmo fluxo visual de Agenda, Produção e Colaboradores. */
+#painelProdutos{width:100%;min-width:0}
+#painelProdutos .prod-painel{width:100%;max-width:none;min-width:0;box-sizing:border-box;overflow:visible;color:#253345}
+#painelProdutos .prod-conteudo{min-width:0}
+#painelProdutos .prod-painel h3{font-size:1.08rem;margin:18px 0 10px;color:#26384b}
+.prod-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.prod-topo h2{margin:0;color:#bd0041}
+.prod-abas{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #d5e0e9;padding:12px 0}.prod-abas button[aria-pressed=true]{background:#d40048;color:#fff;border-color:#d40048}
+.prod-filtros{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:13px 0}.prod-filtros label{display:flex;flex-direction:column;gap:5px;flex:1 1 170px;font-weight:600;min-width:140px}.prod-filtros label.prod-largo{flex:2 1 280px}
+.prod-filtros input,.prod-filtros select,.prod-tabela input,.prod-impressao input{box-sizing:border-box;width:100%;padding:9px;border:1px solid #aabac8;border-radius:8px;background:#fff;color:#1c2939;min-height:36px}
+.prod-filtros button,.prod-acoes button{min-height:38px}.prod-tabela,.prod-impressao{max-height:390px;overflow:auto;border:1px solid #dbe3eb;border-radius:9px}
+.prod-tabela table,.prod-impressao table{width:100%;border-collapse:collapse}.prod-tabela th,.prod-tabela td,.prod-impressao th,.prod-impressao td{border-bottom:1px solid #dbe3eb;padding:8px;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.prod-tabela th,.prod-impressao th{background:#d8e6f0;color:#29394c;position:sticky;top:0;z-index:1}.prod-tabela tr:nth-child(even),.prod-impressao tr:nth-child(even){background:#f2f6f9}
+.prod-tabela input[type=number]{min-width:74px;width:85px}.prod-tabela input[type=text]{min-width:140px}
+.prod-rodape,.prod-acoes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:12px 0}
+.prod-totais{border-left:4px solid #d40048;background:#fff0f4;border-radius:5px;padding:10px;font-weight:700}
+.prod-cesta-nome{font-weight:700;color:#26374d}.prod-cestas-existentes{display:flex;gap:8px;flex-wrap:wrap}
+.prod-cestas-existentes button{max-width:320px;white-space:normal;text-align:left}
+.prod-mensagem{min-height:22px;margin:12px 0 0}.prod-mensagem[data-erro=true]{color:#af0038;font-weight:700}
+.prod-ocupado button{pointer-events:none;opacity:.6}
+@media(max-width:650px){#painelProdutos .prod-painel{width:100%;padding:14px;border-radius:12px}.prod-abas button{flex:1 1 120px;white-space:normal}.prod-filtros label{flex:1 1 100%}.prod-tabela th,.prod-tabela td,.prod-impressao th,.prod-impressao td{padding:6px;font-size:12px}}
+#painelProdutos .prod-topo .nota{margin:5px 0 0;line-height:1.5}
+#painelProdutos .prod-abas button{min-height:40px}
+#painelProdutos .prod-abas button[aria-pressed="true"]{background:#c90045;color:white;border-color:#c90045}
+#painelProdutos .prod-ocupado button{pointer-events:none;opacity:.65}
+#painelProdutos .prod-tabela,#painelProdutos .prod-impressao{max-width:100%;overscroll-behavior:contain}
+#painelProdutos .prod-rodape{padding-bottom:4px}
+@media(max-width:650px){#painelProdutos .prod-topo{align-items:flex-start}#painelProdutos .prod-abas{gap:6px}#painelProdutos .prod-abas button{flex:1 1 140px}#painelProdutos .prod-topo .nota{font-size:.88rem}}
+/* Busca e filtros: campos equilibrados em desktop e empilhados no celular. */
+#painelProdutos .prod-consulta-filtros{display:grid;grid-template-columns:minmax(160px,1fr) minmax(240px,2fr) minmax(170px,1fr) minmax(145px,.85fr) auto auto;gap:10px;align-items:end}
+#painelProdutos .prod-consulta-filtros label{min-width:0;flex:none}
+#painelProdutos .prod-consulta-filtros button{min-height:38px}
+#painelProdutos .prod-resultado-cestas{margin:10px 0}
+#painelProdutos .prod-cesta-resultados{overflow:auto;max-height:320px;border:1px solid #dae4ee;border-radius:10px}
+#painelProdutos .prod-cesta-resultados>p{padding:10px 12px;margin:0}
+#painelProdutos .prod-cesta-resultados table{border-collapse:collapse;width:100%}
+#painelProdutos .prod-cesta-resultados :is(td,th){padding:9px;text-align:left;border-top:1px solid #dbe3eb}
+#painelProdutos .prod-cesta-resultados th{background:#d7e6ee}
+#painelProdutos .prod-etiquetas-acoes{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:15px 0}
+#painelProdutos .prod-qtd-etiquetas{display:flex;flex-direction:column;gap:5px;font-weight:700;flex:0 0 170px;max-width:170px;min-width:150px}
+#painelProdutos .prod-qtd-etiquetas input{box-sizing:border-box;width:120px;max-width:120px;min-height:39px;border:1px solid #aabac8;border-radius:8px;padding:8px 10px;background:white;color:#213248;font-size:1rem;text-align:center}
+#painelProdutos .prod-etiquetas-botoes{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+#painelProdutos .prod-etiquetas-botoes button{min-height:39px}
+@media(max-width:1200px){#painelProdutos .prod-consulta-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}#painelProdutos .prod-consulta-filtros button{justify-self:start}}
+@media(max-width:650px){#painelProdutos .prod-consulta-filtros{grid-template-columns:minmax(0,1fr)}#painelProdutos .prod-qtd-etiquetas{flex-basis:160px}#painelProdutos .prod-etiquetas-botoes{width:100%}}
+
+#painelProdutos .prod-alerta-composicao{margin:8px 0;color:#9a4c00;font-weight:600;line-height:1.45}
+#painelProdutos .prod-alerta-composicao:empty{display:none}
+#painelProdutos .prod-modo-etiqueta{display:flex;flex-direction:column;gap:5px;flex:1 1 250px;max-width:340px;font-weight:700}
+#painelProdutos .prod-modo-etiqueta select{width:100%;min-height:40px;border:1px solid #aabac8;border-radius:8px;padding:8px;background:white;color:#203048}
+#painelProdutos #prodItens input[inputmode="decimal"]{width:125px;min-width:112px;max-width:145px;text-align:right;font-variant-numeric:tabular-nums}
+#painelProdutos #prodItens input[type=number]{width:85px;max-width:100px;text-align:center}
+@media(max-width:650px){#painelProdutos .prod-modo-etiqueta{max-width:100%;flex-basis:100%}}
+
+/* Campos numéricos alinhados, sem deslocar a vírgula durante a digitação. */
+#painelProdutos #prodItens td:has(.prod-peso-editor){text-align:right}
+#painelProdutos #prodItens input.prod-peso-editor{
+ display:block;margin-inline:auto;width:105px;min-width:95px;max-width:112px;
+ text-align:right;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+ font-family:inherit;letter-spacing:0;padding:8px 10px;border-radius:8px
+}
+#painelProdutos #prodItens input.prod-peso-editor[aria-invalid="true"]{border-color:#b42342;background:#fff7f8}
+#painelProdutos #prodItens .prod-item-embalagem{background:#f5f6f8;color:#475569}
+#painelProdutos #prodItens .prod-peso{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+
+/* Cadastro de produtos: seleção da unidade canônica e departamentos reais. */
+#painelProdutos #prodNovo select{min-height:39px;cursor:pointer}
+#painelProdutos #prodNovo select:disabled{cursor:progress;color:#60758b;background:#eff3f7}
+#painelProdutos #prodNovo .prod-departamento-acao{flex:1 1 100%;width:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+#painelProdutos .prod-departamento-criar{width:min(720px,100%);display:flex;align-items:flex-end;flex-wrap:wrap;gap:9px;padding:12px 14px;border:1px solid #cfdbe6;border-radius:11px;background:#f4f7fb}
+#painelProdutos .prod-departamento-criar[hidden]{display:none!important}
+#painelProdutos .prod-departamento-criar label{flex:1 1 200px;max-width:350px;min-width:165px}
+#painelProdutos .prod-departamento-criar button{min-height:38px;max-width:100%}
+#painelProdutos .prod-peso-editor{font-variant-numeric:tabular-nums}
+@media(max-width:650px){#painelProdutos #prodNovo .prod-departamento-acao{align-items:stretch}#painelProdutos .prod-departamento-criar{width:100%;box-sizing:border-box}}
+
+
+/* Produtos: ações compactas alinhadas ao formulário e gestão contextual na consulta. */
+#painelProdutos #prodNovo .prod-cadastro-acoes{
+  flex:1 1 100%;width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:1px 0 0;min-width:0
+}
+#painelProdutos #prodNovo .prod-cadastro-acoes button{min-height:39px;white-space:nowrap}
+#painelProdutos #prodNovo .prod-departamento-criar{flex:1 1 100%;margin-top:0}
+#painelProdutos .prod-gestao-registro{
+  margin:16px 0;padding:16px 18px;border:1px solid #cbd7e3;
+  border-left:4px solid #c90045;border-radius:12px;background:#f8fafc;
+  color:#24364a;max-width:100%;box-sizing:border-box
+}
+#painelProdutos .prod-gestao-registro[hidden],
+#painelProdutos .prod-editar-form[hidden],
+#painelProdutos #prodExcluirArea[hidden]{display:none!important}
+#painelProdutos .prod-gestao-registro h3{margin:0 0 8px}
+#painelProdutos .prod-gestao-registro .nota{margin:4px 0 14px;line-height:1.45}
+#painelProdutos .prod-editar-form{margin:8px 0 0}
+#painelProdutos .prod-editar-form input[readonly]{
+  background:#e9eef3;color:#455b71;cursor:not-allowed
+}
+#painelProdutos .prod-gestao-botoes{
+  display:flex;gap:10px;align-items:center;flex:1 1 100%;flex-wrap:wrap;margin-top:6px
+}
+#painelProdutos .prod-lista-acoes{white-space:nowrap;min-width:135px}
+#painelProdutos .prod-lista-acoes button{margin:2px 6px 2px 0;min-height:34px}
+#painelProdutos button.prod-perigo-link{color:#a61e35;border-color:#d6aab3;background:#fff7f8}
+#painelProdutos button.prod-perigo{
+  background:#a91f3e;color:#fff;border:1px solid #a91f3e;
+  min-height:39px;border-radius:8px;font-weight:700
+}
+#painelProdutos button.prod-perigo:hover:not(:disabled){background:#861831}
+#painelProdutos button.prod-perigo:disabled{opacity:.46;cursor:not-allowed}
+#painelProdutos .prod-excluir-aviso{
+  background:#fff0f1;border-left:3px solid #ad2241;padding:10px 12px;
+  border-radius:5px;line-height:1.5
+}
+#painelProdutos .prod-excluir-confirmacao{
+  display:flex;flex-direction:column;gap:6px;font-weight:700;max-width:350px;margin:12px 0
+}
+#painelProdutos .prod-excluir-confirmacao input{
+  border:1px solid #99aabc;background:#fff;padding:9px 10px;border-radius:8px
+}
+@media(max-width:650px){
+  #painelProdutos #prodNovo .prod-cadastro-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #painelProdutos #prodNovo .prod-cadastro-acoes button{white-space:normal;padding:8px;min-width:0}
+  #painelProdutos .prod-gestao-registro{padding:12px}
+  #painelProdutos .prod-lista-acoes{white-space:normal}
+}

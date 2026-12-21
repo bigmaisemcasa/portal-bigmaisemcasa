@@ -1,0 +1,22 @@
+name: Validar Produtos e Cestas v7.3.5
+on:
+  push:
+    paths: ['index.html', 'global/js/produtos/**', 'global/js/portal-supabase.js', 'tests/produtos-cestas-producao-v735.test.mjs']
+  pull_request:
+    paths: ['index.html', 'global/js/produtos/**', 'global/js/portal-supabase.js', 'tests/produtos-cestas-producao-v735.test.mjs']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check global/js/produtos/gestao-catalogo.js
+          node --check global/js/portal-supabase.js
+          node --check global/js/politica-sessao.js
+          node --check global/js/novidades-portal.js
+      - run: node --test tests/produtos-cestas-producao-v735.test.mjs

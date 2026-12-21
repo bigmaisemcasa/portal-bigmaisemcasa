@@ -104,7 +104,7 @@ function portalRestaurarDadosSessao(raw, now, normalizarAba) {
     !['interno', 'entregador'].includes(v.tipo) ||
     !Number.isSafeInteger(v.expira) ||
     v.expira > now + 8 * 60 * 60 * 1000 ||
-    !['home', 'sol', 'ent', 'ac', 'min', 'producao', 'horas', 'coletor', 'colaboradores', 'agenda'].includes(v.modulo)
+    !['home', 'sol', 'ent', 'ac', 'min', 'producao', 'horas', 'coletor', 'colaboradores', 'agenda', 'produtos'].includes(v.modulo)
   )
     return null;
 
@@ -142,7 +142,7 @@ function portalModuloSessao(m) {
       ? 'sol'
       : m === 'ac' || m === 'cad'
         ? 'ac'
-        : ['min', 'producao', 'horas', 'coletor', 'colaboradores', 'agenda'].includes(m)
+        : ['min', 'producao', 'horas', 'coletor', 'colaboradores', 'agenda', 'produtos'].includes(m)
           ? m
           : 'home';
 }

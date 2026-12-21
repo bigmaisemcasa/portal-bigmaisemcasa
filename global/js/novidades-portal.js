@@ -3,10 +3,11 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v733-producao",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.4",
+  "id": "2026-12-v735-produtos-cestas",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.5",
   "introducao": "Na Produção, os pedidos previstos para hoje aparecem por padrão, e os de amanhã podem ser selecionados. Designações antigas e dados históricos permanecem preservados. As demais áreas mantêm suas consultas.",
   "blocos": [
+    ["Produtos e Cestas — 7.3.5", ["Nova área Produtos para consulta por nome, SKU, EAN, departamento e unidade.", "Administradores podem cadastrar, importar, editar e excluir produtos sem vínculos, com auditoria e confirmação de SKU.", "Componha cestas, registre pesos com vírgula móvel (150 = 0,150 kg) e imprima A4 ou etiquetas Argox monocromáticas.", "Etiquetas Argox comportam até 20 itens se couberem com boa legibilidade. Caso contrário, utilize a impressão A4."]],
     ["Organização interna — 7.3.4", ["Os cálculos de entregas e o Excel de conferência do RH foram organizados em módulo próprio, sem mudança no preenchimento ou nos relatórios.", "O acesso à Produção, ao coletor, ao açougue e às demais guias permanece igual."]],
     ["Produção mais objetiva — 7.3.3", ["Pedidos operacionais são consultados no banco apenas para hoje e amanhã, sem varrer outros dias desnecessariamente.", "O painel abre em Hoje; Amanhã é uma seleção opcional. As guias históricas mantêm suas opções para conferência.", "Produtos de designações em andamento continuam disponíveis mesmo quando o pedido está fora da janela. O coletor, o açougue e o histórico comercial não tiveram seus fluxos alterados.", "O atalho Ajuda / Manual aparece no cabeçalho do portal autenticado e abre o guia de utilização atualizado em outra guia."]],
     ["Correções 7.3.2", ["O acesso à Consulta de separação acompanha o mesmo padrão visual dos botões de Produção.", "Colaboradores autorizados podem criar e editar eventos na própria ficha, sem obter permissão para cadastrar férias, advertências ou outros registros funcionais em seu nome."]],

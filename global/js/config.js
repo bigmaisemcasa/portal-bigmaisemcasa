@@ -1,2 +1,2 @@
-const VERSAO_PORTAL = "v7.3.4";
+const VERSAO_PORTAL = "v7.3.5";
 const AMBIENTE_PORTAL = "producao";
