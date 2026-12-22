@@ -45,7 +45,7 @@ test('As designações e a janela operacional principal não foram alteradas', (
   const script = ler('global/js/portal-supabase.js');
   const html = ler('index.html');
   assert.match(script, /painel-ui\.mjs\?v=v7\.3\.4-painel-hoje-20261219/);
-  assert.match(html, /portal-supabase\.js\?v=v737-paridade/);
+  assert.match(html, /portal-supabase\.js\?v=v738-permissoes/);
 });
 
 test('Manual de treinamento detalha todos os módulos operacionais', () => {

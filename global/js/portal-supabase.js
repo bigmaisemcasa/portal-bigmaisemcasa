@@ -31,7 +31,7 @@ const $ = (id) => document.getElementById(id);
 const gestaoProdutos = portalCriarGestaoProdutos({
   post: (...args) => post(...args),
   contexto: () => permissions,
-  podeAcessar: () => !!token && temAcao('consultar'),
+  podeAcessar: () => !!token && temAcao('consultar_produtos'),
   ocupado: () => busy,
 });
 let moduloNovidadesAtual = 'home';
@@ -2478,7 +2478,7 @@ function syncEntControls() {
   $('semModulos48').hidden = !token || !!permissions?.acoes?.length || minDisponivel48;
   $('tabSolicitacoes').hidden = !temAcao('consultar');
   $('tabEntregas').hidden = !temAcao('consultar_entregas');
-  $('tabProdutos').hidden = !(temAcao('consultar') && ['admin','atendimento'].includes(permissions?.perfil));
+  $('tabProdutos').hidden = !temAcao('consultar_produtos');
   for (const id of ['tabSolicitacoes', 'tabEntregas', 'tabProdutos', 'tabMinhas48']) $(id).disabled = busy;
   for (const id of entFields) $(id).disabled = busy || entAcesso === false;
   $('entPessoasAlternar').disabled = busy || entAcesso === false;
@@ -2494,8 +2494,7 @@ function setModule(deliveries) {
     : deliveries === true ? 'entregas' : deliveries === 'ac' || deliveries === 'cad' ? 'acessos'
     : String(deliveries || 'home');
   novidadesPortal.atualizarEscopo();
-  const podeAbrirProdutos = deliveries === 'produtos' && !!token && temAcao('consultar')
-    && ['admin','atendimento'].includes(permissions?.perfil);
+  const podeAbrirProdutos = deliveries === 'produtos' && !!token && temAcao('consultar_produtos');
   $('painelProdutos').hidden = !podeAbrirProdutos;
   if (podeAbrirProdutos) gestaoProdutos.abrir();
   else gestaoProdutos.fechar();
@@ -4813,6 +4812,18 @@ const acGroupsBase = [
       ['editar_entregadores', 'Editar entregadores'],
       ['inativar_entregadores', 'Alterar situação de entregadores'],
       ['alterar_tarifas', 'Alterar tarifas'],
+    ],
+  ],
+  [
+    'Produtos',
+    [
+      ['consultar_produtos', 'Consultar produtos e pendências de cadastro'],
+      ['cadastrar_produtos', 'Cadastrar, importar e completar produtos pendentes'],
+      ['editar_produtos', 'Editar produtos cadastrados'],
+      ['excluir_produtos', 'Excluir produtos sem vínculos'],
+      ['gerenciar_departamentos', 'Criar departamentos de produtos'],
+      ['gerenciar_cestas', 'Criar e editar composições de cestas'],
+      ['imprimir_cestas', 'Imprimir A4 e etiquetas de cestas'],
     ],
   ],
   [
@@ -8213,7 +8224,7 @@ function renderHome54() {
   const producao = producaoAbasPermitidas().length > 0;
   const colaboradoresVisivel = temAcao('consultar_colaboradores');
   const agendaVisivel = temAcao('consultar_agenda');
-  const produtosVisivel = temAcao('consultar') && ['admin','atendimento'].includes(permissions?.perfil);
+  const produtosVisivel = temAcao('consultar_produtos');
   const assinatura = JSON.stringify([
     email,
     cards.map((c) => c[3]),
@@ -8316,7 +8327,7 @@ function renderHome54() {
   }
 }
 $('tabProdutos').addEventListener('click', () => {
-  if (!busy && token && temAcao('consultar') && ['admin','atendimento'].includes(permissions?.perfil)) setModule('produtos');
+  if (!busy && token && temAcao('consultar_produtos')) setModule('produtos');
 });
 $('tabHome54').addEventListener('click', () => {
   if (token && !busy) {

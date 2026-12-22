@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 21/12/2026 · **Versão do portal:** 7.3.7 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 22/12/2026 · **Versão do portal:** 7.3.8 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -27,6 +27,7 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 17. [Produtos, composição de cestas e etiquetas](#17-produtos-composição-de-cestas-e-etiquetas-735)
 18. [Participantes na Agenda e etiquetas de balança](#18-participantes-na-agenda-e-etiquetas-de-balança-736)
 19. [Atalhos, permissões de Produtos e etiquetas](#19-atalhos-permissões-de-produtos-e-etiquetas-737)
+20. [Permissões editáveis e produtos pendentes](#20-permissões-editáveis-e-produtos-pendentes-738)
 
 ## 1. Primeiro acesso, entrada e instalação
 
@@ -449,3 +450,31 @@ Na impressão **Argox genérica**, somente **Qtd.** e **Produto** aparecem: o SK
 
 ### Novidades por página
 Na tela inicial, **Novidades do portal** mostra o histórico completo. Nas demais áreas, **Novidades desta página** exibe apenas alterações relacionadas ao módulo. **Ajuda / Manual** continua abrindo instruções da página e o manual completo em PDF.
+
+
+## 20. Permissões editáveis e produtos pendentes (7.3.8)
+
+### Configurar as permissões de Produtos
+
+Acesse **Administração > Acessos**, escolha o usuário ou modelo de perfil e configure o grupo **Produtos**. Ele segue a mesma interface e procedimento das demais áreas. Marque as funções desejadas e salve:
+
+- **Consultar produtos:** consultar catálogo, cestas e SKUs pendentes.
+- **Cadastrar produtos:** cadastro individual, importação por CSV e conclusão de produtos pendentes identificados em pedidos.
+- **Editar produtos:** alterar EAN, descrição, unidade e departamento de um produto existente, sem alterar seu SKU.
+- **Excluir produtos:** excluir com confirmação de SKU; produtos com vínculos não podem ser apagados.
+- **Gerenciar departamentos:** cadastrar novos departamentos de produtos.
+- **Gerenciar cestas:** editar e salvar composições genéricas.
+- **Imprimir cestas:** conferir SKUs para impressão com marca e emitir etiquetas Argox ou folhas A4.
+
+Para qualquer ação adicional, a permissão **Consultar produtos** também é necessária. A configuração inicial preserva o acesso anterior: **Administrador** recebe todas as ações; **Atendimento** recebe consulta e impressão; outras contas não são habilitadas automaticamente. O Supabase valida novamente cada ação, mesmo que alguém tente acessar uma função diretamente. As permissões podem ser editadas individualmente ou por modelos do portal.
+
+### Consultar SKUs pendentes de cadastro
+
+1. Entre em **Produtos > Pendentes de cadastro**. A contagem indica quantos SKUs aparecem em itens de pedidos recentes, mas não estão no catálogo da empresa.
+2. A tela considera pedidos com previsão nos últimos **90 dias** e nos próximos **30 dias**. Pesquise por SKU, EAN ou nome. A listagem informa o EAN, descrição, unidade e departamento **conforme o pedido**, quantidade de ocorrências e situação **Incompleto — não catalogado**.
+3. Se sua conta tem **Cadastrar produtos**, clique em **Completar cadastro**. O SKU é fixo; revise EAN, nome e unidade e escolha um departamento válido. Nem todos os pedidos contêm departamento. Com **Gerenciar departamentos**, também é possível criar um novo.
+4. Clique em **Confirmar e cadastrar** e confira a operação. Após gravar, a pendência deixa de aparecer e o produto passa a integrar o catálogo. Outro colaborador não pode criar novamente o mesmo SKU.
+
+**Atenção:** os dados do pedido são sugestões que precisam de conferência. O portal **não cria cadastros automaticamente** nem grava registros incompletos na tabela de Produtos. O sistema comercial continua sendo a origem dos pedidos; não há alteração nas quantidades, nos pedidos, nas designações já concluídas ou nas leituras do Coletor. O produto só é incluído no catálogo quando um usuário autorizado confirma todos os campos.
+
+**Nota de versão:** a tabela de perfis na seção 19 é o padrão inicialmente preservado; na 7.3.8 o acesso definitivo passa a ser controlado pelas ações editáveis descritas nesta seção.

@@ -70,3 +70,8 @@ A investigação de carregamentos desnecessários está em [Produção — diagn
 ## Auditoria de paridade da versão 7.3.7
 
 A revisão de funcionalidades trazidas do desenvolvimento, permissões de Produtos, impressão de cestas e contratos ainda exclusivos do ambiente experimental está documentada em [Auditoria de paridade e pendências (21/12/2026)](docs/AUDITORIA-PARIDADE-PORTAIS-20261221.md). Não reutilize endpoints, chaves nem funções Edge experimentais no portal oficial.
+
+
+### Produtos 7.3.8
+
+O grupo Produtos segue a Administração de acessos e permite consultar, cadastrar/importar/completar pendentes, editar, excluir, criar departamentos, gerenciar cestas e imprimir. A aba Pendentes confronta SKUs de pedidos recentes com o catálogo, sem alterar itens operacionais. Migração: `supabase/producao/produtos-pendentes-permissoes-v738.sql`. Manual: seção 20.

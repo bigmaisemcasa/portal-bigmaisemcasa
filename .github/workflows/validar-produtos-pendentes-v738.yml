@@ -1,0 +1,34 @@
+name: Validar produtos pendentes e permissões 7.3.8
+on:
+  push:
+    paths:
+      - 'global/js/produtos/**'
+      - 'global/js/portal-supabase.js'
+      - 'global/css/gestao-produtos.css'
+      - 'supabase/producao/produtos-pendentes-permissoes-v738.sql'
+      - 'tests/produtos-pendentes-permissoes-v738.test.mjs'
+  pull_request:
+    paths:
+      - 'global/js/produtos/**'
+      - 'global/js/portal-supabase.js'
+      - 'global/css/gestao-produtos.css'
+      - 'supabase/producao/produtos-pendentes-permissoes-v738.sql'
+      - 'tests/produtos-pendentes-permissoes-v738.test.mjs'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sintaxe
+        run: |
+          node --check global/js/produtos/gestao-catalogo.js
+          node --check global/js/portal-supabase.js
+          node --check global/js/novidades-portal.js
+      - name: Regressão dos módulos
+        run: |
+          node --test tests/produtos-pendentes-permissoes-v738.test.mjs tests/produtos-cestas-producao-v735.test.mjs tests/paridade-produtos-v737.test.mjs

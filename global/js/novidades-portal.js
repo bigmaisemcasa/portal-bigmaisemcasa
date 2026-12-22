@@ -3,10 +3,16 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v737-paridade-etiquetas",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.7",
+  "id": "2026-12-v738-produtos-pendentes",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.8",
   "introducao": "Na Produção, os pedidos previstos para hoje aparecem por padrão, e os de amanhã podem ser selecionados. Designações antigas e dados históricos permanecem preservados. As demais áreas mantêm suas consultas.",
   "blocos": [
+    ["Produtos — Pendentes e permissões 7.3.8", [
+      "Produtos identifica SKUs presentes em pedidos recentes que ainda não estão no catálogo, sem alterar os pedidos.",
+      "Na guia Pendentes de cadastro, confira descrição, EAN, unidade e departamento antes de confirmar o cadastro; a pendência desaparece depois da inclusão.",
+      "As sete ações de Produtos podem ser editadas em Administração > Acessos: consulta, cadastro/importação, edição, exclusão, departamentos, composições e impressão.",
+      "Os acessos atuais são preservados: Admin tem todas as ações; Atendimento mantém consulta e impressão."
+    ]],
     ["Produtos e permissões — 7.3.7", [
       "Administrador: consulta, cadastro, edição, importação, exclusão protegida, composição de cestas e impressão.",
       "Atendimento: consulta, conferência de SKU e impressão, sem permissão para alterar cadastros ou composições.",

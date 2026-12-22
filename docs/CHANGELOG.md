@@ -1,3 +1,11 @@
+## 7.3.8 — 22/12/2026 — Permissões de Produtos e cadastros pendentes
+
+- Sete ações de Produtos agora são configuráveis na Administração de acessos, com dependências e validação nas funções do Supabase.
+- Produtos não encontrados no catálogo, mas presentes em pedidos recentes, aparecem como Pendentes de cadastro com sugestão de descrição, EAN, unidade e departamento.
+- Perfil autorizado pode completar e confirmar o cadastro; o produto desaparece da lista pendente após gravação. Nenhum pedido existente é modificado.
+- Valores de permissões existentes preservados: Administrador com todas as ações e Atendimento com consulta/impressão.
+- Manual e testes atualizados; não alterar designações, Coletor ou Açougue.
+
 ## 7.3.7 — 21/12/2026 — Acessos rápidos, Produtos e impressão Argox
 
 - Restabelecidos no login oficial os quatro atalhos validados no desenvolvimento: Consulta de protocolos, Consulta de separação, App do Coletor e App do Açougue, mantendo autenticação específica.

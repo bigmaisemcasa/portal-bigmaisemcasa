@@ -123,3 +123,15 @@
   #painelProdutos .prod-gestao-registro{padding:12px}
   #painelProdutos .prod-lista-acoes{white-space:normal}
 }
+
+/* Pendências de catálogo: estados explícitos, sem aparência de cadastro concluído. */
+#prodPendentesResumo{font-weight:600;margin:12px 0}
+#prodPendentesTabela td:nth-last-child(2){color:#9b4315;font-weight:700}
+#prodPendentesTabela td:last-child{white-space:normal;min-width:185px}
+#prodPendenteEditor{margin-top:18px;scroll-margin-top:20px;border:1px solid #b9c9d8;border-radius:10px;padding:15px;background:#fff}
+#prodPendenteEditor h4{margin:0 0 8px;font-size:1.1rem;color:#bd0041}
+#prodPendenteEditor [readonly]{background:#eef2f6;color:#34465b;cursor:not-allowed}
+#prodPendenteNovoDeptArea[hidden],#prodPendenteEditor[hidden]{display:none!important}
+#prodPendentesAnterior,#prodPendentesProximo{min-width:130px}
+@media(max-width:650px){#prodPendentesTabela{overflow-x:auto}#prodPendentesTabela table{min-width:770px}
+#prodPendenteEditor{padding:12px}#prodPendentesAnterior,#prodPendentesProximo{min-width:0;flex:1}}
