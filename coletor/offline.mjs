@@ -262,7 +262,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
   }
   async function chamar(op, dados) {
     if (!vivo()) throw Error('Sessão encerrada.');
-    const r = await remoto(op, dados, AbortSignal.timeout(10000));
+    const r = await remoto(op, dados, AbortSignal.timeout(30000));
     if (!vivo()) throw Error('Sessão encerrada.');
     rede = true;
     return r;
@@ -362,11 +362,17 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
         });
       }
     } catch (e) {
-      rede = false;
-      erro =
-        e.status && e.status < 500
-          ? 'Servidor não confirmou a sincronização. Registros locais preservados.'
-          : 'Sem comunicação com o servidor. Registros locais preservados.';
+      // Uma resposta HTTP comprova comunicação, mesmo quando a operação falha.
+      const status = Number(e?.status);
+      const respondeu = Number.isInteger(status) && status >= 100 && status <= 599;
+      rede = navigator.onLine && (respondeu || !falhaComunicacaoRetomavel(e));
+      erro = !navigator.onLine
+        ? 'Sem internet. Registros locais preservados.'
+        : respondeu
+          ? 'Servidor não confirmou a sincronização (HTTP ' + status + '). Registros locais preservados.'
+          : falhaComunicacaoRetomavel(e)
+            ? 'Falha de comunicação com o servidor. Nova tentativa automática. Registros locais preservados.'
+            : 'Sincronização não confirmada. Registros locais preservados.';
     } finally {
       if (baseConfirmada) restricaoLocal = '';
       sync = false;
