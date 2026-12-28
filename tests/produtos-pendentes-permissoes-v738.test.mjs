@@ -74,3 +74,21 @@ test('Versão e contexto produtivo preservados',()=>{
   assert.doesNotMatch(portal,/lnvasplogizmwksncqhs/);
   assert.match(f('docs/MANUAL-DO-USUARIO.md'),/## 20\. Permissões editáveis e produtos pendentes/);
 });
+
+test('Pendências são consultadas somente na própria guia, sem RPC adicional para o indicador',()=>{
+  assert.equal((produtos.match(/bigmais_exp_produtos_pendentes_v1/g)||[]).length,1);
+  const abertura=produtos.slice(produtos.indexOf('return {abrir(){'));
+  assert.doesNotMatch(abertura,/atualizarIndicadorPendentes\(\)/);
+  assert.match(produtos,/atualizarIndicadorPendentes\(termo\?null:total\)/);
+  const indicador=produtos.slice(produtos.indexOf('function atualizarIndicadorPendentes('),produtos.indexOf('function pendentes()'));
+  assert.doesNotMatch(indicador,/\brpc\(/);
+});
+
+test('Filtros têm uma única RPC, cache limitado e invalidação nas gravações',()=>{
+  assert.equal((produtos.match(/await rpc\('bigmais_exp_catalogo_filtros_v1',\{\}\)/g)||[]).length,1);
+  assert.equal((produtos.match(/await carregarFiltrosCatalogo\(\)/g)||[]).length,4);
+  assert.match(produtos,/Date\.now\(\)-cacheFiltros\.em<60000/);
+  assert.match(produtos,/cacheFiltros\.abertura===abertura/);
+  assert.match(produtos,/bigmais_exp_produto_pendente_concluir_v1'\]\.includes\(nome\)\)invalidarFiltros\(\)/);
+  assert.match(produtos,/abertura\+\+;invalidarFiltros\(\);dialog\.dataset\.prodAtivo='false'/);
+});

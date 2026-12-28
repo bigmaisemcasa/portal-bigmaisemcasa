@@ -47,6 +47,7 @@
     ]},
     produtos:{titulo:'Cadastro de Produtos e Cestas',passos:[
       ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 
+      ['Pendentes de cadastro','Abra a guia para consultar produtos ausentes do catálogo. Use Buscar pendências para atualizar ou pesquisar; Limpar volta à lista completa. A consulta não é feita ao abrir a tela principal de Produtos.'],
       ['Novo cadastro','Escolha Unidade ou Kg na lista. Selecione um departamento existente ou use + Novo departamento, ao lado de Cadastrar produto, para incluir outro (somente administrador).'],
       ['Editar produto','Em Consultar, encontre o produto e clique em Editar. Altere EAN, descrição, unidade ou departamento. O SKU permanece fixo para preservar vínculos.'],
       ['Excluir produto','Em Consultar, use Excluir. Produtos com pedidos, cestas ou vínculos de produção não podem ser excluídos. Quando permitido, confirme digitando o SKU exato.'], 

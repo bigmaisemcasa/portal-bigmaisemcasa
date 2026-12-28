@@ -470,7 +470,7 @@ Para qualquer ação adicional, a permissão **Consultar produtos** também é n
 
 ### Consultar SKUs pendentes de cadastro
 
-1. Entre em **Produtos > Pendentes de cadastro**. A contagem indica quantos SKUs aparecem em itens de pedidos recentes, mas não estão no catálogo da empresa.
+1. Entre em **Produtos > Pendentes de cadastro** para consultar os SKUs ausentes do catálogo. A busca só é realizada ao abrir essa guia, ao pesquisar, mudar de página ou após confirmar um cadastro; a contagem da lista é reaproveitada sem uma segunda consulta. Para atualizar, use **Buscar pendências** (ou **Limpar** para voltar à lista completa).
 2. A tela considera pedidos com previsão nos últimos **90 dias** e nos próximos **30 dias**. Pesquise por SKU, EAN ou nome. A listagem informa o EAN, descrição, unidade e departamento **conforme o pedido**, quantidade de ocorrências e situação **Incompleto — não catalogado**.
 3. Se sua conta tem **Cadastrar produtos**, clique em **Completar cadastro**. O SKU é fixo; revise EAN, nome e unidade e escolha um departamento válido. Nem todos os pedidos contêm departamento. Com **Gerenciar departamentos**, também é possível criar um novo.
 4. Clique em **Confirmar e cadastrar** e confira a operação. Após gravar, a pendência deixa de aparecer e o produto passa a integrar o catálogo. Outro colaborador não pode criar novamente o mesmo SKU.

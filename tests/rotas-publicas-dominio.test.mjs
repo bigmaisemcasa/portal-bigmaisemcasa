@@ -21,7 +21,7 @@ test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline'
     assert.ok(ler(path).includes(q), 'versão do módulo no HTML: ' + path);
   }
   assert.ok(sw.includes(q));
-  assert.match(sw, /const CACHE = 'bigmais-coletor-prod-static-7\.3\.6-balanca-un'/);
+  assert.match(sw, /const CACHE = 'bigmais-coletor-prod-static-7\.3\.6-sync-hotfix-1'/);
   assert.doesNotMatch(sw, /indexedDB\.deleteDatabase|localStorage\.clear\(|caches\.delete\(.*offline/i);
 });
 

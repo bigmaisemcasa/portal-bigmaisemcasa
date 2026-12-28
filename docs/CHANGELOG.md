@@ -1,3 +1,9 @@
+## Correção pontual — 28/12/2026 — Desempenho de Produtos (7.3.8)
+
+- A consulta de pendências passa a ocorrer apenas na guia correspondente, sem nova consulta para atualizar a contagem.
+- Departamentos e unidades são reutilizados em memória por até um minuto na mesma abertura de Produtos; gravações, saída e nova entrada invalidam a lista.
+- Consultas de catálogo, cadastro, permissões, histórico de pendências e validações do Supabase preservadas.
+
 ## 7.3.8 — 22/12/2026 — Permissões de Produtos e cadastros pendentes
 
 - Sete ações de Produtos agora são configuráveis na Administração de acessos, com dependências e validação nas funções do Supabase.
