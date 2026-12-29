@@ -15,7 +15,7 @@ BEGIN
   END IF;
   SELECT min(p.data_prevista),max(p.data_prevista) INTO min_data,max_data
     FROM bigmais_exp.pedidos p WHERE p.arquivado_em IS NULL AND (p_loja IS NULL OR p.loja_id=p_loja) AND EXISTS(SELECT 1 FROM jsonb_array_elements(c->'lojas') l WHERE l->>'id'=p.loja_id);
-  fim:=coalesce(p_fim,max_data,(now() AT TIME ZONE 'America/Sao_Paulo')::date);
+  fim:=coalesce(p_fim,(now() AT TIME ZONE 'America/Sao_Paulo')::date);
   ini:=coalesce(p_inicio,date_trunc('month',fim)::date);
   IF ini>fim OR fim-ini>92 THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Selecione até 93 dias'; END IF;
   WITH lojas AS MATERIALIZED (

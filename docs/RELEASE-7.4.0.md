@@ -10,3 +10,7 @@ Visão geral usa a data prevista de entrega ou retirada, inclusive o gráfico e 
 
 ### Dashboard — abertura e fechamento
 Visão geral: pedidos habilitados ainda não faturados e seu valor atual aparecem junto aos faturados, sem somar ao faturamento. Turnos: uma tabela por data prevista; habilitados = faturados + a faturar. Comparação dos motoristas abrange todos os canais; diferença não comprova erro. Conciliação confere valor final das linhas + taxa − desconto total de produtos − cashback, não confirma pagamento ou entrega. Resumo diário: Abertura (previsão dos habilitados) ou Fechamento (resultado dos faturados), ambos por data prevista e com última importação concluída vinculada aos pedidos das lojas selecionadas, em horário de Brasília. Fechamento: valores inicial e final do mesmo conjunto, redução ou acréscimo, pedidos pendentes, itens e volumes (unidades + KG), rupturas integrais por falta, excluindo integralmente pedidos com cesta. Taxa de ruptura = linhas integralmente removidas por falta / linhas originalmente solicitadas com quantidade positiva em pedidos sem cesta. Rupturas e carga efetiva do fechamento dependem de permissão Produtos; valores ausentes são sinalizados. Fechamento parcial é identificado.
+
+
+### Período padrão do Dashboard
+Ao abrir o Dashboard ou clicar em Limpar, o período padrão vai do primeiro dia do mês atual até hoje, no horário de Brasília, independentemente da última data disponível na base. Pedidos futuros continuam consultáveis por seleção manual; a cobertura da base continua mostrando a última data importada.
