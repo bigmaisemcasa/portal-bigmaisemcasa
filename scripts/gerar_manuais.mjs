@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-function renderPdf(markdown,{kind="operacional",version="7.4.0",revision="29/12/2026"}={}){
+export function renderPdf(markdown,{kind="operacional",version="7.4.0",revision="29/12/2026"}={}){
   const W=595.28,H=841.89,L=48,R=547.28,B=58,T=758;
   const brand="0.765 0.000 0.224",ink="0.118 0.180 0.255",muted="0.322 0.392 0.455",line="0.83 0.86 0.89";
   const pages=[],toc=[],stats={maxRight:0,minY:Infinity};
@@ -132,13 +132,15 @@ function renderPdf(markdown,{kind="operacional",version="7.4.0",revision="29/12/
   return {pdf,pages:pages.length,toc,stats};
 }
 
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 for (const [name, kind] of [['MANUAL-DO-USUARIO','operacional'],['MANUAL-DASHBOARD','tecnico']]) {
   const base = fileURLToPath(new URL('../docs/'+name, import.meta.url));
   const markdown=readFileSync(base+'.md','utf8');
-  const version=JSON.parse(readFileSync(new URL('../versao.json',import.meta.url),'utf8')).versao.replace(/^v/,'');
+  const version=JSON.parse(readFileSync(new URL('../versao.json',import.meta.url),'utf8')).versao.replace(/^v/,'').replace(/-rc\d+$/,'');
   const revision=markdown.match(/(?:Edição|Revisão):\*\*\s*(\d{2}\/\d{2}\/\d{4})/)?.[1];
   if(!revision) throw Error('Informe a data de revisão no Markdown: '+name);
   const result=renderPdf(markdown,{kind,version,revision});
   writeFileSync(base+'.pdf',result.pdf,'ascii');
   console.log(name+': '+result.pages+' páginas');
+}
 }
