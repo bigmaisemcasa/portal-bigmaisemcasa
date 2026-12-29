@@ -40,7 +40,7 @@ BEGIN
       (SELECT count(*) FROM pedidos p WHERE NOT EXISTS(SELECT 1 FROM bigmais_exp.pedidos_itens i WHERE i.pedido_pk=p.id)) pedidos_sem_itens
     FROM itens
   )
-  SELECT jsonb_build_object('data',p_data,'resumo',jsonb_build_object(
+  SELECT jsonb_build_object('data',p_data,'ultima_importacao_confirmada',(SELECT max(i.concluido_em) FROM bigmais_exp.pedidos p JOIN bigmais_exp.importacoes_pedidos i ON i.id=p.ultima_importacao_id WHERE i.status='CONCLUIDA' AND (p_loja IS NULL OR p.loja_id=p_loja) AND EXISTS(SELECT 1 FROM jsonb_array_elements(ctx->'lojas') l WHERE l->>'id'=p.loja_id)),'resumo',jsonb_build_object(
     'pedidos',count(*),'entregas',count(*) FILTER(WHERE modalidade='ENTREGA'),
     'retiradas',count(*) FILTER(WHERE modalidade='RETIRADA'),
     'valor_previsto',sum(valor_origem),'sem_valor',count(*) FILTER(WHERE valor_origem IS NULL),

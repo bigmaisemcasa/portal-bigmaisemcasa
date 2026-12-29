@@ -125,7 +125,10 @@ BEGIN
     SELECT l.rotulo loja,p.modalidade,
       coalesce(nullif(btrim(regexp_replace(p.turno,'^[0-9]+[[:space:]]*-[[:space:]]*LOJA[[:space:]]+[0-9]+[[:space:]]*-[[:space:]]*(ENTREGA|RETIRADA)[[:space:]]*-[[:space:]]*','','i')),''),'NÃO INFORMADO') turno,
       count(*) pedidos,sum(p.valor_origem) valor,count(*) FILTER(WHERE p.valor_origem IS NULL) sem_valor,
-      count(*) FILTER(WHERE p.status_origem='ENTREGUE') concluidos
+      count(*) FILTER(WHERE p.status_origem='ENTREGUE') concluidos,
+      count(*) FILTER(WHERE coalesce(p.status_origem IN ('ENTREGUE','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA') AND btrim(p.nota_fiscal) ~ '^[0-9]+$' AND btrim(p.nota_fiscal) !~ '^0+$' AND p.data_nota_fiscal IS NOT NULL,false)) faturados,
+      count(*) FILTER(WHERE NOT coalesce(p.status_origem IN ('ENTREGUE','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA') AND btrim(p.nota_fiscal) ~ '^[0-9]+$' AND btrim(p.nota_fiscal) !~ '^0+$' AND p.data_nota_fiscal IS NOT NULL,false)) a_faturar,
+      sum(p.valor_origem) FILTER(WHERE coalesce(p.status_origem IN ('ENTREGUE','PRONTO PARA ENTREGA','DISPONIVEL PARA RETIRADA') AND btrim(p.nota_fiscal) ~ '^[0-9]+$' AND btrim(p.nota_fiscal) !~ '^0+$' AND p.data_nota_fiscal IS NOT NULL,false)) valor_faturado
     FROM bigmais_exp.pedidos p JOIN lojas l ON l.id=p.loja_id
     WHERE c->'acoes' ? 'consultar_dashboard_entregas' AND p.arquivado_em IS NULL AND p.data_prevista BETWEEN ini AND fim
       AND p.modalidade IN ('ENTREGA','RETIRADA')
