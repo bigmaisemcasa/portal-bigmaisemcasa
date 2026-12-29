@@ -19,8 +19,8 @@ export function interpretarEtiquetaBalanca(codigo) {
 // O último dígito do EAN curto cadastrado não compõe o PLU.
 export function eanCurtoCorrespondeEtiqueta(ean, etiqueta) {
   if (!etiqueta?.valida || typeof ean !== 'string' || !/^\d+$/.test(ean)) return false;
-  if (ean === etiqueta.identificacao) return true;
   const normalizar = (v) => v.replace(/^0+/, '');
+  if (normalizar(ean) && normalizar(ean).length<=6 && normalizar(ean)===normalizar(etiqueta.identificacao)) return true;
   const significativo = normalizar(ean);
   const plu = normalizar(etiqueta.identificacao5);
   return (
@@ -33,14 +33,14 @@ export function eanCurtoCorrespondeEtiqueta(ean, etiqueta) {
 // EAN/GTIN pode chegar com zeros de preenchimento. Nunca normalizar SKU.
 export function eanEquivalente(a,b) {
   return typeof a==='string' && typeof b==='string' &&
-    /^[0-9]{8,14}$/.test(a) && /^[0-9]{8,14}$/.test(b) &&
+    /^[0-9]{1,14}$/.test(a) && /^[0-9]{1,14}$/.test(b) &&
     a.replace(/^0+/,'')!=='' && a.replace(/^0+/,'')===b.replace(/^0+/,'');
 }
 export function localizarBipe(grupos, codigo) {
-  const exatos = grupos.filter((g) => g.some((i) => i.sku === codigo || i.ean === codigo));
+  // SKU é literal. EANs equivalentes entram no mesmo conjunto para bloquear colisões.
+  if (/^0+$/.test(codigo)) return {grupos:[],etiqueta:null,erro:'Código zerado inválido.'};
+  const exatos = grupos.filter(g=>g.some(i=>i.sku===codigo || (i.ean===codigo && !/^0+$/.test(i.ean)) || eanEquivalente(i.ean,codigo)));
   if (exatos.length) return { grupos: exatos, etiqueta: null };
-  const equivalentes=grupos.filter(g=>g.some(i=>eanEquivalente(i.ean,codigo)));
-  if (equivalentes.length) return { grupos: equivalentes, etiqueta: null };
   const etiqueta = interpretarEtiquetaBalanca(codigo);
   if (!etiqueta?.valida)
     return {
@@ -66,6 +66,20 @@ export function localizarBipe(grupos, codigo) {
   };
 }
 
+// Preferência de substituição do pedido, importada de Rotas. Nunca inferir autorização.
+export function preferenciaTroca(i) {
+  const codigo=String(i?.opcao_troca??'').trim().toUpperCase();
+  if(codigo==='CANCELAR')return {codigo,rotulo:'Cancelar item',classe:'cancelar',orientacao:'Em caso de falta, registre a divergência sem sugerir substituto.'};
+  if(codigo==='TROCAR')return {codigo,rotulo:'Troca autorizada',classe:'autorizar',orientacao:'Pode informar uma sugestão de substituto.'};
+  if(codigo==='LIGAR')return {codigo,rotulo:'Entrar em contato',classe:'contato',orientacao:'Se necessário, informe uma sugestão para avaliação do cliente. Não equivale a autorização.'};
+  return {codigo:'',rotulo:'Preferência não informada',classe:'desconhecida',orientacao:'Confira a orientação do pedido com o atendimento; não presuma autorização.'};
+}
+export function sugestaoPermitida(i) { return preferenciaTroca(i).codigo!=='CANCELAR'; }
+export function sugestaoParaBaixa(i,tipo,editando,confirmada) {
+  if(!['PARCIAL','FALTA'].includes(tipo))return '';
+  if(!sugestaoPermitida(i))return editando?i.sugestao_sku||'':'';
+  return confirmada?.sku||'';
+}
 // Coletor DEV. Cada baixa é confirmada pelo servidor para um único pedido.
 // Referência monetária da linha do pedido, nunca do agrupamento por SKU.
 // VALOR já é o total informado na origem; não aplicar o desconto novamente.
@@ -914,6 +928,8 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
             'nota'
           )
         );
+        const pref=preferenciaTroca(x);
+        row.append(el('p',pref.rotulo,'coletor-preferencia '+pref.classe));
         if (x.unidade_designada === 'KG')
           row.append(el('p', textoReferenciaUnidadesPeso(x), 'coletor-unidades coletor-pecas'));
         row.append(el('p', referenciaPrecoPedido(x), 'coletor-unidades'));
@@ -1135,6 +1151,9 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       pesoInfo = el('p', '', 'coletor-unidades coletor-pecas'),
       precoInfo = el('p', '', 'coletor-unidades'),
       area = el('div', null, 'coletor-sugestao'),
+      preferenciaInfo = el('p', '', 'coletor-preferencia'),
+      controlesSug = el('div', null, 'coletor-controles-sug'),
+      sugestaoAnterior = el('p', '', 'nota'),
       erro = el('p', null, 'coletor-msg erro');
     erro.setAttribute('role', 'alert');
     pedido.append(
@@ -1148,7 +1167,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
             (referenciaUnidadesPeso(i)?.inteira
               ? referenciaUnidadesPeso(i).unidades + ' un · '
               : '') +
-            fmt(i.quantidade_designada, i.unidade_designada)
+            fmt(i.quantidade_designada, i.unidade_designada) + ' · ' + preferenciaTroca(i).rotulo
         )
       )
     );
@@ -1236,6 +1255,11 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       const i = item(),
         v = i ? situacaoQuantidade(q.value, i.quantidade_designada, i.unidade_designada) : null;
       area.hidden = !v || ['INTEGRAL', 'SUPERIOR'].includes(v.tipo);
+      controlesSug.hidden = !i || !sugestaoPermitida(i);
+      // Não descartar histórico em correção de divergência, nem oferecer uma nova sugestão.
+      sugestaoAnterior.hidden = !i || sugestaoPermitida(i) || !editando || !i.sugestao_sku || area.hidden;
+      sugestaoAnterior.textContent = sugestaoAnterior.hidden ? '' : 'Sugestão registrada anteriormente, preservada nesta correção: '+(i.sugestao_descricao||i.sugestao_sku)+'.';
+      if (controlesSug.hidden) limparSug();
       if (area.hidden) {
         limparSug();
         obs.value = '';
@@ -1258,6 +1282,10 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     }
     function trocar() {
       const i = item();
+      const pref=preferenciaTroca(i);
+      preferenciaInfo.hidden=!i;
+      preferenciaInfo.className='coletor-preferencia '+pref.classe;
+      preferenciaInfo.textContent=pref.rotulo+' · '+pref.orientacao;
       precoInfo.hidden = !i;
       precoInfo.textContent = i ? referenciaPrecoPedido(i) : '';
       pesoInfo.hidden = !i || i.unidade_designada !== 'KG';
@@ -1271,19 +1299,19 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       aplicarTecladoModal();
       obs.value = editando ? i?.motivo_divergencia || '' : '';
       limparSug();
-      if (editando && i?.sugestao_sku) {
+      if (editando && i?.sugestao_sku && sugestaoPermitida(i)) {
         confirmada = { sku: i.sugestao_sku, ean: i.sugestao_ean, descricao: i.sugestao_descricao };
         sug.value = confirmada.sku;
         mostrarSug(confirmada);
       }
       erro.textContent = '';
       sync();
-      if (zerar && i && d.open) sug.focus();
+      if (zerar && i && d.open) (sugestaoPermitida(i)?sug:obs).focus();
     }
     async function pesquisarSug() {
       const i = item(),
         codigo = sug.value.trim();
-      if (!i || !codigo || buscando || ocupado) return;
+      if (!i || !codigo || buscando || ocupado || !sugestaoPermitida(i)) return;
       feedback.preparar();
       confirmada = null;
       guardarCodigo.hidden = true;
@@ -1349,7 +1377,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
       });
     const guardarCodigo = bot('Guardar código na observação', () => {
       const codigo = sug.value.trim();
-      if (!codigo) return;
+      if (!codigo || !item() || !sugestaoPermitida(item())) return;
       const nota = [obs.value.trim(), 'Sugestão a conferir (código): ' + codigo]
         .filter(Boolean)
         .join(' · ');
@@ -1375,7 +1403,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     });
     const aSug = el('div', null, 'coletor-acoes');
     aSug.append(buscarSug, limpar);
-    area.append(
+    controlesSug.append(
       el('strong', 'Sugestão de produto substituto'),
       label('Código do substituto (opcional)', sug),
       aSug,
@@ -1385,9 +1413,9 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
         'O cadastro não confirma estoque nem preço atual do substituto. Confira a disponibilidade e o preço na loja antes de sugerir.',
         'nota'
       ),
-      guardarCodigo,
-      label('Motivo da falta / diferença (opcional)', obs)
+      guardarCodigo
     );
+    area.append(controlesSug,sugestaoAnterior,label('Motivo da falta / diferença (opcional)', obs));
     const integral = bot('Quantidade integral', () => {
       const i = item();
       if (i) {
@@ -1403,7 +1431,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
         if (item()) {
           definirQuantidade('0');
           sync();
-          sug.focus();
+          (sugestaoPermitida(item())?sug:obs).focus();
         }
       },
       'laranja'
@@ -1416,7 +1444,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
         if (!i || !v || buscando || ocupado) return;
         if (
           ['PARCIAL', 'FALTA'].includes(v.tipo) &&
-          sug.value.trim() &&
+          sugestaoPermitida(i) && sug.value.trim() &&
           (!confirmada || sug.value.trim() !== confirmada.sku)
         ) {
           erro.textContent = 'Localize a sugestão ou limpe o campo.';
@@ -1428,7 +1456,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
           item_id: i.item_id,
           quantidade: v.valor,
           motivo: ['PARCIAL', 'FALTA'].includes(v.tipo) ? obs.value.trim() : '',
-          sugestao: ['PARCIAL', 'FALTA'].includes(v.tipo) ? confirmada?.sku || '' : '',
+          sugestao: sugestaoParaBaixa(i,v.tipo,editando,confirmada),
         };
         if (editando) dados.revisao = String(i.revisao_execucao);
         fecharModal(false);
@@ -1451,6 +1479,7 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     const corpo = el('div', null, 'coletor-modal-corpo');
     corpo.append(
       label('Pedido do cliente', pedido),
+      preferenciaInfo,
       ...(etiqueta
         ? [el('p', pesavel
           ? 'Etiqueta de balança identificada. Informe o peso líquido real em KG; o valor variável da etiqueta não define a quantidade.'
@@ -1513,14 +1542,14 @@ export function abrirColetor({ host, atual, request, receberAtualizacao, modoOff
     q.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        if (!area.hidden) sug.focus();
+        if (!area.hidden) (controlesSug.hidden?obs:sug).focus();
         else ok.focus();
       }
     });
     if (pend.length === 1) pedido.value = pend[0].item_id;
     trocar();
     d.showModal();
-    (pend.length === 1 ? (zerar ? sug : q) : pedido).focus();
+    (pend.length === 1 ? (zerar ? (sugestaoPermitida(item())?sug:obs) : q) : pedido).focus();
   }
   async function chamada(op, dados) {
     const c = new AbortController();

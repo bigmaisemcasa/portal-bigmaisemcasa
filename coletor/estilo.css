@@ -980,3 +980,11 @@ button.coletor-designacao-card.sincronizacao {
     white-space: normal;
   }
 }
+
+/* Preferência importada do cliente: indicação por pedido, não por SKU. */
+.coletor-preferencia{grid-column:1/-1;border-radius:7px;padding:7px 9px!important;font-size:13px;font-weight:600;line-height:1.35;background:#e2e8f0;color:#334155;overflow-wrap:anywhere}
+.coletor-preferencia.cancelar{background:#fee2e2;color:#991b1b}
+.coletor-preferencia.autorizar{background:#dcfce7;color:#166534}
+.coletor-preferencia.contato{background:#fef3c7;color:#92400e}
+.coletor-controles-sug{display:grid;gap:8px;min-width:0}
+.coletor-controles-sug[hidden],.coletor-preferencia[hidden]{display:none!important}

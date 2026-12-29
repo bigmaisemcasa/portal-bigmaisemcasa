@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 22/12/2026 · **Versão do portal:** 7.3.8 · **Aplicação:** portal oficial e páginas auxiliares · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 29/12/2026 (complemento Dashboard) · **Aplicação:** portal oficial e páginas auxiliares; recursos novos sinalizados separadamente como DEV · **Público:** colaboradores de loja, separadores, açougue, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -24,10 +24,8 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 14. [Erros comuns e como agir](#14-erros-comuns-e-como-agir)
 15. [Glossário](#15-glossário)
 16. [Roteiro de treinamento de novos usuários](#16-roteiro-de-treinamento-de-novos-usuários)
-17. [Produtos, composição de cestas e etiquetas](#17-produtos-composição-de-cestas-e-etiquetas-735)
-18. [Participantes na Agenda e etiquetas de balança](#18-participantes-na-agenda-e-etiquetas-de-balança-736)
-19. [Atalhos, permissões de Produtos e etiquetas](#19-atalhos-permissões-de-produtos-e-etiquetas-737)
-20. [Permissões editáveis e produtos pendentes](#20-permissões-editáveis-e-produtos-pendentes-738)
+17. [Recursos em desenvolvimento: Produtos, Cestas e melhorias](#17-recursos-em-desenvolvimento-produtos-cestas-e-melhorias)
+18. [Dashboard — manual operacional e fórmulas](#18-dashboard--manual-operacional-e-fórmulas)
 
 ## 1. Primeiro acesso, entrada e instalação
 
@@ -48,7 +46,7 @@ Este guia ensina **como usar o portal**. Não é um manual de informática: apre
 ### Instalar no celular
 Quando aparecer **Instalar aplicativo**, siga as instruções do navegador. Em iPhones, abra o portal no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Em Android, procure **Instalar** ou **Adicionar à tela inicial** no menu do navegador. A possibilidade e a aparência variam conforme o aparelho. A instalação não significa funcionamento integral sem internet.
 
-**Ajuda / Manual** abre este documento em outra guia. **Novidades do portal** explica as mudanças comunicadas aos usuários; selecione **Entendi** quando terminar ou **Ler depois** quando quiser consultar posteriormente.
+**Ajuda / Manual**: no portal oficial publicado, o comportamento permanece próprio daquele ambiente. No desenvolvimento, abre instruções da área atual e oferece o **manual completo em PDF**, publicado no próprio portal. O texto correspondente permanece versionado no GitHub. **Novidades do portal**: na candidata, o resumo global fica na tela inicial e os outros módulos mostram apenas novidades do respectivo assunto. Use **Entendi** ou **Ler depois**.
 
 ## 2. Tela inicial, agenda e novidades
 
@@ -257,9 +255,15 @@ O **coletor** é a interface usada pela pessoa responsável pela atividade desig
 2. Veja os itens pendentes e leia o código de barras ou pesquise o produto quando necessário.
 3. Confirme SKU/EAN e a descrição antes de registrar uma quantidade.
 4. Para etiquetas e EAN com zeros à esquerda, utilize o leitor normalmente; não elimine zeros do código.
-5. Registre a separação, falta ou divergência conforme os comandos da tela.
-6. Verifique sugestões apresentadas, usando a identificação por código e descrição.
-7. Ao concluir, confira o estado da atividade e se todos os registros foram sincronizados.
+5. **Etiquetas de balança em produtos por unidade:** o coletor reconhece etiquetas EAN-13 válidas com prefixo `2` tanto em produtos vendidos por **UN** quanto por **KG**, desde que o EAN curto esteja corretamente vinculado ao produto na designação. A etiqueta serve para **identificação**, não para calcular automaticamente a quantidade: o campo variável pode representar preço ou peso.
+6. Em produtos **UN**, conte e informe a quantidade inteira realmente separada (por exemplo, `1`, `2` ou `3`). Em produtos **KG**, pese e informe o peso líquido real em quilogramas. A tela orienta conforme a unidade do pedido, não conforme o tipo de etiqueta.
+7. Quando a etiqueta for inválida, não corresponder a nenhum item ou identificar mais de um produto, o coletor não realiza baixa; confira a descrição, o SKU e, se necessário, peça conferência ao responsável. No modo offline, sugestões precisam já estar disponíveis no catálogo local.
+8. Registre a separação, falta ou divergência conforme os comandos da tela.
+9. Verifique sugestões apresentadas, usando a identificação por código e descrição.
+10. Ao concluir, confira o estado da atividade e se todos os registros foram sincronizados.
+
+### Preferência de substituição por pedido (desenvolvimento)
+Na lista de produtos, cada linha de pedido mostra a preferência de troca importada da coluna OPCAO_TROCA_PRODUTO de Rotas: CANCELAR = Cancelar item, TROCAR = Troca autorizada, LIGAR = Entrar em contato. Ao selecionar o pedido na janela de baixa, a mesma orientação fica destacada. Em Cancelar item, registre a quantidade efetivamente separada ou a falta e o motivo, sem nova sugestão: os controles de busca de substituto ficam ocultos. Uma sugestão previamente registrada é preservada ao corrigir uma divergência, sem nova busca. Em Troca autorizada ou Entrar em contato, a sugestão permanece opcional; entrar em contato não autoriza a substituição. Preferência ausente ou desconhecida deve ser conferida com o atendimento. A orientação vem da cópia do envio quando disponível; no fluxo legado, vem do pedido importado. No modo offline, vale a última lista recebida. Não cancela o pedido nem altera seu conteúdo comercial automaticamente; não altera o fluxo de sincronização. PDF: atualizar capítulo 9 na próxima revisão da documentação.
 
 ### Conexão e atualização
 O coletor possui mecanismos de operação offline. Se a internet cair, não limpe dados do navegador, não desinstale o aplicativo nem troque de equipamento sem conferir pendências de envio. Uma ação feita offline pode precisar de sincronização para ser visível aos demais.
@@ -407,51 +411,197 @@ A ficha do funcionário poderá conter **Habilitar separador**, **Salvar atuaç�
 Este documento é a referência de treinamento da operação. **Toda nova funcionalidade e toda alteração de comportamento visível ao usuário devem atualizar a seção correspondente**, com caminho para acessar, passo a passo, permissões, resultado esperado e alertas. Alterações exclusivamente internas devem registrar explicitamente que não modificam o uso. As revisões de código e os testes são documentados em arquivos técnicos separados; este manual deve permanecer acessível, objetivo e compreensível para novos colaboradores.
 
 
-## 17. Produtos, composição de cestas e etiquetas (7.3.5)
+## 17. Recursos em desenvolvimento: Produtos, Cestas e melhorias
 
-**Acesso:** pelo cartão **Produtos** na tela inicial ou pela guia Produtos. Perfis administrativos podem consultar e alterar registros; perfis de atendimento autorizados apenas consultam.
+> **Publicado exclusivamente no portal de desenvolvimento em 20/12/2026 para testes reais; apresentação de Produtos padronizada no painel principal na atualização seguinte.** As instruções a seguir não descrevem recursos disponíveis no portal oficial. A homologação prática ainda depende dos testes dos usuários, inclusive de etiquetas na impressora Argox.
 
-**Consultar:** pesquise por nome, SKU ou EAN, selecione departamento e unidade e pressione **Consultar**. Os resultados aparecem em ordem alfabética com paginação. Se tiver perfil administrador, use **Editar** para alterar descrição, EAN, unidade ou departamento. O SKU é fixo. A exclusão exige confirmar digitando o SKU e é bloqueada quando houver vínculos com pedidos, cestas ou produção.
+### Onde encontrar o Cadastro de Produtos
 
-**Cadastrar/importar:** a guia **Cadastrar / importar** aceita um produto por vez ou arquivo CSV UTF-8 com cabeçalho `sku;ean;descricao;unidade;departamento` e até 100 itens por envio. Unidade é escolhida entre **Unidade** e **Kg**. Também é possível criar novo departamento. Cadastros existentes não são sobrescritos.
+1. Entre no portal de desenvolvimento com a sua conta.
+2. Na página inicial, clique em **Produtos**. A área ocupará o painel principal do portal, como Agenda, Produção e Colaboradores, sem abrir uma janela sobreposta.
+3. Na página de Produtos, escolha **Consultar**, **Cadastrar / importar** ou **Cestas e etiquetas**. O cadastro e a edição são exclusivos dos administradores autorizados; a consulta segue as permissões existentes.
+4. Na entrada do portal, os acessos rápidos independentes incluem **Consulta de protocolos**, **Consulta de separação**, **App do Coletor**, **App do Açougue** e **Cálculo de Horas**, além de outras opções permitidas.
 
-**Compor cesta:** em **Cestas e etiquetas**, pesquise a cesta pelo SKU ou pelo nome, tanto no singular quanto no plural (por exemplo, **CESTA** ou **CESTAS**). Se aparecer **Ainda não existem composições cadastradas**, isso apenas indica que nenhuma composição foi salva: localize a cesta e clique em **Abrir composição** para cadastrar a primeira. Selecione o produto que representa a cesta e inclua até 20 itens da composição genérica, observando descrição, quantidade, peso unitário e volumes. Digite o peso em gramas com vírgula móvel: `150` produz `0,150 kg`; `1000` produz `1,000 kg`. A capa-fardo é embalagem, não alimento. Salve a composição antes de imprimir.
+### Consultar produtos
 
-**Imprimir:** selecione **A4** para resumo ou **Argox** para etiqueta térmica. A Argox usa texto preto sobre fundo branco, uma etiqueta por cesta em referência **104,1 × 152,4 mm**, margens zero, escala 100%. A impressão de 20 itens depende do comprimento das descrições; se não couber legivelmente, o portal orienta usar A4. Não use duas páginas por folha. Teste na impressora antes de produzir um lote.
+1. Em **Consultar**, escolha o campo de busca: **Nome, SKU ou EAN**, **Nome / descrição**, **SKU** ou **EAN**. Você também pode filtrar por **Departamento** e **Unidade**, com opções carregadas do cadastro real.
+2. Digite o nome ou código e clique em **Consultar**. Para buscar todos os produtos sem preencher o termo, utilize **Nome, SKU ou EAN**. Se selecionar exclusivamente SKU, EAN ou descrição, informe um termo válido para evitar uma requisição rejeitada.
+3. Confira SKU, EAN, descrição, unidade e departamento. Os resultados são classificados em **ordem alfabética pela descrição**; a busca retorna até **25 produtos por página**. Use **Próxima página** para continuar, ou **Limpar** para remover os filtros.
+4. Use **Compor** nos produtos identificados como cesta, kit ou combo. Na coluna **Ações**, os administradores autorizados também podem escolher **Editar** ou **Excluir** para gerir o cadastro do produto selecionado. As ações ficam na própria página, sem abrir outra guia.
+5. Atenção aos zeros à esquerda nos códigos. A pesquisa não modifica produtos.
 
-**Importante:** o catálogo não finaliza pedidos, não altera designações registradas e não substitui o sistema comercial.
+### Editar ou excluir produtos cadastrados
+
+1. Acesse **Produtos > Consultar**, filtre pelo nome, SKU ou EAN e localize o produto existente.
+2. Na coluna **Ações**, clique em **Editar**. Confira o SKU (somente leitura), altere **EAN, descrição, Unidade ou Kg e departamento** e clique em **Salvar alterações**. O SKU permanece fixo para proteger os vínculos existentes. O sistema avisa quando o registro mudou após sua consulta, exigindo reabertura antes de salvar.
+3. Para solicitar a exclusão, clique em **Excluir**. O sistema verifica os relacionamentos com pedidos, composições de cesta, grupos de produção e açougue. Se houver vínculos, a exclusão é **bloqueada** e o motivo aparece na tela.
+4. Somente produtos sem vínculos conhecidos poderão ser excluídos. Para confirmar uma exclusão permitida, digite o **SKU exato** e confirme a operação. A remoção é definitiva no banco experimental e registrada no histórico de auditoria.
+5. Edição e exclusão exigem perfil administrativo autorizado. Usuários de consulta não visualizam os botões. A operação não cria produtos novos, não altera o portal oficial e não reprocessa pedidos ou designações.
+
+**Atenção:** não exclua um produto apenas para corrigir a descrição ou o departamento; use **Editar**. Um produto utilizado por pedidos ou composições permanece preservado, mesmo que seu cadastro precise de correção.
+
+### Cadastrar novos produtos, um a um ou por lote
+
+1. Com permissão de administrador, abra **Cadastrar / importar**.
+2. No cadastro individual, preencha **SKU**, **Descrição**, **EAN** (se existir), selecione a **Unidade** na lista (**Unidade** para produtos em unidades, **Kg** para produtos vendidos por peso) e escolha o **Departamento** entre as opções existentes. O banco mantém os códigos originais **UNIDADE** e **PESO**, respectivamente.
+3. Para criar um departamento ainda não cadastrado, clique em **+ Novo departamento**, ao lado de **Cadastrar produto**. Informe o nome e confirme em **Adicionar departamento**. Apenas administradores autorizados podem realizar esta ação. O departamento passa a aparecer nas listas mesmo antes de cadastrar produtos nele, sem alterar produtos existentes.
+4. No cadastro em lote, clique em **Modelo CSV vazio**. Preencha o arquivo CSV UTF-8 com cabeçalho `sku;ean;descricao;unidade;departamento`. Na coluna unidade, use **UNIDADE** ou **PESO**; o importador também interpreta `Unidade` e `Kg`. Selecione até **100 produtos** e confira a prévia, SKU por SKU.
+5. Clique em **Confirmar importação**. Se houver dado inválido ou SKU já existente, o lote inteiro é rejeitado sem inclusão parcial. Corrija o arquivo e confira o cadastro antes de tentar novamente. Para EAN, insira apenas dígitos e preserve zeros à esquerda.
+
+**Regra:** o formato do cadastro comercial existente é preservado. Nenhum SKU já cadastrado é sobrescrito automaticamente. EANs duplicados no legado permanecem intocados; o sistema impede novas colisões nesses códigos. Novos departamentos são registrados em lista própria no banco experimental e podem ser utilizados por produtos posteriores; não reclassificam produtos já existentes.
+
+### Montar uma composição genérica de cesta, sem marca
+
+1. Abra **Cestas e etiquetas**, digite **parte do nome da cesta** (por exemplo, "cesta básica") ou seu SKU e clique em **Buscar cesta**. Selecione **Abrir composição** no resultado correto. Buscar a palavra "cesta" não exige informar o SKU numérico.
+2. Use **+ Adicionar item** para informar uma linha por produto genérico: descrição sem marca, quantidade, peso individual em **quilogramas** e volumes por unidade.
+3. O sistema calcula o peso da linha e o resumo em **itens diferentes**, **volumes** e **peso total**. Quantidade e volumes são inteiros. No peso, a **digitação somente com números é interpretada como gramas**: digitar **150** representa **0,150 kg**; **350** equivale a **0,350 kg**; **1500** representa **1,500 kg**. Também é possível digitar o valor completo com vírgula, como `0,150` ou `1,500`. **A vírgula se desloca a cada número digitado**, como no campo de peso de Devolução/Troca: `1` → `0,001`, `12` → `0,012`, `123` → `0,123` e `1500` → `1,500`. O peso e os totais são atualizados imediatamente, sem precisar sair do campo. A regra vale somente para o editor de peso da composição, não para a busca, os preços ou os produtos cadastrados no banco. EAN preserva zeros iniciais.
+4. Confira os dados e use **Salvar composição**. Se houver conflito de versão, atualize e confira o conteúdo antes de tentar salvar novamente.
+5. A composição permanece independente do sistema comercial. Não desmembra pedidos nem substitui os SKUs que serão faturados.
+
+Por exemplo, duas unidades de Macarrão 500g correspondem a **1 item diferente, 2 volumes** quando cada unidade é um volume e **1 kg** de peso total. A **capa-fardo é embalagem**: aparece entre as linhas da composição, mas **não entra na contagem de itens diferentes nem de volumes**. Não é necessário excluir a capa do cadastro. Nenhuma marca é definida nessa etapa.
+
+### Modelo de etiqueta enviado para referência
+
+O modelo de impressão de volumes enviado pela operação em dezembro de 2026 utiliza uma página de etiqueta com parâmetros de impressão na URL. Este formato é uma referência para a experiência de prévia e impressão na Argox; ele **não altera** o conteúdo exigido para etiquetas de cestas, que deve continuar sendo modelo da cesta e produtos efetivamente montados com quantidade, SKU e descrição em ordem alfabética. **Não** reutilizar os dados de clientes de etiquetas de pedidos para imprimir cestas. O tamanho final e a quantidade de texto por etiqueta devem ser confirmados na impressora física.
+
+### Preparar marcas e imprimir etiquetas
+
+1. Após montar fisicamente a cesta, informe para cada item genérico o **SKU comercial efetivo**, com a marca usada.
+2. Clique em **Conferir SKUs**, verificando a descrição retornada do cadastro de produtos.
+3. No campo **Conteúdo da impressão**, escolha se deseja a composição **genérica, sem marca**, ou os **produtos com marca** após a conferência dos SKUs. A composição genérica imprime sem código no campo SKU; nenhum traço é acrescentado.
+4. Informe a quantidade de cestas. O **A4** utiliza **uma única folha para o lote todo**, com duas colunas: quantidade por cesta e quantidade total multiplicada pelo número de cestas (ex.: cinco cestas com dois leites por cesta = dez leites no lote). No cabeçalho aparecem o total de cestas, os volumes e o peso do lote. **Etiquetas Argox** gera uma página lógica por cesta, com os itens de cada unidade.
+5. Cada etiqueta informa descrição/modelo da cesta, quantidade, SKU (em branco na composição genérica) e descrição de cada componente, em ordem alfabética. **Capa-fardo permanece na lista de montagem como embalagem**, sem ser somada aos itens diferentes ou volumes.
+
+**Importante:** as marcas são temporárias **somente para impressão**; não são salvas na composição genérica. As duas modalidades, A4 e Argox, abrem o diálogo de impressão **na própria página do portal**, sem guia about:blank e sem transmitir itens ou clientes ao site externo. A referência Word da Argox utiliza página de **104,1 × 152,4 mm**, tamanho adotado pela saída de alta nitidez. **Faça primeiro um teste com apenas uma cesta**, escolhendo no navegador/driver a etiqueta de **104,1 × 152,4 mm**, **1 página por folha**, **escala 100% (tamanho real)** e **margens zero**. Evite **2 páginas por folha**: essa opção pode reduzir novamente o texto e prejudicar sua definição. Se o rolo físico tiver outras medidas, configure primeiro o formato correto no driver; não force a impressão nesse tamanho. Agora a etiqueta da Argox é **estritamente monocromática**: papel branco puro, texto e separadores pretos, sem cinza, listras alternadas, sombras, fundos preenchidos ou imagens. O cabeçalho **Qtd. / SKU / Produto** é separado dos estilos de tabela do portal para não sobrepor letras. Para cestas grandes, com **até 20 itens mais a capa-fardo**, a impressão testa perfis de espaçamento para aproveitar melhor a etiqueta, mantendo **fonte mínima de 9 pt** nos nomes. O SKU vazio ocupa menos largura na composição genérica. Antes de imprimir, o navegador **mede a altura do conteúdo diagramado**, incluindo a última linha e a observação da capa-fardo, para não cortar itens. As 20 linhas podem caber com descrições usuais, mas **não há garantia para descrições muito longas**; nesse caso, o portal interrompe a impressão e orienta usar A4 ou ajustar a descrição. A impressão A4 e o cadastro genérico permanecem inalterados. A configuração de páginas por folha, calor/densidade e velocidade são propriedades do driver/impressora, não podem ser impostas pelo navegador. Se mesmo sem redução a impressão ficar clara, borrada ou com falhas, confira velocidade, intensidade térmica, tipo de mídia e limpeza da cabeça impressora.
+
+### Melhorias de agenda, férias, folgas e auxílio
+
+- Em **Agenda > Eventos em lista > Detalhes**, ou em **Colaboradores > Agenda > Detalhes**, confira horário, responsável principal, loja, frequência e participantes. A seleção de participantes usa uma busca recolhível e resumo com poucas etiquetas, sem telas extensas.
+- Com autorização, selecione até **30 participantes adicionais** da mesma loja usando o campo de busca, inclusive **ao criar o evento**. O colaborador principal não muda. A criação e os vínculos adicionais são salvos na mesma transação, para evitar evento parcialmente registrado.
+- **Editar** e **Excluir** só aparecem quando o servidor autoriza a alteração do evento. Eventos externos do Google continuam apenas para consulta. Eventos passados e perfis sem permissão poderão não oferecer edição.
+- **Férias e Folgas:** períodos vigentes e próximos aparecem antes dos já encerrados, que vão para o final.
+- **Jornada:** os horários e os resumos longos passam a quebrar linhas sem sobreposição.
+- **Ajuda / Manual** utiliza o mesmo acabamento dos botões **Novidades do portal** e **Meu perfil** na tela inicial; nas páginas de cabeçalho vermelho mantém texto branco. Em Produtos, este é o único acesso à ajuda. A janela oferece instruções leves e acesso ao **manual completo em PDF**; o Markdown de referência continua versionado no GitHub.
+- **Novidades:** resumo de todo o portal somente no início; nos módulos, assuntos relacionados à página aberta.
+
+### Antes de considerar concluída a homologação
+
+Validar autenticação real, administrador e atendimento, escopo por loja, testes de negação, produtos e cestas reais, edição concorrente, lista da agenda, agenda externa, dispositivos móveis, A4 e modelo final da Argox. Também executar regressão dos módulos anteriores. **Nenhum cadastro fictício deve ser criado para testar.**
 
 
-## 18. Participantes na Agenda e etiquetas de balança (7.3.6)
+### PDF completo e imagens demonstrativas
 
-**Adicionar participantes em evento:** acesse **Colaboradores**, abra a ficha de um colaborador autorizado e inicie um registro de evento. Marque **Incluir na agenda interna do setor**, abra **Outros participantes**, pesquise pelo nome e escolha até 30 colaboradores vinculados à mesma loja. O titular da ficha continua responsável principal. Ao salvar, o compromisso e os convidados são registrados juntos. Para atualizar participantes de eventos permitidos, abra **Agenda > Detalhes** e use **Salvar participantes**. Não é possível convidar pessoas de outras lojas sem vínculo válido.
+O **Manual do Usuário em PDF** reproduz as orientações deste documento, com tabelas formatadas em colunas, títulos destacados e ilustrações esquemáticas das funcionalidades. Inclui instruções sobre edição e exclusão protegida de produtos. Elas são exemplos visuais e **não** correspondem a cadastros de teste ou a dados de clientes. O PDF é publicado em `docs/MANUAL-DO-USUARIO.pdf` apenas no ambiente de desenvolvimento; o conteúdo-fonte continua registrado nesta página do GitHub. Toda alteração funcional deverá atualizar ambos.
 
-**Consultar detalhes:** em **Agenda interna** ou **Colaboradores > Agenda**, use **Detalhes** para visualizar titular, convidados, horários e demais dados disponíveis. A edição respeita o perfil, a loja autorizada e a situação do evento; compromissos externos sincronizados continuam somente para consulta.
+### 18. Dashboard — manual operacional e fórmulas
 
-**Etiquetas de balança no coletor:** quando um EAN13 de balança válido identificar um produto com cadastro **Unidade**, conte e informe a quantidade inteira de unidades separadas. Para produtos em **Kg**, informe o peso líquido real. O campo variável da etiqueta nunca é usado como quantidade. O dígito verificador é conferido; códigos sem correspondência ou ambíguos continuam sem seleção automática. O SKU e o EAN completos têm prioridade.
+Ambiente de desenvolvimento · revisão 29/12/2026. Este capítulo é a referência operacional vigente; substitui as notas de prévia. Os exemplos numéricos deste manual são didáticos, não dados carregados pelo sistema.
 
-**Manual em PDF:** no portal autenticado, use **Ajuda / Manual** para ler as orientações resumidas da página aberta e **Abrir manual completo em PDF** para o treinamento de novos colaboradores. Este manual deve ser atualizado em toda implementação funcional.
+### 1. Acesso, consulta e leitura
+Em Colaboradores, configure Consultar Dashboard e as permissões de Comercial, Produtos, Produtividade, Entregas, Conciliação, Composições e Acompanhamento. Gerenciar grupos exige também Acompanhamento e escopo global; Administrador protegido tem todas. A consulta respeita as lojas vinculadas e sessão ativa, inclusive no servidor.
+Abra Dashboard, selecione uma loja ou Minhas lojas autorizadas, preencha De e Até e clique Consultar. O limite é 93 dias inclusivos. Sem datas, o sistema usa o mês da última data disponível na base até essa data. Limpar restaura esse padrão. Confira o período consultado, a cobertura da base e a última atualização. A consulta usa o estado atual dos registros importados, não é uma fotografia histórica imutável.
+Vendas e produtos usam data da nota fiscal; operação usa data do pedido; programação de entregas usa data prevista; lançamento do motorista usa sua data; pós-venda usa data da solicitação e situação atual. Não compare populações de datas diferentes como se fossem a mesma.
+Clique no cabeçalho para ordenar e novamente para inverter. Tabelas exibem dez registros por página; rankings Top 20 e Top 50 são limitados pelo servidor. Nas listas paginadas no servidor, a ordenação visual vale para a página carregada. Ações ficam à esquerda. Em gráficos diários, deslize horizontalmente ou abra a tabela de valores. Um único dia usa cartões. Dias sem registros não equivalem a venda zero.
+Valores ausentes: Indisponível ou travessão; zero é dado informado. Percentual = numerador ÷ denominador × 100, arredondado apenas na apresentação. Base nula, zero ou negativa não produz percentual. Totais parciais de campos informados exigem observar cobertura. Arredondamentos podem fazer a soma visual dos percentuais diferir de 100%.
 
+### 2. Visão geral
+Pedido faturado: registro não arquivado, status Entregue, Pronto para entrega ou Disponível para retirada, NF numérica não zerada e data de NF dentro do período. Cancelados e demais situações ficam fora das vendas. Este é o critério fiscal da importação, não consulta à SEFAZ nem confirmação de pagamento.
+Faturamento: soma do valor final informado nos pedidos elegíveis, sem reconstruí-lo por produtos. Tíquete médio = faturamento ÷ pedidos com valor final. Exemplo: 20 pedidos e R$ 6.000 com valor final informado para todos resultam em R$ 300 por pedido. Se um estiver sem valor e os outros somarem R$ 5.700, o tíquete dos 19 conhecidos será R$ 300.
+Comparação: somar valor inicial e final somente quando ambos estão presentes no mesmo pedido. Redução = inicial − final; acréscimo quando o final supera o inicial. Percentual = magnitude da diferença ÷ inicial comparável. Exemplo: inicial R$ 6.500 e final R$ 6.000, redução de R$ 500 ou 7,69%. Se o conjunto comparável coincidir com todos os pedidos de valor final conhecido, o cartão final é redundante e não é repetido; a informação aparece na cobertura.
+Evolução diária = valor final por data NF; % de cada dia = valor diário ÷ faturamento informado no período. Entregas e retiradas = pedidos faturados por modalidade ÷ total de pedidos faturados; outras modalidades são discriminadas. Exemplo: 80 entregas, 20 retiradas e 5 não classificadas em 105 pedidos resultam em 76,19%, 19,05% e 4,76%.
+Pedidos recebidos, cancelados e sem critério fiscal: data do pedido; % por status = quantidade do status ÷ pedidos recebidos. Não somar essas contagens aos faturados. Previsão no mesmo dia = pedidos faturados cuja data prevista é igual à data do pedido ÷ pedidos faturados com previsão informada; não prova conclusão no mesmo dia.
+Descontos: promoções, cupons, desconto total de produtos, desconto de frete e cashback são campos distintos; promoções/cupons podem compor o desconto total. % financeiro = valor do tipo ÷ faturamento informado; % de pedidos = pedidos com desconto positivo daquele tipo ÷ todos os faturados. Cobertura = pedidos com o campo informado. Não some categorias sobrepostas nem desconte outra vez do faturamento.
+Linhas atendidas e resumo de produtos só são mostrados com autorização de Produtos. Uma linha não equivale a uma unidade física. Exemplo: 3 unidades de um SKU em uma linha são uma linha atendida. Não somar UN e KG.
 
-## 19. Atalhos, permissões de Produtos e etiquetas (7.3.7)
+### 3. Comercial
+Top 20 bairros e clientes: ordenar pela soma do valor final dos pedidos faturados. % pedidos = pedidos do bairro/cliente ÷ todos os faturados; % valor = valor do grupo ÷ faturamento informado. Exemplo: bairro com 12 de 100 pedidos e R$ 4.000 de R$ 30.000 representa 12% dos pedidos e 13,33% do valor. Gráfico mostra até dez primeiros, sem redefinir o denominador.
+Clientes são agrupados por identificador CPF de 11 dígitos da origem; o CPF não é exibido e a regra de formato não garante validade cadastral. Bairros ausentes e clientes não identificados não entram no ranking, mas permanecem no total; observe a cobertura. Nome não é chave única de cliente.
+Forma e situação de pagamento: quantidade de pedidos em cada categoria ÷ todos os faturados, incluindo não informados. Um pagamento classificado no pedido não prova liquidação. Exemplo: 60 PIX, 30 Cartão app, 10 sem informação em 100 pedidos = 60%, 30%, 10%.
+Primeira compra, canal de origem, bandeira e quantidade física de sacolas/embalagens não possuem cobertura validada para indicadores. O volume operacional da previsão diária é calculado por UN + KG (seção 12); não representa embalagens. Não interpretar ausência como zero.
 
-### Acesso rápido na entrada
-Mesmo sem entrar no portal principal, a tela de acesso oferece os atalhos **Cálculo de Horas**, **Consulta de protocolos**, **Consulta de separação**, **App do Coletor**, **App do Açougue** e **Minhas Entregas**. Cada aplicação conserva sua autenticação ou restrições próprias: um atalho não concede acesso nem substitui o login exigido pelo serviço.
+### 4. Produtos
+Linhas atendidas: quantidade final positiva e não marcada como cortada. Vendidos: somar quantidade e valor final dessas linhas, agrupando SKU e unidade; UNIDADE/UN e PESO/KG são normalizados, sem converter unidades físicas. O valor dos itens exclui frete e ajustes gerais do pedido; não é necessariamente o faturamento total. % valor do SKU = valor das linhas atendidas daquele SKU/unidade ÷ valor informado de todos os produtos elegíveis. Exemplo: R$ 900 de R$ 10.000 = 9%.
+Inclusões: linhas marcadas como incluídas, atendidas e fora de pedidos com possível desmembramento; quantidade e valor finais. % valor = valor de inclusões do SKU ÷ valor total das inclusões dessa categoria; % linhas = inclusões do SKU ÷ todas as linhas dessa categoria. Inclusões candidatas de cestas são separadas até atribuição; inclusões marcadas sem atendimento são indicadas como exceção, não venda.
+Cortes: linhas marcadas como cortadas, fora de possíveis desmembramentos; valor original e quantidade original. % valor = valor original cortado do SKU ÷ total original cortado da categoria. Ruptura é subconjunto de corte com motivo Não encontrado; % rupturas = rupturas do SKU ÷ total de rupturas nessa categoria. Avaria ou outros motivos não são automaticamente ruptura. Exemplo: R$ 50 de R$ 500 cortados = 10%; 3 de 20 rupturas = 15%.
+Variação KG: linhas de peso não cortadas e não incluídas. Comparar apenas pares de quantidade completos para peso e pares de valor completos para dinheiro. Diferença = final − inicial; % = diferença ÷ inicial respectivo. Exemplo: 2,000 KG → 2,200 KG = +0,200 KG (+10%); R$ 40 → R$ 44 = +R$ 4 (+10%). Negativo significa redução. Ranking por diferença monetária absoluta, preservando o sinal. Não concluir que toda diferença de preço é ruptura.
+Resumo separa linhas originais, inclusões/cortes da origem, candidatos de composição, exceções e valores. Não some categorias que se sobrepõem. Linhas inativas com valor residual ou atendidas sem valor requerem conferir a origem.
 
-### Quem pode usar Produtos
-| Perfil e requisitos | Consultar catálogo/cestas | Conferir SKUs e imprimir A4/Argox | Cadastrar/importar/editar/excluir | Salvar composições/criar departamentos |
-|---|---|---|---|---|
-| **Administrador**: perfil `admin`, acesso administrativo válido e ação `consultar` | Sim | Sim | Sim | Sim |
-| **Atendimento**: perfil `atendimento` e ação `consultar` | Sim | Sim | Não | Não |
-| **Demais perfis**, sem essas autorizações | Não | Não | Não | Não |
+### 5. Produtividade
+A aba utiliza a coluna SEPARADORES de Rotas, por chapa e loja. Pedidos antigos precisam de nova importação para completar a cobertura; sem identificação ou com múltiplos responsáveis, permanecem em categorias próprias. Designações de Produção e Coletor não substituem a separação comercial.
 
-As funções de consulta e alteração validam a autorização novamente no Supabase. A tela esconde botões de edição para quem não pode alterar o catálogo; a função de exclusão exige confirmação do SKU e impede apagar produtos vinculados. Um usuário não obtém novas permissões por abrir uma URL diretamente. Para mudar o acesso de um colaborador, um administrador deve revisar seu tipo de acesso, perfil e ações no cadastro administrativo; **a edição não é delegada automaticamente a todos os usuários da loja**.
+### 6. Entregas
+Taxas e valores faturados por modalidade usam pedidos elegíveis pela data da NF. Rotas: % pedidos = pedidos faturados de entrega da rota ÷ todos os pedidos faturados de entrega; % valor = valor da rota ÷ faturamento de entrega. Sem rota permanece categoria. A taxa informada deve ser interpretada junto aos descontos de frete, sem deduzi-los novamente.
+Comparação operacional: previstos = pedidos importados de entrega, não cancelados, por data prevista; entregues = subconjunto em status Entregue. % conclusão = entregues ÷ previstos. Lançados = soma das quantidades dos registros de motoristas (sem ajudantes) por loja e data do lançamento, incluindo Televendas e outros canais. Saldo = lançados − entregues importados; não é divergência nem identificação de entregas de outro canal. Exemplo: 50 previstos, 45 entregues, 60 lançados = 90% de conclusão e saldo +15. Sem lançamento = ausência de registro, não zero. Sem previstos, % indisponível. Data prevista não é data real de entrega.
 
-### Impressão de cestas
-Na impressão **Argox genérica**, somente **Qtd.** e **Produto** aparecem: o SKU vazio não ocupa uma coluna. O texto tem mais largura e a etiqueta utiliza espaçamento maior sempre que o tamanho real do conteúdo permitir. Nas etiquetas **com marcas**, a coluna SKU continua presente. O portal mantém preto puro sobre branco, uma página por etiqueta, fonte de produto de pelo menos 9 pt, aferição de altura e alternativa A4 caso não caiba. Para a cesta de 30 kg (SKU 43872), a capa-fardo é uma embalagem extra; não conta como item nem volume. Faça uma impressão de teste no rolo de 104,1 × 152,4 mm, em escala 100% e margens zero.
+### 7. Conciliação e pós-venda
+Conciliação por pedido: soma dos valores finais de todas as linhas da origem + taxa informada − desconto total de produtos − cashback. Exemplo: produtos R$ 100, taxa R$ 8, desconto R$ 3 e cashback R$ 2 = R$ 103. Compare ao valor final informado do pedido. Diferença = informado − calculado; % = diferença ÷ valor informado. Promoção e cupom não são somados novamente; desconto de frete não é deduzido à parte na fórmula validada.
+Conciliado = valores iguais; divergente = ambos informados e diferentes; pendente = dados essenciais faltantes, ausência de linhas ou linha inativa com valor residual. % de cada classe = quantidade ÷ pedidos faturados. Exemplo: 95 corretos, 3 divergentes e 2 pendentes em 100 = 95%, 3%, 2%. Tabela mostra até 100 pendências/divergências, ordenadas pelo impacto absoluto. Compare o pedido da mesma loja e a versão dos arquivos importados.
+Pós-venda: DEV é devolução, TRC troca, EST estorno. Contagens são solicitações pela data de abertura e status atual, não pedidos únicos ou pagamentos do período. Valor do estorno vem de EST com valor monetário válido, protocolo não repetido e não marcado como pedido não pago; valor devolvido é outro campo do mesmo EST, não somar. Aguardando Financeiro é pendência. % por situação ou motivo = quantidade daquela categoria ÷ registros do mesmo tipo; não misturar DEV, TRC e EST. Vínculo DEV/EST evita interpretar um único evento como duas perdas. Não subtrair estornos do faturamento até conciliar a origem, data efetiva e possível dedução já existente.
 
-### Novidades por página
-Na tela inicial, **Novidades do portal** mostra o histórico completo. Nas demais áreas, **Novidades desta página** exibe apenas alterações relacionadas ao módulo. **Ajuda / Manual** continua abrindo instruções da página e o manual completo em PDF.
+### 8. Composições
+Cestas/kit cadastrados podem ser removidos do pedido e substituídos por SKUs reais. A receita atual é referência, não snapshot histórico. O faturamento considera os SKUs efetivamente vendidos. Abra Conferir na linha do pedido. As receitas genéricas aparecem separadas por modelo e quantidade de cestas; ex.: 5 cestas com 2 pacotes por cesta = 10 pacotes de referência. A lista de candidatos inclui outras inclusões do mesmo pedido, inclusive possíveis avulsos.
+% unidades removidas = unidades integralmente removidas ÷ unidades originalmente pedidas no modelo. Valor de referência = valor original das composições removidas; valor adicionado = soma das inclusões candidatas; variação = adicionado − referência; % = variação ÷ referência. Exemplo: R$ 200 de referência e R$ 190 adicionados, −R$ 10 ou −5%; diferença natural de preço, não perda confirmada. Sem remoção, não há denominador de variação.
+Equivalências: necessário = quantidade de cestas × quantidade de componente × conteúdo-base; fornecido = quantidade de SKUs candidatos × conteúdo-base do SKU, agrupado por pedido e equivalência. Ex.: 2 KG de açúcar podem ser atendidos por dois pacotes de 1 KG se ambos estiverem mapeados no mesmo grupo. % necessidade = fornecido ÷ necessário; pode superar 100%. Faltante e excedente são apurados por pedido antes da soma. Quantidade suficiente não comprova atribuição; não reusar o mesmo SKU em dois grupos. Componentes sem mapeamento exigem cadastro e revisão no módulo Produtos.
+Não contabilizar possíveis desmembramentos como ruptura confirmada nem inclusões avulsas confirmadas até distinguir os componentes. O painel preserva os valores faturados da origem.
+
+### 9. Acompanhamento e grupos
+Selecione grupo, departamento e/ou pesquisa por SKU, EAN ou descrição; os filtros são combinados (interseção). Consulte. A base é a mesma de faturamento, linhas com quantidade positiva e não cortadas. O valor é soma dos valores finais dos itens, sem rateio de frete, descontos gerais ou estornos; desconto do item é informativo, não abater novamente. Pedidos = pedidos distintos com pelo menos uma linha selecionada; linhas = registros atendidos; SKUs = códigos distintos. Não somar pedidos entre departamentos ou grupos sobrepostos.
+% de valor diário/departamento/SKU/linha = valor daquele recorte ÷ valor informado de todos os itens da consulta, não da página. Exemplo: consulta R$ 2.000, departamento Padaria R$ 500 = 25%; um SKU de R$ 100 = 5%. Até 50 combinações SKU/departamento/unidade por valor; detalhes de vendas em páginas de dez, com número do pedido, loja, data NF, quantidades, valores e desconto.
+Gerenciar grupos abre janela própria: Novo grupo ou Editar, nome, situação, pesquisa de catálogo, Adicionar, Remover e inclusão em lote de SKUs. Salvar valida códigos, deduplica, controla revisão e registra auditoria. Usar aplica o grupo ao filtro. Inativar preserva o cadastro; grupos atuais podem ser usados para consultar vendas históricas, sem versão retroativa. Um SKU pode pertencer a vários grupos, mas só é contado uma vez dentro da mesma consulta. Grupos comerciais não alteram Produção.
+
+### 10. FAQ e cuidados
+Por que o faturamento difere da soma dos produtos? Taxas, descontos e cashback; veja Conciliação. Por que a soma dos percentuais do Top 20 não dá 100%? O denominador é o universo, não o ranking. Por que os totais de pedidos mudam entre abas? Datas e critérios distintos. Por que há travessão? Campo ou base sem dado válido. Por que a receita da cesta não fecha com o preço? A receita e preço são referência; SKUs reais determinam a venda. Por que não aparecem todas as abas? Permissões e lojas autorizadas. Por que a quantidade de entregas não coincide? Canais e datas distintos. Por que a produtividade não aparece? Origem comercial ainda não validada.
+Antes de usar um resultado para decisão, confira loja, período, cobertura, data de atualização, conciliação, ausência de valores e natureza do denominador. Dados históricos podem mudar quando o pedido é reimportado. Não use os indicadores como validação fiscal oficial ou como prova de recebimento financeiro.
+
+### 11. Rotina diária: importar e comunicar
+
+#### Atualizar a base de pedidos
+Abra Dashboard > Importar pedidos. A janela usa o mesmo importador de Produção, sem segunda base. Exige acesso ao Dashboard e autorização de importação em Produção. Selecione Completo e Rotas (CSV) da mesma extração; confira, valide no servidor e confirme. A importação abrange as lojas autorizadas, não apenas a loja filtrada. Feche a janela após a confirmação para atualizar os indicadores. Se a gravação não for confirmada, consulte o histórico e reenvie o mesmo lote; a proteção contra duplicidade permanece.
+
+#### Gerar a previsão para WhatsApp
+Abra Resumo diário. Hoje, no fuso de Brasília, é a data padrão; escolha outra data ou loja quando necessário. Gere o resumo, confira o conteúdo e copie a mensagem para enviar manualmente. A consulta usa a data prevista de entrega ou retirada, não a data do pedido nem da nota fiscal. Representa a posição da última importação; não é fechamento financeiro nem envia mensagens automaticamente.
+
+#### Pedidos que entram
+Pedidos não arquivados, de entrega ou retirada, com status Pagamento autorizado, Em separação, Em faturamento, Pronto para entrega, Disponível para retirada ou Entregue. A nota fiscal não é requisito para entrar na previsão. Cancelados, Em análise, Aguardando liberação, Aguardando pagamento e demais situações ficam fora.
+
+#### Três datas, três objetivos
+Data do pedido: demanda recebida e cancelamentos. Data prevista: planejamento diário de entregas e retiradas, inclusive pedidos sem NF. Data da nota fiscal: faturamento e indicadores comerciais do Dashboard. Não some ou compare essas populações como se fossem a mesma.
+
+#### Permissões e atualização
+Resumo diário exige Consultar Dashboard e respeita as lojas autorizadas. Importar pedidos exige a autorização existente em Produção. Antes de divulgar, confirme a atualização dos CSVs; se não houver pedidos habilitados, confira a importação. As informações podem mudar ao longo do dia.
+
+### 12. Cálculos do resumo diário
+
+#### Previsão financeira
+Venda prevista = soma do valor atual informado de cada pedido habilitado (valor_origem). Não é valor original solicitado nem faturamento por NF. Valor médio por pedido = venda prevista / pedidos com valor atual informado. Percentuais de entrega e retirada = quantidade da modalidade / total habilitado x 100. Já faturados = pedidos do mesmo conjunto com status fiscal elegível, NF numérica não zerada e data de NF informada (qualquer data); a faturar = total habilitado menos já faturados. O critério fiscal é da importação, não validação na SEFAZ.
+
+#### Exemplo financeiro (didático)
+10 pedidos habilitados, 8 entregas e 2 retiradas, R$ 4.000 de valor atual informado, 3 já faturados: previsão R$ 4.000; tíquete R$ 400; entregas 80%; retiradas 20%; 7 a faturar. Se um pedido estiver sem valor e os nove restantes somarem R$ 3.600, a previsão será parcial e o tíquete dos nove conhecidos será R$ 400.
+
+#### Itens e volumes
+Item = uma linha do pedido não cortada e com quantidade atual (qtd_origem) positiva. Cinco leites na mesma linha = 1 item. O SKU repetido em pedidos diferentes conta em cada linha. Volumes = soma das quantidades válidas em UN e KG: 5 UN de leite + 2,5 KG de carne + 1,8 KG de banana = 3 itens e 9,3 volumes. Peso não é convertido em embalagens. UN aceita quantidade inteira; KG preserva a fração. A interface apresenta até três casas decimais.
+
+#### Cestas e qualidade dos dados
+Cesta ativa conta pela quantidade do SKU registrado, sem expandir a receita. Se desmembrada, contam os componentes ativos e não a cesta cortada. Linha cortada ou com quantidade zero não entra. Quantidade ausente ou negativa, unidade desconhecida ou UN fracionária sinaliza carga parcial; volumes dessas linhas não são somados. Pedido sem linhas também sinaliza carga parcial. Linha ativa positiva com unidade inválida ainda conta como item.
+
+#### Como interpretar
+Volumes é uma convenção de carga operacional (UN + KG), não quantidade real de sacolas, embalagens ou peso total. O relatório não mistura os volumes com os indicadores financeiros, não deduz estornos automaticamente e não muda os totais fiscais. Dados ausentes não são convertidos em zero; percentuais de base nula ou zero são indisponíveis.
+
+### 13. Relatório executivo de rupturas e entregadores
+Na aba Produtos, abra Relatório de rupturas (PDF). Selecione o período pela data prevista de entrega ou retirada e as lojas autorizadas; somente pedidos faturados com situação elegível, NF e data de emissão informadas; consulte e baixe o PDF. Panorama com total de rupturas, pedidos afetados, valor original removido, participação por departamento e cobertura do Top 10. Cada departamento mostra até dez SKUs por ocorrências, com desempate por valor original e SKU. Só itens originalmente pedidos e totalmente removidos (quantidade final zero, original positiva, flag cortado), motivo Não encontrado, excluindo todos os SKUs de composição cadastrados. Uma página exclusiva do PDF separa cortes integrais de composição, outras remoções, cortes fora do critério e outros cortes de composição. Rupturas sem valor permanecem no ranking e são sinalizadas à parte. Quantidade removida = soma da original, sem misturar UN/KG; unidade conflitante fica indisponível. Taxa de falta = rupturas / linhas originais solicitadas do SKU e departamento; participação no departamento = rupturas do SKU / total de rupturas do departamento; % Top 10 = rupturas dos dez SKUs / total do departamento. Exemplo: SKU em 20 linhas originais com 4 rupturas, em departamento com 40 rupturas: 20% do SKU e 10% do departamento. Valor original é demanda removida, não perda financeira confirmada.
+Para incluir estoque C5, selecione uma única loja, marque a opção, informe data e hora (Brasília) e preencha saldo por SKU na unidade indicada. Vazio = N/I; zero = saldo informado. Dados usados apenas no PDF, não gravados. Saldo atual positivo não comprova divergência histórica; conferir estoque da época e unidade. Não há consulta automática ao C5.
+Na aba Entregas, motoristas e ajudantes por loja, nome, dias distintos com lançamento, quantidade, média por dia (quantidade / dias com lançamento) e participação no total da mesma função. Exemplo: 60 entregas em 5 dias = 12 por dia; em total de 300, participação 20%. Não somar ajudantes a motoristas. Lançamentos incluem outros canais e não comprovam vínculo individual com pedidos importados. No resumo diário, Valor médio por pedido substitui Tíquete médio previsto, mantendo a fórmula.
+
+### Complemento — separadores, turnos, comissões e composições (29/12/2026)
+A coluna opcional SEPARADORES (Rotas) é importada como texto. O formato individual é CHAPA - NOME. Pedidos com vários responsáveis, formato não reconhecido ou sem informação ficam em categorias separadas, sem atribuir o mesmo pedido integralmente a mais de uma pessoa. Em Produtividade, pedidos, linhas ativas, UN, KG, valor final do pedido e participação por chapa/loja usam data NF; % = pedidos da linha / total faturado no escopo. Não mede horas trabalhadas nem comissão. A ausência da coluna em arquivo legado preserva a informação anterior; quando a coluna existe, o valor vazio pode limpar a informação em uma nova importação. Reenvio idêntico apenas completa dado ausente quando o pedido ainda pertence ao lote original. Para recuperar histórico, exporte e importe novamente os arquivos de origem, conferindo cobertura.
+Turno: TURNO_ENTREGA_RETIRADA de Rotas, agrupado por loja, modalidade e descrição de atendimento; remove prefixo técnico de código/loja/modalidade quando reconhecido, mantendo os demais valores. Exibe pedidos, faturamento e % sobre todos os faturados do período.
+Comissões: soma de valor_comissao dos lançamentos de motoristas e ajudantes, por data de lançamento e loja, separadas por função e total financeiro. Ausências sinalizadas; não confundir comissão registrada com pagamento. Exige Consultar Entregas além da permissão de Dashboard Entregas. Quantidade de entregas não é somada entre funções.
+Composições: faturamento direto = soma de valor_origem de linhas compostas ativas com quantidade positiva. Inclusões candidatas = valor dos demais SKUs incluídos em pedidos com composição removida, sem afirmar que integram a cesta. Faturamento dos pedidos com cestas = soma do valor final do pedido uma vez por pedido; inclui outros produtos e taxas/descontos da origem, não é venda exclusiva de cestas. Não somar estes três indicadores nem deduzir do faturamento geral. Valores incompletos sinalizados; não há atribuição confirmada de inclusões a cada cesta.
+
+### Leitura de EAN curto e etiqueta de balança — candidata
+EANs numéricos de 1 a 14 dígitos são comparados pelo conteúdo significativo, preservando SKU literal e bloqueando códigos zerados. Ex.: EAN 0000000000604 corresponde a EAN cadastrado 604, não ao SKU 604. Se o código curto digitado também for SKU de outro produto, não selecionar automaticamente. Etiquetas válidas de balança aceitam identificação curta preenchida com zeros, mantendo UN/KG do cadastro. Sugestões online usam o catálogo autorizado; offline usa somente produtos já conhecidos, com bloqueio de colisões identificáveis. Confirmação grava o SKU escolhido, não o EAN. Confira etiquetas físicas reais e sincronização antes de homologar; não apague fila ou dados offline.
+
+Planejamento por turno: data prevista, apenas pedidos habilitados, valor atual e participação sobre todos os habilitados do recorte; o quadro fiscal usa data NF. Na guia Produtos, rankings de remoções e inclusões também apresentam faturamento do mesmo SKU/unidade no recorte fiscal; valores já contidos no faturamento geral, sem somar os rankings entre si. Não confundir corte com faturamento.
 
 
 ## 20. Permissões editáveis e produtos pendentes (7.3.8)
@@ -480,3 +630,24 @@ Para qualquer ação adicional, a permissão **Consultar produtos** também é n
 **Atenção:** os dados do pedido são sugestões que precisam de conferência. O portal **não cria cadastros automaticamente** nem grava registros incompletos na tabela de Produtos. O sistema comercial continua sendo a origem dos pedidos; não há alteração nas quantidades, nos pedidos, nas designações já concluídas ou nas leituras do Coletor. O produto só é incluído no catálogo quando um usuário autorizado confirma todos os campos.
 
 **Nota de versão:** a tabela de perfis na seção 19 é o padrão inicialmente preservado; na 7.3.8 o acesso definitivo passa a ser controlado pelas ações editáveis descritas nesta seção.
+
+
+### Equivalências e homologação
+Equivalências exige perfil admin e permissões Consultar produtos e Gerenciar cestas. Os cadastros de equivalência não alteram pedidos. A etiqueta Argox mantém o formato oficial, sem coluna SKU vazia em cesta genérica, e tenta um perfil adicional compacto de 9 pt somente se necessário; validar fisicamente a cesta de 20 itens antes da promoção.
+
+### Sincronização do coletor — paridade com o ativo (29/12/2026)
+A candidata preserva o hotfix de produção: aguarda até 30 segundos por operação de comunicação e diferencia ausência de rede de resposta HTTP não confirmada, mostrando o código (por exemplo 403 ou 409). Se não houver confirmação, os registros locais são preservados; não limpar dados do navegador para resolver a falha. Conferir a fila e retomar a sincronização após corrigir a causa. O cadastro de sugestões e as regras de EAN e preferência continuam ativos; a chave de IndexedDB do ambiente não muda.
+
+### 29/12/2026 — leitura simplificada de Produtos e Cestas
+O resumo de Produtos separa movimentação (linhas), valores das alterações e qualidade dos dados. Uma linha é um registro de produto, não uma unidade. Inclusões atendidas são linhas adicionadas, não cortadas, com quantidade final positiva. As inclusões em pedidos com cesta removida são candidatas e podem incluir avulsos. O percentual das inclusões sem cesta removida divide as linhas do SKU pelo total de linhas incluídas e atendidas dessa categoria, não pelo Top 20. Cortes de produtos comuns excluem as composições pendentes; faltas registradas são cortes classificados como Não encontrado e não equivalem necessariamente à regra mais restrita do PDF de rupturas.
+Regra substituída pela apuração integral dos pedidos com cesta, descrita abaixo.
+
+
+### 29/12/2026 — regra definitiva de pedidos com cesta
+
+Todo pedido faturado que contém SKU de cesta cadastrada, mesmo removido ou incluído, integra o grupo de cestas. Valor efetivo = soma do valor final dos pedidos (valor_origem), cada pedido uma vez; inclui avulsos, taxas e descontos da origem. Um único modelo recebe o total do pedido; vários modelos ficam em grupo próprio. Não é necessário mapear componentes. Outros produtos originais e inclusões são exibidos nos detalhes, sem deduzir valores. Cortes, inclusões e variações por peso de pedidos com cesta são isolados dos rankings comuns. O PDF de rupturas considera pedidos sem cesta, por data prevista, com os demais cortes excluídos discriminados. Faturamento geral e vendas efetivas por SKU permanecem integrais, sem somar o grupo de cestas novamente.
+Exemplo validado (01 a 29/12): 29 pedidos com cesta, R$ 14.981,35, sendo 28 pedidos de modelo único e um com vários modelos (R$ 2.292,20). 1.481 pedidos sem cesta; 4.046 rupturas elegíveis. Não há faturamento potencial. Campos de valor ausente são sinalizados, não substituídos por estimativas.
+
+
+### Versionamento uniforme dos aplicativos
+Portal, Coletor, Açougue, Consulta de separação, Minhas Entregas, Cálculo de Horas e Acompanhamento exibem v7.4.0-rc1 no desenvolvimento. A promoção seletiva gera v7.4.0 nos mesmos pontos, preservando as páginas oficiais independentes. O cache estático do coletor muda de versão sem tocar IndexedDB, fila, autenticação ou dados. Se o coletor apresentar aviso de atualização, finalize a operação e use o botão de atualização existente. Os identificadores de cache de módulos não alterados permanecem intencionalmente independentes.

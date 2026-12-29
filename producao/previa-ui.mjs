@@ -1,7 +1,7 @@
 import {
   prepararImportacao,
   validarLimitesImportacao,
-} from './importador-csv.mjs?v=20261218-em-analise-1';
+} from './importador-csv.mjs?v=v740-rc1-20261229';
 
 // Conferência local sem envio; validação e gravação dependem da autorização do servidor.
 export function abrirPreviaProducao({
@@ -12,6 +12,7 @@ export function abrirPreviaProducao({
   host,
   delegado = false,
   pilotoReal = false,
+  aoConcluir,
 }) {
   const el = (tag, txt, cls) => {
     const e = document.createElement(tag);
@@ -342,6 +343,7 @@ export function abrirPreviaProducao({
       );
       botoes.forEach((b) => b.remove());
       lotes.textContent = 'Clique em Consultar histórico para atualizar.';
+      aoConcluir?.();
     } catch (e) {
       if (vivo(g)) {
         estado.textContent =
