@@ -65,11 +65,11 @@ test('A tela pendente respeita leitura e só oferece conclusão a autorizado',()
 });
 
 test('Versão e contexto produtivo preservados',()=>{
-  assert.equal(JSON.parse(f('versao.json')).versao,'v7.3.8');
-  assert.match(f('global/js/config.js'),/v7\.3\.8/);
-  assert.match(html,/portal-versao" content="v7\.3\.8"/);
-  assert.match(html,/gestao-catalogo\.js\?v=v738-pendentes/);
-  assert.match(html,/portal-supabase\.js\?v=v738-permissoes/);
+  assert.equal(JSON.parse(f('versao.json')).versao,'v7.4.0');
+  assert.match(f('global/js/config.js'),/v7\.4\.0/);
+  assert.match(html,/portal-versao" content="v7\.4\.0"/);
+  assert.match(html,/gestao-catalogo\.js\?v=v740-rc1-20261229/);
+  assert.match(html,/portal-supabase\.js\?v=v740-rc1-20261229/);
   assert.match(portal,/vhjmucuhtgljqskxuhim\.supabase\.co/);
   assert.doesNotMatch(portal,/lnvasplogizmwksncqhs/);
   assert.match(f('docs/MANUAL-DO-USUARIO.md'),/## 20\. Permissões editáveis e produtos pendentes/);

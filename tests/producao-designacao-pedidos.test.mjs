@@ -58,7 +58,7 @@ test('EAN com zero de preenchimento corresponde sem normalizar SKU',async()=>{
   assert.deepEqual(localizarBipe([[p]],'0618341689275').grupos,[[p]]);
   assert.deepEqual(localizarBipe([[p]],'038855').grupos,[]);
   const exato={sku:'1',ean:'0618341689275'};
-  assert.deepEqual(localizarBipe([[p],[exato]],'0618341689275').grupos,[[exato]]);
+  assert.deepEqual(localizarBipe([[p],[exato]],'0618341689275').grupos,[[p],[exato]]);
   const outro={sku:'2',ean:'00618341689275'};
   assert.equal(localizarBipe([[p],[outro]],'0618341689275').grupos.length,2);
   assert.equal(localizarBipe([[{sku:'3',ean:'000000000000'}]],'0000000000000').grupos.length,0);

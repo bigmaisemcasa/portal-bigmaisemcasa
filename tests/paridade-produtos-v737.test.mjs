@@ -63,16 +63,16 @@ test('Novidades são contextualizadas sem conteúdo experimental', () => {
 });
 
 test('versão oficial e manual PDF sincronizados', () => {
-  assert.equal(JSON.parse(get('versao.json')).versao,'v7.3.8');
-  assert.match(get('global/js/config.js'), /v7\.3\.8/);
+  assert.equal(JSON.parse(get('versao.json')).versao,'v7.4.0');
+  assert.match(get('global/js/config.js'), /v7\.4\.0/);
   for (const path of ['index.html','horas/index.html','entregas/motorista/index.html'])
-    assert.match(get(path),/portal-versao" content="v7\.3\.8"/);
+    assert.match(get(path),/portal-versao" content="v7\.4\.0"/);
   const pdf = get('docs/MANUAL-DO-USUARIO.pdf');
   assert.ok(pdf.startsWith('%PDF-1.4\n'));
-  assert.match(pdf,/\/Type \/Pages \/Count 18/);
-  assert.equal((pdf.match(/\/Type \/Page \/Parent/g)||[]).length,18);
+  assert.match(pdf,/\/Type \/Pages \/Kids \[[^\]]+\] \/Count 34/);
+  assert.equal((pdf.match(/\/Type \/Page \/Parent/g)||[]).length,34);
   const m=pdf.match(/startxref\n(\d+)\n%%EOF\n?$/);
   assert.ok(m);
   assert.equal(pdf.slice(Number(m[1]),Number(m[1])+5),'xref\n');
-  assert.match(pdf,/ATUALIZACAO OPERACIONAL 7\.3\.8/);
+  assert.match(pdf,/MANUAL OPERACIONAL.*7\.4\.0/);
 });

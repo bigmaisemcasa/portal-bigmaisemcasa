@@ -1,0 +1,27 @@
+name: Validar candidata oficial 7.4.0 sem publicar
+on:
+  push:
+    branches: ['release/7.4.0-homologacao']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regressões oficiais
+        run: node --test tests/*.test.mjs
+      - name: Sintaxe
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' f; do node --check "$f"; done < <(find global producao coletor consulta-separacao entregas acompanhar -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+      - name: Conferir versão, ambiente e fila
+        run: |
+          test ! -f CNAME
+          grep -Fq 'const AMBIENTE_PORTAL = "producao"' global/js/config.js
+          grep -Fq 'bigmais-coletor-prod-offline' coletor/offline.mjs
+          if grep -E 'lnvasplogizmwksncqhs|bigmais-producao-dev|bigmais-coletor-dev-offline' global/js/portal-supabase.js coletor/app.mjs coletor/offline.mjs; then exit 1; fi
+          node -e 'const fs=require("fs");for(const p of ["index.html","coletor/index.html","coletor/acougue.html","consulta-separacao/index.html","acompanhar/index.html","entregas/motorista/index.html","horas/index.html"])if(!fs.readFileSync(p,"utf8").includes("name=\"portal-versao\" content=\"v7.4.0\""))throw Error(p)'

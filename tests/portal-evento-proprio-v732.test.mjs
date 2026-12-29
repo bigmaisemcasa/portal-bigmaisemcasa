@@ -10,7 +10,7 @@ test('atalho de consulta utiliza o mesmo padrão visual dos botões da Produçã
  assert.match(css,/#painelProducao \.producao-nav-v615 a\.producao-nav-link \{/);
  for(const rule of ['min-height: 42px','border: 1px solid #b6c9d6','border-radius: 9px','font-weight: 650','text-decoration: none'])
   assert.ok(css.includes(rule),rule);
- assert.match(html,/producao\/producao\.css\?v=v7\.3\.2-r14/);
+ assert.match(html,/producao\/producao\.css\?v=v740-rc1-20261229/);
 });
 
 test('autoregistro continua restrito a eventos compartilhados autorizados',()=>{

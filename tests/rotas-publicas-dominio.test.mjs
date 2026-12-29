@@ -16,12 +16,12 @@ test('primeiro acesso do coletor admite retorno exato no dominio novo e mantém 
 
 test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline', () => {
   const sw = ler('coletor/sw.js');
-  const q = 'app.mjs?v=v736-balanca-un';
+  const q = 'app.mjs?v=v740-rc1-20261229';
   for (const path of ['coletor/index.html','coletor/acougue.html']) {
     assert.ok(ler(path).includes(q), 'versão do módulo no HTML: ' + path);
   }
   assert.ok(sw.includes(q));
-  assert.match(sw, /const CACHE = 'bigmais-coletor-prod-static-7\.3\.6-sync-hotfix-1'/);
+  assert.match(sw, /const CACHE = 'bigmais-coletor-prod-static-v740-rc1-20261229'/);
   assert.doesNotMatch(sw, /indexedDB\.deleteDatabase|localStorage\.clear\(|caches\.delete\(.*offline/i);
 });
 
