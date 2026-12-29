@@ -124,16 +124,16 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
 endobj
 10 0 obj
-<< /Length 6430 >>
+<< /Length 6633 >>
 stream
 q 0.765 0.000 0.224 rg 48 751 4 22 re f Q
 BT 0.765 0.000 0.224 rg /F2 18.00 Tf 1 0 0 1 60.00 758.00 Tm (2. Vis\343o geral) Tj ET
 q 0.83 0.86 0.89 RG 0.6 w 48 729.5 m 547.28 729.5 l S Q
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 714.50 Tm (Pedido faturado: registro n\343o arquivado, status Entregue, Pronto para entrega ou Dispon\355vel para) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 699.59 Tm (retirada, NF num\351rica n\343o zerada e data de NF informada. Na Vis\343o geral, o per\355odo \351 aplicado \340) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 684.68 Tm (data prevista \(entrega ou retirada\), n\343o \340 data NF; nas abas fiscais, aplica-se \340 data NF.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 669.77 Tm (Cancelados e demais situa\347\365es ficam fora das vendas. Este \351 o crit\351rio fiscal da importa\347\343o, n\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 654.86 Tm (consulta \340 SEFAZ nem confirma\347\343o de pagamento.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 684.68 Tm (data prevista, apenas \340s modalidades ENTREGA e RETIRADA, n\343o \340 data NF; nas abas fiscais,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 669.77 Tm (aplica-se \340 data NF. Cancelados e demais situa\347\365es ficam fora das vendas. Este \351 o crit\351rio fiscal) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 654.86 Tm (da importa\347\343o, n\343o consulta \340 SEFAZ nem confirma\347\343o de pagamento.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 632.95 Tm (Faturamento: soma do valor final informado nos pedidos eleg\355veis, sem reconstru\355-lo por produtos.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 618.04 Tm (T\355quete m\351dio = faturamento \367 pedidos com valor final. Exemplo: 20 pedidos e R$ 6.000 com valor) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 603.13 Tm (final informado para todos resultam em R$ 300 por pedido. Se um estiver sem valor e os outros) Tj ET
@@ -145,26 +145,27 @@ BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 521.58 Tm (7,69%. Se o conjun
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 506.67 Tm (final \351 redundante e n\343o \351 repetido; a informa\347\343o aparece na cobertura.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 484.76 Tm (Evolu\347\343o di\341ria da Vis\343o geral = valor final por data prevista; % de cada dia = valor di\341rio \367) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 469.85 Tm (faturamento informado no per\355odo. Entregas e retiradas = pedidos faturados por modalidade \367 total) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 454.94 Tm (de pedidos faturados; outras modalidades s\343o discriminadas. Exemplo: 80 entregas, 20 retiradas e) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 440.03 Tm (5 n\343o classificadas em 105 pedidos resultam em 76,19%, 19,05% e 4,76%.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 418.12 Tm (Na Vis\343o geral, situa\347\343o operacional, cancelamentos e pedidos sem crit\351rio fiscal: data prevista;) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 403.21 Tm (em consultas operacionais baseadas na origem, data do pedido; % por status = quantidade do) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 388.30 Tm (status \367 pedidos recebidos. N\343o somar essas contagens aos faturados. Previs\343o no mesmo dia =) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 373.39 Tm (pedidos faturados cuja data prevista \351 igual \340 data do pedido \367 pedidos faturados com previs\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 358.48 Tm (informada; n\343o prova conclus\343o no mesmo dia.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 336.57 Tm (Descontos: promo\347\365es, cupons, desconto total de produtos, desconto de frete e cashback s\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 321.66 Tm (campos distintos; promo\347\365es/cupons podem compor o desconto total. % financeiro = valor do tipo \367) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 306.75 Tm (faturamento informado; % de pedidos = pedidos com desconto positivo daquele tipo \367 todos os) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 291.84 Tm (faturados. Cobertura = pedidos com o campo informado. N\343o some categorias sobrepostas nem) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 276.93 Tm (desconte outra vez do faturamento.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 255.02 Tm (Linhas atendidas e resumo de produtos s\363 s\343o mostrados com autoriza\347\343o de Produtos. Uma) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 240.11 Tm (linha n\343o equivale a uma unidade f\355sica. Exemplo: 3 unidades de um SKU em uma linha s\343o uma) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 225.20 Tm (linha atendida. N\343o somar UN e KG.) Tj ET
-BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 198.29 Tm (Pedidos habilitados a faturar) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 174.66 Tm (O conjunto habilitado segue os crit\351rios da se\347\343o 11. A faturar = habilitados que n\343o satisfazem o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 159.75 Tm (crit\351rio fiscal. Valor atual a faturar = soma de valor_origem informado nesses pedidos; aus\352ncias) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 144.84 Tm (sinalizam valor parcial. N\343o some esse valor ao faturamento. Um pedido com NF de 28/12 e) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 129.94 Tm (previs\343o de 29/12 pertence \340 Vis\343o geral de 29/12; sem previs\343o n\343o \351 atribu\355do a um dia.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 454.94 Tm (de pedidos faturados; na Vis\343o geral, somente essas duas modalidades entram na popula\347\343o. Nas) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 440.03 Tm (abas fiscais, outras modalidades s\343o discriminadas quando existentes. Exemplo: 80 entregas, 20) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 425.12 Tm (retiradas e 5 n\343o classificadas em 105 pedidos resultam em 76,19%, 19,05% e 4,76%.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 403.21 Tm (Na Vis\343o geral, situa\347\343o operacional, cancelamentos e pedidos sem crit\351rio fiscal: data prevista;) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 388.30 Tm (em consultas operacionais baseadas na origem, data do pedido; % por status = quantidade do) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 373.39 Tm (status \367 pedidos recebidos. N\343o somar essas contagens aos faturados. Previs\343o no mesmo dia =) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 358.48 Tm (pedidos faturados cuja data prevista \351 igual \340 data do pedido \367 pedidos faturados com previs\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 343.57 Tm (informada; n\343o prova conclus\343o no mesmo dia.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 321.66 Tm (Descontos: promo\347\365es, cupons, desconto total de produtos, desconto de frete e cashback s\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 306.75 Tm (campos distintos; promo\347\365es/cupons podem compor o desconto total. % financeiro = valor do tipo \367) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 291.84 Tm (faturamento informado; % de pedidos = pedidos com desconto positivo daquele tipo \367 todos os) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 276.93 Tm (faturados. Cobertura = pedidos com o campo informado. N\343o some categorias sobrepostas nem) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 262.02 Tm (desconte outra vez do faturamento.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 240.11 Tm (Linhas atendidas e resumo de produtos s\363 s\343o mostrados com autoriza\347\343o de Produtos. Uma) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 225.20 Tm (linha n\343o equivale a uma unidade f\355sica. Exemplo: 3 unidades de um SKU em uma linha s\343o uma) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 210.29 Tm (linha atendida. N\343o somar UN e KG.) Tj ET
+BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 183.38 Tm (Pedidos habilitados a faturar) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 159.75 Tm (O conjunto habilitado segue os crit\351rios da se\347\343o 11. A faturar = habilitados que n\343o satisfazem o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 144.84 Tm (crit\351rio fiscal. Valor atual a faturar = soma de valor_origem informado nesses pedidos; aus\352ncias) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 129.94 Tm (sinalizam valor parcial. N\343o some esse valor ao faturamento. Um pedido com NF de 28/12 e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 115.03 Tm (previs\343o de 29/12 pertence \340 Vis\343o geral de 29/12; sem previs\343o n\343o \351 atribu\355do a um dia.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL DO DASHBOARD | 7.4.0) Tj ET
@@ -282,7 +283,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 16 0 R >>
 endobj
 18 0 obj
-<< /Length 4261 >>
+<< /Length 4256 >>
 stream
 q 0.765 0.000 0.224 rg 48 751 4 22 re f Q
 BT 0.765 0.000 0.224 rg /F2 18.00 Tf 1 0 0 1 60.00 758.00 Tm (6. Entregas) Tj ET
@@ -301,11 +302,11 @@ BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 558.40 Tm (previstos, % indis
 BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 531.49 Tm (Turnos e comiss\365es) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 507.87 Tm (Turno: TURNO_ENTREGA_RETIRADA de Rotas, agrupado por loja, modalidade e descri\347\343o de) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 492.96 Tm (atendimento; remove prefixo t\351cnico de c\363digo/loja/modalidade quando reconhecido, mantendo os) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 478.05 Tm (demais valores. Exibe pedidos, faturamento e % sobre todos os faturados do per\355odo.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 478.05 Tm (demais valores.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 456.14 Tm (Planejamento por turno: data prevista, apenas pedidos habilitados; habilitados = faturados + a) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 441.23 Tm (faturar. Valor previsto \351 o valor atual informado; a participa\347\343o divide a quantidade do turno pelo) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 426.32 Tm (total de habilitados. A tabela tamb\351m mostra valor faturado e status Entregue. O quadro fiscal usa) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 411.41 Tm (data NF quando indicado.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 426.32 Tm (total de habilitados. A tabela tamb\351m mostra valor faturado e status Entregue. A tabela de turnos \351) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 411.41 Tm (\372nica e usa data prevista; n\343o deve ser interpretada como um quadro por data NF.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 389.50 Tm (Comiss\365es: soma de valor_comissao dos lan\347amentos de motoristas e ajudantes, por data de) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 374.59 Tm (lan\347amento e loja, separadas por fun\347\343o e total financeiro. Aus\352ncias sinalizadas; n\343o confundir) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 359.68 Tm (comiss\343o registrada com pagamento. Exige Consultar Entregas al\351m da permiss\343o de Dashboard) Tj ET
@@ -452,7 +453,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 26 0 R >>
 endobj
 28 0 obj
-<< /Length 4631 >>
+<< /Length 4783 >>
 stream
 q 0.765 0.000 0.224 rg 48 751 4 22 re f Q
 BT 0.765 0.000 0.224 rg /F2 18.00 Tf 1 0 0 1 60.00 758.00 Tm (11. Rotina di\341ria: importar e comunicar) Tj ET
@@ -477,12 +478,13 @@ BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 420.80 Tm (requisito para ent
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 405.89 Tm (pagamento e demais situa\347\365es ficam fora.) Tj ET
 BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 378.98 Tm (Tr\352s datas, tr\352s objetivos) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 355.35 Tm (Data do pedido: demanda recebida e cancelamentos. Data prevista: planejamento di\341rio de) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 340.44 Tm (entregas e retiradas, inclusive pedidos sem NF. Data da nota fiscal: faturamento e indicadores) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 325.53 Tm (comerciais do Dashboard. N\343o some ou compare essas popula\347\365es como se fossem a mesma.) Tj ET
-BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 298.62 Tm (Permiss\365es e atualiza\347\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 275.00 Tm (Resumo di\341rio exige Consultar Dashboard e respeita as lojas autorizadas. Importar pedidos exige a) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 260.09 Tm (autoriza\347\343o existente em Produ\347\343o. Antes de divulgar, confirme a atualiza\347\343o dos CSVs; se n\343o) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 245.18 Tm (houver pedidos habilitados, confira a importa\347\343o. As informa\347\365es podem mudar ao longo do dia.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 340.44 Tm (entregas e retiradas, inclusive pedidos sem NF. Data da nota fiscal: faturamento das abas fiscais e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 325.53 Tm (indicadores comerciais; a Vis\343o geral aplica o recorte pela data prevista mesmo para o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 310.62 Tm (faturamento. N\343o some ou compare essas popula\347\365es como se fossem a mesma.) Tj ET
+BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 283.71 Tm (Permiss\365es e atualiza\347\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 260.09 Tm (Resumo di\341rio exige Consultar Dashboard e respeita as lojas autorizadas. Importar pedidos exige a) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 245.18 Tm (autoriza\347\343o existente em Produ\347\343o. Antes de divulgar, confirme a atualiza\347\343o dos CSVs; se n\343o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 230.27 Tm (houver pedidos habilitados, confira a importa\347\343o. As informa\347\365es podem mudar ao longo do dia.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL DO DASHBOARD | 7.4.0) Tj ET
@@ -639,35 +641,35 @@ xref
 0000005224 00000 n 
 0000010372 00000 n 
 0000010514 00000 n 
-0000016996 00000 n 
-0000017140 00000 n 
-0000020052 00000 n 
-0000020196 00000 n 
-0000025110 00000 n 
-0000025254 00000 n 
-0000028030 00000 n 
-0000028174 00000 n 
-0000032487 00000 n 
-0000032631 00000 n 
-0000036221 00000 n 
-0000036365 00000 n 
-0000039704 00000 n 
-0000039848 00000 n 
-0000043139 00000 n 
-0000043283 00000 n 
-0000045880 00000 n 
-0000046024 00000 n 
-0000050707 00000 n 
-0000050851 00000 n 
-0000056801 00000 n 
-0000056945 00000 n 
-0000060087 00000 n 
-0000060231 00000 n 
-0000065166 00000 n 
-0000065310 00000 n 
-0000065360 00000 n 
+0000017199 00000 n 
+0000017343 00000 n 
+0000020255 00000 n 
+0000020399 00000 n 
+0000025313 00000 n 
+0000025457 00000 n 
+0000028233 00000 n 
+0000028377 00000 n 
+0000032685 00000 n 
+0000032829 00000 n 
+0000036419 00000 n 
+0000036563 00000 n 
+0000039902 00000 n 
+0000040046 00000 n 
+0000043337 00000 n 
+0000043481 00000 n 
+0000046078 00000 n 
+0000046222 00000 n 
+0000051057 00000 n 
+0000051201 00000 n 
+0000057151 00000 n 
+0000057295 00000 n 
+0000060437 00000 n 
+0000060581 00000 n 
+0000065516 00000 n 
+0000065660 00000 n 
+0000065710 00000 n 
 trailer
 << /Size 38 /Root 36 0 R /Info 37 0 R >>
 startxref
-65474
+65824
 %%EOF
