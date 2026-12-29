@@ -76,7 +76,20 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
     if(path.startsWith('/rest/')){h['Content-Profile']='public';h['Accept-Profile']='public';}
     if(body!==undefined)h['Content-Type']='application/json';
     const r=await fetcher(BASE+path,{method:body===undefined?'GET':'POST',headers:h,body:body===undefined?undefined:JSON.stringify(body),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(timeout)});
-    if(!r.ok)falhar(path==='/auth/v1/user'?401:403,'Operação não autorizada ou não confirmada.');
+    if(!r.ok){
+      if(path==='/auth/v1/user')falhar(401,'Sessão inválida.');
+      if(path==='/rest/v1/rpc/bigmais_exp_acougue_v1'){
+        const detalhe=await r.json().catch(()=>null);
+        const codigo=String(detalhe?.code||'');
+        const motivos=new Set(['Conciliação inválida','Item não está em revisão','Conciliação indisponível','Vínculo ou unidade alterados. Conferência manual necessária','Registro físico alterado. Conferência manual necessária','Estado físico inválido','Item indisponível ou em revisão','Campos inesperados','Quantidade ou motivo inválido','Confira a quantidade','Sugestão inválida','Sugestão somente em divergência','Registro atualizado, consulte novamente','Inicie o item ou confira o registro já concluído','Designação inválida','Designação indisponível','Existem itens pendentes ou em revisão','Existem registros pendentes ou alterados; atualize a conferência','Início não confirmado','Conclusão não confirmada','Item inválido','Designação finalizada','Correção indisponível','Operação inválida','Requisição inválida']);
+        const motivo=motivos.has(detalhe?.message)?detalhe.message:'motivo não classificado';
+        console.warn('Falha RPC separação',r.status,/^[A-Z0-9]{5}$/.test(codigo)?codigo:'desconhecido',body?.p_operacao,motivo);
+        if(codigo==='42501'||r.status===401||r.status===403)falhar(403,'Operação não autorizada.');
+        if(codigo==='P0001'||r.status===409)falhar(409,'Registro não confirmado; confira a situação da designação.');
+        falhar(r.status>=500?503:400,'Operação não confirmada pelo banco.');
+      }
+      falhar(403,'Operação não autorizada ou não confirmada.');
+    }
     return r.json();
    };
    const u=await api('/auth/v1/user',pub,t),cl=claims(t);
