@@ -235,6 +235,8 @@ A guia **Relatórios** mostra dados e históricos da Produção. É apropriada p
 A guia **Pedidos** permite pesquisar os pedidos comerciais importados e suas informações relevantes. O painel abre com previsão do dia atual; use os campos de data e filtros quando precisar de uma consulta específica. **Limpar filtros** deve devolver a consulta ao dia atual, sem abrir uma pesquisa indiscriminada por todas as datas. Pesquisas históricas devem ser intencionais e realizadas apenas quando necessárias.
 
 ### Importação — atualizar a base de pedidos
+
+**Cancelamento posterior:** quando os arquivos oficiais informarem que um pedido anteriormente entregue foi cancelado, a importação aceita a mudança se houver motivo de cancelamento e a data original do pedido permanecer igual. O histórico é preservado. Reaberturas de pedidos finalizados e divergências de identidade continuam bloqueadas. Se a gravação não for confirmada, consulte o histórico, valide e reenvie os mesmos arquivos.
 A importação é uma **atualização da base compartilhada de pedidos**, utilizada por diferentes áreas do portal, e não apenas um procedimento para cadastrar uma DEV/TRC.
 
 1. Acesse **Produção > Importação** ou a opção correspondente de atualização da base em Solicitações.
