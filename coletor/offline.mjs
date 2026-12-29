@@ -1,7 +1,7 @@
 // Fila persistente por usuário autenticado; sem armazenamento de credenciais.
-import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v736-balanca-un';
+import { localizarBipe, estadoFisico, assinaturaFisica } from '../producao/coletor-ui.mjs?v=v740-rc1-20261229';
 function cacheProduto(catalogo, loja, codigo, produto) {
-  const n = { ...catalogo, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
+  const n = { ...catalogo, [loja + '|sku|' + produto.sku]: produto, [loja + '|' + codigo]: produto, [loja + '|' + produto.sku]: produto };
   if (produto.ean) n[loja + '|' + produto.ean] = produto;
   return n;
 }
@@ -479,7 +479,8 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
         op = 'coletor_finalizar';
       }
       const i = item(rs, dados);
-      let p = dados.sugestao && s.catalogo[i?.loja_id + '|' + dados.sugestao];
+      let p = dados.sugestao && (s.catalogo[i?.loja_id + '|sku|' + dados.sugestao] || s.catalogo[i?.loja_id + '|' + dados.sugestao]);
+      if(p && p.sku!==dados.sugestao)p=null;
       if (!p && i?.sugestao_sku === dados.sugestao && dados.sugestao)
         p = { sku: i.sugestao_sku, ean: i.sugestao_ean, descricao: i.sugestao_descricao };
       const e = preparar(rs, op, dados, p, id, manual);
