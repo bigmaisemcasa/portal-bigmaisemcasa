@@ -8,7 +8,8 @@ Portal operacional da Bigmais em Casa. Aplicação web estática (GitHub Pages) 
 
 | Objetivo | Leia / abra |
 |---|---|
-| Aprender a usar o portal | [Manual de utilização](docs/MANUAL-DO-USUARIO.md) |
+| Aprender a usar o portal | [Manual de utilização](docs/MANUAL-DO-USUARIO.md) · [PDF](docs/MANUAL-DO-USUARIO.pdf) |
+| Entender os cálculos do Dashboard | [Manual técnico](docs/MANUAL-DASHBOARD.md) · [PDF](docs/MANUAL-DASHBOARD.pdf) · [HTML](docs/MANUAL-DASHBOARD.html) |
 | Entender como o sistema funciona | [Arquitetura e mapa dos arquivos](docs/ARQUITETURA-E-MAPA.md) |
 | Localizar a implementação de cada guia | [Catálogo de módulos e fluxos](docs/CATALOGO-DE-MODULOS-E-FLUXOS.md) |
 | Descobrir a ordem dos scripts e entradas do portal | [Mapa de carregamento](docs/MAPA-DE-CARREGAMENTO.md) |
