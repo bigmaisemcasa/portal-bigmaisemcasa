@@ -674,7 +674,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 30 0 R >>
 endobj
 32 0 obj
-<< /Length 7329 >>
+<< /Length 7309 >>
 stream
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 758.00 Tm (7.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 758.00 Tm (Em caso de falha parcial, n\343o repita sem conferir primeiro o resultado registrado.) Tj ET
@@ -720,7 +720,7 @@ BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 238.02 Tm (9.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 238.02 Tm (Verifique sugest\365es apresentadas, usando a identifica\347\343o por c\363digo e descri\347\343o.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 218.11 Tm (10.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 218.11 Tm (Ao concluir, confira o estado da atividade e se todos os registros foram sincronizados.) Tj ET
-BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 193.20 Tm (Prefer\352ncia de substitui\347\343o por pedido \(desenvolvimento\)) Tj ET
+BT 0.118 0.180 0.255 rg /F2 12.50 Tf 1 0 0 1 48.00 193.20 Tm (Prefer\352ncia de substitui\347\343o por pedido) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 169.57 Tm (Na lista de produtos, cada linha de pedido mostra a prefer\352ncia de troca importada da coluna) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 154.66 Tm (OPCAO_TROCA_PRODUTO de Rotas: CANCELAR = Cancelar item, TROCAR = Troca autorizada,) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 139.75 Tm (LIGAR = Entrar em contato. Ao selecionar o pedido na janela de baixa, a mesma orienta\347\343o fica) Tj ET
@@ -1377,7 +1377,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 54 0 R >>
 endobj
 56 0 obj
-<< /Length 7240 >>
+<< /Length 7254 >>
 stream
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 758.00 Tm (4.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 758.00 Tm (Confira os dados e use Salvar composi\347\343o. Se houver conflito de vers\343o, atualize e confira o) Tj ET
@@ -1405,11 +1405,11 @@ BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 443.10 Tm (No campo Conte\372
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 428.19 Tm (os produtos com marca ap\363s a confer\352ncia dos SKUs. Na impress\343o Argox gen\351rica, a) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 413.28 Tm (coluna SKU \351 omitida; na vers\343o com marca, os c\363digos s\343o preservados.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 393.37 Tm (4.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 393.37 Tm (Informe a quantidade de cestas. O A4 utiliza uma \372nica folha para o lote todo, com duas) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 378.46 Tm (colunas: quantidade por cesta e quantidade total multiplicada pelo n\372mero de cestas \(ex.:) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 363.55 Tm (cinco cestas com dois leites por cesta = dez leites no lote\). No cabe\347alho aparecem o total de) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 348.64 Tm (cestas, os volumes e o peso do lote. Etiquetas Argox gera uma p\341gina l\363gica por cesta, com) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 333.73 Tm (os itens de cada unidade.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 393.37 Tm (Informe a quantidade de cestas. O A4 re\372ne o lote todo em uma \372nica folha, quando couber,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 378.46 Tm (com duas colunas: quantidade por cesta e quantidade total multiplicada pelo n\372mero de cestas) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 363.55 Tm (\(ex.: cinco cestas com dois leites por cesta = dez leites no lote\). No cabe\347alho aparecem o) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 348.64 Tm (total de cestas, os volumes e o peso do lote. Etiquetas Argox gera uma p\341gina l\363gica por) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 333.73 Tm (cesta, com os itens de cada unidade.) Tj ET
 BT 0.765 0.000 0.224 rg /F2 10.50 Tf 1 0 0 1 48.00 313.82 Tm (5.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 313.82 Tm (Cada etiqueta informa descri\347\343o/modelo da cesta, quantidade, SKU \(coluna omitida na) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 71.00 298.91 Tm (composi\347\343o gen\351rica da Argox\) e descri\347\343o de cada componente, em ordem alfab\351tica.) Tj ET
@@ -1635,41 +1635,41 @@ xref
 0000059561 00000 n 
 0000065770 00000 n 
 0000065914 00000 n 
-0000073295 00000 n 
-0000073439 00000 n 
-0000077391 00000 n 
-0000077535 00000 n 
-0000083216 00000 n 
-0000083360 00000 n 
-0000087917 00000 n 
-0000088061 00000 n 
-0000090487 00000 n 
-0000090631 00000 n 
-0000096587 00000 n 
-0000096731 00000 n 
-0000105498 00000 n 
-0000105642 00000 n 
-0000110951 00000 n 
-0000111095 00000 n 
-0000115833 00000 n 
-0000115977 00000 n 
-0000122465 00000 n 
-0000122609 00000 n 
-0000130081 00000 n 
-0000130225 00000 n 
-0000137671 00000 n 
-0000137815 00000 n 
-0000145107 00000 n 
-0000145251 00000 n 
-0000147792 00000 n 
-0000147936 00000 n 
-0000154503 00000 n 
-0000154647 00000 n 
-0000161061 00000 n 
-0000161205 00000 n 
-0000161255 00000 n 
+0000073275 00000 n 
+0000073419 00000 n 
+0000077371 00000 n 
+0000077515 00000 n 
+0000083196 00000 n 
+0000083340 00000 n 
+0000087897 00000 n 
+0000088041 00000 n 
+0000090467 00000 n 
+0000090611 00000 n 
+0000096567 00000 n 
+0000096711 00000 n 
+0000105478 00000 n 
+0000105622 00000 n 
+0000110931 00000 n 
+0000111075 00000 n 
+0000115813 00000 n 
+0000115957 00000 n 
+0000122445 00000 n 
+0000122589 00000 n 
+0000130061 00000 n 
+0000130205 00000 n 
+0000137651 00000 n 
+0000137795 00000 n 
+0000145101 00000 n 
+0000145245 00000 n 
+0000147786 00000 n 
+0000147930 00000 n 
+0000154497 00000 n 
+0000154641 00000 n 
+0000161055 00000 n 
+0000161199 00000 n 
+0000161249 00000 n 
 trailer
 << /Size 66 /Root 64 0 R /Info 65 0 R >>
 startxref
-161387
+161381
 %%EOF
