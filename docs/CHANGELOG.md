@@ -1,5 +1,11 @@
 # Histórico de mudanças documentadas
 
+## 29/12/2026 — Revisão integral da documentação de 7.4.0
+- Manual operacional reorganizado em 18 capítulos, com Produtos, Coletor, permissões e Dashboard integrados aos assuntos correspondentes.
+- Manual técnico de cálculos consolidado em 13 capítulos, com bases de datas, conciliação, cestas, abertura, fechamento, turnos e rupturas.
+- PDFs regenerados a partir do Markdown, com capa, índice paginado, cabeçalho e rodapé comuns; versão HTML atualizada.
+- Revisão exclusivamente documental e de seus mecanismos de geração e distribuição; nenhuma regra operacional, SQL ou rotina de dados modificada.
+
 ## Capacidade de etiquetas Argox com até 20 itens — DEV, 21/12/2026
 - Impressão Argox passa a escolher o perfil de fonte e espaçamento pela **altura real renderizada no navegador**, em vez de estimar apenas o comprimento das descrições.
 - Testes de perfis com fonte entre 10,5 e 9 pt para cestas maiores, reduzindo margens/espaçamentos sem reduzir abaixo de 9 pt; cestas com **20 itens + capa-fardo** podem caber conforme as descrições de cada produto.
