@@ -377,3 +377,63 @@ function portalDependenciasColaboradores(prefix, admin, obter, conceder) {
     if (admin || exigidas.has(codigo) || !conceder(codigo)) campo.disabled = true;
   }
 }
+
+// Permissões comerciais: catálogo ativado somente após migração do servidor.
+const portalCatalogoDashboard=[
+  [
+    "consultar_dashboard",
+    "Consultar Dashboard (visão geral)"
+  ],
+  [
+    "consultar_dashboard_comercial",
+    "Consultar Comercial"
+  ],
+  [
+    "consultar_dashboard_produtos",
+    "Consultar Produtos (indicadores)"
+  ],
+  [
+    "consultar_dashboard_produtividade",
+    "Consultar Produtividade"
+  ],
+  [
+    "consultar_dashboard_entregas",
+    "Consultar Entregas (indicadores)"
+  ],
+  [
+    "consultar_dashboard_conciliacao",
+    "Consultar Conciliação e pós-venda"
+  ],
+  [
+    "consultar_dashboard_composicoes",
+    "Consultar Composições"
+  ],
+  [
+    "consultar_dashboard_acompanhamento",
+    "Consultar Acompanhamento"
+  ],
+  [
+    "gerenciar_dashboard_grupos",
+    "Gerenciar grupos de acompanhamento"
+  ]
+];
+function portalGruposDashboard(base,ctx){
+  return ctx?.dashboard_catalogo==='v1'?[...base,['Dashboard',portalCatalogoDashboard]]:base;
+}
+function portalDependenciasDashboard(prefix,admin,obter,conceder){
+  const raiz=obter(prefix+'consultar_dashboard');if(!raiz)return;
+  const acomp=obter(prefix+'consultar_dashboard_acompanhamento');
+  const gestao=obter(prefix+'gerenciar_dashboard_grupos');
+  const dep=(campo,codigo)=>campo?.checked||conceder(codigo);
+  if(!admin){
+    for(const [codigo] of portalCatalogoDashboard.slice(1)){
+      const campo=obter(prefix+codigo);if(!campo)continue;
+      if(!dep(raiz,'consultar_dashboard')||(codigo==='gerenciar_dashboard_grupos'&&!dep(acomp,'consultar_dashboard_acompanhamento'))){if(conceder(codigo))campo.checked=false;campo.disabled=true;}
+    }
+  }
+  if(gestao?.checked&&acomp&&conceder('consultar_dashboard_acompanhamento'))acomp.checked=true;
+  if(acomp)acomp.disabled=admin||!!gestao?.checked||!conceder('consultar_dashboard_acompanhamento')||!dep(raiz,'consultar_dashboard');
+  const exigida=portalCatalogoDashboard.slice(1).some(([k])=>obter(prefix+k)?.checked);
+  if(admin||exigida&&conceder('consultar_dashboard'))raiz.checked=true;
+  raiz.disabled=admin||exigida||!conceder('consultar_dashboard');
+}

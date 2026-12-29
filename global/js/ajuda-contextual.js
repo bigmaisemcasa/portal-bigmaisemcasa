@@ -1,6 +1,6 @@
 'use strict';
 // Guia contextual sob demanda: sem imagens pesadas ou requisições adicionais na navegação.
-// Documentação oficial disponível no manual PDF do portal.
+// Documentação completa mantida no GitHub da mesma branch de desenvolvimento.
 (function iniciarAjudaContextual(){
   const conteudo={
     home:{titulo:'Tela inicial',passos:[
@@ -21,6 +21,8 @@
     producao:{titulo:'Produção e separação',passos:[
       ['Pedidos','As consultas operacionais iniciam em Hoje; selecione Amanhã quando necessário.'],
       ['Designar','Confira rotas, grupos, pedidos e produtos antes de enviar uma designação. Uma designação já enviada não deve ser recalculada ao mudar um pedido comercial.'],
+      ['Sincronização do coletor','Uma resposta HTTP indica que o servidor respondeu, não necessariamente que confirmou o envio. Confira o código de erro e a fila; não apague os dados locais.'],
+      ['Preferência de troca no coletor','Cada pedido exibe Cancelar item, Troca autorizada ou Entrar em contato, conforme Rotas. Cancelar item oculta a nova sugestão na falta; a quantidade e o motivo continuam disponíveis. Preferência ausente não significa autorização.'],
       ['Coletor e açougue','O coletor registra a execução física e o tablet do açougue acompanha o preparo. Etiquetas de balança também identificam produtos vendidos por unidade: em UN, conte unidades inteiras; em KG, informe o peso real. O campo variável da etiqueta não define quantidade.'],
       ['Impressão','Mapas e listas são auxiliares de conferência; o faturamento permanece no sistema comercial.']
     ]},
@@ -45,9 +47,27 @@
       ['Jornada','Informe entrada, intervalo e saída de acordo com a escala vigente.'],
       ['Resultado','Confira as horas trabalhadas e eventuais diferenças; o cálculo é um auxiliar e não altera a folha.']
     ]},
+    dashboard:{titulo:'Dashboard',passos:[
+      ['Produtos e cestas','Todo pedido com cesta é analisado integralmente em Composições; faturamento = valor final do pedido, sem estimativas. Os demais produtos aparecem nos detalhes.'],
+      ['Separadores, turnos e comissões','Produtividade usa a coluna SEPARADORES de Rotas, por chapa e data NF, sem duplicar pedidos com múltiplos nomes. Entregas apresenta turno e comissões registradas quando autorizado. Composições distingue faturamento direto, inclusões candidatas e faturamento do pedido.'],
+      ['Rupturas e entregadores','Em Produtos, Relatório de rupturas (PDF) gera Top 10 por departamento de faltas integrais por data prevista de entrega ou retirada, em pedidos faturados. Taxa de falta = faltas / linhas solicitadas. Exclusões em página separada; estoque C5 manual opcional por loja. Em Entregas, consulte motoristas e ajudantes por loja, sem somar as funções.'],
+      ['Rotina diária','Resumo diário: selecione a data prevista de entrega ou retirada (hoje por padrão) e a loja; copie a previsão para WhatsApp. Inclui pedidos habilitados, mesmo sem NF. Itens são linhas ativas; volumes são a soma das quantidades em UN e KG, com até três casas decimais. Não é faturamento efetivo. Importar pedidos abre a mesma rotina de Produção, apenas para quem possui autorização de importação. Selecione Completo e Rotas da mesma extração, valide, confirme e feche para atualizar os indicadores.'],
+      ['Manual e bases de cálculo','Abra Manual do Dashboard no topo da janela para consultar fórmulas, exemplos, percentuais e regras por aba. Os cartões distinguem faturamento, comparação e cobertura; use Conciliação para investigar diferenças.'],
+      ['Permissões','Colaboradores: grupo Dashboard com acesso geral, abas independentes e gestão de grupos. A gestão de grupos compartilhados exige escopo global. O acesso respeita as lojas autorizadas.'],
+      ['Leitura e receitas','Tabelas com dez registros por página; ações na primeira coluna. Em Composições, a receita genérica de cada modelo aparece logo após as cestas, com quantidade por cesta e total do pedido. A receita atual não confirma atendimento histórico.'],
+      ['Gráficos e grupos','Os gráficos exibem valor e participação na base indicada. No Acompanhamento, Gerenciar grupos abre uma janela própria; Novo grupo ou Editar substitui a lista pelo cadastro, com catálogo, remoção individual e inclusão em lote. Voltar para grupos retorna à lista. Salve para aplicar.'],
+      ['Acompanhamento','Selecione departamento, grupo ou pesquise SKU, EAN ou descrição. Consulte as vendas por data da NF e confira as linhas por pedido. Administradores com escopo global e consulta de produtos gerenciam grupos comerciais independentes de Produção.'],
+      ['Composições','Consulte o valor efetivo dos pedidos com cesta por modelo. Pedidos com vários modelos ficam separados. Clique em Conferir para ver cestas, outros produtos originais e inclusões. Não é necessário cadastrar equivalências.'],
+      ['Filtros','Escolha uma loja autorizada e um período de até 93 dias. Ao abrir, o portal usa o mês do último pedido disponível. Os filtros são aplicados no servidor.'],
+      ['Visão geral','Vendas usam pedidos faturados por data da NF. Valor inicial e final comparáveis usam pedidos com ambos os valores informados. Observe a cobertura; pedidos sem valor não entram no tíquete. Nota fiscal e pagamento são indicadores distintos.'],
+      ['Comercial','Rankings por valor conhecido, bairros e clientes identificados. CPF não é exibido. Primeiras compras, canais e bandeiras aguardam integração.'],
+      ['Produtos','UN e KG são separados; cortes não equivalem a ruptura. Pedidos com cesta são isolados nos rankings de cortes, inclusões e variações por peso; vendas por SKU permanecem integrais. Variação = final menos inicial. Clique nos cabeçalhos para ordenar. Os cálculos comerciais consideram Entregue, Pronto para entrega e Disponível para retirada, com NF numérica não zerada e data de emissão no período.'],
+      ['Entregas','Compare a conclusão dos pedidos importados e os lançamentos dos motoristas de todos os canais, incluindo Televendas. O saldo não é divergência. Sem lançamento não significa zero entregas.'],
+      ['Conciliação','Veja pedidos conciliados, divergentes e pendentes. Trocas, devoluções e estornos são separados por data de solicitação e status atual, com valores de EST, vínculos e motivos. Não reduzem automaticamente o faturamento.']
+    ]},
     produtos:{titulo:'Cadastro de Produtos e Cestas',passos:[
-      ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 
       ['Pendentes de cadastro','Abra a guia para consultar produtos ausentes do catálogo. Use Buscar pendências para atualizar ou pesquisar; Limpar volta à lista completa. A consulta não é feita ao abrir a tela principal de Produtos.'],
+      ['Consultar produtos','Pesquise por nome, SKU ou EAN; filtre por departamento e unidade. Os resultados são exibidos alfabeticamente, até 25 por página. Use Limpar para reiniciar os filtros.'], 
       ['Novo cadastro','Escolha Unidade ou Kg na lista. Selecione um departamento existente ou use + Novo departamento, ao lado de Cadastrar produto, para incluir outro (somente administrador).'],
       ['Editar produto','Em Consultar, encontre o produto e clique em Editar. Altere EAN, descrição, unidade ou departamento. O SKU permanece fixo para preservar vínculos.'],
       ['Excluir produto','Em Consultar, use Excluir. Produtos com pedidos, cestas ou vínculos de produção não podem ser excluídos. Quando permitido, confirme digitando o SKU exato.'], 
@@ -61,6 +81,7 @@
   const btn=document.getElementById('portalManualAjuda');if(!btn)return;
   let dlg=null,caixa=null;
   const titulo=()=>{
+    if(document.getElementById('painelDashboard')?.hidden===false)return 'dashboard';
     if(document.getElementById('painelProdutos')?.hidden===false)return 'produtos';
     const pares=[['painelAgendaReal','agenda'],['painelColaboradoresReal','colaboradores'],['painelProducao','producao'],['painelEntregas','entregas'],['painelSolicitacoes','solicitacoes'],['painelAcessos','acessos'],['painelHorasIntegrado','horas']];
     for(const [id,pagina] of pares)if(document.getElementById(id)?.hidden===false)return pagina;

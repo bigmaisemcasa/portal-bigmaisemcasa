@@ -70,5 +70,3 @@ body[data-vista59='home'] header .acoes-cabecalho #portalManualAjuda.btn-cabecal
 .col-registro-participantes{margin:12px 0;padding:12px;border:1px solid #d2dfeb;border-radius:10px;background:#f7f9fc}
 .col-registro-participantes>strong{display:block;margin-bottom:4px}
 .col-registro-participantes>.nota{margin:0 0 10px}
-
-#portalManualAjuda[hidden]{display:none!important}

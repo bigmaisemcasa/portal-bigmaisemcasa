@@ -1,5 +1,5 @@
 'use strict';
-/** Cadastro de produtos do portal oficial: nenhuma composição altera pedidos ou itens faturados.
+/** Cadastro de produtos do desenvolvimento: nenhuma composição altera pedidos ou itens faturados.
  * Seleção de produtos com marca existe apenas na memória até a janela ser fechada. */
 function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   let dialog,corpo,aviso,aba='consulta',cesta=null,itens=[],marcas=new Map(),csv=[],executando=false,abertura=0;
@@ -48,6 +48,8 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   const podeExcluir=()=>autorizado('excluir_produtos');
   const podeDept=()=>autorizado('gerenciar_departamentos');
   const podeCestas=()=>autorizado('gerenciar_cestas');
+  // Equivalências conservam o contrato RPC: admin com leitura e gestão de cestas.
+  const podeEquivalencias=()=>podeCestas()&&contexto()?.perfil==='admin';
   const podeImprimir=()=>autorizado('imprimir_cestas');
   const permissoesResumo=()=>{
     const lista=[['cadastrar_produtos','Cadastrar/importar'],['editar_produtos','Editar'],
@@ -84,20 +86,21 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
     dialog=document.getElementById('gestaoProdutosDialog');
     if(!dialog)throw Error('Área de Produtos não encontrada no portal.');
     dialog.setAttribute('aria-labelledby','prodTitulo');
-    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p><p id="prodPermissoesResumo" class="nota"></p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="pendentes">Pendentes de cadastro</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
+    dialog.innerHTML='<div class="prod-topo"><div><h2 id="prodTitulo">Produtos</h2><p class="nota">Consulta e gestão do cadastro de produtos e composições de cestas.</p><p id="prodPermissoesResumo" class="nota"></p></div></div><nav class="prod-abas" aria-label="Cadastro de produtos"><button class="sec" type="button" data-prod-aba="consulta">Consultar</button><button class="sec" type="button" data-prod-aba="pendentes">Pendentes de cadastro</button><button class="sec" type="button" data-prod-aba="novo">Cadastrar / importar</button><button class="sec" type="button" data-prod-aba="cestas">Cestas e etiquetas</button><button class="sec" type="button" data-prod-aba="equivalencias">Equivalências</button></nav><div id="prodCorpo"></div><p id="prodAviso" class="prod-mensagem" role="status" aria-live="polite"></p>';
     corpo=$('#prodCorpo');aviso=$('#prodAviso');
     $('#prodPermissoesResumo').textContent=permissoesResumo();
     dialog.querySelectorAll('[data-prod-aba]').forEach(b=>b.onclick=()=>selecionar(b.dataset.prodAba));
   }
   function selecionar(tipo) {
-    if(!podeLer())return;if(tipo==='novo'&&!podeCadastrar())tipo='consulta';
+    if(!podeLer())return;if((tipo==='novo'&&!podeCadastrar())||(tipo==='equivalencias'&&!podeEquivalencias()))tipo='consulta';
     aba=tipo;msg('');corpo.replaceChildren();
     atualizarIndicadorPendentes(null);
-    dialog.querySelectorAll('[data-prod-aba]').forEach(b=>{b.hidden=b.dataset.prodAba==='novo'&&!podeCadastrar();b.setAttribute('aria-pressed',String(b.dataset.prodAba===tipo));});
+    dialog.querySelectorAll('[data-prod-aba]').forEach(b=>{b.hidden=(b.dataset.prodAba==='novo'&&!podeCadastrar())||(b.dataset.prodAba==='equivalencias'&&!podeEquivalencias());b.setAttribute('aria-pressed',String(b.dataset.prodAba===tipo));});
     if(tipo==='consulta')consulta();
     if(tipo==='pendentes')pendentes();
     if(tipo==='novo')cadastro();
     if(tipo==='cestas')composicoes();
+    if(tipo==='equivalencias')portalEquivalencias({corpo,rpc,executar,msg,podeAcessar:()=>podeEquivalencias()&&aba==='equivalencias'});
   }
   function consulta() {
     // Filtros obtidos do banco real. A API retorna somente uma página em ordem alfabética.
@@ -754,12 +757,13 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
       {fonte:sortidos.length<=16?11.2:10.5,compacto:false},
       {fonte:10,compacto:true},
       {fonte:9.6,compacto:true},
-      {fonte:9,compacto:true}
+      {fonte:9,compacto:true},
+      {fonte:9,compacto:true,denso:true}
     ]:[{fonte:9.5,compacto:false}];
     function estiloDeImpressao(perfil){
       const fontePontos=perfil.fonte,fonte=fontePontos+'pt',compacto=perfil.compacto;
-      const paddingLinha=compacto?'0.42mm':'0.65mm';
-      const espacamentoLinha=compacto?'1.20':'1.24';
+      const paddingLinha=perfil.denso?'0.16mm':compacto?'0.42mm':'0.65mm';
+      const espacamentoLinha=perfil.denso?'1.14':compacto?'1.20':'1.24';
       const fonteTitulo=compacto?'12':'13';
       const fonteSub=compacto?'8.2':'9';
       const fonteResumo=compacto?'8.2':'9';

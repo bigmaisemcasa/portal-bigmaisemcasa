@@ -34,6 +34,7 @@ function portalRegrasFormularioContaExistente(
   portalDependenciasAdministrativas(prefix, admin, obter, adminKeys, conceder);
   portalDependenciasProducao(prefix, admin, obter, conceder);
   portalDependenciasColaboradores(prefix, admin, obter, conceder);
+  portalDependenciasDashboard(prefix, admin, obter, conceder);
   for (const k of chaves) {
     if (!edit || !conceder(k)) obter(prefix + k).disabled = true;
   }
@@ -58,6 +59,7 @@ function portalRegrasFormularioPerfil(obter, chaves, entregas, adminKeys, conced
     }
   }
   portalDependenciasColaboradores(prefix, false, obter, conceder);
+  portalDependenciasDashboard(prefix, false, obter, conceder);
   for (const k of chaves) {
     const e = obter(prefix + k);
     if (e && !conceder(k)) e.disabled = true;
@@ -93,6 +95,7 @@ function portalRegrasFormularioNovaConta(
   }
   portalDependenciasProducao(prefix, false, obter, conceder);
   portalDependenciasColaboradores(prefix, false, obter, conceder);
+  portalDependenciasDashboard(prefix, false, obter, conceder);
   // As dependências não podem desbloquear permissões herdadas do perfil.
   for (const k of chaves) {
     const cb = obter(prefix + k);
