@@ -1079,7 +1079,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 39 0 R >>
 endobj
 41 0 obj
-<< /Length 4553 >>
+<< /Length 4534 >>
 stream
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11 Tf 1 0 0 1 48.00 816.00 Tm (BIGMAIS EM CASA) Tj ET
@@ -1095,8 +1095,8 @@ BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 638.00 Tm (os acessos na Centr
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 624.00 Tm (A consulta respeita as lojas vinculadas e a sess\343o ativa, inclusive no servidor.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 610.00 Tm (N\343o \351 necess\341rio editar as permiss\365es da pr\363pria conta Admin.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 586.00 Tm (Abra Dashboard, selecione uma loja ou Minhas lojas autorizadas, preencha De e At\351 e clique) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 572.00 Tm (Consultar. O limite \351 93 dias inclusivos. Sem datas, o sistema usa o m\352s da \372ltima data dispon\355vel) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 558.00 Tm (na base at\351 essa data. Limpar restaura esse padr\343o. Confira o per\355odo consultado, a cobertura da) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 572.00 Tm (Consultar. Limite: 93 dias inclusivos. Sem datas, usa o primeiro dia do m\352s atual at\351 hoje,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 558.00 Tm (no hor\341rio de Bras\355lia. Limpar restaura esse padr\343o; datas futuras podem ser selecionadas.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 544.00 Tm (base e a \372ltima atualiza\347\343o. A consulta usa o estado atual dos registros importados, n\343o \351 uma) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 530.00 Tm (fotografia hist\363rica imut\341vel.) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.5 Tf 1 0 0 1 48.00 506.00 Tm (Vis\343o geral: data prevista de entrega ou retirada, inclusive faturamento e opera\347\343o.) Tj ET
@@ -1745,39 +1745,39 @@ xref
 0000116820 00000 n 
 0000120086 00000 n 
 0000120230 00000 n 
-0000124835 00000 n 
-0000124979 00000 n 
-0000130696 00000 n 
-0000130840 00000 n 
-0000133503 00000 n 
-0000133647 00000 n 
-0000138064 00000 n 
-0000138208 00000 n 
-0000139525 00000 n 
-0000139669 00000 n 
-0000142198 00000 n 
-0000142342 00000 n 
-0000146075 00000 n 
-0000146219 00000 n 
-0000149993 00000 n 
-0000150137 00000 n 
-0000153483 00000 n 
-0000153627 00000 n 
-0000156169 00000 n 
-0000156313 00000 n 
-0000161372 00000 n 
-0000161516 00000 n 
-0000167361 00000 n 
-0000167505 00000 n 
-0000172550 00000 n 
-0000172694 00000 n 
-0000177802 00000 n 
-0000177946 00000 n 
-0000182696 00000 n 
-0000182840 00000 n 
-0000187664 00000 n 
+0000124816 00000 n 
+0000124960 00000 n 
+0000130677 00000 n 
+0000130821 00000 n 
+0000133484 00000 n 
+0000133628 00000 n 
+0000138045 00000 n 
+0000138189 00000 n 
+0000139506 00000 n 
+0000139650 00000 n 
+0000142179 00000 n 
+0000142323 00000 n 
+0000146056 00000 n 
+0000146200 00000 n 
+0000149974 00000 n 
+0000150118 00000 n 
+0000153464 00000 n 
+0000153608 00000 n 
+0000156150 00000 n 
+0000156294 00000 n 
+0000161353 00000 n 
+0000161497 00000 n 
+0000167342 00000 n 
+0000167486 00000 n 
+0000172531 00000 n 
+0000172675 00000 n 
+0000177783 00000 n 
+0000177927 00000 n 
+0000182677 00000 n 
+0000182821 00000 n 
+0000187645 00000 n 
 trailer
 << /Size 73 /Root 38 0 R >>
 startxref
-187808
+187789
 %%EOF
