@@ -651,3 +651,7 @@ Exemplo validado (01 a 29/12): 29 pedidos com cesta, R$ 14.981,35, sendo 28 pedi
 
 ### Versionamento uniforme dos aplicativos
 Portal, Coletor, Açougue, Consulta de separação, Minhas Entregas, Cálculo de Horas e Acompanhamento exibem v7.4.0-rc1 no desenvolvimento. A promoção seletiva gera v7.4.0 nos mesmos pontos, preservando as páginas oficiais independentes. O cache estático do coletor muda de versão sem tocar IndexedDB, fila, autenticação ou dados. Se o coletor apresentar aviso de atualização, finalize a operação e use o botão de atualização existente. Os identificadores de cache de módulos não alterados permanecem intencionalmente independentes.
+
+
+### Correção de 29/12/2026 — Admin e data prevista
+Visão geral usa a data prevista de entrega ou retirada, inclusive o gráfico e a situação operacional. Faturamento continua exigindo NF válida e status elegível. Pedido faturado em 28/12 para entrega em 29/12 entra em 29/12. Demais abas conservam suas bases atuais. Admin (conta administrativa) recebe automaticamente todas as nove permissões do Dashboard; os demais perfis continuam com concessões individuais, respeitando lojas e sessão.

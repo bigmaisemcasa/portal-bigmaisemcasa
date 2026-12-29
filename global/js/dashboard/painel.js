@@ -1,6 +1,6 @@
 'use strict';
 // Consulta real por demanda. Dados agregados e escopo definidos no servidor.
-function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarPrevisao, consultarRupturas, consultarComposicoes, consultarAcompanhamento, podeImportar=()=>false, montarImportacao}) {
+function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consultarVisaoEntrega, consultarPrevisao, consultarRupturas, consultarComposicoes, consultarAcompanhamento, podeImportar=()=>false, montarImportacao}) {
   const root = document.getElementById('dashboardConteudo');
   let geracao=0, fecharJanela=null;
   const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -195,7 +195,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const relatorio=el('button','Resumo diário','sec'),importar=el('button','Importar pedidos');
     relatorio.type=importar.type='button';relatorio.setAttribute('aria-haspopup','dialog');importar.setAttribute('aria-haspopup','dialog');
     importar.hidden=!podeImportar();acoes.append(relatorio,importar,ajuda);h.append(el('h2','Dashboard'),acoes);
-    const aviso=el('p','Vendas: data da nota fiscal. Operação: data do pedido ou previsão de entrega. Pós-venda: data da solicitação. Valores informados excluem campos ausentes; consulte as pendências de informação.','dash-aviso');
+    const aviso=el('p',null,'dash-aviso');
     const form=el('form',null,'dash-filtros');
     const loja=el('select');loja.append(new Option('Minhas lojas autorizadas',''));
     for(const l of contexto()?.lojas||[])loja.append(new Option(l.rotulo,l.id));
@@ -209,12 +209,14 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const nomes=['Visão geral','Comercial','Produtos','Produtividade','Entregas','Conciliação','Composições','Acompanhamento'];
     const permissoes=["consultar_dashboard","consultar_dashboard_comercial","consultar_dashboard_produtos","consultar_dashboard_produtividade","consultar_dashboard_entregas","consultar_dashboard_conciliacao","consultar_dashboard_composicoes","consultar_dashboard_acompanhamento"];
     const permite=i=>contexto()?.dashboard_catalogo!=='v1'||contexto()?.acoes?.includes(permissoes[i]);
-    let ativa=0,v=null,sequencia=0,lojaConsultada=null;
-    const botoes=nomes.map((nome,i)=>{const b=el('button',nome,'sec');b.type='button';b.addEventListener('click',()=>{if(podeAcessar()&&permite(i)){ativa=i;render();}});tabs.append(b);return b;});
+    let ativa=0,v=null,sequencia=0,lojaConsultada=null,aplicados=null,cache={};
+    const modo=()=>ativa===0?'entrega':'fiscal';
+    const botoes=nomes.map((nome,i)=>{const b=el('button',nome,'sec');b.type='button';b.addEventListener('click',()=>{if(podeAcessar()&&permite(i)&&!consultarBtn.disabled){const anterior=modo();ativa=i;if(modo()!==anterior)carregar(true);else render();}});tabs.append(b);return b;});
     function render(){
       if(!podeAcessar())return;
       if(!permite(ativa))ativa=0;
       botoes.forEach((b,i)=>{b.hidden=!permite(i);b.classList.toggle('sec',i!==ativa);b.setAttribute('aria-pressed',String(i===ativa));});
+      aviso.textContent=modo()==='entrega'?'Visão geral: data prevista de entrega ou retirada. Faturamento exige NF válida e situação elegível. Operação: pedidos agendados para o período, inclusive cancelados.':'Vendas: data da nota fiscal. Operação: data do pedido ou previsão de entrega. Pós-venda: data da solicitação. Valores informados excluem campos ausentes.';
       conteudo.replaceChildren();if(!v)return;
       const r=v.resumo,i=v.itens||{},c=v.conciliacao,o=v.operacional,pv=v.posvenda;
       const ranking=(titulo,rows,totalPedidos=r.pedidos,totalValor=r.valor_faturado)=>tabela(titulo,['Nome','Pedidos','Valor informado','% pedidos','% valor'],rows.map(x=>[x.nome,numero(x.pedidos),dinheiro(x.valor),percentual(x.pedidos,totalPedidos),percentual(x.valor,totalValor)]));
@@ -235,10 +237,10 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
         const descontos=[['Promoções','promocao'],['Cupons','cupom'],['Total de descontos de produtos','produtos'],['Desconto de frete','frete'],['Cashback','cashback']];
         const tabelaDescontos=tabela('Descontos e cashback',['Tipo','Valor informado','% do faturamento','Pedidos com desconto','% dos pedidos','Pedidos sem informação'],descontos.map(([nome,chave])=>[nome,dinheiro(r['desconto_'+chave]),percentual(r['desconto_'+chave],r.valor_faturado),numero(r['pedidos_'+chave]),percentual(r['pedidos_'+chave],r.pedidos),numero(r.pedidos-r['cobertura_'+chave])]));
         tabelaDescontos.append(el('p','Promoções e cupons podem compor o total de descontos de produtos. Frete e cashback são exibidos separadamente. Não some as categorias nem desconte novamente do faturamento.','nota'));
-        const op=el('div',null,'dash-kpis');op.append(cartao('Pedidos recebidos',numero(o.recebidos),'Data do pedido'),cartao('Cancelados',numero(o.cancelados),'Data do pedido'),cartao('Sem critério de faturamento',numero(o.sem_criterio_fiscal),'Não cancelados; data do pedido'));
-        conteudo.append(k,el('h3','Comparação inicial × final'),comparacao,cobertura,graficoLinha('Faturamento por dia',v.diario,v.inicio,v.fim),graficoModalidade(r),tabelaDescontos);
+        const op=el('div',null,'dash-kpis');op.append(cartao('Pedidos previstos',numero(o.recebidos),'Data prevista de entrega ou retirada'),cartao('Cancelados',numero(o.cancelados),'Data prevista'),cartao('Sem critério de faturamento',numero(o.sem_criterio_fiscal),'Não cancelados; data prevista'));
+        conteudo.append(k,el('h3','Comparação inicial × final'),comparacao,cobertura,graficoLinha('Faturamento por data prevista',v.diario,v.inicio,v.fim),graficoModalidade(r),tabelaDescontos);
         if(permite(5))conteudo.append(el('p','Devoluções, trocas e estornos estão detalhados na aba Conciliação; não são abatidos novamente do faturamento.','nota'));
-        conteudo.append(el('h3','Operação · data do pedido'),op,grafico('Pedidos por status',v.status.map(x=>[situacao(x.nome),x.quantidade]),numero,{total:o.recebidos,base:'pedidos recebidos no período'}),el('p','Pedidos faturados com previsão para o mesmo dia da compra: '+numero(r.mesmo_dia)+' · '+percentual(r.mesmo_dia,r.com_previsao)+' dos '+numero(r.com_previsao)+' pedidos com previsão informada.','nota'));
+        conteudo.append(el('h3','Operação · data prevista de atendimento'),op,grafico('Pedidos por status',v.status.map(x=>[situacao(x.nome),x.quantidade]),numero,{total:o.recebidos,base:'pedidos previstos no período'}),el('p','Pedidos faturados com previsão para o mesmo dia da compra: '+numero(r.mesmo_dia)+' · '+percentual(r.mesmo_dia,r.com_previsao)+' dos '+numero(r.com_previsao)+' pedidos com previsão informada.','nota'));
         if(permite(2)){
           conteudo.append(
             tabela('Movimentação dos produtos',['Indicador','Resultado'],[
@@ -310,18 +312,23 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
         conteudo.append(k,grafico('Conciliação',[['Conciliados',c.corretos],['Divergentes',c.divergentes],['Pendentes',c.pendentes]],numero,{base:'pedidos submetidos à conciliação'}),tabela('Até 100 divergências e pendências',['Loja','Pedido','Informado','Calculado','Diferença','% do valor informado'],v.divergencias.map(x=>[x.loja,x.pedido,dinheiro(x.informado),dinheiro(x.calculado),dinheiro(x.diferenca),percentual(x.diferenca,x.informado)])),el('h3','Pós-venda · data da solicitação'),pos,grafico('Motivos das devoluções',v.motivos_posvenda.filter(x=>x.tipo==='DEV').map(x=>[situacao(x.motivo),x.quantidade]),numero,{base:'registros de devolução do período'}),tabela('Trocas, devoluções e estornos',['Tipo','Status','Quantidade','% do tipo','Estorno informado','Valor devolvido informado em EST','EST sem valor válido','Pedido localizado','DEV vinculada'],v.solicitacoes.map(x=>[String(x.tipo??'').replace(/_/g,' '),situacao(x.status),numero(x.quantidade),percentual(x.quantidade,somarInformados(v.solicitacoes.filter(s=>s.tipo===x.tipo).map(s=>s.quantidade))),dinheiro(x.valor_estorno),dinheiro(x.valor_devolvido_registrado),numero(x.sem_valor),numero(x.pedidos_localizados),numero(x.dev_vinculadas)])),tabela('Motivos por tipo',['Tipo','Motivo','Quantidade','% do tipo'],v.motivos_posvenda.map(x=>[x.tipo,situacao(x.motivo),numero(x.quantidade),percentual(x.quantidade,somarInformados(v.motivos_posvenda.filter(m=>m.tipo===x.tipo).map(m=>m.quantidade)))])),el('p','Conciliação: soma dos valores finais das linhas + taxa informada − desconto total de produtos − cashback. Linhas inativas com valor residual exigem conferência; não as descarte silenciosamente. Pós-venda por data da solicitação e status atual, não por data de pagamento. Valor devolvido e estorno são campos distintos do mesmo EST, não somar. Não deduzimos automaticamente os estornos do faturamento: falta validar se já foram refletidos na origem e a data financeira efetiva.','nota'));
       }
     }
-    async function carregar(){
+    async function carregar(reutilizar=false){
       if(!podeAcessar()||ocupado())return;
-      if((inicio.value&&!fim.value)||(!inicio.value&&fim.value)||inicio.value>fim.value){status.textContent='Informe um período válido.';return;}
-      if(inicio.value&&((Date.parse(fim.value)-Date.parse(inicio.value))/86400000>92)){status.textContent='Selecione até 93 dias.';return;}
-      const s=++sequencia,g=geracao;v=null;conteudo.replaceChildren();status.textContent='Consultando dados…';consultarBtn.disabled=true;
+      if(!reutilizar||!aplicados){
+        if((inicio.value&&!fim.value)||(!inicio.value&&fim.value)||inicio.value>fim.value){status.textContent='Informe um período válido.';return;}
+        if(inicio.value&&((Date.parse(fim.value)-Date.parse(inicio.value))/86400000>92)){status.textContent='Selecione até 93 dias.';return;}
+        aplicados={p_inicio:inicio.value||null,p_fim:fim.value||null,p_loja:loja.value||null};cache={};
+      }
+      const m=modo(),s=++sequencia,g=geracao,filtros={...aplicados};
+      v=null;render();status.textContent='Consultando dados…';consultarBtn.disabled=true;
       try{
-        const filtroLoja=loja.value||null,rotuloLoja=filtroLoja?loja.selectedOptions[0]?.text||filtroLoja:'Todas as lojas autorizadas';
-        const d=await consultar({p_inicio:inicio.value||null,p_fim:fim.value||null,p_loja:filtroLoja});
+        const filtroLoja=filtros.p_loja,rotuloLoja=filtroLoja?(contexto()?.lojas||[]).find(x=>x.id===filtroLoja)?.rotulo||filtroLoja:'Todas as lojas autorizadas';
+        const d=cache[m]||await (m==='entrega'?consultarVisaoEntrega:consultar)(filtros);
         if(g!==geracao||s!==sequencia||!podeAcessar())return;
-        if(!d||!d.resumo||!d.operacional||!Array.isArray(d.status)||(permite(2)&&!d.itens)||(permite(5)&&(!d.conciliacao||!d.posvenda)))throw Error('Resposta incompleta');
-        v=d;lojaConsultada=filtroLoja;inicio.value=d.inicio;fim.value=d.fim;
-        status.textContent='Consulta: '+data(d.inicio)+' a '+data(d.fim)+' · '+rotuloLoja+' · '+numero(d.resumo.pedidos)+' pedidos faturados. Base disponível: '+data(d.base_inicio)+' a '+data(d.base_fim)+' · Última atualização dos pedidos: '+(d.ultima_importacao?new Date(d.ultima_importacao).toLocaleString('pt-BR'):'não informada')+'.';
+        if(!d||!d.resumo||!d.operacional||!Array.isArray(d.status)||(permite(2)&&!d.itens)||(m==='entrega'&&d.base_data!=='data_prevista')||(m==='fiscal'&&permite(5)&&(!d.conciliacao||!d.posvenda)))throw Error('Resposta incompleta');
+        v=d;cache[m]=d;lojaConsultada=filtroLoja;
+        if(!reutilizar){inicio.value=d.inicio;fim.value=d.fim;aplicados={...filtros,p_inicio:d.inicio,p_fim:d.fim};}
+        status.textContent='Consulta por '+(m==='entrega'?'entrega ou retirada prevista':'data NF (vendas)')+': '+data(d.inicio)+' a '+data(d.fim)+' · '+rotuloLoja+' · '+numero(d.resumo.pedidos)+' pedidos faturados. Base disponível: '+data(d.base_inicio)+' a '+data(d.base_fim)+' · Última atualização dos pedidos: '+(d.ultima_importacao?new Date(d.ultima_importacao).toLocaleString('pt-BR'):'não informada')+'.';
         render();
       }catch(e){if(g===geracao&&s===sequencia){v=null;conteudo.replaceChildren();status.textContent='Consulta indisponível. Confira sua sessão, o período e tente novamente.';}}
       finally{if(g===geracao&&s===sequencia)consultarBtn.disabled=false;}

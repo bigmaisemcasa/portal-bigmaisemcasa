@@ -72,6 +72,7 @@ const gestaoDashboard = portalCriarDashboard({
   podeAcessar: podeAbrirDashboard,
   ocupado: () => busy,
   contexto: () => permissions,
+  consultarVisaoEntrega: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_visao_entrega_v1', filtros, true)).data,
   consultar: async filtros => {
     const { data } = await post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true);
     return data;
