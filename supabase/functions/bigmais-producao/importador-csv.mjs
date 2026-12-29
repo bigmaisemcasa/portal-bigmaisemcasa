@@ -257,6 +257,7 @@ function prepararImportacao(completo, rotas, lojasAutorizadas, incluirCliente, p
     const d = r.d,
       key = chave(r, 'LOJA', 'PEDIDO');
     if (porPedido.has(key)) err(r, 'Pedido repetido no arquivo Rotas.');
+    if (d.SEPARADORES && (d.SEPARADORES.length > 500 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(d.SEPARADORES))) err(r, 'SEPARADORES: conteúdo inválido.');
     const header = {
       loja_id: LOJAS[d.LOJA],
       pedido_id: d.PEDIDO,
@@ -288,6 +289,7 @@ function prepararImportacao(completo, rotas, lojasAutorizadas, incluirCliente, p
         forma_pagamento: d.FORMA_PAGAMENTO || null,
         status_pagamento: null,
         motivo_cancelamento: d.MOTIVO_CANCELAMENTO || null,
+        ...(Object.hasOwn(d,'SEPARADORES') ? {separadores: d.SEPARADORES || null} : {}),
       },
       itens: [],
       sku: new Set(),

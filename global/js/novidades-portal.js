@@ -3,29 +3,124 @@
 // Identificador editorial independente da versão técnica. Alterar somente em mudanças significativas.
 // Manter o mesmo id em hotfixes; revisar o conteúdo na preparação de cada lançamento.
 const PORTAL_COMUNICADO_ATUAL = {
-  "id": "2026-12-v738-produtos-pendentes",
-  "titulo": "Novidades do Portal Bigmais em Casa — 7.3.8",
-  "introducao": "Na Produção, os pedidos previstos para hoje aparecem por padrão, e os de amanhã podem ser selecionados. Designações antigas e dados históricos permanecem preservados. As demais áreas mantêm suas consultas.",
+  "id": "2026-12-v740-dashboard-coletor",
+  "titulo": "Novidades do Portal Bigmais em Casa — 7.4.0",
+  "introducao": "Novos indicadores e relatórios, melhorias no coletor e preservação das funcionalidades existentes.",
   "blocos": [
-    ["Produtos — Pendentes e permissões 7.3.8", [
-      "Produtos identifica SKUs presentes em pedidos recentes que ainda não estão no catálogo, sem alterar os pedidos.",
-      "Na guia Pendentes de cadastro, confira descrição, EAN, unidade e departamento antes de confirmar o cadastro; a pendência desaparece depois da inclusão.",
-      "As sete ações de Produtos podem ser editadas em Administração > Acessos: consulta, cadastro/importação, edição, exclusão, departamentos, composições e impressão.",
-      "Os acessos atuais são preservados: Admin tem todas as ações; Atendimento mantém consulta e impressão."
-    ]],
-    ["Produtos e permissões — 7.3.7", [
-      "Administrador: consulta, cadastro, edição, importação, exclusão protegida, composição de cestas e impressão.",
-      "Atendimento: consulta, conferência de SKU e impressão, sem permissão para alterar cadastros ou composições.",
-      "Etiqueta Argox: impressão genérica em duas colunas, sem SKU vazio, com maior área para descrição e maior espaçamento, preservando preto e branco e controle de altura.",
-      "Acesso rápido: os atalhos para Consulta de protocolos, Consulta de separação, App do Coletor e App do Açougue estão disponíveis na entrada do portal."
-    ]],
-    ["Agenda e Coletor — 7.3.6", ["Agenda: eventos podem incluir participantes adicionais autorizados da mesma loja, sem alterar o responsável principal. Consulte Detalhes na Agenda e em Colaboradores.", "Coletor: etiqueta de balança com EAN válido identifica produtos por Unidade ou Kg; o valor variável nunca substitui a quantidade ou o peso real informado.", "Manual completo em PDF no portal, com Ajuda contextual por área."]],
-    ["Produtos e Cestas — 7.3.5", ["Nova área Produtos para consulta por nome, SKU, EAN, departamento e unidade.", "Administradores podem cadastrar, importar, editar e excluir produtos sem vínculos, com auditoria e confirmação de SKU.", "Componha cestas, registre pesos com vírgula móvel (150 = 0,150 kg) e imprima A4 ou etiquetas Argox monocromáticas.", "Etiquetas Argox comportam até 20 itens se couberem com boa legibilidade. Caso contrário, utilize a impressão A4."]],
-    ["Organização interna — 7.3.4", ["Os cálculos de entregas e o Excel de conferência do RH foram organizados em módulo próprio, sem mudança no preenchimento ou nos relatórios.", "O acesso à Produção, ao coletor, ao açougue e às demais guias permanece igual."]],
-    ["Produção mais objetiva — 7.3.3", ["Pedidos operacionais são consultados no banco apenas para hoje e amanhã, sem varrer outros dias desnecessariamente.", "O painel abre em Hoje; Amanhã é uma seleção opcional. As guias históricas mantêm suas opções para conferência.", "Produtos de designações em andamento continuam disponíveis mesmo quando o pedido está fora da janela. O coletor, o açougue e o histórico comercial não tiveram seus fluxos alterados.", "O atalho Ajuda / Manual aparece no cabeçalho do portal autenticado e abre o guia de utilização atualizado em outra guia."]],
-    ["Correções 7.3.2", ["O acesso à Consulta de separação acompanha o mesmo padrão visual dos botões de Produção.", "Colaboradores autorizados podem criar e editar eventos na própria ficha, sem obter permissão para cadastrar férias, advertências ou outros registros funcionais em seu nome."]],
-    ["Estabilidade e designações — 7.3.1", ["Consultas da produção e gestão do açougue foram otimizadas para evitar carregamentos excessivos.", "Designações registram uma cópia imutável no envio; mudanças posteriores no pedido comercial não recalculam as quantidades designadas.", "Um pedido cancelado deixa a fila ativa, sem apagar os registros históricos ou as baixas físicas.", "Sugestões vinculadas sem resposta do atendimento por 2 horas são encerradas automaticamente. Se necessário, faça um novo envio pela sugestão avulsa manual.", "As alternativas já autorizadas pelo cliente não são canceladas por essa regra."]],
-    ["Gestão do açougue", ["Acesse Produção > Açougue e use o QR Code para abrir o painel no tablet.", "O tablet apresenta os preparos do dia vigente, na ordem de envio das designações, por pedido e produto.", "Registre faltas com sugestão opcional. A gestão confirma a autorização, quantidade e corte com o cliente antes de liberar a alternativa prioritária.", "Acompanhe faltas, alternativas, contadores diários e histórico. A conclusão automática não finaliza o pedido comercial.", "Designações por pedido podem reunir rotas diferentes da mesma loja no açougue, desde que sejam elegíveis para o painel de preparo.", "Os acessos ao açougue utilizam as permissões de produção existentes; a habilitação individual de separador é feita no cadastro de colaboradores.", "O tablet retoma a sessão e atualiza a fila ao restabelecer a conexão. Quando a consulta falha, as ações de preparo são bloqueadas até nova confirmação.", "Sugestões enviadas a partir de um item indisponível permanecem vinculadas à designação; sugestões avulsas continuam disponíveis.", "O histórico de designações encerradas preserva os dados registrados no encerramento, mesmo após atualizações do pedido. Designações abertas sem execução podem ser canceladas; as parcialmente executadas podem ser encerradas com justificativa e conferência da sincronização, preservando as baixas existentes."]],
+    [
+      "Dashboard e permissões",
+      [
+        "Indicadores por loja e período: Visão geral, Comercial, Produtos, Produtividade, Entregas, Conciliação, Composições e Acompanhamento.",
+        "Acessos editáveis; histórico dos separadores depende da reimportação da coluna SEPARADORES.",
+        "Importação de pedidos, resumo WhatsApp diário, volumes UN + KG, turnos, comissões, grupos e análise integral de cestas."
+      ]
+    ],
+    [
+      "Produtos e rupturas",
+      [
+        "Relatório PDF Top 10 por departamento, pela data prevista de entrega ou retirada dos pedidos faturados; sem pedidos com cesta.",
+        "Taxa de falta e participação no departamento com denominadores explícitos; estoque C5 opcional manual, por loja e data.",
+        "Faturamento efetivo integral dos pedidos com cesta, sem estimativa de componentes; pendências, ações de Produtos e cache preservados."
+      ]
+    ],
+    [
+      "Coletor e açougue",
+      [
+        "EAN curto com zeros, etiquetas de balança UN/KG e bloqueio de ambiguidades.",
+        "Preferência de troca do cliente, sem nova sugestão em Cancelar item.",
+        "Fila offline preservada, timeout de 30 segundos e códigos HTTP explícitos; sem alteração automática de quantidade."
+      ]
+    ],
+    [
+      "Cestas e manual",
+      [
+        "Receitas de referência e impressão Argox monocromática; formato oficial preservado, tentativa compacta de 9 pt e opção A4.",
+        "Manual operacional, ajuda e manual de cálculos atualizados.",
+        "Importação preserva cancelamento posterior com motivo, sem reabertura de pedidos finalizados."
+      ]
+    ],
+    [
+      "Produtos — Pendentes e permissões 7.3.8",
+      [
+        "Produtos identifica SKUs presentes em pedidos recentes que ainda não estão no catálogo, sem alterar os pedidos.",
+        "Na guia Pendentes de cadastro, confira descrição, EAN, unidade e departamento antes de confirmar o cadastro; a pendência desaparece depois da inclusão.",
+        "As sete ações de Produtos podem ser editadas em Administração > Acessos: consulta, cadastro/importação, edição, exclusão, departamentos, composições e impressão.",
+        "Os acessos atuais são preservados: Admin tem todas as ações; Atendimento mantém consulta e impressão."
+      ]
+    ],
+    [
+      "Produtos e permissões — 7.3.7",
+      [
+        "Administrador: consulta, cadastro, edição, importação, exclusão protegida, composição de cestas e impressão.",
+        "Atendimento: consulta, conferência de SKU e impressão, sem permissão para alterar cadastros ou composições.",
+        "Etiqueta Argox: impressão genérica em duas colunas, sem SKU vazio, com maior área para descrição e maior espaçamento, preservando preto e branco e controle de altura.",
+        "Acesso rápido: os atalhos para Consulta de protocolos, Consulta de separação, App do Coletor e App do Açougue estão disponíveis na entrada do portal."
+      ]
+    ],
+    [
+      "Agenda e Coletor — 7.3.6",
+      [
+        "Agenda: eventos podem incluir participantes adicionais autorizados da mesma loja, sem alterar o responsável principal. Consulte Detalhes na Agenda e em Colaboradores.",
+        "Coletor: etiqueta de balança com EAN válido identifica produtos por Unidade ou Kg; o valor variável nunca substitui a quantidade ou o peso real informado.",
+        "Manual completo em PDF no portal, com Ajuda contextual por área."
+      ]
+    ],
+    [
+      "Produtos e Cestas — 7.3.5",
+      [
+        "Nova área Produtos para consulta por nome, SKU, EAN, departamento e unidade.",
+        "Administradores podem cadastrar, importar, editar e excluir produtos sem vínculos, com auditoria e confirmação de SKU.",
+        "Componha cestas, registre pesos com vírgula móvel (150 = 0,150 kg) e imprima A4 ou etiquetas Argox monocromáticas.",
+        "Etiquetas Argox comportam até 20 itens se couberem com boa legibilidade. Caso contrário, utilize a impressão A4."
+      ]
+    ],
+    [
+      "Organização interna — 7.3.4",
+      [
+        "Os cálculos de entregas e o Excel de conferência do RH foram organizados em módulo próprio, sem mudança no preenchimento ou nos relatórios.",
+        "O acesso à Produção, ao coletor, ao açougue e às demais guias permanece igual."
+      ]
+    ],
+    [
+      "Produção mais objetiva — 7.3.3",
+      [
+        "Pedidos operacionais são consultados no banco apenas para hoje e amanhã, sem varrer outros dias desnecessariamente.",
+        "O painel abre em Hoje; Amanhã é uma seleção opcional. As guias históricas mantêm suas opções para conferência.",
+        "Produtos de designações em andamento continuam disponíveis mesmo quando o pedido está fora da janela. O coletor, o açougue e o histórico comercial não tiveram seus fluxos alterados.",
+        "O atalho Ajuda / Manual aparece no cabeçalho do portal autenticado e abre o guia de utilização atualizado em outra guia."
+      ]
+    ],
+    [
+      "Correções 7.3.2",
+      [
+        "O acesso à Consulta de separação acompanha o mesmo padrão visual dos botões de Produção.",
+        "Colaboradores autorizados podem criar e editar eventos na própria ficha, sem obter permissão para cadastrar férias, advertências ou outros registros funcionais em seu nome."
+      ]
+    ],
+    [
+      "Estabilidade e designações — 7.3.1",
+      [
+        "Consultas da produção e gestão do açougue foram otimizadas para evitar carregamentos excessivos.",
+        "Designações registram uma cópia imutável no envio; mudanças posteriores no pedido comercial não recalculam as quantidades designadas.",
+        "Um pedido cancelado deixa a fila ativa, sem apagar os registros históricos ou as baixas físicas.",
+        "Sugestões vinculadas sem resposta do atendimento por 2 horas são encerradas automaticamente. Se necessário, faça um novo envio pela sugestão avulsa manual.",
+        "As alternativas já autorizadas pelo cliente não são canceladas por essa regra."
+      ]
+    ],
+    [
+      "Gestão do açougue",
+      [
+        "Acesse Produção > Açougue e use o QR Code para abrir o painel no tablet.",
+        "O tablet apresenta os preparos do dia vigente, na ordem de envio das designações, por pedido e produto.",
+        "Registre faltas com sugestão opcional. A gestão confirma a autorização, quantidade e corte com o cliente antes de liberar a alternativa prioritária.",
+        "Acompanhe faltas, alternativas, contadores diários e histórico. A conclusão automática não finaliza o pedido comercial.",
+        "Designações por pedido podem reunir rotas diferentes da mesma loja no açougue, desde que sejam elegíveis para o painel de preparo.",
+        "Os acessos ao açougue utilizam as permissões de produção existentes; a habilitação individual de separador é feita no cadastro de colaboradores.",
+        "O tablet retoma a sessão e atualiza a fila ao restabelecer a conexão. Quando a consulta falha, as ações de preparo são bloqueadas até nova confirmação.",
+        "Sugestões enviadas a partir de um item indisponível permanecem vinculadas à designação; sugestões avulsas continuam disponíveis.",
+        "O histórico de designações encerradas preserva os dados registrados no encerramento, mesmo após atualizações do pedido. Designações abertas sem execução podem ser canceladas; as parcialmente executadas podem ser encerradas com justificativa e conferência da sincronização, preservando as baixas existentes."
+      ]
+    ],
     [
       "Base compartilhada de pedidos",
       [
@@ -136,6 +231,7 @@ function portalCriarNovidades({ambiente, identidade, obterStorage, escopo=()=> '
     colaboradores:/colaborador|agenda|jornada|férias|folga/i,
     acessos:/acesso|permiss|funcionário|cadastro/i,
     horas:/jornada|hora|rh/i,
+    dashboard:/dashboard|ruptura|indicadores|comiss/i,
     produtos:/produto|catálogo|cesta/i
   });
   function blocosAtuais(){
