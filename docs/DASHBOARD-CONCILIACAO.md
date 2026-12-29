@@ -2,13 +2,13 @@
 
 ## Referência vigente — 29/12/2026
 
-O [Manual do Dashboard](MANUAL-DASHBOARD.md) consolida todos os indicadores, fórmulas, exemplos e permissões. O [manual geral em PDF](MANUAL-DO-USUARIO.pdf) contém o capítulo 18 completo, com a rotina diária e os cálculos nas páginas 29–30. As fases e anotações mais antigas abaixo são histórico, não instruções vigentes.
+O [Manual do Dashboard](MANUAL-DASHBOARD.md) é a referência vigente de critérios, fórmulas, exemplos e permissões; consulte também sua [versão em PDF](MANUAL-DASHBOARD.pdf). O [manual geral em PDF](MANUAL-DO-USUARIO.pdf) apresenta o procedimento operacional no capítulo 18. As fases e anotações abaixo são registros históricos e não prevalecem sobre o manual técnico vigente.
 
 ### Populações e datas
 - Demanda operacional recebida: `data_pedido`, status conforme indicador.
 - Previsão de vendas: `data_prevista`, pedido não arquivado, modalidade ENTREGA ou RETIRADA e status PAGAMENTO AUTORIZADO, EM SEPARACAO, EM FATURAMENTO, PRONTO PARA ENTREGA, DISPONIVEL PARA RETIRADA ou ENTREGUE. Não exige NF. Outras situações não entram.
-- Faturamento efetivo: `data_nota_fiscal`, status ENTREGUE, PRONTO PARA ENTREGA ou DISPONIVEL PARA RETIRADA, NF numérica não zerada e data informada. Este é o critério da importação, não confirmação de pagamento ou validade fiscal externa.
-- A previsão é uma consulta independente, somente leitura: `public.bigmais_exp_dashboard_previsao_diaria_v1(p_data,p_loja)` chama a função interna `bigmais_exp.dashboard_previsao_diaria_v1`. Sessão ativa, consultar_dashboard e escopo por loja são verificados no servidor. A visão financeira permanece na RPC de resumo.
+- Faturamento efetivo: `data_prevista` na Visão geral e `data_nota_fiscal` nas abas fiscais, status ENTREGUE, PRONTO PARA ENTREGA ou DISPONIVEL PARA RETIRADA, NF numérica não zerada e data informada. Este é o critério da importação, não confirmação de pagamento ou validade fiscal externa.
+- A previsão é uma consulta independente, somente leitura: `public.bigmais_exp_dashboard_previsao_diaria_v1(p_data,p_loja)` chama a função interna `bigmais_exp.dashboard_previsao_diaria_v1`. Sessão ativa, consultar_dashboard e escopo por loja são verificados no servidor. A Visão geral usa a RPC de visão por entrega; as abas fiscais usam a RPC de resumo.
 
 ### Fórmulas da previsão diária
 | Indicador | Numerador / valor | Denominador ou regra |
@@ -136,7 +136,7 @@ Em Acompanhamento, Gerenciar grupos abre uma janela modal independente dos indic
 Em Colaboradores, as permissões do grupo Dashboard são editáveis para perfis não administrativos: acesso à visão geral e sete abas independentes; Gerenciar grupos depende de Acompanhamento e escopo global (grupos compartilhados). Administrador protegido mantém todas as permissões, conforme regra do portal. Nenhum perfil operacional recebe acesso automático. A visão geral inclui totais comerciais e operacionais agregados; resumo de produtos e pós-venda só aparece com a permissão respectiva. O servidor não envia rankings de clientes, produtos, entregas, composições ou conciliação sem a autorização correspondente; consultas de detalhe validam permissão e loja. Produtividade continua sem dados comerciais de separador até importação. Cadastro de equivalências permanece no módulo Produtos com suas permissões existentes. Manual PDF e homologação visual pendentes.
 
 
-## Auditoria de 28/12/2026 — referência vigente
+## Auditoria de 28/12/2026 — registro histórico
 Consulte [relatório técnico](DASHBOARD-AUDITORIA-20261228.md) e [manual operacional consolidado](MANUAL-DASHBOARD.md). As fases acima são histórico; as fórmulas vigentes são as do manual consolidado. Conciliação preserva fórmula original; valor residual em linha inativa fica pendente. Indicadores de vendas e inclusões exigem linha atendida. O tíquete médio geral usa todos os pedidos com valor final informado.
 
 
