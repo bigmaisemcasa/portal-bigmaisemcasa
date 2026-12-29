@@ -34,12 +34,55 @@ const gestaoProdutos = portalCriarGestaoProdutos({
   podeAcessar: () => !!token && temAcao('consultar_produtos'),
   ocupado: () => busy,
 });
+// Dashboard de desenvolvimento: autorização novamente validada no servidor.
+function podeAbrirDashboard() {
+  return !!token && !minMode && permissions?.dashboard_catalogo === 'v1' && temAcao('consultar_dashboard');
+}
+// Reutiliza o importador e o contrato de autorização da Produção, sem uma nova rota de gravação.
+function podeImportarDashboard(){
+  return podeAbrirDashboard() && producaoAbasPermitidas().includes('importacao');
+}
+async function montarImportacaoDashboard({host,atual,aoConcluir}){
+  const sessao=sessaoDev83,delegado=!acRoot54();
+  const vivo=()=>atual()&&podeImportarDashboard()&&sessaoDev83===sessao&&!( $('painelDashboard').hidden );
+  const autorizar=async()=>{
+    if(!vivo())throw Error('Importação não autorizada.');
+    const c=delegado?await portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,{op:'contexto_v2',area:'importacao'}):(await post('/rest/v1/rpc/bigmais_exp_producao_contexto_v1',{},true)).data;
+    if(!vivo()||c?.modo!=='PREVIA'||c.gravacao_liberada!==false||(delegado&&c.area!=='importacao'))throw Error('Acesso indisponível.');
+    if(delegado&&!portalProducaoOperacoesDelegadas({...permissions,acoes:c.acoes},'importacao').includes('confirmar'))throw Error('Importação não autorizada.');
+    return c;
+  };
+  const c=await autorizar();
+  const validarServidor=(body,signal)=>{
+    if(!vivo()||!['previa','confirmar','historico'].includes(body.op))throw Error('Operação não autorizada.');
+    if(delegado&&!portalProducaoOperacoesDelegadas(permissions,'importacao').includes(body.op))throw Error('Operação não autorizada.');
+    return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,delegado?{...body,op:body.op+'_v2'}:body,signal);
+  };
+  const m=await import('../../producao/previa-ui.mjs?v=v740-rc1-20261229');
+  if(!vivo())throw Error('Sessão indisponível.');
+  return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
+}
+const gestaoDashboard = portalCriarDashboard({
+  consultarRupturas: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_rupturas_v2', filtros, true)).data,
+  consultarPrevisao: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_previsao_diaria_v1', filtros, true)).data,
+  podeImportar:podeImportarDashboard,
+  montarImportacao:montarImportacaoDashboard,
+  consultarAcompanhamento: async (p_acao,p_dados) => (await post('/rest/v1/rpc/bigmais_exp_dashboard_acompanhamento_v1', {p_acao,p_dados}, true)).data,
+  consultarComposicoes: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_composicoes_v1', filtros, true)).data,
+  podeAcessar: podeAbrirDashboard,
+  ocupado: () => busy,
+  contexto: () => permissions,
+  consultar: async filtros => {
+    const { data } = await post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true);
+    return data;
+  },
+});
 let moduloNovidadesAtual = 'home';
 const novidadesPortal = portalCriarNovidades({
+  escopo: () => moduloNovidadesAtual,
   ambiente: BASE,
   identidade: () => token ? portalLerUidEventos(token) : null,
   obterStorage: () => localStorage,
-  escopo: () => moduloNovidadesAtual,
 });
 const gestaoCargos = portalCriarGestaoCargos({
   post: (...args) => post(...args),
@@ -251,13 +294,16 @@ function clearSession() {
   fecharAcessoColetor();
   $('meuPerfilAbrir').hidden = true;
   $('portalManualAjuda').hidden = true;
-  gestaoProdutos.fechar();
-  $('painelProdutos').hidden = true;
-  $('tabProdutos').hidden = true;
   previaAgendaHome.limpar();
   gestaoCargos.limpar();
   gestaoEquipeColaboradores.limpar();
   gestaoAgendaReal.limpar();
+  gestaoProdutos.fechar();
+  $('painelProdutos').hidden = true;
+  $('tabProdutos').hidden = true;
+  $('tabDashboard').hidden = true;
+  $('painelDashboard').hidden = true;
+  gestaoDashboard.fechar();
   $('painelAgendaReal').hidden = true;
   $('painelColaboradoresReal').hidden = true;
   fecharColetorDev();
@@ -338,13 +384,14 @@ async function logout() {
   return failed;
 }
 function contextoValido(d) {
-  const grupos = portalGruposColaboradores(portalGruposProducao(acGroupsBase, d), d);
+  const grupos = portalGruposDashboard(portalGruposColaboradores(portalGruposProducao(acGroupsBase, d), d), d);
   const chaves = grupos.flatMap((g) => g[1].map((x) => x[0]));
   const validado = portalValidarContextoAcesso(d, chaves);
   if (
     permissions &&
     (permissions.producao_catalogo !== validado.producao_catalogo ||
-      permissions.colaboradores_catalogo !== validado.colaboradores_catalogo)
+      permissions.colaboradores_catalogo !== validado.colaboradores_catalogo ||
+      permissions.dashboard_catalogo !== validado.dashboard_catalogo)
   )
     throw Error('Catálogo de permissões atualizado. Entre novamente.');
   acGroups = grupos;
@@ -1159,8 +1206,7 @@ async function restaurarSessaoDev83() {
   } else if (v.modulo === 'agenda' && temAcao('consultar_agenda')) {
     setModule('agenda');
     gestaoAgendaReal.abrir('todos', v.navegacao);
-  } else if (v.modulo === 'produtos' && temAcao('consultar')
-    && ['admin','atendimento'].includes(permissions?.perfil)) setModule('produtos');
+  } else if (v.modulo === 'produtos' && temAcao('consultar_produtos')) setModule('produtos');
   else if (v.modulo === 'coletor') await abrirColetorDev();
 }
 $('filtros').addEventListener('submit', (e) => {
@@ -2479,7 +2525,12 @@ function syncEntControls() {
   $('tabSolicitacoes').hidden = !temAcao('consultar');
   $('tabEntregas').hidden = !temAcao('consultar_entregas');
   $('tabProdutos').hidden = !temAcao('consultar_produtos');
-  for (const id of ['tabSolicitacoes', 'tabEntregas', 'tabProdutos', 'tabMinhas48']) $(id).disabled = busy;
+  $('tabDashboard').hidden = !podeAbrirDashboard();
+  if (!podeAbrirDashboard() && !$('painelDashboard').hidden) {
+    $('painelDashboard').hidden = true;
+    gestaoDashboard.fechar();
+  }
+  for (const id of ['tabSolicitacoes', 'tabEntregas', 'tabProdutos', 'tabDashboard', 'tabMinhas48']) $(id).disabled = busy;
   for (const id of entFields) $(id).disabled = busy || entAcesso === false;
   $('entPessoasAlternar').disabled = busy || entAcesso === false;
   if (busy || entAcesso === false || !token || !temAcao('consultar_entregas')) fecharHistDev2();
@@ -2490,11 +2541,13 @@ function syncEntControls() {
   syncEnt31();
 }
 function setModule(deliveries) {
-  moduloNovidadesAtual = deliveries === 'home' ? 'home' : deliveries === false ? 'solicitacoes'
-    : deliveries === true ? 'entregas' : deliveries === 'ac' || deliveries === 'cad' ? 'acessos'
-    : String(deliveries || 'home');
+  moduloNovidadesAtual = deliveries === 'home' ? 'home' : deliveries === false ? 'solicitacoes' : deliveries === true ? 'entregas' : deliveries === 'ac' || deliveries === 'cad' ? 'acessos' : String(deliveries || 'home');
   novidadesPortal.atualizarEscopo();
   const podeAbrirProdutos = deliveries === 'produtos' && !!token && temAcao('consultar_produtos');
+  const dashboardVisivel = deliveries === 'dashboard' && podeAbrirDashboard();
+  $('painelDashboard').hidden = !dashboardVisivel;
+  if (dashboardVisivel) gestaoDashboard.abrir();
+  else gestaoDashboard.fechar();
   $('painelProdutos').hidden = !podeAbrirProdutos;
   if (podeAbrirProdutos) gestaoProdutos.abrir();
   else gestaoProdutos.fechar();
@@ -2532,6 +2585,7 @@ function setModule(deliveries) {
     ['tabSolicitacoes', deliveries === false],
     ['tabEntregas', deliveries === true],
     ['tabProdutos', podeAbrirProdutos],
+    ['tabDashboard', dashboardVisivel],
     ['tabCadastros', cad],
     ['tabAcessos', ac],
     ['tabMinhas48', deliveries === 'min'],
@@ -8095,7 +8149,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
-      const m = await import('../../producao/previa-ui.mjs?v=20261218-em-analise-1');
+      const m = await import('../../producao/previa-ui.mjs?v=v740-rc1-20261229');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
         ...opcoes,
@@ -8182,7 +8236,7 @@ async function abrirColetorDev() {
     !$('portal').hidden;
   host.textContent = 'Abrindo coletor de teste…';
   try {
-    const m = await import('../../producao/coletor-ui.mjs?v=v7.3.2-r9');
+    const m = await import('../../producao/coletor-ui.mjs?v=v740-rc1-20261229');
     if (!atual()) return;
     fecharColetorUI = m.abrirColetor({
       host,
@@ -8206,6 +8260,7 @@ function renderHome54() {
   previaAgendaHome.sync();
   const root = $('homeCards54');
   const cards = [
+    ['tabDashboard', 'Dashboard', 'Indicadores comerciais e conciliação', podeAbrirDashboard()],
     ['tabSolicitacoes', 'DEV / TRC / EST', 'Devoluções, trocas e estornos', temAcao('consultar')],
     [
       'tabEntregas',
@@ -8260,8 +8315,8 @@ function renderHome54() {
   }
   if (produtosVisivel) {
     const b = document.createElement('button');
-    b.type='button'; b.className='card-modulo'; b.disabled=busy;
-    const titulo=document.createElement('strong'), descricao=document.createElement('small');
+    b.type='button';b.className='card-modulo';b.disabled=busy;
+    const titulo=document.createElement('strong'),descricao=document.createElement('small');
     titulo.textContent='Produtos';
     descricao.textContent='Consulta de cadastro, composições e etiquetas';
     b.append(titulo,descricao);
@@ -8326,6 +8381,9 @@ function renderHome54() {
     root.append(colaboradores);
   }
 }
+$('tabDashboard').addEventListener('click', () => {
+  if (!busy && podeAbrirDashboard()) setModule('dashboard');
+});
 $('tabProdutos').addEventListener('click', () => {
   if (!busy && token && temAcao('consultar_produtos')) setModule('produtos');
 });
