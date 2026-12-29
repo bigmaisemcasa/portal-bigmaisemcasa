@@ -12,6 +12,14 @@ Os pull requests de funcionalidades novas devem usar título com prefixo **feat:
 
 **Dispensa técnica em mudança sem impacto de uso:** escrever no corpo do PR, com pelo menos uma frase completa (25 caracteres após o marcador): `Manual: sem impacto operacional. O ajuste apenas organiza métodos internos, sem alterar ações ou informações exibidas ao colaborador.` A frase deve descrever o motivo real. A verificação está em `scripts/validar_documentacao_pr.py`, com testes em `tests/validar_documentacao_pr_test.py`. Um título `feat:` sempre exige atualização efetiva do manual.
 
+## Manuais e versões publicadas
+
+- Manter o conteúdo vigente na seção do assunto, sem anexar complementos cronológicos ao fim do manual. O histórico pertence ao CHANGELOG e aos registros técnicos.
+- O manual operacional é a fonte dos procedimentos; o manual técnico do Dashboard é a fonte das fórmulas, exemplos, datas e denominadores. Não duplicar integralmente o conteúdo técnico.
+- Atualizar a edição do Markdown e gerar novamente os PDFs com `node scripts/gerar_manuais.mjs`. Os dois documentos adotam o mesmo padrão visual e índice paginado.
+- Ao mudar o Dashboard, atualizar também a versão HTML e conferir a correspondência com o Markdown. Verificar a paginação, o conteúdo, os links públicos e os exemplos antes da publicação.
+- Não utilizar a quantidade fixa de páginas como requisito de negócio; verificar a estrutura, os capítulos e a correspondência com a fonte.
+
 ## Princípios
 - Não documentar funcionalidade planejada como se já estivesse publicada.
 - Não divulgar credenciais, dados pessoais ou segredos nos exemplos.
