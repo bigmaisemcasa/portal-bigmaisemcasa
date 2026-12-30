@@ -141,6 +141,8 @@ A edição depende de permissão, solicitação em andamento e ausência de bloq
 ### Situações e documentos
 O histórico acompanha a evolução das solicitações. As opções de visualizar, imprimir, copiar dados ou comunicar-se com o cliente variam conforme a situação e a autorização do operador. Consulte o documento produzido para confirmar os itens e a modalidade antes de entregar ao cliente.
 
+**Acompanhamento pelo WhatsApp:** na prévia de abertura de devolução, troca ou estorno, o link curto individual é incluído automaticamente. Confira o destinatário e envie manualmente. Se a emissão falhar, a prévia permanece disponível e o aviso orienta a reabrir a solicitação para tentar novamente. O link é pessoal: não encaminhe a terceiros. Os links antigos continuam válidos conforme as regras de expiração.
+
 ## 5. Estornos, comprovantes e comunicação
 
 O estorno é um procedimento financeiro vinculado à solicitação e requer conferência adicional.

@@ -12,7 +12,7 @@ function portalDocumentosLiberados(o) {
       (o.documentosLiberados === undefined && portalValidarCodigoHexadecimal(o.revisao)))
   );
 }
-function devComMontar(o, canal) {
+function devComMontar(o, canal, linkAcompanhamento = null) {
   if (
     !portalDocumentosLiberados(o) ||
     !['DEV', 'TRC', 'EST'].includes(o.tipo) ||
@@ -178,6 +178,8 @@ function devComMontar(o, canal) {
           : 'Nossa equipe entrará em contato para dar seguimento à solicitação.'
       );
   }
+  if (linkAcompanhamento && !['Cancelada', 'Concluída'].includes(o.status))
+    a.push('', '📲 Acompanhe sua solicitação pelo link abaixo:', linkAcompanhamento);
   a.push(
     '',
     'Qualquer dúvida, estamos à disposição para te ajudar!',

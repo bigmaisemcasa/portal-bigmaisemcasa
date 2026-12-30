@@ -419,3 +419,7 @@ Visão geral: pedidos habilitados ainda não faturados e seu valor atual aparece
 
 ### Período padrão do Dashboard
 Ao abrir o Dashboard ou clicar em Limpar, o período padrão vai do primeiro dia do mês atual até hoje, no horário de Brasília, independentemente da última data disponível na base. Pedidos futuros continuam consultáveis por seleção manual; a cobertura da base continua mostrando a última data importada.
+
+
+### Solicitações — link individual na abertura (30/12/2026)
+A prévia de WhatsApp de DEV/TRC/EST não concluída nem cancelada inclui o mesmo link individual já emitido pela RPC, em formato `/a/#` seguido de 22 caracteres Base64URL (128 bits preservados). O atalho decodifica localmente e redireciona ao acompanhamento existente. Sem novo serviço, chamadas adicionais ou migração de banco. Emissão indisponível mantém prévia e aviso; detalhes, rota, conclusão, cancelamento e e-mail financeiro preservados. Atualizado manual Markdown; revisar PDF na próxima geração.

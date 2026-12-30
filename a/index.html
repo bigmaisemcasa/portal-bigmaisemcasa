@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Acompanhar solicitação | Bigmais em Casa</title>
+</head>
+<body>
+  <p>Redirecionando para o acompanhamento da solicitação…</p>
+  <p><a href="../acompanhar/">Consultar protocolo</a></p>
+  <script>
+    // O código curto é apenas outra representação do mesmo token de 128 bits.
+    const destino = new URL('../acompanhar/', location.href);
+    const compacto = location.hash.slice(1);
+    if (/^[A-Za-z0-9_-]{22}$/.test(compacto)) {
+      try {
+        const base64 = compacto.replace(/-/g, '+').replace(/_/g, '/') + '==';
+        const bytes = atob(base64);
+        if (bytes.length === 16 && btoa(bytes) === base64) {
+          destino.hash = Array.from(bytes, (byte) =>
+            byte.charCodeAt(0).toString(16).padStart(2, '0')
+          ).join('');
+        }
+      } catch {
+        // Código inválido: abre a consulta manual, sem transmitir o fragmento.
+      }
+    }
+    location.replace(destino.href);
+  </script>
+</body>
+</html>

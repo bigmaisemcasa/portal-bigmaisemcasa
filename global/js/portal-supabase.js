@@ -9600,8 +9600,8 @@ function clearComDev4() {
   $('comDev4Msg').textContent = '';
   $('comDev4Copiar').hidden = true;
 }
-// O endereço individual fica separado da mensagem; somente o operador decide compartilhá-lo.
-async function portalGerarLinkConsultaCliente(protocolo) {
+// O link individual é emitido pelo servidor; o envio continua manual.
+async function portalGerarLinkConsultaCliente(protocolo, curto = false) {
   const { data: codigo } = await post(
     '/rest/v1/rpc/bigmais_exp_emitir_consulta_cliente',
     { p_protocolo: protocolo },
@@ -9610,14 +9610,21 @@ async function portalGerarLinkConsultaCliente(protocolo) {
   if (typeof codigo !== 'string' || !/^[0-9a-f]{32}$/.test(codigo))
     throw Error('Link de acompanhamento indisponível.');
   const link = new URL('acompanhar/', location.href);
+  if (curto) {
+    const bytes = codigo.match(/../g).map((par) => parseInt(par, 16));
+    const compacto = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const atalho = new URL('a/', location.href);
+    atalho.hash = compacto;
+    return atalho.href;
+  }
   link.hash = codigo;
   return link.href;
 }
-async function portalAcaoConsultaCliente(root, r, active, d) {
+async function portalAcaoConsultaCliente(root, r, active, d, curto = false) {
   const wrap = document.createElement('p');
   root.append(wrap);
   try {
-    const link = await portalGerarLinkConsultaCliente(r.protocolo);
+    const link = await portalGerarLinkConsultaCliente(r.protocolo, curto);
     if (token !== active || !d.open || !wrap.isConnected) return null;
     const ver = document.createElement('a');
     ver.href = link;
@@ -9694,8 +9701,17 @@ async function openComDev4(r, mode) {
         if (rotas?.[r.protocolo] !== true) throw Error('O motorista não está mais em rota. Atualize a lista.');
         emRota = true;
       }
+      const incluirLink = mode === 'whatsapp' && !['Cancelada', 'Concluída'].includes(o.status);
       const m = devComMontar({ ...o, motorista_em_rota: emRota, bloqueadaPorEstorno: r.dev_vinculada === true }, mode);
       if (!m) throw Error('Dados insuficientes para gerar a prévia. Confira os detalhes.');
+      let link = null;
+      if (mode === 'whatsapp' || mode === 'rota') {
+        link = await portalAcaoConsultaCliente($('comDev4Dados'), r, active, d, incluirLink);
+        if (token !== active || !d.open) return;
+      }
+      if (incluirLink && link) {
+        m.texto = devComMontar({ ...o, bloqueadaPorEstorno: r.dev_vinculada === true }, mode, link).texto;
+      }
       $('comDev4Campos').hidden = false;
       $('comDev4Campos').querySelector('.notice').textContent = portalComunicacaoEmEnsaio()
         ? 'Ambiente de teste — confira os dados. Use somente solicitações de teste ou autorizadas. Não solicite pagamentos.'
@@ -9710,8 +9726,6 @@ async function openComDev4(r, mode) {
       $('comDev4Copiar').textContent =
         mode === 'email' ? 'Copiar assunto e e-mail' : 'Copiar mensagem';
       if (mode === 'whatsapp' || mode === 'rota') {
-        await portalAcaoConsultaCliente($('comDev4Dados'), r, active, d);
-        if (token !== active || !d.open) return;
         prepararWhatsDev8('com', o, active);
       }
     }
