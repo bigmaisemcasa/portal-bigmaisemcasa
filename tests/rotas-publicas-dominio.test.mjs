@@ -21,6 +21,17 @@ test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline'
     assert.ok(ler(path).includes(q), 'versão do módulo no HTML: ' + path);
   }
   assert.ok(sw.includes(q));
+  const app = ler('coletor/app.mjs'), offline = ler('coletor/offline.mjs');
+  const coletor = app.match(/coletor-ui\.mjs\?v=[\w.-]+/)?.[0];
+  assert.ok(coletor && offline.includes(coletor) && sw.includes(coletor));
+  assert.ok(ler('producao/acougue-ui.mjs').includes(coletor));
+  const mapas = ler('producao/coletor-ui.mjs').match(/mapas-producao\.mjs\?v=[\w.-]+/)?.[0];
+  assert.ok(mapas && sw.includes(mapas));
+  for (const nome of ['offline.mjs', 'acougue-ui.mjs']) {
+    const ref = app.match(new RegExp(nome.replace('.', '\\.') + '\\?v=[\\w.-]+'))?.[0];
+    assert.ok(ref && sw.includes(ref), 'dependência do cache: ' + nome);
+  }
+  assert.match(offline, /bigmais-coletor-prod-offline/);
   assert.match(sw, /const CACHE = 'bigmais-coletor-prod-static-v740-acougue-consultas-20261230'/);
   assert.doesNotMatch(sw, /indexedDB\.deleteDatabase|localStorage\.clear\(|caches\.delete\(.*offline/i);
 });
