@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Consultas operacionais de Produção
+- V3 e V4 com pré-filtro por união distinta de IDs, homologado por igualdade integral de respostas e aplicado nos dois bancos. V2 e histórico preservados.
+- Reaproveitamento da consulta da mesma aba e dia confirmado; atualização explícita, troca de período e revalidação de gravação preservadas.
+- Manual PDF, ajuda contextual, testes, migração e reversão atualizados.
+
 ## 30/12/2026 — Otimizações validadas do Açougue e revisão estrutural
 - Fila e sugestões a cada 20 segundos; resumo histórico a cada 60 segundos ou após ações e atualização manual.
 - Tablet sincroniza a fila convencional somente se houver pendências; armazenamento oficial e conciliação preservados.
