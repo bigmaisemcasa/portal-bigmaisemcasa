@@ -72,7 +72,12 @@ test('Versão e contexto produtivo preservados',()=>{
   assert.match(html,/portal-supabase\.js\?v=v740-hotfix-visao-admin-20261229/);
   assert.match(portal,/vhjmucuhtgljqskxuhim\.supabase\.co/);
   assert.doesNotMatch(portal,/lnvasplogizmwksncqhs/);
-  assert.match(f('docs/MANUAL-DO-USUARIO.md'),/## 20\. Permissões editáveis e produtos pendentes/);
+  const manual=f('docs/MANUAL-DO-USUARIO.md');
+  assert.match(manual,/## 13\. Administração, perfis, lojas e acessos/);
+  assert.match(manual,/## 17\. Produtos, cestas e etiquetas/);
+  assert.match(manual,/### Configurar as permissões de Produtos/);
+  assert.match(manual,/### Consultar SKUs pendentes de cadastro/);
+  assert.match(manual,/Produtos > Pendentes de cadastro/);
 });
 
 test('Pendências são consultadas somente na própria guia, sem RPC adicional para o indicador',()=>{
