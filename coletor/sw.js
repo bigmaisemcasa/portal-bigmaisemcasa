@@ -1,21 +1,21 @@
 // Cache exclusivo dos arquivos estáticos do coletor; nunca cacheia chamadas de autenticação/API.
-const CACHE = 'bigmais-coletor-prod-static-v740-rc1-20261229';
+const CACHE = 'bigmais-coletor-prod-static-v740-acougue-consultas-20261230';
 const ASSETS = [
   './index.html',
   './manifest.json',
   './acougue.html',
   './manifest-acougue.json',
-  './app.mjs?v=v740-rc1-20261229',
+  './app.mjs?v=v740-acougue-consultas-20261230',
   './orientacao.mjs?v=v7.2.5',
   './estilo.css?v=v740-rc1-20261229',
   '../global/css/foco-formularios.css?v=v7.0.0',
   '../global/css/conforto-visual.css?v=v7.0.0',
-  './offline.mjs?v=v740-rc1-20261229',
+  './offline.mjs?v=v740-acougue-consultas-20261230',
   '../producao/coletor-ui.mjs?v=v740-rc1-20261229',
   './acougue.css?v=v7.3.2-r11',
-  '../producao/acougue-ui.mjs?v=v7.3.2-r13',
+  '../producao/acougue-ui.mjs?v=v740-acougue-consultas-20261230',
   '../producao/acougue-periodo.mjs?v=2',
-  '../producao/mapas-producao.mjs?v=v7.3.2-r9',
+  '../producao/mapas-producao.mjs?v=v7.3.0-r9',
   '../producao/grupos-separacao.mjs?v=v7.0.0',
   '../global/assets/logo-bigmais.png',
   '../global/assets/icon.svg',
