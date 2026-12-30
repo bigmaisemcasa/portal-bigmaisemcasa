@@ -1,7 +1,7 @@
 name: Atualizar Versão do Portal
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/otimizacoes-20261230']
 permissions:
   contents: read
 jobs:
@@ -43,4 +43,4 @@ jobs:
           node --check coletor/app.mjs
           node --check coletor/offline.mjs
           node --check producao/acougue-ui.mjs
-          node --test tests/acougue-integracao-v730.test.mjs
+          node --test tests/acougue-integracao-v730.test.mjs tests/acougue-desempenho-dev.test.mjs tests/rotas-publicas-dominio.test.mjs tests/auditoria-estrutura-estatica.test.mjs tests/agenda-coletor-manual-v736.test.mjs
