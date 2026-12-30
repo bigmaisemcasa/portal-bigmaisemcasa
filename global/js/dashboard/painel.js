@@ -10,7 +10,6 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
   const numero=n=>n==null?'—':num.format(n);
   const situacao=valor=>valor==null?'Não informado':String(valor).replace(/_/g,' ').trim().toLocaleLowerCase('pt-BR').replace(/^./u,c=>c.toLocaleUpperCase('pt-BR')).replace(/\bliberacao\b/g,'liberação').replace(/\bseparacao\b/g,'separação').replace(/\banalise\b/g,'análise').replace(/\bnao\b/g,'não').replace(/\bconcluida\b/g,'concluída').replace(/\bconcluido\b/g,'concluído');
 
-  const razao=(a,b)=>percentual(a,b);
   const pagamento=valor=>({ 'CARTAO APP':'Cartão app','CARTÃO APP':'Cartão app','PIX APP':'PIX app','POS':'POS','PICPAY':'PicPay' })[String(valor??'').trim().toUpperCase()]||situacao(valor);
   const data=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'—';
   const el=(tag,txt,classe)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(classe)e.className=classe;return e;};
@@ -144,10 +143,8 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       barra.append(criar('title',{},data(p.data)+': '+dinheiro(p.valor)+' · '+part+' do período · '+numero(p.pedidos)+' pedidos'));svg.append(barra);
       if(part!=='—')svg.append(criar('text',{x:xx,y:Number(p.valor)<0?yy+13:yy-7,'text-anchor':'middle',class:'dash-eixo dash-percentual-svg'},part));
     }
-    const salto=1;
+    // Um rótulo para cada dia do período; não há amostragem de datas.
     for(let d=0;d<=dias;d++){
-      if(d%salto!==0&&d!==dias)continue;
-      if(d!==dias&&dias-d<salto/2)continue;
       const iso=new Date(Date.parse(inicio)+d*86400000).toISOString().slice(0,10);
       svg.append(criar('text',{x:x(iso),y:244,'text-anchor':'middle',class:'dash-eixo'},data(iso).slice(0,5)));
     }
@@ -162,14 +159,22 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const ring=el('div',null,'dash-rosca');const p1=entregas/total*100,p2=(entregas+retiradas)/total*100;
     ring.style.background='conic-gradient(#d32f2f 0 '+p1+'%, #e4a23c '+p1+'% '+p2+'%, #64748b '+p2+'% 100%)';
     const center=el('div',null,'dash-rosca-centro');center.append(el('strong',numero(total)),el('small','Pedidos'));ring.append(center);
-    const labels=el('div',null,'dash-rosca-label');labels.append(el('p','Entregas: '+numero(r.entregas)+' · '+razao(r.entregas,total)),el('p','Retiradas: '+numero(r.retiradas)+' · '+razao(r.retiradas,total)));
+    const labels=el('div',null,'dash-rosca-label');labels.append(el('p','Entregas: '+numero(r.entregas)+' · '+percentual(r.entregas,total)),el('p','Retiradas: '+numero(r.retiradas)+' · '+percentual(r.retiradas,total)));
     if(outros)labels.append(el('p','Outras modalidades ou não informadas: '+numero(outros)+' · '+percentual(outros,total)));
     const wrap=el('div',null,'dash-rosca-wrap');wrap.append(ring,labels);sec.append(wrap);return sec;
   }
   const campo=(rotulo,input)=>{const label=el('label',rotulo);label.append(input);return label;};
   // A data padrão é o dia vigente no fuso operacional de São Paulo.
   function diaVigente(agora=new Date()){
-    const partes=Object.fromEntries(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(agora).map(p=>[p.type,p.value]));
+    const formato = new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    const partes = Object.fromEntries(
+      formato.formatToParts(agora).map(p => [p.type, p.value])
+    );
     return partes.year+'-'+partes.month+'-'+partes.day;
   }
   function horaImportacao(d){
@@ -177,32 +182,75 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     return t&&Number.isFinite(Date.parse(t))?new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'não informada';
   }
   function mensagemFechamento(d,loja){
-    const r=d?.resumo,i=d?.itens,p=d?.a_faturar;
+    const r = d?.resumo;
+    const i = d?.itens;
+    const p = d?.a_faturar;
     if(!r||!p||d.base_data!=='data_prevista'||d.inicio!==d.fim)throw Error('Fechamento inválido');
-    const n=Number(r.pedidos),delta=r.inicial==null||r.final==null?null:Number(r.inicial)-Number(r.final);
-    const linhas=['*FECHAMENTO DE VENDAS | '+data(d.inicio)+'*',loja,'Última importação: '+horaImportacao(d),'','Faturamento: *'+dinheiro(n===0?0:r.valor_faturado)+'*','Pedidos faturados: '+numero(n)+' | A faturar: '+numero(p.pedidos),'Entregas: '+numero(r.entregas)+' | Retiradas: '+numero(r.retiradas),'Tíquete médio: '+dinheiro(n>r.sem_final&&r.valor_faturado!=null?r.valor_faturado/(n-r.sem_final):null),'','Valor inicial: '+dinheiro(r.inicial),'Valor final comparável: '+dinheiro(r.final),(delta!=null&&delta<0?'Acréscimo: ':'Redução: ')+dinheiro(delta==null?null:Math.abs(delta))+' ('+percentual(delta==null?null:Math.abs(delta),r.inicial)+')','Comparação: '+numero(r.comparaveis)+' de '+numero(n)+' pedidos'];
+    const n = Number(r.pedidos);
+    const delta = r.inicial == null || r.final == null
+      ? null
+      : Number(r.inicial) - Number(r.final);
+    const linhas=[
+      '*FECHAMENTO DE VENDAS | '+data(d.inicio)+'*',
+      loja,
+      'Última importação: '+horaImportacao(d),
+      '',
+      'Faturamento: *'+dinheiro(n===0?0:r.valor_faturado)+'*',
+      'Pedidos faturados: '+numero(n)+' | A faturar: '+numero(p.pedidos),
+      'Entregas: '+numero(r.entregas)+' | Retiradas: '+numero(r.retiradas),
+      'Tíquete médio: '+dinheiro(n>r.sem_final&&r.valor_faturado!=null?r.valor_faturado/(n-r.sem_final):null),
+      '',
+      'Valor inicial: '+dinheiro(r.inicial),
+      'Valor final comparável: '+dinheiro(r.final),
+      (delta!=null&&delta<0?'Acréscimo: ':'Redução: ')+dinheiro(delta==null?null:Math.abs(delta))+' ('+percentual(delta==null?null:Math.abs(delta),r.inicial)+')',
+      'Comparação: '+numero(r.comparaveis)+' de '+numero(n)+' pedidos'
+    ];
     if(i?.volumes_faturados!=null){
       linhas.push('Itens atendidos: '+numero(i.linhas_atendidas)+' | Volumes: '+numero(i.volumes_faturados));
       if(Number(i.linhas_volume_indefinido)>0||Number(i.pedidos_sem_itens)>0)linhas.push('Atenção: itens e volumes parciais; confira dados ausentes.');
     }
     if(Number(p.pedidos)>0)linhas.push('Valor atual a faturar: '+dinheiro(p.valor)+(Number(p.sem_valor)>0?' (parcial)':''));
     if(i&&i.rupturas_integrais!=null){
-      linhas.push('','*Rupturas de estoque (sem pedidos com cesta)*','Itens removidos por falta: '+numero(i.rupturas_integrais),'Pedidos afetados: '+numero(i.pedidos_afetados_ruptura),'Taxa de ruptura: '+percentual(i.rupturas_integrais,i.linhas_solicitadas_sem_cesta),'Valor original dos itens em falta: '+dinheiro(Number(i.rupturas_integrais)===0?0:i.valor_rupturas_integrais));
+      linhas.push(
+        '',
+        '*Rupturas de estoque (sem pedidos com cesta)*',
+        'Itens removidos por falta: '+numero(i.rupturas_integrais),
+        'Pedidos afetados: '+numero(i.pedidos_afetados_ruptura),
+        'Taxa de ruptura: '+percentual(i.rupturas_integrais,i.linhas_solicitadas_sem_cesta),
+        'Valor original dos itens em falta: '+dinheiro(Number(i.rupturas_integrais)===0?0:i.valor_rupturas_integrais)
+      );
       if(Number(i.rupturas_sem_valor)>0)linhas.push('Rupturas sem valor: '+numero(i.rupturas_sem_valor));
     }else linhas.push('Rupturas: indisponíveis para este acesso.');
     if(Number(p.pedidos)>0||Number(r.sem_final)>0||Number(r.comparaveis)!==n)linhas.push('Atenção: fechamento parcial; confira pendências e nova importação.');
     return linhas.join('\n');
   }
   function mensagemDiaria(d,loja){
-    const r=d?.resumo,n=Number(r?.pedidos);
+    const r = d?.resumo;
+    const n = Number(r?.pedidos);
     if(!d?.data||!r||!Number.isSafeInteger(n)||n<0)throw Error('Previsão inválida');
-    const entregas=Number(r.entregas),retiradas=Number(r.retiradas),faturados=Number(r.faturados),pendentes=Number(r.a_faturar),faltam=Number(r.sem_valor);
+    const entregas = Number(r.entregas);
+    const retiradas = Number(r.retiradas);
+    const faturados = Number(r.faturados);
+    const pendentes = Number(r.a_faturar);
+    const faltam = Number(r.sem_valor);
     if(![entregas,retiradas,faturados,pendentes,faltam].every(v=>Number.isSafeInteger(v)&&v>=0)||entregas+retiradas!==n||faturados+pendentes!==n||faltam>n)throw Error('Totais inconsistentes');
     const linhas=['*PREVISÃO DE VENDAS | '+data(d.data)+'*',loja,'Última importação: '+horaImportacao(d)];
     if(!n)return [...linhas,'','Nenhum pedido habilitado para esta data na base. Confira a importação.'].join('\n');
-    linhas.push('','Venda prevista: *'+dinheiro(r.valor_previsto)+'*','Pedidos: '+numero(n),'Entregas: '+numero(entregas)+' ('+percentual(entregas,n)+')','Retiradas: '+numero(retiradas)+' ('+percentual(retiradas,n)+')','Valor médio por pedido: '+dinheiro(n>faltam&&r.valor_previsto!=null?Number(r.valor_previsto)/(n-faltam):null),'Já faturados: '+numero(faturados)+' | A faturar: '+numero(pendentes));
+    linhas.push(
+      '',
+      'Venda prevista: *'+dinheiro(r.valor_previsto)+'*',
+      'Pedidos: '+numero(n),
+      'Entregas: '+numero(entregas)+' ('+percentual(entregas,n)+')',
+      'Retiradas: '+numero(retiradas)+' ('+percentual(retiradas,n)+')',
+      'Valor médio por pedido: '+dinheiro(n>faltam&&r.valor_previsto!=null?Number(r.valor_previsto)/(n-faltam):null),
+      'Já faturados: '+numero(faturados)+' | A faturar: '+numero(pendentes)
+    );
     // Compatibilidade com servidor anterior: dados ausentes nunca são exibidos como zero.
-    const itens=r.itens,volumes=r.volumes,peso=r.linhas_peso,indefinidas=r.linhas_indefinidas,semItens=r.pedidos_sem_itens;
+    const itens = r.itens;
+    const volumes = r.volumes;
+    const peso = r.linhas_peso;
+    const indefinidas = r.linhas_indefinidas;
+    const semItens = r.pedidos_sem_itens;
     if([itens,peso,indefinidas,semItens].every(v=>v!=null&&Number.isSafeInteger(Number(v))&&Number(v)>=0)&&volumes!=null&&Number.isFinite(Number(volumes))&&Number(volumes)>=0){
       linhas.push('Itens: '+numero(itens)+' | Volumes: '+numero(volumes));
       if(Number(indefinidas)>0||Number(semItens)>0)linhas.push('Atenção: carga parcial ('+numero(indefinidas)+' linhas indefinidas; '+numero(semItens)+' pedidos sem itens).');
@@ -300,7 +348,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
         const bloco=el('div',null,'dash-bloco');bloco.append(el('h3','Controle de rupturas e estoque'),el('p','Top 10 por departamento: data prevista de entrega ou retirada, faltas integrais de pedidos faturados sem cesta. Estoque C5 opcional.','nota'),rel);conteudo.append(bloco);
         if(permite(6))conteudo.append(el('p','Consulte a aba Composições para analisar cestas e kits por pedido.','nota'));
         const prod=(titulo,rows,q,val)=>tabela(titulo,['SKU','Produto','Unidade','Quantidade removida','Valor removido','Faturado no SKU','% do valor dos cortes','Rupturas','% das rupturas'],rows.map(x=>[x.sku,x.descricao,x.unidade,numero(x[q]),dinheiro(x[val]),dinheiro(x.quantidade>0?x.valor:0),percentual(x[val],i.valor_cortado),numero(x.rupturas),percentual(x.rupturas,i.rupturas)]));
-        conteudo.append(grafico('Top produtos por valor informado',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro,{total:i.valor_total_ranking_produtos,base:'valor informado de todos os produtos elegíveis ao ranking'}),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor','% do valor dos produtos'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor),percentual(x.valor,i.valor_total_ranking_produtos)])),prod('Top 20 produtos removidos · por valor',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 produtos incluídos · por valor',['SKU','Produto','Unidade','Quantidade incluída','Valor das inclusões','Faturado no SKU','% do valor das inclusões','Inclusões (linhas)','% das inclusões sem cesta'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),dinheiro(x.valor),percentual(x.valor_incluido,i.valor_incluido),numero(x.inclusoes),percentual(x.inclusoes,i.incluidos)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Variação peso %','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),percentual(x.variacao_qtd,x.peso_inicial),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),razao(x.variacao_valor,x.peso_valor_inicial)])),el('p','Os percentuais usam o total da categoria no período, não apenas o Top 20. % das inclusões sem cesta = linhas incluídas e atendidas daquele SKU / todas as linhas incluídas e atendidas em pedidos sem cesta. Faturado no SKU é a soma dos valores das linhas ativas do mesmo produto e unidade em todos os pedidos fiscais do recorte; não somar os rankings entre si. Rankings de cortes, inclusões e variações de peso excluem todos os pedidos com cesta. O ranking de vendas por SKU mantém todos os itens efetivamente faturados. Ruptura na origem = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = final menos inicial; positivo indica acréscimo, negativo indica redução.','nota'));
+        conteudo.append(grafico('Top produtos por valor informado',v.vendidos.slice(0,10).map(x=>[x.descricao,x.valor]),dinheiro,{total:i.valor_total_ranking_produtos,base:'valor informado de todos os produtos elegíveis ao ranking'}),tabela('Top 20 vendidos',['SKU','Produto','Unidade','Quantidade','Valor','% do valor dos produtos'],v.vendidos.map(x=>[x.sku,x.descricao,x.unidade,numero(x.quantidade),dinheiro(x.valor),percentual(x.valor,i.valor_total_ranking_produtos)])),prod('Top 20 produtos removidos · por valor',v.cortes,'qtd_cortada','valor_cortado',true),tabela('Top 20 produtos incluídos · por valor',['SKU','Produto','Unidade','Quantidade incluída','Valor das inclusões','Faturado no SKU','% do valor das inclusões','Inclusões (linhas)','% das inclusões sem cesta'],v.inclusoes.map(x=>[x.sku,x.descricao,x.unidade,numero(x.qtd_incluida),dinheiro(x.valor_incluido),dinheiro(x.valor),percentual(x.valor_incluido,i.valor_incluido),numero(x.inclusoes),percentual(x.inclusoes,i.incluidos)])),tabela('Top 20 variações KG por diferença absoluta em R$',['SKU','Produto','Peso inicial (KG)','Peso final (KG)','Diferença (KG)','Variação peso %','Valor inicial','Valor final','Diferença (R$)','Variação %'],v.peso.map(x=>[x.sku,x.descricao,numero(x.peso_inicial),numero(x.peso_final),numero(x.variacao_qtd),percentual(x.variacao_qtd,x.peso_inicial),dinheiro(x.peso_valor_inicial),dinheiro(x.peso_valor_final),dinheiro(x.variacao_valor),percentual(x.variacao_valor,x.peso_valor_inicial)])),el('p','Os percentuais usam o total da categoria no período, não apenas o Top 20. % das inclusões sem cesta = linhas incluídas e atendidas daquele SKU / todas as linhas incluídas e atendidas em pedidos sem cesta. Faturado no SKU é a soma dos valores das linhas ativas do mesmo produto e unidade em todos os pedidos fiscais do recorte; não somar os rankings entre si. Rankings de cortes, inclusões e variações de peso excluem todos os pedidos com cesta. O ranking de vendas por SKU mantém todos os itens efetivamente faturados. Ruptura na origem = não encontrado. Variações excluem cortes e inclusões; peso e valor usam pares completos, diferença = final menos inicial; positivo indica acréscimo, negativo indica redução.','nota'));
       }else if(ativa===3){
         const sep=v.separadores||[],ident=sep.filter(x=>x.chapa),cob=somarInformados(ident.map(x=>x.pedidos))||0;
         const k=el('div',null,'dash-kpis');k.append(cartao('Pedidos com separador identificado',numero(cob),percentual(cob,r.pedidos)+' dos faturados'),cartao('Sem atribuição individual',numero(r.pedidos-cob),'Ausentes, múltiplos ou a conferir'));
