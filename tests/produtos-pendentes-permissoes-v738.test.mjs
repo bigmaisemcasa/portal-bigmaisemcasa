@@ -69,7 +69,7 @@ test('Versão e contexto produtivo preservados',()=>{
   assert.match(f('global/js/config.js'),/v7\.4\.0/);
   assert.match(html,/portal-versao" content="v7\.4\.0"/);
   assert.match(html,/gestao-catalogo\.js\?v=v740-rc1-20261229/);
-  assert.match(html,/portal-supabase\.js\?v=v740-consultas-20261230/);
+  assert.match(html,/portal-supabase\.js\?v=v740-importacao-20261230/);
   assert.match(portal,/vhjmucuhtgljqskxuhim\.supabase\.co/);
   assert.doesNotMatch(portal,/lnvasplogizmwksncqhs/);
   const manual=f('docs/MANUAL-DO-USUARIO.md');
