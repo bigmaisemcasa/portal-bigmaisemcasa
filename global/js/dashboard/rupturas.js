@@ -1,6 +1,20 @@
 'use strict';
+// A consulta integral deve reconciliar as linhas exibidas com os totais do servidor.
+function portalValidarRupturasCompletas(d){
+  if(!Array.isArray(d?.departamentos))throw Error('Resposta de rupturas inválida');
+  let total=0;
+  for(const a of d.departamentos){
+    if(!Array.isArray(a.itens)||a.itens.length!==Number(a.produtos)||
+       a.itens.some((x,i)=>Number(x.posicao)!==i+1||!Number.isSafeInteger(Number(x.rupturas))||Number(x.rupturas)<=0)||
+       a.itens.reduce((sum,x)=>sum+Number(x.rupturas),0)!==Number(a.rupturas))
+      throw Error('Relatório de rupturas incompleto');
+    total+=Number(a.rupturas);
+  }
+  if(total!==Number(d.total_rupturas))throw Error('Total de rupturas divergente');
+}
 // PDF A4 paisagem, texto vetorial, sem biblioteca externa. Estoque opcional permanece local.
 function portalRupturasPDF(d,estoque=null){
+  portalValidarRupturasCompletas(d);
   const W=841.89,H=595.28,M=36,R=805.89;
   const red='0.70 0.07 0.20',ink='0.12 0.18 0.25',gray='0.33 0.39 0.46',line='0.83 0.87 0.91';
   const nf=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}),mf=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -33,9 +47,9 @@ function portalRupturasPDF(d,estoque=null){
   for(const [ix,g] of grupos.entries()){
     let s=base('Visão executiva'+(grupos.length>1?' | '+(ix+1)+' de '+grupos.length:''));
     [['Rupturas integrais',n(d.total_rupturas)],['Pedidos afetados / sem cesta',n(d.pedidos_afetados)+' / '+n(d.pedidos_faturados)],['Valor original removido',money(d.valor_total)]].forEach((k,i)=>{let x=M+i*260;s+=rect(x,H-207,250,51,'0.95 0.96 0.97')+text(k[0],x+10,H-172,9,false,gray)+text(k[1],x+10,H-194,16,true);});
-    const cols=[['Departamento',250],['Rupturas',95],['Part. total',95],['SKUs afetados',105],['Valor original',130],['Top 10 / total',94.89]];
+    const cols=[['Departamento',290],['Rupturas',100],['Part. total',100],['SKUs afetados',120],['Valor original',159.89]];
     let y=H-218;s+=header(cols,y);y-=22;
-    for(const [i,a] of g.entries()){s+=row(cols,[a.departamento,n(a.rupturas),pct(a.rupturas,d.total_rupturas),n(a.produtos),money(a.valor),pct(a.rupturas_top,a.rupturas)],y,22,i);y-=22;}
+    for(const [i,a] of g.entries()){s+=row(cols,[a.departamento,n(a.rupturas),pct(a.rupturas,d.total_rupturas),n(a.produtos),money(a.valor)],y,22,i);y-=22;}
     if(!g.length)s+=text('Nenhuma ruptura elegível no período.',M+5,y-18,11);
     pages.push(s);
   }
@@ -58,24 +72,31 @@ function portalRupturasPDF(d,estoque=null){
   const notes=[
     'Critério: item totalmente removido (qtd final zero), originalmente pedido e motivo Não encontrado. Todos os pedidos com cesta cadastrada são excluídos do ranking e analisados separadamente.',
     'Período: data prevista de entrega ou retirada. Apenas pedidos faturados com NF e data informadas e situação elegível, inclusive prontos para atendimento. Não inclui pedidos em separação nem cancelados.',
-    'Ranking: até dez SKUs por departamento, por ocorrências; desempate por valor original decrescente e SKU. Taxa de falta = faltas / linhas originalmente solicitadas do SKU no departamento. Ex.: 27 faltas em 100 linhas = 27%. Participação no departamento = faltas do SKU / faltas totais do departamento. Ex.: 27 de 90 = 30%.',
+    'Ranking: todos os SKUs com ruptura por departamento, por ocorrências; desempate por valor original decrescente e SKU. Taxa de falta = faltas / linhas originalmente solicitadas do SKU no departamento. Ex.: 27 faltas em 100 linhas = 27%. Participação no departamento = faltas do SKU / faltas totais do departamento. Ex.: 27 de 90 = 30%.',
     'Quantidade removida é a original, em UN ou KG. Unidade conflitante = N/I. Valor original representa demanda removida, não prejuízo confirmado.',
     'Estoque C5: '+(estoque?'saldo da loja indicada, informado manualmente para a data/hora registrada. Vazio = N/I. Saldo positivo atual não comprova erro histórico.':'não incluído neste relatório.'),
     'Última atualização de pedido no recorte: '+(d.ultima_importacao?new Date(d.ultima_importacao).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'não informada')+'. Gerado em '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'. Dados históricos podem mudar por reimportação.'
   ];
   for(const p of notes){for(const l of wrap(p,11,750)){met+=text(l,M,yy,11);yy-=15;}yy-=13;}pages.push(met);
   for(const a of deps){
-    let s=base(a.departamento);
-    s+=text(n(a.rupturas)+' rupturas | '+n(a.produtos)+' SKUs afetados | '+money(a.valor)+' valor original | Top 10: '+pct(a.rupturas_top,a.rupturas),M,H-165,11,true);
     const cols=[['#',25],['SKU',52],['Produto',estoque?210:280.89],['Solicit.',58],['Faltas',50],['Qtd. / unid.',76],['Taxa falta',66],['Part. depto',66],['Valor original',96]];
     if(estoque)cols.push(['C5',70.89]);
-    let y=H-185;s+=header(cols,y);y-=22;
-    for(const [i,x] of (a.itens||[]).entries()){
+    const alturaLinha=30, inicioTabela=H-185, limiteInferior=70;
+    const porPagina=Math.floor((inicioTabela-22-limiteInferior)/alturaLinha);
+    const totalPaginas=Math.ceil(a.itens.length/porPagina);
+    for(let pagina=0;pagina<totalPaginas;pagina++){
+      let s=base(a.departamento+(totalPaginas>1?' | '+(pagina+1)+' de '+totalPaginas:''));
+      s+=text(n(a.rupturas)+' rupturas | '+n(a.produtos)+' SKUs afetados | '+money(a.valor)+' valor original',M,H-165,11,true);
+      let y=inicioTabela;s+=header(cols,y);y-=22;
+      const itensPagina=a.itens.slice(pagina*porPagina,(pagina+1)*porPagina);
+      for(const [i,x] of itensPagina.entries()){
       const vals=[String(x.posicao),x.sku,x.descricao,n(x.solicitadas),n(x.rupturas),x.quantidade==null?'N/I':n(x.quantidade)+' '+x.unidade,pct(x.rupturas,x.solicitadas),pct(x.rupturas,a.rupturas),money(x.valor)];
       if(estoque){const key=x.sku+'|'+x.unidade;vals.push(estoque.valores.has(key)?n(estoque.valores.get(key)):'N/I');}
-      s+=row(cols,vals,y,30,i);y-=30;
+        s+=row(cols,vals,y,alturaLinha,i);y-=alturaLinha;
+      }
+      s+=text('Solicit. = linhas originalmente solicitadas. Taxa falta = faltas / solicitadas. Part. depto = faltas do SKU / faltas do departamento.',M,55,8,false,gray);
+      pages.push(s);
     }
-    s+=text('Solicit. = linhas originalmente solicitadas. Taxa falta = faltas / solicitadas. Part. depto = faltas do SKU / faltas do departamento.',M,55,8,false,gray);pages.push(s);
   }
   const objs=['<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
   const kids=[];for(const [i,s] of pages.entries()){
@@ -100,7 +121,7 @@ function portalDashboardRupturas({host,consultar,atual,filtros,lojas}){
   const controles=el('div',null,'dash-ruptura-filtros');controles.append(campo('Loja',loja),campo('Entrega prevista de',ini),campo('Até',fim),btn,baixar);
   const opcao=el('div',null,'dash-ruptura-filtros dash-ruptura-opcao');const check=el('label',null,'dash-ruptura-check');check.append(stock,el('span','Incluir estoque da C5'));opcao.append(check,campo('Data e hora da consulta C5',dataStock));
   const painelC5=el('section',null,'dash-ruptura-secao');painelC5.append(el('h4','Estoque C5 (opcional)'),opcao,el('p','Selecione uma única loja. Informe os saldos na unidade do produto; vazio = não informado, zero = saldo real. Dados usados apenas no PDF.','nota'),stocks);
-  host.append(el('p','Top 10 por departamento · faltas integrais em pedidos faturados sem cesta, pela data prevista de entrega ou retirada.','nota'),controles,msg,preview,painelC5);
+  host.append(el('p','Todos os SKUs com rupturas por departamento · faltas integrais em pedidos faturados sem cesta, pela data prevista de entrega ou retirada.','nota'),controles,msg,preview,painelC5);
   let d=null,seq=0,inputs=new Map();
   function invalidar(){seq++;d=null;btn.disabled=false;baixar.disabled=true;preview.replaceChildren();stocks.replaceChildren();stocks.hidden=true;inputs=new Map();stock.checked=false;stock.disabled=true;dataStock.disabled=true;dataStock.value='';msg.textContent='Consulte o período e loja selecionados.';}
   ini.onchange=fim.onchange=loja.onchange=invalidar;stock.disabled=true;
@@ -119,7 +140,7 @@ function portalDashboardRupturas({host,consultar,atual,filtros,lojas}){
   btn.onclick=async()=>{
     if(!atual()||!ini.value||!fim.value||ini.value>fim.value||(Date.parse(fim.value)-Date.parse(ini.value))/86400000>92){msg.textContent='Selecione um período válido de até 93 dias.';return;}
     invalidar();const id=++seq,par={p_inicio:ini.value,p_fim:fim.value,p_loja:loja.value||null};btn.disabled=true;msg.textContent='Consultando dados…';
-    try{const a=await consultar(par);if(!atual()||id!==seq)return;if(!a||a.base_data!=='data_prevista'||a.inicio!==par.p_inicio||a.fim!==par.p_fim||a.loja_id!==par.p_loja||!Array.isArray(a.departamentos))throw Error('Resposta inválida');d=a;preencher();msg.textContent='Dados consultados. Confira e baixe o relatório.';}
+    try{const a=await consultar(par);if(!atual()||id!==seq)return;if(!a||a.base_data!=='data_prevista'||a.inicio!==par.p_inicio||a.fim!==par.p_fim||a.loja_id!==par.p_loja||!Array.isArray(a.departamentos))throw Error('Resposta inválida');portalValidarRupturasCompletas(a);d=a;preencher();msg.textContent='Dados completos consultados. Confira e baixe o relatório.';}
     catch{if(atual()&&id===seq)msg.textContent='Consulta indisponível ou não autorizada.';}
     finally{if(atual()&&id===seq)btn.disabled=false;}
   };
