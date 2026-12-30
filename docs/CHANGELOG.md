@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Relatório integral de rupturas
+- Retirado o limite de dez SKUs por departamento no relatório e na prévia. Paginação automática, cabeçalhos repetidos, posição contínua e conferência dos totais. Critérios de ruptura, exclusões, período, escopo e estoque C5 preservados.
+- RPC v3 retorna todos os SKUs; v2 mantém o contrato anterior para páginas já abertas, compartilhando a mesma implementação. Não altera pedidos nem faturamento.
+
 ## 30/12/2026 — Previsão diária de pedidos elegíveis
 - Considera pagamento PAGO ou POS com AGUARDANDO_PAGAMENTO, status habilitado para separação ou etapa posterior, data prevista e lojas autorizadas. Exclui análise, cancelamento e pagamentos on-line pendentes.
 - Preservados fechamento e indicadores fiscais, permissões e escopo. Manuais, PDFs e ajuda contextual atualizados. Migração e reversão em supabase/producao/.
