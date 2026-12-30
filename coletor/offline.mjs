@@ -233,7 +233,8 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
     erro = '',
     serie = Promise.resolve(),
     timer = null,
-    ultimo = 0;
+    ultimo = 0,
+    falhasConsecutivas = 0;
   const vivo = () => !fechado && atual(),
     serial = (f) => {
       const p = serie.then(f);
@@ -352,7 +353,8 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
           )
             throw Error('Registro não confirmado.');
         }
-        const depois = await listar();
+        // Se o servidor já confirmou o estado, não repetir a mesma leitura.
+        const depois = estado === 'aplicado' ? rs : await listar();
         if (reconciliar(depois, e) !== 'aplicado') {
           erro =
             'Registro não conciliado na designação #' +
@@ -365,6 +367,9 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
           await persistir({ ...s, base: depois, fila: s.fila.slice(1), carregado: true });
           baseConfirmada = true;
         });
+        // A leitura de confirmação já é a base atual; não consultar novamente
+        // apenas para descobrir que a fila ficou vazia.
+        if (!s.fila.length) break;
       }
     } catch (e) {
       // Uma resposta HTTP comprova comunicação, mesmo quando a operação falha.
@@ -383,12 +388,18 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
       sync = false;
       ultimo = Date.now();
       aviso();
-      if (deveSincronizar()) agendar(s.fila.length ? 10000 : 30000);
+      // Primeiro reenvio mantém 10s; erros consecutivos espaçam novas tentativas.
+      falhasConsecutivas = erro && s.fila.length ? Math.min(falhasConsecutivas + 1, 4) : 0;
+      const espera = s.fila.length
+        ? Math.min(60000, 10000 * 2 ** Math.max(0, falhasConsecutivas - 1))
+        : 60000;
+      if (deveSincronizar()) agendar(espera);
     }
   }
   const online = () => {
       rede = true;
       erro = '';
+      falhasConsecutivas = 0;
       clearTimeout(timer);
       timer = null;
       agendar();
@@ -520,7 +531,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
   // Fila pendente exige sincronização imediata; uma lista recém-confirmada não.
   // No tablet sem pendências, apenas informa o estado local, sem consultar o coletor.
   if (somentePendencias) aviso();
-  agendar(!restricaoLocal && !s.fila.length && ultimo ? 30000 : 0);
+  agendar(!restricaoLocal && !s.fila.length && ultimo ? 60000 : 0);
   return {
     request,
     pendentes: () => s.fila.length,

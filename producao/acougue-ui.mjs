@@ -471,6 +471,6 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   receberAtualizacao?.(r=>{if(vivo()&&!busy&&!modal){rows=r.filter(carne);valido=true;render();}});
   const reconectar=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void carregar(true);};
   window.addEventListener('online',reconectar);document.addEventListener('visibilitychange',reconectar);
-  carregar();timer=setInterval(reconectar,20000);
+  carregar();timer=setInterval(reconectar,30000);
   return ()=>{encerrado=true;resumoDia.invalidar();clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);document.removeEventListener('fullscreenchange',mudouTelaCheia);document.removeEventListener('keydown',escaparFoco);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});definirFoco(false);modal?.close();root.remove();};
 }

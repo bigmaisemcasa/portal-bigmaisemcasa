@@ -84,7 +84,7 @@ test('resposta em trânsito não restaura dados após invalidação', async () =
 test('tablet preserva consulta da fila e revalidação, separa o histórico e não altera o coletor comum', () => {
   const ui = ler('producao/acougue-ui.mjs'), app = ler('coletor/app.mjs');
   const offline = ler('coletor/offline.mjs');
-  assert.match(ui, /setInterval\(reconectar,20000\)/);
+  assert.match(ui, /setInterval\(reconectar,30000\)/);
   const lerFila = ui.slice(ui.indexOf('async function ler(){'), ui.indexOf('async function carregar('));
   assert.match(lerFila, /request\('coletor_listar'/);
   assert.match(lerFila, /request\('acougue_avulsas'/);
@@ -96,16 +96,16 @@ test('tablet preserva consulta da fila e revalidação, separa o histórico e n�
   assert.match(offline, /somentePendencias = false/);
   assert.match(offline, /return vivo\(\) && \(!somentePendencias \|\| s.fila.length > 0\)/);
   assert.match(offline, /while \(deveSincronizar\(\)\)/);
-  assert.match(offline, /if \(deveSincronizar\(\)\) agendar\(s.fila.length \? 10000 : 30000\)/);
+  assert.match(offline, /if \(deveSincronizar\(\)\) agendar\(espera\)/);
   assert.match(offline, /reconciliar\(depois, e\) !== 'aplicado'/);
   assert.match(offline, /fila: s.fila.slice\(1\)/);
 });
 
 // Testa o ciclo real de criação e sincronização com adaptadores simulados.
 // Não substitui a validação de IndexedDB e da reconciliação física em aparelho.
-async function offlineSimulado({ somentePendencias, pendente = false, falhar = false, rede = true }) {
+async function offlineSimulado({ somentePendencias, pendente = false, falhar = false, rede = true, jaAplicado = false }) {
   const timers = new Map(), listeners = new Map(), chamadas = [], gravacoes = [];
-  let timerId = 0, aplicado = false, liberado = false;
+  let timerId = 0, aplicado = jaAplicado, liberado = false;
   const navegador = { locks: {}, onLine: rede };
   const entrada = { id: 'e1', op: 'coletor_baixar',
     dados: { designacao_id: 'd1', item_id: 'i1', quantidade: '1' } };
@@ -159,10 +159,10 @@ test('tablet sem pendências não consulta fila convencional nem agenda polling 
 test('coletor comum mantém consulta inicial e ciclo de atualização', async () => {
   const f = await offlineSimulado({ somentePendencias: false });
   assert.deepEqual(f.chamadas, ['coletor_listar']);
-  assert.equal(f.timers.values().next().value.ms, 30000);
+  assert.equal(f.timers.values().next().value.ms, 60000);
   await f.rodar();
   assert.equal(f.chamadas.length, 2);
-  assert.equal(f.timers.values().next().value.ms, 30000);
+  assert.equal(f.timers.values().next().value.ms, 60000);
   await f.fechar();
 });
 test('tablet com pendência concilia, confirma, persiste e interrompe polling vazio', async () => {
@@ -194,5 +194,34 @@ test('sem internet mantém pendência sem consultar servidor e tenta novamente a
   await f.rodar();
   assert.equal(f.offline.pendentes(), 0);
   assert.equal(f.timers.size, 0);
+  await f.fechar();
+});
+
+test('coletor comum reutiliza confirmação final sem nova consulta da fila vazia', async () => {
+  const f = await offlineSimulado({ somentePendencias: false, pendente: true });
+  await f.rodar();
+  assert.deepEqual(f.chamadas, ['coletor_listar', 'coletor_baixar', 'coletor_listar']);
+  assert.equal(f.offline.pendentes(), 0);
+  assert.equal(f.timers.values().next().value.ms, 60000);
+  await f.fechar();
+});
+test('registro já aplicado é conciliado com uma leitura e sem nova mutação', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true, jaAplicado: true });
+  await f.rodar();
+  assert.deepEqual(f.chamadas, ['coletor_listar']);
+  assert.equal(f.offline.pendentes(), 0);
+  await f.fechar();
+});
+test('falhas consecutivas preservam fila e limitam espera a um minuto; reconexão é imediata', async () => {
+  const f = await offlineSimulado({ somentePendencias: true, pendente: true, falhar: true });
+  for (const ms of [10000, 20000, 40000, 60000, 60000]) {
+    await f.rodar();
+    assert.equal(f.offline.pendentes(), 1);
+    assert.equal(f.timers.values().next().value.ms, ms);
+  }
+  f.listeners.get('online')();
+  assert.equal(f.timers.values().next().value.ms, 0);
+  await f.rodar();
+  assert.equal(f.timers.values().next().value.ms, 10000);
   await f.fechar();
 });

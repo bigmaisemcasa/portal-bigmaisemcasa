@@ -285,9 +285,13 @@ Em equipamentos compatíveis, a aplicação tenta manter a orientação vertical
 
 **Não use a designação como autorização para repetir fisicamente produtos de um pedido que já foi finalizado no sistema comercial.** Em caso de conflito, avise o responsável.
 
+**Economia de dados:** a lista ociosa do coletor é atualizada automaticamente a cada minuto. O envio de uma nova baixa e a reconexão continuam imediatos; falhas repetidas podem espaçar as tentativas automáticas até um minuto, preservando as pendências. Não limpe o armazenamento local.
+
 ## 10. Açougue e tablet de preparo
 
 A guia **Produção > Açougue** organiza a preparação de carnes e alternativas, com uma interface própria para gestão e outra para o tablet. A equipe deve operar somente sobre o dia ou as designações de preparo pertinentes.
+
+No tablet, a fila visível é consultada a cada 30 segundos; o botão **Atualizar** continua disponível para consulta imediata. As confirmações de preparo permanecem obrigatórias.
 
 ### Gestão do açougue
 1. Abra **Açougue** e confira a data, o pedido e a situação.

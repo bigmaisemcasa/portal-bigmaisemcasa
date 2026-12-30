@@ -97,9 +97,9 @@ A frequência da integração é definida pelos acionadores do Google Apps Scrip
 | **Relatórios** | `producao/departamentos-ui.mjs` | Histórico de designações e execução | Datas antigas são necessárias apenas em consulta histórica. |
 | **Pedidos** | `producao/painel-ui.mjs` | RPC `bigmais_exp_producao_painel_v2` | Hoje por padrão; limpar filtros volta ao dia atual, histórico sob escolha explícita. |
 | **Importação** | `producao/previa-ui.mjs`, `producao/importador-csv.mjs` | Edge `bigmais-producao`, rotinas SQL de importação | Completo + Rotas; preservar revisão e não duplicar pedidos. |
-| **Açougue** | `producao/acougue-gestao.mjs`, `acougue-ui.mjs`, `acougue-periodo.mjs` | RPC `bigmais_exp_acougue_v1`, tabelas de sugestões | Ordens de preparo, pendências avulsas, prazo de 2 h. Fila a cada 20 s; resumo histórico a cada 60 s ou após ações. |
+| **Açougue** | `producao/acougue-gestao.mjs`, `acougue-ui.mjs`, `acougue-periodo.mjs` | RPC `bigmais_exp_acougue_v1`, tabelas de sugestões | Ordens de preparo, pendências avulsas, prazo de 2 h. Fila a cada 30 s; resumo histórico a cada 60 s ou após ações. |
 | **Consulta de separação** | `consulta-separacao/consulta.js` | Edge `bigmais-consulta-separacao` → RPC `bigmais_consultar_separacao_v1` | Página pública de consulta pelo número, só hoje; não altera status. |
-| **Coletor** | `coletor/app.mjs`, `offline.mjs`, `producao/coletor-ui.mjs` | RPC `bigmais_exp_producao_coletor_v1` | Fila offline e idempotência; sem perda após atualização. |
+| **Coletor** | `coletor/app.mjs`, `offline.mjs`, `producao/coletor-ui.mjs` | RPC `bigmais_exp_producao_coletor_v1` | Fila offline e idempotência; lista ociosa a cada 60 s, reenvio com espera progressiva de 10 a 60 s em falhas consecutivas, confirmação obrigatória sem releitura redundante. |
 
 ### Arquivos internos importantes da Produção
 - `producao/grupos-separacao.mjs`: identificação e revisão dos grupos.
