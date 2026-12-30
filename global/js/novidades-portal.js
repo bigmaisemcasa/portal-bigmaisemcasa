@@ -18,7 +18,7 @@ const PORTAL_COMUNICADO_ATUAL = {
     [
       "Produtos e rupturas",
       [
-        "Relatório PDF Top 10 por departamento, pela data prevista de entrega ou retirada dos pedidos faturados; sem pedidos com cesta.",
+        "Relatório PDF completo por departamento, pela data prevista de entrega ou retirada dos pedidos faturados; sem pedidos com cesta.",
         "Taxa de falta e participação no departamento com denominadores explícitos; estoque C5 opcional manual, por loja e data.",
         "Faturamento efetivo integral dos pedidos com cesta, sem estimativa de componentes; pendências, ações de Produtos e cache preservados."
       ]
