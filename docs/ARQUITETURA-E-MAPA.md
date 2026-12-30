@@ -24,6 +24,11 @@ Para rastreamento por **guia visível → arquivo → API → regras → teste**
 ## Consultas temporais de Produção
 O contrato aplicado de corte de dados está em `supabase/producao/proposta-janela-hoje-amanha-v733.sql` e sua reversão em `supabase/producao/reverter-janela-hoje-amanha-v733.sql`. Ele altera apenas a leitura de pedidos operacionais por data, usando `America/Sao_Paulo`, sem alterar o calendário comercial nem as tabelas. Pedidos vinculados a designações escapam desse corte; as RPCs do coletor e do açougue não são alteradas. A interface mantém os filtros históricos nas guias apropriadas. O banco oficial foi validado transacionalmente com reversão, e a migração foi registrada como `v733_producao_janela_hoje_amanha_operacional_20261217`. Repetir testes em novas alterações e não aplicar scripts sem conferir as definições atuais.
 
+## Atualização do tablet de Açougue — revisão de 30/12/2026
+
+A fila e as sugestões avulsas continuam usando consultas autorizadas a cada 20 segundos, somente com tela visível e conexão. A revalidação das revisões de execução e conferência precede a baixa. O resumo histórico é independente, temporário por sessão e dia de Brasília, com intervalo de 60 segundos, atualização manual e após gravações; não é usado para autorizar o preparo. O histórico detalhado continua sob demanda. `coletor/offline.mjs` recebe `somentePendencias: modoAcougue`: mantém o bloqueio local, a conciliação e a tentativa de envio dos registros antigos, sem consulta periódica da fila convencional vazia no tablet. No coletor comum o comportamento anterior permanece. O cache estático do coletor/tablet foi versionado em conjunto; IndexedDB e regras SQL não foram modificados.
+
+
 ## Regras críticas
 1. Designações encerradas preservam o registro do que foi designado; edição comercial posterior não reescreve o histórico. Pedido cancelado pode ser retirado conforme o fluxo autorizado.
 2. Complementos e saldo físico exigem conferência e reserva atômica; não reutilizar saldo parcial, divergente ou com registros offline pendentes.
