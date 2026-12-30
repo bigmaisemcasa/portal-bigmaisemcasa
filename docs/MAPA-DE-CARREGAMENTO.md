@@ -1,4 +1,4 @@
-# Mapa de carregamento do portal (7.3.4)
+# Mapa de carregamento do portal (referência 7.4.0)
 
 Este documento explica **quando e de onde** os componentes principais são carregados. É voltado para um profissional que precisa localizar rapidamente uma alteração no portal.
 
@@ -13,27 +13,77 @@ Para identificação detalhada de cada guia, RPC, folha CSS e serviço, consulte
 
 ### Scripts incluídos no HTML inicial (ordem)
 
-| Ordem | Arquivo | Responsabilidade principal |
-|---|---|---|
-| 1 | `global/js/mascaras.js` | Máscaras de campos |
-| 2 | `global/js/utilitarios.js` | Funções utilitárias comuns |
-| 3 | `global/js/politica-sessao.js` | Regras de sessão |
-| 4 | `global/js/servico-supabase.js` | Comunicação compartilhada com Supabase |
-| 5 | `global/js/eventos-atualizacao.js` | Eventos de atualização |
-| 6–10 | `global/js/administracao/{permissoes,filtros,cadastros,regras-acesso,formularios-acesso}.js` | Regras e formulários administrativos |
-| 11–15 | `solicitacoes/{regras-operacionais,formularios,consulta,operacoes-documentos,comprovantes}.js` | DEV/TRC, consultas e comprovantes |
-| 16–17 | `entregas/{regras-operacionais,competencias-relatorios}.js` | Entregas, competências e relatórios |
-| 18 | `solicitacoes/comunicacoes.js` | Comunicação das solicitações |
-| 19–20 | `global/js/{validacoes,documentos-operacionais}.js` | Validações e documentos |
-| 21–26 | `global/js/administracao/{funcionarios-locais,jornadas-colaboradores,registros-colaboradores,equipe-colaboradores,agenda-real,cargos-funcionais}.js` | Gestão de colaboradores, agenda, frequência e cargos |
-| 27 | `horas/integrado.js` | Calculadora de horas integrada |
-| 28 | `global/js/novidades-portal.js` | Conteúdo de novidades |
-| 29 | `global/js/entregas/relatorios.js` | Validação e consolidação locais; XLSX RH |
-| 30 | `global/js/portal-supabase.js` | Orquestrador principal |
-| 31 | `global/js/administracao/navegacao-central.js` | Navegação administrativa |
-| 32 | `global/js/pwa.js` | Atualização e instalação do portal principal |
+Inventário da entrada oficial em 30/12/2026, após a revisão estrutural. São 41 referências diretas, sem duplicação literal de caminho. A ordem é um contrato de scripts clássicos: não converter para `async` ou módulo isolado sem conferir os consumidores.
 
-**Atenção:** esses são os scripts referenciados diretamente na entrada `index.html`, não necessariamente o total de código em execução. Alguns arquivos carregam dependências próprias. A posição 29 deve continuar antes da 30 porque `portal-supabase.js` utiliza os nomes `devRelatorios` e `devRH` criados pelo módulo de relatórios.
+| Ordem | Arquivo | Responsabilidade |
+|---:|---|---|
+| 1 | `global/js/mascaras.js` | Utilitários, estado ou integração compartilhada |
+| 2 | `global/js/utilitarios.js` | Utilitários, estado ou integração compartilhada |
+| 3 | `global/js/politica-sessao.js` | Utilitários, estado ou integração compartilhada |
+| 4 | `global/js/servico-supabase.js` | Utilitários, estado ou integração compartilhada |
+| 5 | `global/js/eventos-atualizacao.js` | Utilitários, estado ou integração compartilhada |
+| 6 | `global/js/administracao/permissoes.js` | Administração, colaboradores, agenda ou permissões |
+| 7 | `global/js/administracao/filtros.js` | Administração, colaboradores, agenda ou permissões |
+| 8 | `global/js/administracao/cadastros.js` | Administração, colaboradores, agenda ou permissões |
+| 9 | `global/js/administracao/regras-acesso.js` | Administração, colaboradores, agenda ou permissões |
+| 10 | `global/js/administracao/formularios-acesso.js` | Administração, colaboradores, agenda ou permissões |
+| 11 | `solicitacoes/regras-operacionais.js` | Solicitações e documentos |
+| 12 | `solicitacoes/formularios.js` | Solicitações e documentos |
+| 13 | `solicitacoes/consulta.js` | Solicitações e documentos |
+| 14 | `solicitacoes/operacoes-documentos.js` | Solicitações e documentos |
+| 15 | `solicitacoes/comprovantes.js` | Solicitações e documentos |
+| 16 | `entregas/regras-operacionais.js` | Entregas e relatórios |
+| 17 | `entregas/competencias-relatorios.js` | Entregas e relatórios |
+| 18 | `solicitacoes/comunicacoes.js` | Solicitações e documentos |
+| 19 | `global/js/validacoes.js` | Utilitários, estado ou integração compartilhada |
+| 20 | `global/js/documentos-operacionais.js` | Utilitários, estado ou integração compartilhada |
+| 21 | `global/js/administracao/funcionarios-locais.js` | Administração, colaboradores, agenda ou permissões |
+| 22 | `global/js/administracao/jornadas-colaboradores.js` | Administração, colaboradores, agenda ou permissões |
+| 23 | `global/js/administracao/seletor-participantes.js` | Administração, colaboradores, agenda ou permissões |
+| 24 | `global/js/administracao/registros-colaboradores.js` | Administração, colaboradores, agenda ou permissões |
+| 25 | `global/js/administracao/equipe-colaboradores.js` | Administração, colaboradores, agenda ou permissões |
+| 26 | `global/js/administracao/agenda-real.js` | Administração, colaboradores, agenda ou permissões |
+| 27 | `global/js/administracao/cargos-funcionais.js` | Administração, colaboradores, agenda ou permissões |
+| 28 | `horas/integrado.js` | Calculadora integrada |
+| 29 | `global/js/novidades-portal.js` | Utilitários, estado ou integração compartilhada |
+| 30 | `global/js/entregas/relatorios.js` | Entregas e relatórios |
+| 31 | `global/js/produtos/equivalencias.js` | Catálogo, equivalências e cestas |
+| 32 | `global/js/produtos/gestao-catalogo.js` | Catálogo, equivalências e cestas |
+| 33 | `global/js/dashboard/composicoes-pedido.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
+| 34 | `global/js/dashboard/grupos-acompanhamento.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
+| 35 | `global/js/dashboard/acompanhamento.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
+| 36 | `global/js/dashboard/rupturas.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
+| 37 | `global/js/dashboard/painel.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
+| 38 | `global/js/portal-supabase.js` | Orquestração principal |
+| 39 | `global/js/ajuda-contextual.js` | Ajuda por área |
+| 40 | `global/js/administracao/navegacao-central.js` | Administração, colaboradores, agenda ou permissões |
+| 41 | `global/js/pwa.js` | Instalação e atualização |
+
+### Folhas de estilo carregadas diretamente (19)
+
+- `global/css/portal.css`
+- `global/css/gestao-produtos.css`
+- `global/css/ajuda-contextual.css`
+- `global/css/pwa.css`
+- `global/css/relatorios-entregas.css`
+- `global/css/formularios-e-relatorios.css`
+- `global/css/administracao.css`
+- `global/css/acoes-solicitacoes.css`
+- `global/css/menus-acoes.css`
+- `global/css/tabelas-e-protocolos.css`
+- `global/css/janelas-e-tabelas.css`
+- `global/css/documentos-e-dialogos.css`
+- `producao/producao.css`
+- `horas/integrado.css`
+- `global/css/solicitacoes-responsivo.css`
+- `global/css/estrutura-modais.css`
+- `global/css/foco-formularios.css`
+- `global/css/conforto-visual.css`
+- `global/css/dashboard.css`
+
+A presença de um CSS nesta lista não comprova que todos os seletores sejam utilizados. Validar cascata, modais, impressão e mobile antes de qualquer retirada. A leitura não representa tráfego efetivo, que depende de cache, compressão e rede.
+
+O Dashboard e Produtos hoje têm scripts clássicos carregados na entrada principal, embora suas consultas sejam abertas sob demanda. A migração para carregamento assíncrono exige preservar a ordem dos consumidores, a restauração de sessão e as permissões. Para gerar o inventário, execute `node scripts/auditar-estrutura.mjs --syntax`.
 
 ## Módulos de Produção carregados sob demanda
 
