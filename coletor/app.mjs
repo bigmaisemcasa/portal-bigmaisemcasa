@@ -1,7 +1,7 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v7.3.2-r13';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v740-acougue-consultas-20261230';
 import { abrirColetor } from '../producao/coletor-ui.mjs?v=v740-rc1-20261229';
-import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v740-rc1-20261229';
+import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v740-acougue-consultas-20261230';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
   $ = (id) => document.getElementById(id);
@@ -410,6 +410,7 @@ async function abrirSessao(s, retomarLocal = false, permitirFallback = false) {
     designacaoRetomada: retomarLocal ? s.designacao : '',
     listaInicial,
     restaurando,
+    somentePendencias: modoAcougue,
     remoto,
     atual,
     notificar: (e) => {
