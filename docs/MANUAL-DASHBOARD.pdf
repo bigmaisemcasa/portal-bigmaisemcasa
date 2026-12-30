@@ -588,7 +588,7 @@ endobj
 << /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 32 0 R >>
 endobj
 34 0 obj
-<< /Length 4883 >>
+<< /Length 4766 >>
 stream
 q 0.765 0.000 0.224 rg 48 751 4 22 re f Q
 BT 0.765 0.000 0.224 rg /F2 18.00 Tf 1 0 0 1 60.00 758.00 Tm (13. Relat\363rio executivo de rupturas e entregadores) Tj ET
@@ -596,29 +596,28 @@ q 0.83 0.86 0.89 RG 0.6 w 48 729.5 m 547.28 729.5 l S Q
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 714.50 Tm (Na aba Produtos, abra Relat\363rio de rupturas \(PDF\). Selecione o per\355odo pela data prevista de) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 699.59 Tm (entrega ou retirada e as lojas autorizadas; somente pedidos faturados com situa\347\343o eleg\355vel, NF e) Tj ET
 BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 684.68 Tm (data de emiss\343o informadas; consulte e baixe o PDF. Panorama com total de rupturas, pedidos) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 669.77 Tm (afetados, valor original removido, participa\347\343o por departamento e cobertura do Top 10. Cada) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 654.86 Tm (departamento mostra at\351 dez SKUs por ocorr\352ncias, com desempate por valor original e SKU. S\363) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 639.95 Tm (itens originalmente pedidos e totalmente removidos \(quantidade final zero, original positiva, flag) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 625.04 Tm (cortado\), motivo N\343o encontrado, excluindo integralmente todos os pedidos com cesta cadastrada.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 610.13 Tm (Uma p\341gina exclusiva do PDF separa cortes integrais de composi\347\343o, outras remo\347\365es, cortes) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 595.22 Tm (fora do crit\351rio, outros cortes de composi\347\343o e outros produtos cortados em pedidos com cesta.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 580.31 Tm (Rupturas sem valor permanecem no ranking e s\343o sinalizadas \340 parte. Quantidade removida =) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 565.40 Tm (soma da original, sem misturar UN/KG; unidade conflitante fica indispon\355vel. Taxa de falta =) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 550.49 Tm (rupturas / linhas originais solicitadas do SKU e departamento; participa\347\343o no departamento =) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 535.58 Tm (rupturas do SKU / total de rupturas do departamento; % Top 10 = rupturas dos dez SKUs / total do) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 520.67 Tm (departamento. Exemplo: SKU em 20 linhas originais com 4 rupturas, em departamento com 40) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 505.76 Tm (rupturas: 20% do SKU e 10% do departamento. Valor original \351 demanda removida, n\343o perda) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 490.85 Tm (financeira confirmada.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 468.94 Tm (Para incluir estoque C5, selecione uma \372nica loja, marque a op\347\343o, informe data e hora \(Bras\355lia\) e) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 454.03 Tm (preencha saldo por SKU na unidade indicada. Vazio = N/I; zero = saldo informado. Dados usados) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 439.12 Tm (apenas no PDF, n\343o gravados. Saldo atual positivo n\343o comprova diverg\352ncia hist\363rica; conferir) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 424.21 Tm (estoque da \351poca e unidade. N\343o h\341 consulta autom\341tica ao C5.) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 402.30 Tm (Na aba Entregas, motoristas e ajudantes por loja, nome, dias distintos com lan\347amento,) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 387.39 Tm (quantidade, m\351dia por dia \(quantidade / dias com lan\347amento\) e participa\347\343o no total da mesma) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 372.48 Tm (fun\347\343o. Exemplo: 60 entregas em 5 dias = 12 por dia; em total de 300, participa\347\343o 20%. N\343o somar) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 357.57 Tm (ajudantes a motoristas. Lan\347amentos incluem outros canais e n\343o comprovam v\355nculo individual) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 342.66 Tm (com pedidos importados. No resumo di\341rio, Valor m\351dio por pedido substitui T\355quete m\351dio) Tj ET
-BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 327.75 Tm (previsto, mantendo a f\363rmula.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 669.77 Tm (afetados, valor original removido, participa\347\343o por departamento. Cada departamento lista todos os) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 654.86 Tm (SKUs com ruptura, paginados e ordenados por ocorr\352ncias, com desempate por valor original e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 639.95 Tm (SKU. S\363 itens originalmente pedidos e totalmente removidos \(quantidade final zero, original) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 625.04 Tm (positiva, flag cortado\), motivo N\343o encontrado, excluindo integralmente todos os pedidos com) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 610.13 Tm (cesta cadastrada. Uma p\341gina exclusiva do PDF separa cortes integrais de composi\347\343o, outras) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 595.22 Tm (remo\347\365es, cortes fora do crit\351rio, outros cortes de composi\347\343o e outros produtos cortados em) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 580.31 Tm (pedidos com cesta. Rupturas sem valor permanecem no ranking e s\343o sinalizadas \340 parte.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 565.40 Tm (Quantidade removida = soma da original, sem misturar UN/KG; unidade conflitante fica indispon\355vel.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 550.49 Tm (Taxa de falta = rupturas / linhas originais solicitadas do SKU e departamento; participa\347\343o no) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 535.58 Tm (departamento = rupturas do SKU / total de rupturas do departamento. Exemplo: SKU em 20 linhas) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 520.67 Tm (originais com 4 rupturas, em departamento com 40 rupturas: 20% do SKU e 10% do departamento.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 505.76 Tm (Valor original \351 demanda removida, n\343o perda financeira confirmada.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 483.85 Tm (Para incluir estoque C5, selecione uma \372nica loja, marque a op\347\343o, informe data e hora \(Bras\355lia\) e) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 468.94 Tm (preencha saldo por SKU na unidade indicada. Vazio = N/I; zero = saldo informado. Dados usados) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 454.03 Tm (apenas no PDF, n\343o gravados. Saldo atual positivo n\343o comprova diverg\352ncia hist\363rica; conferir) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 439.12 Tm (estoque da \351poca e unidade. N\343o h\341 consulta autom\341tica ao C5.) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 417.21 Tm (Na aba Entregas, motoristas e ajudantes por loja, nome, dias distintos com lan\347amento,) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 402.30 Tm (quantidade, m\351dia por dia \(quantidade / dias com lan\347amento\) e participa\347\343o no total da mesma) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 387.39 Tm (fun\347\343o. Exemplo: 60 entregas em 5 dias = 12 por dia; em total de 300, participa\347\343o 20%. N\343o somar) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 372.48 Tm (ajudantes a motoristas. Lan\347amentos incluem outros canais e n\343o comprovam v\355nculo individual) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 357.57 Tm (com pedidos importados. No resumo di\341rio, Valor m\351dio por pedido substitui T\355quete m\351dio) Tj ET
+BT 0.118 0.180 0.255 rg /F1 10.50 Tf 1 0 0 1 48.00 342.66 Tm (previsto, mantendo a f\363rmula.) Tj ET
 q 0.765 0.000 0.224 rg 0 798.89 595.28 43 re f Q
 BT 1 1 1 rg /F2 11.00 Tf 1 0 0 1 48.00 815.89 Tm (BIGMAIS EM CASA) Tj ET
 BT 1 1 1 rg /F2 8.00 Tf 1 0 0 1 310.00 815.89 Tm (MANUAL DO DASHBOARD | 7.4.0) Tj ET
@@ -673,11 +672,11 @@ xref
 0000058572 00000 n 
 0000061714 00000 n 
 0000061858 00000 n 
-0000066793 00000 n 
-0000066937 00000 n 
-0000066987 00000 n 
+0000066676 00000 n 
+0000066820 00000 n 
+0000066870 00000 n 
 trailer
 << /Size 38 /Root 36 0 R /Info 37 0 R >>
 startxref
-67101
+66984
 %%EOF
