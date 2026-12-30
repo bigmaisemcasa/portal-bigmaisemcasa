@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Previsão diária de pedidos elegíveis
+- Considera pagamento PAGO ou POS com AGUARDANDO_PAGAMENTO, status habilitado para separação ou etapa posterior, data prevista e lojas autorizadas. Exclui análise, cancelamento e pagamentos on-line pendentes.
+- Preservados fechamento e indicadores fiscais, permissões e escopo. Manuais, PDFs e ajuda contextual atualizados. Migração e reversão em supabase/producao/.
+
+
 ## 30/12/2026 — Importação de pedidos
 - Reaproveitamento local de leitura e hashes do par de CSVs, mantendo validação de sessão, revisão, normalização e prova remota.
 - Resolução de catálogo por SKU distinto, com equivalência transacional testada no DEV e reversão protegida por hash.
