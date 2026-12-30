@@ -20,7 +20,7 @@ Linhas atendidas e resumo de produtos só são mostrados com autorização de Pr
 
 ### Pedidos habilitados a faturar
 
-O conjunto habilitado segue os critérios da seção 11. A faturar = habilitados que não satisfazem o critério fiscal. Valor atual a faturar = soma de valor_origem informado nesses pedidos; ausências sinalizam valor parcial. Não some esse valor ao faturamento. Um pedido com NF de 28/12 e previsão de 29/12 pertence à Visão geral de 29/12; sem previsão não é atribuído a um dia.
+O conjunto habilitado da Visão geral e do fechamento mantém os critérios anteriores de status: Pagamento autorizado, Em separação, Em faturamento, Pronto para entrega, Disponível para retirada ou Entregue; não utiliza o filtro de pagamento da mensagem de abertura da seção 11. A faturar = habilitados que não satisfazem o critério fiscal. Valor atual a faturar = soma de valor_origem informado nesses pedidos; ausências sinalizam valor parcial. Não some esse valor ao faturamento. Um pedido com NF de 28/12 e previsão de 29/12 pertence à Visão geral de 29/12; sem previsão não é atribuído a um dia.
 
 ## 3. Comercial
 Top 20 bairros e clientes: ordenar pela soma do valor final dos pedidos faturados. % pedidos = pedidos do bairro/cliente ÷ todos os faturados; % valor = valor do grupo ÷ faturamento informado. Exemplo: bairro com 12 de 100 pedidos e R$ 4.000 de R$ 30.000 representa 12% dos pedidos e 13,33% do valor. Gráfico mostra até dez primeiros, sem redefinir o denominador.
@@ -83,7 +83,7 @@ Abra Dashboard > Importar pedidos. A janela usa o mesmo importador de Produção
 Abra Resumo diário. Hoje, no fuso de Brasília, é a data padrão; escolha outra data ou loja quando necessário. Selecione Abertura · previsão ou Fechamento · resultado, gere o texto, confira a última importação e copie a mensagem para enviar manualmente. A consulta usa a data prevista de entrega ou retirada, não a data do pedido nem da nota fiscal. Representa a posição da última importação; não é fechamento financeiro nem envia mensagens automaticamente.
 
 ### Pedidos que entram
-Pedidos não arquivados, de entrega ou retirada, com status Pagamento autorizado, Em separação, Em faturamento, Pronto para entrega, Disponível para retirada ou Entregue. A nota fiscal não é requisito para entrar na previsão. Cancelados, Em análise, Aguardando liberação, Aguardando pagamento e demais situações ficam fora.
+A previsão de abertura considera somente pedidos não arquivados, com entrega ou retirada prevista para o dia, pagamento PAGO ou POS com status AGUARDANDO_PAGAMENTO, e status habilitado para separação nas configurações de Produção. Pedidos com essas condições de pagamento que já avançaram para Em faturamento, Pronto para entrega, Disponível para retirada ou Entregue permanecem no total diário. Aguardando liberação somente entra se estiver pago ou for POS a receber e estiver habilitado. Cancelados, Em análise (mesmo pagos), Pagamento pendente e pagamentos on-line sem confirmação ficam fora. A nota fiscal não é requisito para a previsão. A população de faturamento e fechamento permanece inalterada.
 
 ### Três datas, três objetivos
 Data do pedido: demanda recebida e cancelamentos. Data prevista: planejamento diário de entregas e retiradas, inclusive pedidos sem NF. Data da nota fiscal: faturamento das abas fiscais e indicadores comerciais; a Visão geral aplica o recorte pela data prevista mesmo para o faturamento. Não some ou compare essas populações como se fossem a mesma.
@@ -94,10 +94,10 @@ Resumo diário exige Consultar Dashboard e respeita as lojas autorizadas. Import
 ## 12. Cálculos do resumo diário
 
 ### Previsão financeira
-Venda prevista = soma do valor atual informado de cada pedido habilitado (valor_origem). Não é valor original solicitado nem faturamento por NF. Valor médio por pedido = venda prevista / pedidos com valor atual informado. Percentuais de entrega e retirada = quantidade da modalidade / total habilitado x 100. Já faturados = pedidos do mesmo conjunto com status fiscal elegível, NF numérica não zerada e data de NF informada (qualquer data); a faturar = total habilitado menos já faturados. O critério fiscal é da importação, não validação na SEFAZ.
+Venda prevista = soma do valor atual informado de cada pedido elegível (pago ou POS a receber) para a previsão (valor_origem). Não é valor original solicitado nem faturamento por NF. Valor médio por pedido = venda prevista / pedidos com valor atual informado. Percentuais de entrega e retirada = quantidade da modalidade / total considerado na previsão x 100. Já faturados = pedidos do mesmo conjunto com status fiscal elegível, NF numérica não zerada e data de NF informada (qualquer data); a faturar = total previsto menos já faturados. O critério fiscal é da importação, não validação na SEFAZ.
 
 ### Exemplo financeiro (didático)
-10 pedidos habilitados, 8 entregas e 2 retiradas, R$ 4.000 de valor atual informado, 3 já faturados: previsão R$ 4.000; tíquete R$ 400; entregas 80%; retiradas 20%; 7 a faturar. Se um pedido estiver sem valor e os nove restantes somarem R$ 3.600, a previsão será parcial e o tíquete dos nove conhecidos será R$ 400.
+10 pedidos elegíveis, 8 entregas e 2 retiradas, R$ 4.000 de valor atual informado, 3 já faturados: previsão R$ 4.000; tíquete R$ 400; entregas 80%; retiradas 20%; 7 a faturar. Se um pedido estiver sem valor e os nove restantes somarem R$ 3.600, a previsão será parcial e o tíquete dos nove conhecidos será R$ 400.
 
 ### Itens e volumes
 Item = uma linha do pedido não cortada e com quantidade atual (qtd_origem) positiva. Cinco leites na mesma linha = 1 item. O SKU repetido em pedidos diferentes conta em cada linha. Volumes = soma das quantidades válidas em UN e KG: 5 UN de leite + 2,5 KG de carne + 1,8 KG de banana = 3 itens e 9,3 volumes. Peso não é convertido em embalagens. UN aceita quantidade inteira; KG preserva a fração. A interface apresenta até três casas decimais.
