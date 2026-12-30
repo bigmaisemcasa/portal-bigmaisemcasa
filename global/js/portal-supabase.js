@@ -8162,7 +8162,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v7.3.4-metricas-consulta-20261219');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v740-consultas-20261230');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8192,7 +8192,13 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
   }
 }
 for (const [m, id] of producaoAbas615)
-  $(id).addEventListener('click', () => abrirPreviaProducaoV1(m));
+  $(id).addEventListener('click', () => {
+    // Um clique na aba operacional já aberta não é uma solicitação de atualização.
+    // A ação Atualizar dados continua consultando o servidor explicitamente.
+    if (!busy && !$('painelProducao').hidden && producaoAbasPermitidas().includes(m) &&
+        previaProducaoFecharV1?.podeReaproveitarAba?.(m)) return;
+    abrirPreviaProducaoV1(m);
+  });
 function fecharAcessoColetor() {
   const d = $('producaoColetorDialog');
   if (d.open) d.close();
