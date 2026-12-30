@@ -1,7 +1,7 @@
 name: Atualizar Versão do Portal
 on:
   push:
-    branches: [main, 'release/previsao-pos-20261230']
+    branches: [main, 'release/rupturas-completas-20261230']
 permissions:
   contents: read
 jobs:
