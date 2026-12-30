@@ -1,7 +1,7 @@
 name: Atualizar Versão do Portal
 on:
   push:
-    branches: [main, 'release/producao-consultas-20261230']
+    branches: [main, 'release/importacao-20261230']
 permissions:
   contents: read
 jobs:
