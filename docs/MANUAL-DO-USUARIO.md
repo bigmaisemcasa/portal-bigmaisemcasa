@@ -552,7 +552,7 @@ As abas podem usar bases de datas diferentes. Consulte o aviso de cada uma antes
 ### Mensagem de abertura e fechamento
 
 1. Abra **Resumo diário** e escolha data e loja.
-2. Selecione **Abertura · previsão** para comunicar os pedidos habilitados, valor previsto, entregas, retiradas, valor médio, faturados, a faturar, itens e volumes.
+2. Selecione **Abertura · previsão** para comunicar pedidos pagos ou POS a receber no atendimento, habilitados para separação ou já em etapas posteriores, valor previsto, entregas, retiradas, valor médio, faturados, a faturar, itens e volumes.
 3. No final da operação, escolha **Fechamento · resultado** para comunicar faturamento, valor inicial e final comparáveis, redução ou acréscimo, pendências e rupturas. Carga efetiva e rupturas dependem do acesso a Produtos.
 4. Confira a última importação concluída, exibida com horário de Brasília. Se houver pendências ou informações ausentes, não trate a mensagem como fechamento definitivo.
 5. Copie o texto e envie manualmente ao grupo de WhatsApp. O portal não envia a mensagem automaticamente.
@@ -568,6 +568,6 @@ As abas podem usar bases de datas diferentes. Consulte o aviso de cada uma antes
 
 ### Cuidados antes de divulgar resultados
 
-Confira lojas, datas, cobertura e importação. Ausência de valor não é zero. O faturamento exige nota fiscal e situação elegíveis; previsão inclui pedidos habilitados sem NF. Não some indicadores de populações diferentes.
+Confira lojas, datas, cobertura e importação. Ausência de valor não é zero. O faturamento exige nota fiscal e situação elegíveis; previsão inclui pedidos elegíveis pagos ou POS a receber, mesmo sem NF. Em análise, cancelados e pagamentos on-line não confirmados ficam fora da previsão. Não some indicadores de populações diferentes.
 
 Para consultar critérios, fórmulas, denominadores e exemplos, abra **Manual do Dashboard** no topo da área ou o [manual técnico de cálculos](MANUAL-DASHBOARD.md).
