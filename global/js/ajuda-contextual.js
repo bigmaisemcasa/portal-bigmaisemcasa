@@ -23,7 +23,7 @@
       ['Designar','Confira rotas, grupos, pedidos e produtos antes de enviar uma designação. Uma designação já enviada não deve ser recalculada ao mudar um pedido comercial.'],
       ['Sincronização do coletor','Uma resposta HTTP indica que o servidor respondeu, não necessariamente que confirmou o envio. Confira o código de erro e a fila; não apague os dados locais.'],
       ['Preferência de troca no coletor','Cada pedido exibe Cancelar item, Troca autorizada ou Entrar em contato, conforme Rotas. Cancelar item oculta a nova sugestão na falta; a quantidade e o motivo continuam disponíveis. Preferência ausente não significa autorização.'],
-      ['Coletor e açougue','O coletor registra a execução física e o tablet do açougue acompanha o preparo. Etiquetas de balança também identificam produtos vendidos por unidade: em UN, conte unidades inteiras; em KG, informe o peso real. O campo variável da etiqueta não define quantidade.'],
+      ['Coletor e açougue','O coletor registra a execução física e o tablet do açougue acompanha o preparo. Etiquetas de balança também identificam produtos vendidos por unidade: em UN, conte unidades inteiras; em KG, informe o peso real. O campo variável da etiqueta não define quantidade. No tablet, a fila continua automática; os totais históricos são informativos, atualizados aproximadamente a cada minuto, após registros ou com Atualizar. Consulte Histórico para os detalhes.'],
       ['Impressão','Mapas e listas são auxiliares de conferência; o faturamento permanece no sistema comercial.']
     ]},
     colaboradores:{titulo:'Colaboradores, férias e folgas',passos:[
