@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Importação de pedidos
+- Reaproveitamento local de leitura e hashes do par de CSVs, mantendo validação de sessão, revisão, normalização e prova remota.
+- Resolução de catálogo por SKU distinto, com equivalência transacional testada no DEV e reversão protegida por hash.
+- Agenda externa mantida na configuração atual por decisão do responsável.
+
 ## 30/12/2026 — Consultas operacionais de Produção
 - V3 e V4 com pré-filtro por união distinta de IDs, homologado por igualdade integral de respostas e aplicado nos dois bancos. V2 e histórico preservados.
 - Reaproveitamento da consulta da mesma aba e dia confirmado; atualização explícita, troca de período e revalidação de gravação preservadas.
