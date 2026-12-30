@@ -296,7 +296,11 @@ A guia **Produção > Açougue** organiza a preparação de carnes e alternativa
 7. **Nova sugestão avulsa** atende situações que exigem um envio manual independente da sugestão vinculada.
 
 ### Tablet
-No tablet, a equipe vê o produto que deve ser preparado. Use **Confirmar preparo** somente quando ele foi efetivamente executado; use **Indisponível** quando não houver o produto ou não for possível prepará-lo. Antes de confirmar alternativas, verifique a quantidade e a identificação. A ordem de envio das designações e as prioridades de preparo devem ser respeitadas.
+No tablet, a equipe vê o produto que deve ser preparado. Use **Preparado** somente quando ele foi efetivamente executado; use **Indisponível** quando não houver o produto ou não for possível prepará-lo. Antes de confirmar alternativas, verifique a quantidade e a identificação. A ordem de envio das designações e as prioridades de preparo devem ser respeitadas.
+
+A fila e as sugestões são atualizadas automaticamente enquanto a tela está visível e conectada. Os indicadores **Preparados hoje** e **Indisponíveis / parciais hoje** são informativos e recebem atualização em intervalo de aproximadamente um minuto, após registros confirmados ou ao tocar em **Atualizar**. Confira o horário exibido. Para consultar os registros completos, abra **Histórico**. Se os totais estiverem indisponíveis, isso não significa zero.
+
+O tablet preserva e tenta sincronizar registros locais pendentes do coletor convencional; não consulta a fila convencional periodicamente quando não há pendências. O preparo do açougue continua exigindo internet e confirmação do servidor. Nunca apague o armazenamento do equipamento para tentar corrigir uma pendência.
 
 ### Prazo de duas horas
 Sugestões vinculadas que permanecem **aguardando resposta** por duas horas são encerradas automaticamente no fluxo de atendimento. Uma alternativa já aprovada não é cancelada simplesmente por essa regra. Se o cliente responder depois do vencimento, utilize a opção avulsa autorizada quando necessária.
