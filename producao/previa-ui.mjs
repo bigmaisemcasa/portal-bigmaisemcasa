@@ -3,6 +3,30 @@ import {
   validarLimitesImportacao,
 } from './importador-csv.mjs?v=v740-rc1-20261229';
 
+// Guarda apenas os dois arquivos imutáveis selecionados, em memória desta abertura.
+// A normalização e a autorização são refeitas a cada validação, mesmo no reaproveitamento.
+export function criarLeitorArquivosImportacao(lerArquivo) {
+  let selecao = null;
+  function limpar() {
+    selecao = null;
+  }
+  async function obter(completo, rotas) {
+    if (selecao && selecao.completo === completo && selecao.rotas === rotas)
+      return selecao.leitura;
+    const atual = { completo, rotas, leitura: null };
+    atual.leitura = Promise.all([
+      Promise.resolve().then(() => lerArquivo(completo)),
+      Promise.resolve().then(() => lerArquivo(rotas)),
+    ]).catch(erro => {
+      if (selecao === atual) limpar();
+      throw erro;
+    });
+    selecao = atual;
+    return atual.leitura;
+  }
+  return { obter, limpar };
+}
+
 // Conferência local sem envio; validação e gravação dependem da autorização do servidor.
 export function abrirPreviaProducao({
   autorizar,
@@ -86,6 +110,7 @@ export function abrirPreviaProducao({
     controller = null,
     pendente = null,
     confirmando = false;
+  const leitorArquivos = criarLeitorArquivosImportacao(ler);
   const limpar = () => {
     pendente = null;
     geracao++;
@@ -100,6 +125,7 @@ export function abrirPreviaProducao({
     if (encerrado) return;
     encerrado = true;
     limpar();
+    leitorArquivos.limpar();
     form.reset();
     dlg.remove();
     onClose?.();
@@ -334,6 +360,7 @@ export function abrirPreviaProducao({
       )
         throw Error('Resultado da gravação não confirmado.');
       pendente = null;
+      leitorArquivos.limpar();
       estado.textContent = d.reenvio
         ? 'Reenvio reconhecido. Nenhum pedido duplicado.'
         : 'Importação concluída.';
@@ -360,12 +387,16 @@ export function abrirPreviaProducao({
     }
   }
 
-  completo.addEventListener('change', limpar);
-  rotas.addEventListener('change', limpar);
+  const trocarArquivos = () => {
+    leitorArquivos.limpar();
+    limpar();
+  };
+  completo.addEventListener('change', trocarArquivos);
+  rotas.addEventListener('change', trocarArquivos);
   fechar.addEventListener('click', () => {
     if (ocupado) return;
     form.reset();
-    limpar();
+    trocarArquivos();
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -381,8 +412,7 @@ export function abrirPreviaProducao({
       if (!contextoValido(ctx)) throw Error('Acesso à prévia não confirmado.');
       if ((completo.files[0]?.size || 0) + (rotas.files[0]?.size || 0) > 10 * 1024 * 1024)
         throw Error('Os dois arquivos juntos devem ter até 10 MiB.');
-      const a = await ler(completo.files[0]),
-        b = await ler(rotas.files[0]);
+      const [a, b] = await leitorArquivos.obter(completo.files[0], rotas.files[0]);
       if (!vivo(g)) return;
       if (a.hash === b.hash) throw Error('Selecione dois relatórios diferentes.');
       const dados = validarLimitesImportacao(
