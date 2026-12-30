@@ -1,6 +1,15 @@
 import { gerarMapasProducao, textoUnidadesMapa } from './mapas-producao.mjs?v=v7.3.0-r9';
 import { grupoSeparacao, chaveGrupoSeparacao, rotuloGrupoSeparacao, chaveFiltroGrupoSeparacao, catalogoFiltroGruposSeparacao, criarJanelaGrupos } from './grupos-separacao.mjs?v=v7.3.0-r7';
 
+// Reutilizar somente uma resposta confirmada da mesma aba, sessão e dia operacional.
+export function podeReaproveitarConsultaProducao({
+  confirmada, atual, ocupado, encerrado, aba, abaSolicitada, diaConsulta, hoje,
+}) {
+  return confirmada === true && atual === true && !ocupado && !encerrado &&
+    aba === abaSolicitada && ['departamentos', 'mapas'].includes(aba) &&
+    typeof diaConsulta === 'string' && diaConsulta === hoje;
+}
+
 // Valida e identifica os grupos dos itens selecionados.
 export function agruparDesignacaoPedidos(itens, obterGrupo = grupoSeparacao) {
   if (!itens.length || itens.length > 1000) return [];
@@ -283,6 +292,7 @@ export function abrirDepartamentosProducao({
   );
   let abaAtual = abaInicial,
     dados = null,
+    diaConsulta = null,
     ocupado = false,
     encerrado = false,
     geracao = 0,
@@ -447,7 +457,7 @@ export function abrirDepartamentosProducao({
     ? navegacaoInicial.periodo : 'hoje';
   function atualizarConjuntoPorPeriodo(anterior) {
     if (!consultaOperacionalV3 || !['departamentos','mapas'].includes(abaAtual)
-        || anterior === periodoSelecionado) return false;
+        || (anterior === periodoSelecionado && dados && diaConsulta === dataPrevisaoHoje())) return false;
     dados = null;
     selecionados.clear();
     pedidosSelecionados.clear();
@@ -478,6 +488,8 @@ export function abrirDepartamentosProducao({
     const b = bot('', () => {
       if (ocupado || encerrado) return;
       const anterior = periodoSelecionado;
+      // Repetir o período já confirmado não deve apagar seleção nem reconstruir a tela.
+      if (chave === anterior && dados && diaConsulta === dataPrevisaoHoje()) return;
       periodoSelecionado = chave;
       atualizarPeriodo();
       selecionados.clear();
@@ -2162,6 +2174,7 @@ export function abrirDepartamentosProducao({
     if (ocupado || encerrado || !atual()) return;
     const g = ++geracao;
     const iniciouCarregamento = performance.now();
+    const diaSolicitado = dataPrevisaoHoje();
     let tempoRespostaMs = null, consultaConfirmada = false;
     travar(true);
     mensagem('Consultando itens…');
@@ -2171,6 +2184,9 @@ export function abrirDepartamentosProducao({
       const iniciou = performance.now();
       const r = await request('departamentos', consultaOperacionalV3 ? { periodo: periodoSelecionado } : {}, g);
       if (!r) return;
+      // Evita associar uma resposta da véspera aos rótulos do novo dia.
+      if (consultaOperacionalV3 && diaSolicitado !== dataPrevisaoHoje())
+        throw Error('Data operacional alterada durante a consulta.');
       const duracao = Math.max(0,Math.round(performance.now()-iniciou));
       tempoRespostaMs = duracao;
       if (
@@ -2185,6 +2201,7 @@ export function abrirDepartamentosProducao({
       for (const i of r.itens) grupoSeparacao(i);
       if (!Array.isArray(r.status_elegiveis) || !r.status_elegiveis.length || r.status_elegiveis.some(s=>!statusConfiguraveis.slice(0,6).some(([k])=>k===s))) throw Error('Configuração de elegibilidade indisponível.');
       dados = r;
+      diaConsulta = diaSolicitado;
       paginaItens=0;
       assinaturaItens='';
       selecionados.clear();
@@ -2227,6 +2244,7 @@ export function abrirDepartamentosProducao({
       if (vivo(g)) {
         falhasConsulta++;
         dados = null;
+        diaConsulta = null;
         diagnostico.hidden = true;
         diagnosticoCorpo.replaceChildren();
         selecionados.clear();
@@ -2553,6 +2571,10 @@ export function abrirDepartamentosProducao({
   encerrar.estadoNavegacao = () => dados ? {aba:abaAtual,periodo:periodoSelecionado,
     ...Object.fromEntries(['loja','rota','depto','statusPedido','situacao'].map(k=>[k,fs[k].value]))} : null;
   encerrar.podeNavegar = () => !ocupado;
+  encerrar.podeReaproveitarAba = aba => podeReaproveitarConsultaProducao({
+    confirmada: Boolean(dados), atual: atual(), ocupado, encerrado,
+    aba: abaAtual, abaSolicitada: aba, diaConsulta, hoje: dataPrevisaoHoje(),
+  });
   carregar();
   return encerrar;
 }
