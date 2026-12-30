@@ -1,6 +1,6 @@
 import { noPeriodoAcougue } from './acougue-periodo.mjs?v=2';
 // Painel de preparo. Reutiliza as designações e operações autorizadas do coletor.
-import { referenciaUnidadesPeso, textoReferenciaUnidadesPeso } from './coletor-ui.mjs?v=v7.3.0-r9';
+import { referenciaUnidadesPeso, textoReferenciaUnidadesPeso } from './coletor-ui.mjs?v=v740-rc1-20261229';
 
 const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
 const cmp = (a,b) => String(a ?? '').localeCompare(String(b ?? ''), 'pt-BR', {numeric:true,sensitivity:'base'});
@@ -67,6 +67,62 @@ const historicoStatus={PREPARADO:'Preparado',INDISPONIVEL:'Indisponível',PARCIA
 export function resumoHistoricoAcougue(eventos){
   return {preparados:eventos.filter(x=>x.situacao==='PREPARADO').length,faltas:eventos.filter(x=>['INDISPONIVEL','PARCIAL'].includes(x.situacao)).length,recusas:eventos.filter(x=>x.situacao==='RECUSADA').length};
 }
+// O histórico é informativo; não participa da validação da fila ou de uma baixa.
+// Guarda somente os totais da sessão e do dia vigente, nunca a lista de eventos.
+export function criarResumoHistoricoAcougue({
+  request,
+  atual,
+  agora = () => Date.now(),
+  intervalo = 60000,
+}) {
+  let registro = null;
+  let tentativa = null;
+  let emCurso = null;
+  let geracao = 0;
+
+  function obter() {
+    return atual() && registro?.dia === diaLocal(agora()) ? registro : null;
+  }
+
+  function invalidar() {
+    geracao++;
+    registro = null;
+    tentativa = null;
+    emCurso = null;
+  }
+
+  async function atualizar(forcar = false) {
+    if (!atual()) return null;
+    const inicio = agora();
+    const dia = diaLocal(inicio);
+    if (emCurso?.dia === dia) return emCurso.promise;
+    if (!forcar && tentativa?.dia === dia && inicio - tentativa.em < intervalo) {
+      return obter();
+    }
+    const g = ++geracao;
+    tentativa = { dia, em: inicio };
+    const promise = Promise.resolve().then(async () => {
+      try {
+        const h = await request('acougue_historico', { data: dia });
+        if (!atual() || g !== geracao || dia !== diaLocal(agora())) return null;
+        if (h.modo !== 'HISTORICO_ACOUGUE' || !Array.isArray(h.eventos) ||
+            (h.data != null && h.data !== dia)) throw Error('Histórico não confirmado.');
+        registro = { dia, em: agora(), totais: resumoHistoricoAcougue(h.eventos) };
+        return registro;
+      } catch {
+        if (g === geracao) registro = null;
+        return null;
+      } finally {
+        if (g === geracao) emCurso = null;
+      }
+    });
+    emCurso = { dia, promise };
+    return promise;
+  }
+
+  return { obter, atualizar, invalidar };
+}
+
 // inputmode solicita o teclado nativo sem converter códigos em números.
 export function configurarCampoSugestao(campo,modo='codigo'){
   const descricao=modo==='descricao';
@@ -84,8 +140,9 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   const root=el('div',null,'acougue-painel');
   const top=el('div',null,'acougue-topo'), status=el('p','','acougue-status'), body=el('div',null,'acougue-conteudo');
   status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  let rows=[], avulsas=[], bloqueadas=[], eventosDia=null, atualId='', busy=false, encerrado=false, valido=false, modal=null, timer=null, mostrarPendencias=false;
+  let rows=[], avulsas=[], bloqueadas=[], atualId='', busy=false, encerrado=false, valido=false, modal=null, timer=null, mostrarPendencias=false;
   const vivo=()=>!encerrado&&atual();
+  const resumoDia = criarResumoHistoricoAcougue({ request, atual: vivo });
   const atualizar=bot('Atualizar',()=>carregar());
   let modoFila='pedido';
   const chaveModo='bigmais:acougue:sequencia:v1';
@@ -160,14 +217,23 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
       if(novo.modo!=='DEPARTAMENTOS'||!Array.isArray(novo.itens))throw Error('Lista inválida.');
       rows=novo.itens.filter(carne);
     }
-    try{const h=await request('acougue_historico',{data:diaLocal()});eventosDia=h.modo==='HISTORICO_ACOUGUE'&&Array.isArray(h.eventos)?h.eventos:null;}catch{eventosDia=null;}
     return true;
   }
   async function carregar(silencioso=false){
     if(!vivo()||busy||modal)return;
     bloquear(true);
     if(!silencioso)status.textContent='Consultando designações…';
-    try{if(await ler()){const conclusao=await concluirProntas();status.textContent=conclusao||(bloqueadas.length?'Registros locais preservados. Designações aguardando conciliação: '+bloqueadas.map(x=>'#'+x).join(', '):'Fila atualizada.');render();}}
+    try {
+      if (await ler()) {
+        const conclusao = await concluirProntas();
+        await resumoDia.atualizar(!silencioso || Boolean(conclusao));
+        if (!vivo()) return;
+        status.textContent = conclusao || (bloqueadas.length
+          ? 'Registros locais preservados. Designações aguardando conciliação: ' + bloqueadas.map(x => '#'+x).join(', ')
+          : 'Fila atualizada.');
+        render();
+      }
+    }
     catch(e){valido=false;status.textContent='Consulta não confirmada. Atualize antes de preparar.';render();}
     finally{if(vivo())bloquear(false);}
   }
@@ -193,9 +259,11 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
     const f=fila(),i=f[0], ativos=rows.filter(recorte).filter(x=>!x.finalizado_em);
     filaCompacta.textContent=i?'Na fila: '+f.length+' · '+Math.max(0,f.length-1)+' depois deste':'Nenhum preparo na fila';
     const resumo=el('div',null,'acougue-resumo');
-    const totais=eventosDia===null?null:resumoHistoricoAcougue(eventosDia);
+    const registroResumo = resumoDia.obter();
+    const totais = registroResumo?.totais ?? null;
     resumo.append(card('Na fila agora',String(f.length)),card('Preparados hoje',totais?String(totais.preparados):'—'),card('Indisponíveis / parciais hoje',totais?String(totais.faltas):'—'));
-    body.append(resumo,el('p','Fila atual: inclui o preparo em andamento e alternativas liberadas. Os totais do dia incluem designações encerradas, sugestões e avulsas; recusas são registradas à parte no histórico.','acougue-contador-nota'));
+    const horaResumo = registroResumo ? ' Totais atualizados às ' + horaLocal(registroResumo.em) + '.' : ' Totais indisponíveis; consulte o histórico ou toque em Atualizar.';
+    body.append(resumo,el('p','Fila atual: inclui o preparo em andamento e alternativas liberadas. Os totais do dia incluem designações encerradas, sugestões e avulsas; recusas são registradas à parte no histórico.' + horaResumo,'acougue-contador-nota'));
     const esperando=pendenciasClienteAcougue(ativos);
     if(esperando.length){
       const d=el('details',null,'acougue-pendencias-cliente');
@@ -327,8 +395,8 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
     try{
       const r=i._avulsa?await request('acougue_resolver_avulsa',{id:String(i._avulsa.id),situacao}):await request('acougue_resolver',{designacao_id:i.designacao_id,item_id:i.item_id,sugestao_id:String(i._sug.id),situacao,decisao_em:i._sug.decisao_em});
       if(i._avulsa?(r.modo!=='AVULSA_RESOLVIDA'||r.id!==String(i._avulsa.id)):(r.modo!=='SUGESTAO_RESOLVIDA'||r.sugestao_id!==String(i._sug.id)))throw Error('Registro não confirmado.');
-      atualId='';if(await ler()){const conclusao=await concluirProntas();render();status.textContent=conclusao||'Sugestão registrada.';}
-    }catch(e){valido=false;status.textContent=e.message||'Atualize antes de repetir.';render();}
+      atualId='';if(await ler()){const conclusao=await concluirProntas();await resumoDia.atualizar(true);if(!vivo())return;render();status.textContent=conclusao||'Sugestão registrada.';}
+    }catch(e){resumoDia.invalidar();valido=false;status.textContent=e.message||'Atualize antes de repetir.';render();}
     finally{if(vivo())bloquear(false);}
   }
   async function baixar(i,quantidade,motivo,sugestao,quantidade_sugestao='',observacao_sugestao=''){
@@ -343,8 +411,8 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
       const r=await request('coletor_baixar',{designacao_id:x.designacao_id,item_id:x.item_id,quantidade:String(quantidade),motivo,sugestao,quantidade_sugestao,observacao_sugestao});
       if(r.modo!=='EXECUCAO'||r.item_id!==x.item_id||r.designacao_id!==x.designacao_id)throw Error('Registro não confirmado.');
       atualId='';valido=false;
-      if(await ler()){const conclusao=await concluirProntas();render();status.textContent=conclusao||(r.local?'Registro salvo no equipamento, aguardando sincronização.':(sugestao?'Sugestão enviada à gestão. Aguarde a autorização do cliente.':'Registro confirmado no portal.'));}
-    }catch(e){valido=false;status.textContent=e.message||'Registro não confirmado. Atualize antes de repetir.';render();}
+      if(await ler()){const conclusao=await concluirProntas();await resumoDia.atualizar(true);if(!vivo())return;render();status.textContent=conclusao||(r.local?'Registro salvo no equipamento, aguardando sincronização.':(sugestao?'Sugestão enviada à gestão. Aguarde a autorização do cliente.':'Registro confirmado no portal.'));}
+    }catch(e){resumoDia.invalidar();valido=false;status.textContent=e.message||'Registro não confirmado. Atualize antes de repetir.';render();}
     finally{if(vivo())bloquear(false);}
   }
   async function concluirProntas(){
@@ -404,5 +472,5 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   const reconectar=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void carregar(true);};
   window.addEventListener('online',reconectar);document.addEventListener('visibilitychange',reconectar);
   carregar();timer=setInterval(reconectar,20000);
-  return ()=>{encerrado=true;clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);document.removeEventListener('fullscreenchange',mudouTelaCheia);document.removeEventListener('keydown',escaparFoco);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});definirFoco(false);modal?.close();root.remove();};
+  return ()=>{encerrado=true;resumoDia.invalidar();clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);document.removeEventListener('fullscreenchange',mudouTelaCheia);document.removeEventListener('keydown',escaparFoco);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});definirFoco(false);modal?.close();root.remove();};
 }
