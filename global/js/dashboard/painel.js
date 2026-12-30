@@ -235,7 +235,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
     const faltam = Number(r.sem_valor);
     if(![entregas,retiradas,faturados,pendentes,faltam].every(v=>Number.isSafeInteger(v)&&v>=0)||entregas+retiradas!==n||faturados+pendentes!==n||faltam>n)throw Error('Totais inconsistentes');
     const linhas=['*PREVISÃO DE VENDAS | '+data(d.data)+'*',loja,'Última importação: '+horaImportacao(d)];
-    if(!n)return [...linhas,'','Nenhum pedido habilitado para esta data na base. Confira a importação.'].join('\n');
+    if(!n)return [...linhas,'','Nenhum pedido elegível para a previsão nesta data. Confira a importação.'].join('\n');
     linhas.push(
       '',
       'Venda prevista: *'+dinheiro(r.valor_previsto)+'*',
@@ -426,7 +426,7 @@ function portalCriarDashboard({podeAcessar, ocupado, contexto, consultar, consul
       lojaRel.append(...Array.from(loja.options,o=>new Option(o.text,o.value)));lojaRel.value=loja.value;
       gerar.type=copiar.type='button';copiar.disabled=true;texto.readOnly=true;texto.rows=10;texto.setAttribute('aria-label','Mensagem para WhatsApp');msg.setAttribute('role','status');
       const filtros=el('div',null,'dash-filtros');filtros.append(campo('Tipo de mensagem',tipo),campo('Data prevista de atendimento',dia),campo('Loja',lojaRel),gerar);
-      j.corpo.append(el('p','Abertura: previsão dos habilitados. Fechamento: faturamento, comparação inicial/final e rupturas. Ambas pela data prevista. Confira a última importação concluída.','nota'),filtros,texto,copiar,msg);
+      j.corpo.append(el('p','Abertura: pedidos habilitados para separação ou em etapas posteriores, com pagamento confirmado ou POS a receber no atendimento; exclui análise e cancelamento. Fechamento: faturamento, comparação inicial/final e rupturas. Ambas pela data prevista. Confira a última importação concluída.','nota'),filtros,texto,copiar,msg);
       let seq=0;
       function invalidar(){seq++;texto.value='';copiar.disabled=true;gerar.disabled=false;msg.textContent='Gere o resumo com os filtros escolhidos.';}
       dia.onchange=lojaRel.onchange=invalidar;tipo.onchange=()=>{invalidar();texto.rows=tipo.value==='fechamento'?18:12;};
