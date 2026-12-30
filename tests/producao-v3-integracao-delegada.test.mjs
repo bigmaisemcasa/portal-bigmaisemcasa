@@ -15,6 +15,8 @@ test('selecao de Hoje/Amanhã muda o conjunto antes de permitir novas marcaçõe
   assert.ok(found,'função de alternância v3 ausente');
   const factory=runInNewContext(`(ctx) => {
     let dados={itens:[{id:1}]}, pendente={chave:'antiga'};
+    let diaConsulta=ctx.diaConsulta||'2026-12-30';
+    const dataPrevisaoHoje=()=>ctx.hoje||'2026-12-30';
     let periodoSelecionado=ctx.periodo, abaAtual=ctx.aba, consultaOperacionalV3=ctx.ativo;
     const selecionados=ctx.sets[0],pedidosSelecionados=ctx.sets[1],produtosSelecionados=ctx.sets[2],gruposSelecionados=ctx.sets[3];
     const limparMapa=ctx.limparMapa,carregar=ctx.carregar,renderPedidos=ctx.renderPedidos;
@@ -32,7 +34,17 @@ test('selecao de Hoje/Amanhã muda o conjunto antes de permitir novas marcaçõe
   assert.equal(state.estado().pendente,null);
   assert.equal(sets.every(s=>s.size===0),true);
   assert.deepEqual([limpar,carregar,render,apagados],[1,1,1,4]);
-  assert.equal(state.trocar('amanha'),false,'não deve carregar se o período não mudou');
+  assert.equal(state.trocar('amanha'),true,'sem resposta confirmada, o mesmo período deve permitir nova consulta');
+  assert.equal(carregar,2);
+  const confirmada=factory({periodo:'amanha',aba:'departamentos',ativo:true,sets,blocks,
+    limparMapa(){limpar++;},carregar(){carregar++;},renderPedidos(){render++;}});
+  assert.equal(confirmada.trocar('amanha'),false,'resposta confirmada no mesmo dia não deve recarregar');
+  assert.equal(carregar,2);
+  const vespera=factory({periodo:'amanha',aba:'departamentos',ativo:true,sets,blocks,
+    diaConsulta:'2026-12-29',hoje:'2026-12-30',
+    limparMapa(){limpar++;},carregar(){carregar++;},renderPedidos(){render++;}});
+  assert.equal(vespera.trocar('amanha'),true,'virada de dia deve invalidar o conjunto anterior');
+  assert.equal(carregar,3);
 });
 
 test('consulta legada não altera o fluxo quando usuário troca somente o filtro local',()=>{
