@@ -206,7 +206,7 @@ export async function adquirirBloqueioColetor(locks, uid, restaurando = false) {
   if (!liberar) throw Error('Coletor já aberto em outra janela ou ainda encerrando a anterior.');
   return liberar;
 }
-export async function criarOffline({ uid, remoto, atual, notificar, designacaoRetomada = '', listaInicial = null, restaurando = false }) {
+export async function criarOffline({ uid, remoto, atual, notificar, designacaoRetomada = '', listaInicial = null, restaurando = false, somentePendencias = false }) {
   if (!navigator.locks || !globalThis.indexedDB)
     throw Error('Este navegador não suporta a fila offline segura.');
   const liberar = await adquirirBloqueioColetor(navigator.locks,uid,restaurando);
@@ -272,8 +272,13 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
     if (r.modo !== 'DEPARTAMENTOS' || !Array.isArray(r.itens)) throw Error('Lista inválida.');
     return r.itens;
   }
+  // No tablet, a fila de preparo tem consulta própria. A fila convencional
+  // permanece aberta e protegida apenas para conciliar registros locais antigos.
+  function deveSincronizar() {
+    return vivo() && (!somentePendencias || s.fila.length > 0);
+  }
   function agendar(ms = 0) {
-    if (!vivo()) return;
+    if (!deveSincronizar()) return;
     if (timer !== null) {
       if (ms > 0) return;
       clearTimeout(timer);
@@ -284,7 +289,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
     }, ms);
   }
   async function sincronizar() {
-    if (!vivo() || sync) return;
+    if (!deveSincronizar() || sync) return;
     if (!navigator.onLine) {
       rede = false;
       aviso();
@@ -296,7 +301,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
     let baseConfirmada = false;
     aviso();
     try {
-      while (vivo()) {
+      while (deveSincronizar()) {
         const anterior = s,
           e = s.fila[0],
           rs = await listar();
@@ -378,7 +383,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
       sync = false;
       ultimo = Date.now();
       aviso();
-      if (vivo()) agendar(s.fila.length ? 10000 : 30000);
+      if (deveSincronizar()) agendar(s.fila.length ? 10000 : 30000);
     }
   }
   const online = () => {
@@ -499,7 +504,7 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
   }
   // Novo login online deve atualizar a lista; fila não enviada jamais é descartada.
   try {
-    if (!restricaoLocal && !s.fila.length) {
+    if (!somentePendencias && !restricaoLocal && !s.fila.length) {
       const rs = navegadorListaInicialValida(listaInicial) && vivo()
         ? listaInicial.resposta.itens : await listar();
       await persistir({ ...s, base: rs, carregado: true });
@@ -513,6 +518,8 @@ export async function criarOffline({ uid, remoto, atual, notificar, designacaoRe
     throw e;
   }
   // Fila pendente exige sincronização imediata; uma lista recém-confirmada não.
+  // No tablet sem pendências, apenas informa o estado local, sem consultar o coletor.
+  if (somentePendencias) aviso();
   agendar(!restricaoLocal && !s.fila.length && ultimo ? 30000 : 0);
   return {
     request,
