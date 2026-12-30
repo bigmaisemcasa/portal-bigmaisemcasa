@@ -1,5 +1,11 @@
 # Histórico de mudanças documentadas
 
+## 30/12/2026 — Otimizações validadas do Açougue e revisão estrutural
+- Fila e sugestões a cada 20 segundos; resumo histórico a cada 60 segundos ou após ações e atualização manual.
+- Tablet sincroniza a fila convencional somente se houver pendências; armazenamento oficial e conciliação preservados.
+- Padronização de dependências e cache; mensagens do Dashboard reorganizadas sem mudança de cálculo; manual PDF, ajuda e auditoria atualizados.
+- Agenda externa: diagnóstico registrado; acionadores Google ainda exigem ativação na conta institucional. Sem alteração de banco ou Edge Functions.
+
 ## 29/12/2026 — Revisão integral da documentação de 7.4.0
 - Manual operacional reorganizado em 18 capítulos, com Produtos, Coletor, permissões e Dashboard integrados aos assuntos correspondentes.
 - Manual técnico de cálculos consolidado em 13 capítulos, com bases de datas, conciliação, cestas, abertura, fechamento, turnos e rupturas.
