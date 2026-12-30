@@ -1,6 +1,6 @@
 # Manual de utilização — Portal Bigmais em Casa
 
-**Edição:** 29/12/2026 · **Aplicação:** Portal Bigmais em Casa e aplicativos auxiliares · **Público:** colaboradores, separadores, atendimento, motoristas, gestores, RH e administração.
+**Edição:** 30/12/2026 · **Aplicação:** Portal Bigmais em Casa e aplicativos auxiliares · **Público:** colaboradores, separadores, atendimento, motoristas, gestores, RH e administração.
 
 Este guia ensina **como usar o portal**. Não é um manual de informática: apresenta a finalidade das áreas, os botões, os procedimentos, os resultados esperados e os cuidados no dia a dia. O que você visualiza depende da sua função, da loja autorizada e das permissões da sua conta. Se uma opção descrita aqui não aparecer, não significa necessariamente que exista um erro.
 
@@ -191,6 +191,7 @@ A **Central de Produção** contém as guias **Separação**, **Designações**,
 ### Quais pedidos aparecem
 - **Hoje** é o período padrão para a consulta operacional de separação, na data de Brasília.
 - **Amanhã** é uma escolha explícita para trabalho antecipado. Não é necessário abrir amanhã quando a equipe só separará pedidos de hoje.
+- Tocar novamente na aba **Separação** ou **Mapas** já aberta ou no mesmo período confirmado mantém a consulta e as seleções atuais. Para buscar novas informações após importação ou alterações, use **Atualizar dados**. Ao mudar de dia ou de área, o portal consulta novamente quando necessário.
 - **Ontem** e **Todos os 3 dias** são opções de conferência histórica em **Designações** e **Relatórios**; não são filtros padrão para novos trabalhos de separação.
 - Nas guias **Separação** e **Mapas**, tanto o Admin quanto os perfis operacionais autorizados consultam apenas a data escolhida: **Hoje** por padrão ou **Amanhã** ao tocar no botão. Aguarde o carregamento antes de marcar produtos ou imprimir mapas. Ao trocar de dia, as seleções anteriores são limpas para evitar misturar pedidos. Se a consulta otimizada do Admin estiver temporariamente indisponível, o portal usa a consulta anterior como alternativa, mantendo os filtros da data escolhida.
 - Designações finalizadas e pedidos antigos continuam disponíveis em **Designações** e **Relatórios**. Uma lista menor na Separação não significa que uma designação foi apagada.
