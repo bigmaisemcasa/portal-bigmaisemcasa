@@ -160,3 +160,29 @@ A v4 continua com fallback seguro na v1 em caso de falha. A medição identifica
 
 **Homologação necessária para concluir o comparativo:** medir no navegador real o Admin e usuários das lojas 8 e 9, em dia de pedidos reais, comparar Hoje/Amanhã, validar Mapas/Designações/impressão e coletor com pendências offline. A coleta local não constitui ainda um ganho comprovado de velocidade. A implantação é somente de interface; a Edge v20 e as funções SQL v3/v4 não precisam de atualização. Para reverter, restaurar os arquivos producao/departamentos-ui.mjs, global/js/portal-supabase.js e a versão do script no index.html, sem tocar no banco.
 
+
+## 13. Reaproveitamento da consulta e avaliação do pré-filtro (30/12/2026)
+
+Alteração de interface homologada no DEV: clique repetido na mesma aba operacional (Separação ou Mapas) com resposta confirmada, sessão válida e data de Brasília inalterada preserva a instância e a seleção. O mesmo período confirmado também não causa nova montagem. Falha de consulta, mudança de área/período ou data operacional exigem nova leitura; Atualizar dados mantém consulta explícita. A resposta de uma consulta operacional iniciada na véspera e recebida após a virada do dia é descartada para evitar rotular a base com a data errada. Nenhuma resposta é persistida ou compartilhada entre sessões ou abas. A consulta não substitui a revalidação da gravação, e o fallback administrativo permanece.
+
+### Diagnóstico SQL (somente leitura)
+
+V2 oficial e experimental têm hashes diferentes; V3 e V4 são idênticas nos dois bancos nesta coleta. A V3 atende delegados; a V4 atende Admin. Não restaurar a definição antiga de V2 experimental nem substituir o histórico. As duas funções operacionais selecionam itens por data ou vínculo de designação aberta. O arquivo `supabase/producao/diagnostico-prefiltro-union-v3-v4-20261230.sql` compara o predicado atual com a união distinta dos dois conjuntos usando EXCEPT nos dois sentidos.
+
+| Banco | Dia | Atual | Alternativa | Ausentes | Adicionais |
+|---|---|---:|---:|---:|---:|
+| Oficial | 30/12 | 778 | 778 | 0 | 0 |
+| Oficial | 31/12 | 175 | 175 | 0 | 0 |
+| Experimental | 30/12 | 218 | 218 | 0 | 0 |
+| Experimental | 31/12 | 106 | 106 | 0 | 0 |
+
+EXPLAIN ANALYZE do pré-filtro isolado de Hoje no oficial, duas execuções intercaladas, cache aquecido: atual 48,057 e 47,940 ms, alternativa 2,493 e 4,720 ms; blocos compartilhados encontrados no cache 1.358 versus 509, sem leituras de disco. Não é teste da RPC inteira, nem prova equivalência da projeção JSON ou autorização. Nenhuma RPC, tabela, índice, grant ou dado foi alterado. A alternativa SQL continua candidata: comparar JSON integral por perfil/loja, snapshots e metadados; avaliar ordem dos arrays, planos completos, concorrência e latência antes de migrar. Não antecipar o filtro por loja na projeção histórica sem comprovar que não muda agregações.
+
+Testes: `tests/producao-reaproveitamento-consulta.test.mjs`. Homologação em navegador autenticado: clique repetido, Hoje/Amanhã, troca Separação/Mapas/Designações/Relatórios, Atualizar dados após importação, falha, virada do dia, criação de designação e impressão. Reversão de interface: restaurar os dois módulos e a referência de versão no index. Sem reversão de banco necessária.
+
+
+## 14. Homologação integral e aplicação — 30/12/2026
+
+A alternativa foi instalada primeiro no Supabase experimental e depois no oficial, pela migração `otimizar_prefiltro_operacional_v3_v4_20261230`. A migração valida as definições originais por hash, captura respostas completas de sessões autorizadas representativas de perfil/escopo/ações para Hoje/Amanhã, substitui somente o CTE de seleção e compara novamente o JSON integral (inclusive arrays e metadados). Uma divergência aborta a transação. A V2 histórica não é alterada. As duas execuções concluíram com sucesso; os hashes pós-migração são iguais entre ambientes: V3 `c9d97d81df66fdbeb430b701bb527ec0`, V4 `d5ecb0bbad4fb292017a714337e555f7`. ACL permanece restrita a postgres/service_role, search_path vazio e statement_timeout 55s. Nenhuma alteração em pedidos, designações, tabelas, índices ou Edge Functions.
+
+Scripts: `supabase/producao/otimizar-prefiltro-operacional-v3-v4-20261230.sql` e `supabase/producao/reverter-prefiltro-operacional-v3-v4-20261230.sql`. Reversão protegida por hashes, sem alteração dos dados. A comparação do pré-filtro anterior não é medição da latência integral após publicação. A homologação em navegador real continua necessária para confirmar usabilidade e desempenho percebido.
