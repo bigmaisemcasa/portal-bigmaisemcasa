@@ -561,7 +561,7 @@ As abas podem usar bases de datas diferentes. Consulte o aviso de cada uma antes
 
 ### Relatório de rupturas
 
-1. Na aba **Produtos**, abra **Relatório de rupturas (PDF)**.
+1. Na aba **Produtos**, abra **Relatório de rupturas (PDF)**. O relatório lista todos os produtos com ruptura elegível por departamento, em quantas páginas forem necessárias.
 2. Escolha o período pela data prevista e as lojas autorizadas, consulte e baixe o PDF.
 3. Analise faltas integrais por departamento. O relatório exclui todos os pedidos com cesta cadastrada e discrimina os cortes que não atendem ao critério.
 4. Para adicionar estoque C5, escolha uma loja, informe data e hora e preencha os saldos manualmente. Vazio significa não informado; zero é um saldo informado. A informação não é gravada nem consultada automaticamente no C5.
