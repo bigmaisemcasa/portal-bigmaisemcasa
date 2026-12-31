@@ -59,3 +59,8 @@ Começar pelo texto do botão em `index.html`; procurar o handler em `global/js/
 
 ## Antes de refatorar
 Registrar dependências de importação, eventos globais, cache do service worker, chamadas de RPC, parâmetros de URL e perfis de teste. Não remover arquivos só por não serem importados no `index.html`: coletor, tablet e links públicos têm entradas próprias.
+
+
+### Consulta V2 — projeção por área
+
+A projeção de itens e os filtros de entrega são aplicados na agregação SQL; a segunda montagem reutiliza o array resultante. Metadados de designações são produzidos apenas para a área que os utiliza. A autorização e escopo existentes permanecem na RPC. Consulte `docs/PRODUCAO-OTIMIZACAO-JANELA.md` e os scripts de migração/reversão em `supabase/producao/`.

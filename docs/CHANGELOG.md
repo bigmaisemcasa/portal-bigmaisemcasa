@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 31/12/2026 — Projeção única da consulta V2
+- Redução de processamento JSON e agregação de designações apenas quando necessária. Contrato e permissões preservados; migração e reversão protegidas por hash. Sem alteração de dados, interface ou coletor.
+
 ## 31/12/2026 — Controle de repetição no tablet do açougue
 - Recusas de encerramento com fila inalterada aguardam 120 segundos antes de nova tentativa automática. Alteração relevante ou Atualizar permitem tentar novamente. A fila continua consultada a cada 30 segundos; o servidor continua confirmando cada encerramento. Histórico informativo não é forçado por recusas. Cache estático versionado, IndexedDB e contratos RPC preservados. Manual e ajuda contextual revisados.
 
