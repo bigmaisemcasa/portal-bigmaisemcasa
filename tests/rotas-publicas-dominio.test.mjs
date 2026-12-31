@@ -16,11 +16,16 @@ test('primeiro acesso do coletor admite retorno exato no dominio novo e mantém 
 
 test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline', () => {
   const sw = ler('coletor/sw.js');
-  const q = 'app.mjs?v=v740-acougue-consultas-20261230';
-  for (const path of ['coletor/index.html','coletor/acougue.html']) {
-    assert.ok(ler(path).includes(q), 'versão do módulo no HTML: ' + path);
-  }
-  assert.ok(sw.includes(q));
+  // A versão é atualizada a cada publicação; o contrato exige coerência entre
+  // as duas entradas HTML, o precache e o nome do cache estático.
+  const versaoApp = path => {
+    const refs = [...ler(path).matchAll(/<script\b[^>]*\bsrc=["']\.\/app\.mjs\?v=([\w.-]+)["'][^>]*>/g)];
+    assert.equal(refs.length, 1, 'referência única e versionada do módulo: ' + path);
+    return refs[0][1];
+  };
+  const versao = versaoApp('coletor/index.html');
+  assert.equal(versaoApp('coletor/acougue.html'), versao, 'versão do módulo no tablet');
+  assert.ok(sw.includes("'./app.mjs?v=" + versao + "'"), 'versão do módulo no precache');
   const app = ler('coletor/app.mjs'), offline = ler('coletor/offline.mjs');
   const coletor = app.match(/coletor-ui\.mjs\?v=[\w.-]+/)?.[0];
   assert.ok(coletor && offline.includes(coletor) && sw.includes(coletor));
@@ -32,7 +37,11 @@ test('cache novo do coletor e tablet usa mesmo modulo, sem apagar dados offline'
     assert.ok(ref && sw.includes(ref), 'dependência do cache: ' + nome);
   }
   assert.match(offline, /bigmais-coletor-prod-offline/);
-  assert.match(sw, /const CACHE = 'bigmais-coletor-prod-static-v740-acougue-consultas-20261230'/);
+  assert.equal(
+    sw.match(/const CACHE = 'bigmais-coletor-prod-static-([\w.-]+)'/)?.[1],
+    versao,
+    'versão do cache estático deve acompanhar o módulo'
+  );
   assert.doesNotMatch(sw, /indexedDB\.deleteDatabase|localStorage\.clear\(|caches\.delete\(.*offline/i);
 });
 
