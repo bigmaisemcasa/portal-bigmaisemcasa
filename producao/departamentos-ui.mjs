@@ -252,6 +252,8 @@ export function abrirDepartamentosProducao({
   configurarGrupos = null,
   consultaOperacionalV3 = false,
   obterRotaConsulta = () => 'legado',
+  atualizacaoCentral = false,
+  invalidarConsulta = () => {},
 }) {
   const podeOperar = (op) => !somenteLeitura || operacoesDelegadas.includes(op);
   const el = (tag, text, cls) => {
@@ -308,7 +310,7 @@ export function abrirDepartamentosProducao({
   let timerBusca=0;
   const cancelarBusca=()=>{clearTimeout(timerBusca);timerBusca=0;};
   const nav = el('div', undefined, 'producao-acoes-v615');
-  nav.append(bot('Atualizar dados', () => carregar()));
+  if (!atualizacaoCentral) nav.append(bot('Atualizar dados', () => carregar()));
   let janelaGrupos = null;
   const gerenciarGrupos = configurarGrupos
     ? bot('Gerenciar grupos de separação', () => janelaGrupos?.abrir())
@@ -2242,6 +2244,7 @@ export function abrirDepartamentosProducao({
       return true;
     } catch (e) {
       if (vivo(g)) {
+        invalidarConsulta();
         falhasConsulta++;
         dados = null;
         diaConsulta = null;
@@ -2571,6 +2574,7 @@ export function abrirDepartamentosProducao({
   encerrar.estadoNavegacao = () => dados ? {aba:abaAtual,periodo:periodoSelecionado,
     ...Object.fromEntries(['loja','rota','depto','statusPedido','situacao'].map(k=>[k,fs[k].value]))} : null;
   encerrar.podeNavegar = () => !ocupado;
+  encerrar.atualizarDados = () => carregar();
   encerrar.podeReaproveitarAba = aba => podeReaproveitarConsultaProducao({
     confirmada: Boolean(dados), atual: atual(), ocupado, encerrado,
     aba: abaAtual, abaSolicitada: aba, diaConsulta, hoje: dataPrevisaoHoje(),

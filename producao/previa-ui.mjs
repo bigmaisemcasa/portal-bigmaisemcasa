@@ -37,6 +37,7 @@ export function abrirPreviaProducao({
   delegado = false,
   pilotoReal = false,
   aoConcluir,
+  notificarConsulta = () => {},
 }) {
   const el = (tag, txt, cls) => {
     const e = document.createElement(tag);
@@ -192,6 +193,7 @@ export function abrirPreviaProducao({
       const r = await validarServidor({ op: 'historico' }, ctrl.signal);
       if (!vivo(g)) return;
       if (r.modo !== 'HISTORICO' || !Array.isArray(r.lotes)) throw Error('Histórico inválido.');
+      notificarConsulta();
       lotes.replaceChildren(
         ...(r.lotes.length
           ? r.lotes.map(linhaLote)
@@ -494,5 +496,6 @@ export function abrirPreviaProducao({
     }
   });
   encerrar.podeNavegar = () => !ocupado;
+  encerrar.atualizarDados = () => consultarHistorico();
   return encerrar;
 }

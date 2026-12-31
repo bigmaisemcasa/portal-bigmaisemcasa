@@ -101,6 +101,10 @@ A frequência da integração é definida pelos acionadores do Google Apps Scrip
 | **Consulta de separação** | `consulta-separacao/consulta.js` | Edge `bigmais-consulta-separacao` → RPC `bigmais_consultar_separacao_v1` | Página pública de consulta pelo número, só hoje; não altera status. |
 | **Coletor** | `coletor/app.mjs`, `offline.mjs`, `producao/coletor-ui.mjs` | RPC `bigmais_exp_producao_coletor_v1` | Fila offline e idempotência; lista ociosa a cada 60 s, reenvio com espera progressiva de 10 a 60 s em falhas consecutivas, confirmação obrigatória sem releitura redundante. |
 
+### Atualização central e memória de sessão
+
+`producao/cache-consultas.mjs` guarda até oito leituras autorizadas por sessão, contexto, área, período e filtros. O Admin pode compartilhar a V4 diária de Separação/Mapas; delegados conservam escopos separados. O controlador revalida acesso ao abrir e antes de reutilizar respostas em instância antiga. Importações/mutações invalidam a memória antes do envio; a validação no servidor permanece. Sem persistência, cache de gravações ou polling comercial adicional. Atualizar dados consulta a área aberta e invalida as demais. Respostas em trânsito não repovoam cache invalidado; coletor, fila do açougue e histórico de importações mantêm os próprios fluxos.
+
 ### Arquivos internos importantes da Produção
 - `producao/grupos-separacao.mjs`: identificação e revisão dos grupos.
 - `producao/permissoes.mjs`: regras auxiliares de exibição de acesso.

@@ -19,7 +19,7 @@
       ['Impressão','Use o relatório de conferência conforme as permissões do setor.']
     ]},
     producao:{titulo:'Produção e separação',passos:[
-      ['Pedidos','As consultas operacionais iniciam em Hoje; selecione Amanhã quando necessário. Repetir a aba ou o período já confirmado mantém a seleção. Use Atualizar dados para buscar novas informações após uma importação.'],
+      ['Pedidos','As consultas operacionais iniciam em Hoje; selecione Amanhã quando necessário. Alternar telas já consultadas pode reutilizar dados da sessão. Use o botão Atualizar dados no topo da Produção para consultar novamente e confira a hora da última leitura. Gravações e sincronizações críticas continuam automáticas.'],
       ['Designar','Confira rotas, grupos, pedidos e produtos antes de enviar uma designação. Uma designação já enviada não deve ser recalculada ao mudar um pedido comercial.'],
       ['Sincronização do coletor','Uma resposta HTTP indica que o servidor respondeu, não necessariamente que confirmou o envio. Confira o código de erro e a fila; não apague os dados locais.'],
       ['Preferência de troca no coletor','Cada pedido exibe Cancelar item, Troca autorizada ou Entrar em contato, conforme Rotas. Cancelar item oculta a nova sugestão na falta; a quantidade e o motivo continuam disponíveis. Preferência ausente não significa autorização.'],

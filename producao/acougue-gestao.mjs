@@ -53,7 +53,7 @@ export function agruparRelatorioAcougue(linhas){
 export function resumoRelatorioAcougue(linhas){
   return {designacoes:new Set(linhas.filter(i=>i.origem==='Original').map(i=>i.designacao)).size,originais:linhas.filter(i=>i.origem==='Original').length,alternativas:linhas.filter(i=>i.origem!=='Original').length,preparados:linhas.filter(i=>i.situacao==='Preparado').length,faltas:linhas.filter(i=>['Indisponível','Parcial'].includes(i.situacao)).length,pendentes:linhas.filter(i=>['Pendente','Em preparo','Aguardando cliente'].includes(i.situacao)).length,outras:linhas.filter(i=>['Recusada','Cancelado','Em revisão','Não elegível'].includes(i.situacao)).length};
 }
-export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}) {
+export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial='',notificarConsulta=()=>{}}) {
   const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
   const bot=(t,f,cls='sec')=>{const n=el('button',t,cls);n.type='button';n.onclick=f;return n;};
   const root=el('div',null,'gestao-acougue');
@@ -97,7 +97,7 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
       const [r,a]=await Promise.all([req('listar',{pedido}),req('avulsas',{pedido})]);
       if(!vivo()||consulta!==versaoConsulta)return;
       if(r.modo!=='GESTAO_ACOUGUE'||!Array.isArray(r.itens))throw Error('Consulta não confirmada.');
-      if(a.modo!=='AVULSAS_ACOUGUE'||!Array.isArray(a.avulsas))throw Error('Consulta de avulsas não confirmada.');rows=r.itens;avulsas=a.avulsas;lojas=a.lojas||[];destinatarios=a.destinatarios||[];podeEnviar=a.pode_enviar===true;nova.hidden=!podeEnviar;filtro=pedido;render();status.textContent='Atualizado · '+new Date().toLocaleTimeString('pt-BR');
+      if(a.modo!=='AVULSAS_ACOUGUE'||!Array.isArray(a.avulsas))throw Error('Consulta de avulsas não confirmada.');rows=r.itens;avulsas=a.avulsas;lojas=a.lojas||[];destinatarios=a.destinatarios||[];podeEnviar=a.pode_enviar===true;nova.hidden=!podeEnviar;filtro=pedido;render();status.textContent='Atualizado · '+new Date().toLocaleTimeString('pt-BR');notificarConsulta();
     }catch(e){if(vivo()&&consulta===versaoConsulta){podeEnviar=false;nova.hidden=true;render();status.textContent=(e.message||'Não foi possível consultar.')+' · Dados não confirmados; atualize antes de operar.';}}
     finally{if(consulta===versaoConsulta){busy=false;buscar.disabled=false;limpar.disabled=false;}}
   }
@@ -435,5 +435,6 @@ export function abrirGestaoAcougue({host,atual,validarServidor,pedidoInicial=''}
   carregar();timer=setInterval(reconectar,30000);
   const fechar=()=>{fechado=true;clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);dialogo?.close();root.remove();};
   fechar.podeNavegar=()=>!dialogo&&!busy&&!decidindo;
+  fechar.atualizarDados = () => carregar();
   return fechar;
 }

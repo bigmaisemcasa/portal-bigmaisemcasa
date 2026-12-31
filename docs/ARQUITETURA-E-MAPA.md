@@ -21,6 +21,10 @@ Para rastreamento por **guia visível → arquivo → API → regras → teste**
 | `tests/` | Testes de regressão JavaScript | Complementar com testes RPC e equipamentos. |
 | `.github/workflows/` | Validação, sincronização e publicação | Evitar publicação automática de candidato sem homologação. |
 
+## Memória de leituras da Central de Produção
+
+`producao/cache-consultas.mjs` mantém respostas JSON autorizadas em memória volátil por sessão, contexto e dia. Atualização manual, revisão/escopo e mutações descartam as cópias. A autorização e validação de gravações permanecem no servidor. Sem migração SQL. Reversão: restaurar os arquivos da interface e referências de versão.
+
 ## Consultas temporais de Produção
 O contrato aplicado de corte de dados está em `supabase/producao/proposta-janela-hoje-amanha-v733.sql` e sua reversão em `supabase/producao/reverter-janela-hoje-amanha-v733.sql`. Ele altera apenas a leitura de pedidos operacionais por data, usando `America/Sao_Paulo`, sem alterar o calendário comercial nem as tabelas. Pedidos vinculados a designações escapam desse corte; as RPCs do coletor e do açougue não são alteradas. A interface mantém os filtros históricos nas guias apropriadas. O banco oficial foi validado transacionalmente com reversão, e a migração foi registrada como `v733_producao_janela_hoje_amanha_operacional_20261217`. Repetir testes em novas alterações e não aplicar scripts sem conferir as definições atuais.
 

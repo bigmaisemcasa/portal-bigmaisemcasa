@@ -1,5 +1,5 @@
 // Painel inicial: leitura apenas. Regras de produção e distribuição de tarefas ainda não definidas.
-export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose, host, navegacaoInicial = null }) {
+export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose, host, atualizacaoCentral = false, invalidarConsulta = () => {}, navegacaoInicial = null }) {
   const el = (tag, text, cls) => {
     const e = document.createElement(tag);
     if (text !== undefined) e.textContent = text;
@@ -44,7 +44,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
   );
   const acoes = el('div', undefined, 'producao-acoes-v615');
   const importar = bot('Atualizar pedidos', () => carregar(0));
-  acoes.append(importar);
+  if (!atualizacaoCentral) acoes.append(importar);
   const form = el('form', undefined, 'painel secao-original-dev producao-filtros-card-v615');
   const campos = el('div', undefined, 'producao-filtros-v615');
   const fs = {};
@@ -318,6 +318,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
       info.textContent = 'Consulta concluída.';
     } catch (e) {
       if (vivo(g)) {
+        invalidarConsulta();
         info.textContent = e instanceof Error ? e.message : 'Consulta indisponível.';
         info.classList.add('erro');
       }
@@ -398,6 +399,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
       info.textContent = 'Produtos consultados.';
     } catch (e) {
       if (vivo(g)) {
+        invalidarConsulta();
         info.textContent = e instanceof Error ? e.message : 'Detalhe indisponível.';
         info.classList.add('erro');
       }
@@ -410,6 +412,7 @@ export function abrirPainelProducao({ autorizar, validarServidor, atual, onClose
     carregar(0);
   });
   encerrar.podeNavegar = () => !ocupado;
+  encerrar.atualizarDados = () => carregar(0);
   encerrar.estadoNavegacao = () => ({aba:'painel',...Object.fromEntries(['loja','status','modalidade','turno','inicio','fim'].map(k=>[k,fs[k].value]))});
   carregar();
   return encerrar;

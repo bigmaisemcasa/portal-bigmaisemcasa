@@ -56,9 +56,10 @@ async function montarImportacaoDashboard({host,atual,aoConcluir}){
   const validarServidor=(body,signal)=>{
     if(!vivo()||!['previa','confirmar','historico'].includes(body.op))throw Error('Operação não autorizada.');
     if(delegado&&!portalProducaoOperacoesDelegadas(permissions,'importacao').includes(body.op))throw Error('Operação não autorizada.');
+    if (body.op === 'confirmar') invalidarMemoriaProducaoV1();
     return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vivo,delegado?{...body,op:body.op+'_v2'}:body,signal);
   };
-  const m=await import('../../producao/previa-ui.mjs?v=v740-importacao-20261230');
+  const m=await import('../../producao/previa-ui.mjs?v=v740-importacao-20261230-memoria-20261231');
   if(!vivo())throw Error('Sessão indisponível.');
   return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
 }
@@ -309,6 +310,9 @@ function clearSession() {
   $('painelColaboradoresReal').hidden = true;
   fecharColetorDev();
   fecharPreviaProducaoV1();
+  memoriaProducaoV1?.limpar();
+  navegacaoProducaoV1.clear();
+  escopoNavegacaoProducaoV1 = null;
   ocultarSenha609();
   $('sessaoAvisoFaixa606').hidden = true;
   encerrarEventos7();
@@ -4225,6 +4229,7 @@ function iniciarConsultaPedidoPosvendaV1() {
     try {
       const [ab,bb]=await Promise.all([a.arrayBuffer(),b.arrayBuffer()]);
       if(!vigente())return;
+      invalidarMemoriaProducaoV1();
       const r=await portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,vigente,{op:'base_atualizar',completo:base64(new Uint8Array(ab)),rotas:base64(new Uint8Array(bb))},AbortSignal.timeout(90000));
       if(!vigente()||r?.modo!=='BASE_ATUALIZADA'||!r.resultado||![r.resultado.pedidos,r.resultado.novos,r.resultado.alterados,r.resultado.inalterados,r.resultado.ignorados].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('Atualização não confirmada.');
       resultado=r.resultado;
@@ -7988,6 +7993,37 @@ $('relatorio53').onclick = () => {
 let previaProducaoFecharV1 = null,
   previaProducaoGeracaoV1 = 0,
   previaProducaoAbrindoV1 = false;
+let memoriaProducaoV1 = null, moduloMemoriaProducaoV1 = null;
+let previaProducaoModoV1 = null, diaProducaoAbertaV1 = '';
+const navegacaoProducaoV1 = new Map();
+let escopoNavegacaoProducaoV1 = null;
+const leiturasSemMutacaoProducao = new Set([
+  'departamentos', 'painel', 'detalhe', 'historico', 'previa',
+  'gestao_acougue_listar', 'gestao_acougue_buscar', 'gestao_acougue_avulsas',
+  'gestao_acougue_consultar_avulsa',
+]);
+function invalidarMemoriaProducaoV1() {
+  memoriaProducaoV1?.invalidar();
+}
+function diaProducaoV1() {
+  return moduloMemoriaProducaoV1?.diaOperacionalProducao() ||
+    new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo'}).format(new Date());
+}
+function registrarConsultaProducaoV1(em, memoria = false) {
+  if (!Number.isFinite(em)) return;
+  $('producaoUltimaConsulta').textContent = 'Última consulta confirmada: ' +
+    new Date(em).toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo'}) +
+    (memoria ? ' · dados em memória' : '');
+}
+function sincronizarEscopoProducaoV1() {
+  const dia = diaProducaoV1(), escopo = JSON.stringify(permissions);
+  const anterior = escopoNavegacaoProducaoV1;
+  if (!anterior || anterior.sessao !== sessaoDev83 || anterior.escopo !== escopo || anterior.dia !== dia) {
+    navegacaoProducaoV1.clear();
+    escopoNavegacaoProducaoV1 = {sessao:sessaoDev83, escopo, dia};
+  }
+  memoriaProducaoV1?.sincronizar(sessaoDev83, escopo, dia);
+}
 const producaoAbas615 = [
   ['departamentos', 'producaoSeparacao615'],
   ['designacoes', 'producaoDesignacoes615'],
@@ -8009,18 +8045,23 @@ function producaoAba615(modo) {
     b.classList.toggle('sec', m !== modo);
     b.setAttribute('aria-pressed', String(m === modo));
   }
+  previaProducaoModoV1 = modo;
   guardarAbaProducaoDev83(modo);
 }
 function fecharPreviaProducaoV1() {
   previaProducaoGeracaoV1++;
   previaProducaoAbrindoV1 = false;
   const f = previaProducaoFecharV1;
+  sincronizarEscopoProducaoV1();
+  const nav = f?.estadoNavegacao?.();
+  if (nav?.aba && diaProducaoAbertaV1 === diaProducaoV1()) navegacaoProducaoV1.set(nav.aba, nav);
   previaProducaoFecharV1 = null;
+  $('producaoUltimaConsulta').textContent = 'Nenhuma consulta confirmada nesta abertura.';
   if (f) f();
   $('producaoConteudo615').replaceChildren();
   $('producaoStatus615').textContent = '';
 }
-async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
+async function abrirPreviaProducaoV1(modo = null, navegacao = null, forcar = false) {
   const abas = producaoAbasPermitidas();
   if (busy || !abas.length || previaProducaoAbrindoV1) return;
   if (!abas.includes(modo)) modo = abas[0];
@@ -8038,7 +8079,8 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     return;
   }
   if (
-    !delegado &&
+    !forcar && !delegado &&
+    diaProducaoAbertaV1 === diaProducaoV1() &&
     !$('painelProducao').hidden &&
     previaProducaoFecharV1?.mostrarAba &&
     ['departamentos', 'designacoes', 'mapas', 'relatorio'].includes(modo) &&
@@ -8067,6 +8109,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     producaoAbasPermitidas().includes(modo) &&
     !$('painelProducao').hidden &&
     !$('portal').hidden;
+  let contextoMemoria = null, contextoFresco = false;
   const autorizar = async () => {
     if (!atual()) throw Error('Sessão indisponível.');
     const data = delegado || modo==='acougue'
@@ -8082,9 +8125,11 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       ((delegado||modo==='acougue') && data.area !== (modo==='acougue'?'designacoes':modo))
     )
       throw Error('Acesso à prévia indisponível.');
+    contextoMemoria = data;
+    contextoFresco = true;
     return data;
   };
-  const validarServidor = (body, signal) => {
+  const consultarServidor = (body, signal) => {
     if(modo==='acougue'){
       if(!['gestao_acougue_listar','gestao_acougue_buscar','gestao_acougue_enviar','gestao_acougue_avulsas','gestao_acougue_enviar_avulsa','gestao_acougue_consultar_avulsa','gestao_acougue_decidir_sugestao','cancelar_designacao_v2'].includes(body.op))throw Error('Operação inválida.');
       return portalValidarProducao(BASE,EDGE_PUBLIC_KEY,()=>token,atual,body,signal);
@@ -8123,7 +8168,53 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     return portalValidarProducao(BASE, EDGE_PUBLIC_KEY, () => token, atual, body, signal);
   };
 
+  // Gravações nunca usam respostas em memória. Leituras reaproveitadas
+  // exigem contexto confirmado e a mesma sessão, data, área e filtros.
+  const validarServidor = async (body, signal) => {
+    if (!atual() || signal?.aborted) throw Error('Sessão indisponível.');
+    if (!leiturasSemMutacaoProducao.has(body.op)) invalidarMemoriaProducaoV1();
+    if (!moduloMemoriaProducaoV1.leituraCacheavelProducao(modo, body))
+      return consultarServidor(body, signal);
+    sincronizarEscopoProducaoV1();
+    const areaCache = consultaAdminV4 ? 'admin-operacional' : modo;
+    const chave = () => {
+      const c = memoriaProducaoV1.contexto(areaCache, contextoMemoria);
+      return c ? JSON.stringify([areaCache, c, body]) : null;
+    };
+    let k = chave(), entrada = k && memoriaProducaoV1.obter(k);
+    if (entrada && !contextoFresco) {
+      try { await autorizar(); }
+      catch (e) { invalidarMemoriaProducaoV1(); throw e; }
+      if (!atual() || signal?.aborted) throw Error('Sessão indisponível.');
+      sincronizarEscopoProducaoV1();
+      k = chave();
+      entrada = k && memoriaProducaoV1.obter(k);
+    }
+    contextoFresco = false;
+    if (entrada) {
+      rotaUltimaConsulta = entrada.rota;
+      if (body.op !== 'detalhe') registrarConsultaProducaoV1(entrada.em, true);
+      return entrada.resposta;
+    }
+    const epoca = memoriaProducaoV1.versao(), dia = diaProducaoV1();
+    const r = await consultarServidor(body, signal);
+    if (!atual() || signal?.aborted || dia !== diaProducaoV1()) throw Error('Consulta não confirmada.');
+    if (moduloMemoriaProducaoV1.respostaCacheavelProducao(body, r)) {
+      const em = rotaUltimaConsulta !== 'admin-v1-fallback' &&
+        (!r.revisao || r.revisao === contextoMemoria?.revisao)
+        ? memoriaProducaoV1.guardar(k, r, rotaUltimaConsulta, epoca) : null;
+      if (body.op !== 'detalhe') registrarConsultaProducaoV1(em ?? Date.now());
+    }
+    return r;
+  };
+
   try {
+    moduloMemoriaProducaoV1 ??= await import('../../producao/cache-consultas.mjs?v=20261231');
+    if (!atual()) return;
+    memoriaProducaoV1 ??= moduloMemoriaProducaoV1.criarMemoriaConsultasProducao();
+    sincronizarEscopoProducaoV1();
+    diaProducaoAbertaV1 = diaProducaoV1();
+    if (!forcar && !navegacao) navegacao = navegacaoProducaoV1.get(modo) || null;
     const contexto = await autorizar();
     if (!atual()) return;
     if (delegado) {
@@ -8135,9 +8226,21 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         confirmadas.includes(op)
       );
     }
+    let contextoInicialPainel = modo === 'painel' ? contexto : null;
     const opcoes = {
-      autorizar,
+      autorizar: async () => {
+        if (!atual()) throw Error('Sessão indisponível.');
+        if (contextoInicialPainel) {
+          const inicial = contextoInicialPainel;
+          contextoInicialPainel = null;
+          return inicial;
+        }
+        return autorizar();
+      },
       validarServidor,
+      atualizacaoCentral: true,
+      invalidarConsulta: invalidarMemoriaProducaoV1,
+      notificarConsulta: () => { if (atual()) registrarConsultaProducaoV1(Date.now()); },
       obterRotaConsulta: () => rotaUltimaConsulta,
       atual,
       host: $('producaoConteudo615'),
@@ -8146,11 +8249,11 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
       },
     };
     if(modo==='acougue'){
-      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.2-r13');
+      const m=await import('../../producao/acougue-gestao.mjs?v=v7.3.2-r13-memoria-20261231');
       if(!atual())return;
       previaProducaoFecharV1=m.abrirGestaoAcougue({...opcoes,pedidoInicial:navegacao?.pedido||''});
     } else if (modo === 'importacao') {
-      const m = await import('../../producao/previa-ui.mjs?v=v740-importacao-20261230');
+      const m = await import('../../producao/previa-ui.mjs?v=v740-importacao-20261230-memoria-20261231');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPreviaProducao({
         ...opcoes,
@@ -8158,11 +8261,11 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         pilotoReal: contexto.piloto_real === true,
       });
     } else if (modo === 'painel') {
-      const m = await import('../../producao/painel-ui.mjs?v=v7.3.4-painel-hoje-20261219');
+      const m = await import('../../producao/painel-ui.mjs?v=v7.3.4-painel-hoje-20261219-memoria-20261231');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirPainelProducao({...opcoes, navegacaoInicial: navegacao?.aba === 'painel' ? navegacao : null});
     } else {
-      const m = await import('../../producao/departamentos-ui.mjs?v=v740-consultas-20261230');
+      const m = await import('../../producao/departamentos-ui.mjs?v=v740-consultas-20261230-memoria-20261231');
       if (!atual()) return;
       previaProducaoFecharV1 = m.abrirDepartamentosProducao({
         ...opcoes,
@@ -8174,6 +8277,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
         // A mesma instância é reutilizada ao navegar entre as quatro abas.
         configurarGrupos: !delegado ? async (op, dados) => {
           if (!atual() || !token || permissions?.perfil !== 'admin') throw Error('Configuração não autorizada.');
+          if (!['listar','elegibilidade_listar'].includes(op)) invalidarMemoriaProducaoV1();
           const {data} = await post('/rest/v1/rpc/bigmais_exp_producao_grupos_v1',{p_operacao:op,p_dados:dados},true);
           if (!atual()) throw Error('Sessão alterada.');
           return data;
@@ -8183,6 +8287,7 @@ async function abrirPreviaProducaoV1(modo = null, navegacao = null) {
     status.textContent = '';
   } catch (e) {
     if (atual()) {
+      invalidarMemoriaProducaoV1();
       status.textContent =
         'Não foi possível abrir esta área. Confira o acesso e selecione a área novamente.';
       status.classList.add('erro');
@@ -8199,6 +8304,39 @@ for (const [m, id] of producaoAbas615)
         previaProducaoFecharV1?.podeReaproveitarAba?.(m)) return;
     abrirPreviaProducaoV1(m);
   });
+$('producaoAtualizarDados').addEventListener('click', async () => {
+  if (!token || busy || previaProducaoAbrindoV1 || $('painelProducao').hidden) return;
+  if (previaProducaoFecharV1?.podeNavegar && !previaProducaoFecharV1.podeNavegar()) {
+    $('producaoStatus615').textContent = 'Conclua a operação em andamento antes de atualizar.';
+    return;
+  }
+  const botao = $('producaoAtualizarDados');
+  botao.disabled = true;
+  invalidarMemoriaProducaoV1();
+  try {
+    if (diaProducaoAbertaV1 !== diaProducaoV1() && !['importacao','acougue'].includes(previaProducaoModoV1))
+      await abrirPreviaProducaoV1(previaProducaoModoV1, null, true);
+    else if (previaProducaoFecharV1?.atualizarDados)
+      await previaProducaoFecharV1.atualizarDados();
+    else await abrirPreviaProducaoV1(previaProducaoModoV1, null, true);
+  } finally { botao.disabled = false; }
+});
+// Verificação local da virada do dia, sem polling no Supabase.
+function verificarDiaProducaoV1() {
+  if (!token || busy || previaProducaoAbrindoV1 || $('painelProducao').hidden ||
+      document.visibilityState !== 'visible' || !diaProducaoAbertaV1 ||
+      diaProducaoAbertaV1 === diaProducaoV1()) return;
+  if (previaProducaoFecharV1?.podeNavegar && !previaProducaoFecharV1.podeNavegar()) return;
+  invalidarMemoriaProducaoV1();
+  navegacaoProducaoV1.clear();
+  if (['importacao','acougue'].includes(previaProducaoModoV1)) {
+    diaProducaoAbertaV1 = diaProducaoV1();
+    return;
+  }
+  void abrirPreviaProducaoV1(previaProducaoModoV1, null, true);
+}
+document.addEventListener('visibilitychange', verificarDiaProducaoV1);
+setInterval(verificarDiaProducaoV1, 60000);
 function fecharAcessoColetor() {
   const d = $('producaoColetorDialog');
   if (d.open) d.close();

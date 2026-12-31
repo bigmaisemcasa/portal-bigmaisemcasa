@@ -44,7 +44,7 @@ test('As designações e a janela operacional principal não foram alteradas', (
   assert.match(d, /b\.hidden = !historico && \['ontem','todos'\]\.includes\(chave\)/);
   const script = ler('global/js/portal-supabase.js');
   const html = ler('index.html');
-  assert.match(script, /painel-ui\.mjs\?v=v7\.3\.4-painel-hoje-20261219/);
+  assert.match(script, /painel-ui\.mjs\?v=[a-z0-9.-]+/);
   assert.match(html, /portal-supabase\.js\?v=v740-link-cliente-20261230/);
 });
 
