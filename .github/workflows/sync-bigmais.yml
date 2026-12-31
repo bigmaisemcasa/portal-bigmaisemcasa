@@ -21,11 +21,11 @@ concurrency:
 
 jobs:
   sincronizar:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: (github.repository == 'paixa-o/portal-bigmaisemcasa' || github.repository == 'bigmaisemcasa/portal-bigmaisemcasa-fonte') && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar repositório pessoal
+      - name: Baixar repositório-fonte
         uses: actions/checkout@v4
         with:
           ref: main

@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   conferir-versao:
-    if: github.repository == 'paixa-o/portal-bigmaisemcasa'
+    if: (github.repository == 'paixa-o/portal-bigmaisemcasa' || github.repository == 'bigmaisemcasa/portal-bigmaisemcasa-fonte')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
