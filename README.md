@@ -61,7 +61,7 @@ Os testes de banco e de dispositivos são uma etapa distinta. Não executar scri
 
 ## Publicação
 
-A origem do código é o repositório pessoal `paixa-o/portal-bigmaisemcasa`, sincronizado para `bigmaisemcasa/portal-bigmaisemcasa`. O GitHub Pages hospeda a interface publicada. Não editar o repositório de destino isoladamente nem utilizar a sincronização como substituto de homologação.
+A origem do código é o repositório institucional `bigmaisemcasa/portal-bigmaisemcasa-fonte`, sincronizado para `bigmaisemcasa/portal-bigmaisemcasa`. O GitHub Pages hospeda a interface publicada. Não editar o repositório de destino isoladamente nem utilizar a sincronização como substituto de homologação.
 
 ### Plano de otimização da Produção
 
