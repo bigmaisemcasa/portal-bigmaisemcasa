@@ -291,7 +291,7 @@ Em equipamentos compatíveis, a aplicação tenta manter a orientação vertical
 
 A guia **Produção > Açougue** organiza a preparação de carnes e alternativas, com uma interface própria para gestão e outra para o tablet. A equipe deve operar somente sobre o dia ou as designações de preparo pertinentes.
 
-No tablet, a fila visível é consultada a cada 30 segundos; o botão **Atualizar** continua disponível para consulta imediata. As confirmações de preparo permanecem obrigatórias.
+No tablet, a fila visível é consultada a cada 30 segundos; o botão **Atualizar** continua disponível para consulta imediata. As confirmações de preparo permanecem obrigatórias. Quando o servidor recusa o encerramento de uma designação, a pendência continua visível: o tablet aguarda até dois minutos para repetir a tentativa automática se a fila estiver inalterada. Uma alteração na designação ou o botão **Atualizar** permite nova tentativa imediata. O histórico informativo não é recarregado a cada recusa.
 
 ### Gestão do açougue
 1. Abra **Açougue** e confira a data, o pedido e a situação.

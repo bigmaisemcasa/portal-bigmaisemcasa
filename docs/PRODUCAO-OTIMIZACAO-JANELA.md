@@ -190,3 +190,8 @@ Scripts: `supabase/producao/otimizar-prefiltro-operacional-v3-v4-20261230.sql` e
 ## Hotfix de egress — 30/12/2026
 
 Amostra de 24 h: 4.570 POSTs na Edge Function de produção, aproximadamente 492 MB em respostas com Content-Length informado. Redução conservadora: atualização ociosa do coletor de 30 para 60 s; fila visível do tablet de 20 para 30 s; confirmação já aplicada reutiliza a leitura original; última confirmação de fila evita uma listagem extra. Falhas consecutivas com pendências: 10, 20, 40 e no máximo 60 s; reconexão e novas baixas continuam disparando sincronização. Nenhuma mudança no contrato RPC, IndexedDB, autenticação, agenda, designações ou banco. Validar em equipamento após publicação e comparar egress em janelas equivalentes. O ganho real não foi medido.
+
+
+## 31/12/2026 — Redução de tentativas de encerramento recusadas
+
+Os logs oficiais apontaram 179 erros P0001 em `finalizar` (itens pendentes ou em revisão). O tablet mantinha a mesma tentativa em cada ciclo de consulta e forçava o resumo histórico por qualquer mensagem de encerramento. O controle volátil por designação e assinatura do estado mantém a recusa visível e aguarda 120 s, salvo alteração relevante ou atualização explícita. O resumo é forçado somente após encerramento confirmado ou ação explícita. Não altera a validação do servidor, a frequência normal da fila, as designações ou a persistência offline. O pré-filtro V2 alternativo apresentou equivalência de 4.197 itens e uma amostra integral melhor em Designações, mas houve regressão em Mapas e timeout no ensaio restrito; não publicar a candidata SQL sem nova homologação. A redução efetiva de carga deve ser medida após os tablets receberem a atualização.

@@ -1,5 +1,5 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
-import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v740-egress-hotfix-20261230';
+import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v740-egress-hotfix-20261230-retry-20261231';
 import { abrirColetor } from '../producao/coletor-ui.mjs?v=v740-rc1-20261229';
 import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v740-egress-hotfix-20261230';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',

@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 31/12/2026 — Controle de repetição no tablet do açougue
+- Recusas de encerramento com fila inalterada aguardam 120 segundos antes de nova tentativa automática. Alteração relevante ou Atualizar permitem tentar novamente. A fila continua consultada a cada 30 segundos; o servidor continua confirmando cada encerramento. Histórico informativo não é forçado por recusas. Cache estático versionado, IndexedDB e contratos RPC preservados. Manual e ajuda contextual revisados.
+
 ## 31/12/2026 — Atualização central da Produção
 - Botão único e horário de consulta; reaproveitamento limitado a leituras autorizadas da sessão e descarte por atualização explícita, escopo, data, revisão de importação ou gravação. Sem alterações no Supabase ou nos apps instalados. Filas críticas e revalidação de gravações mantidas. Manual e catálogo revisados; PDF necessita regeneração.
 
