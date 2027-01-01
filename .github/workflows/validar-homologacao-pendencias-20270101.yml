@@ -1,0 +1,28 @@
+name: Homologar pendências e aplicativos sem publicar
+on:
+  push:
+    branches: ['homologacao/pendencias-pwa-20270101']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regressões oficiais
+        run: node --test tests/*.test.mjs
+      - name: Sintaxe e contrato de produção
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' f; do node --check "$f"; done < <(find global producao coletor consulta-pendencias entregas acompanhar consulta-separacao -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+          grep -Fxq 'portalbigmaisemcasa.com.br' CNAME
+          grep -Fq 'const AMBIENTE_PORTAL = "producao"' global/js/config.js
+          grep -Fq 'bigmais-coletor-prod-offline' coletor/offline.mjs
+          if grep -RE 'lnvasplogizmwksncqhs|bigmais-coletor-dev-offline' producao/pendencias consulta-pendencias global/js/portal-supabase.js coletor/app.mjs coletor/offline.mjs; then exit 1; fi
+          echo '881b7c19f4367f1bdcf6cdd8b2244b0c8677547486bdb2384833cbb4cf4987d3  producao/pendencias/extensao/bigmais-extensao-captura-teste-v0.5.zip' | sha256sum -c -
+          test -s consulta-pendencias/index.html
+          test -s consulta-pendencias/consulta.js
+          test -s consulta-pendencias/estilo.css

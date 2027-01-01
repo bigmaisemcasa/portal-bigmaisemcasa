@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lerCapturaBackoffice,conferirCaptura} from '../producao/pendencias/importar-backoffice.mjs';
+import {totaisPendencias} from '../producao/pendencias/valores.mjs';
+const f={schema:'bigmais-pendencias-backoffice-v1',origem:'backoffice',pedido:'1234567',loja:'9',filtro_pendencias:true,capturado_em:'2027-01-01T12:00:00Z',completude:'conferida_pelo_operador',registros:[{sku:'5986',unidade:'UN',solicitada:2,separada:1,quantidade_faltante:1,preco:12.98,estado_sugestoes:'capturadas',sugestoes:[{sku:'9742',preco:42.9,qtd:null}]}]};
+test('captura valida pedido loja e quantidade',()=>{const c=lerCapturaBackoffice(JSON.stringify(f)),d={pedido:'1234567',loja:'Loja 09 - São Pedro',itens:[{id:'42',sku:'5986',qtd:2,unidade:'UNIDADE',preco:12.98}]};assert.equal(conferirCaptura(c,d)[0].qtd,1);assert.throws(()=>conferirCaptura(c,{...d,loja:'Loja 08 - Centro'}));assert.throws(()=>conferirCaptura(c,{...d,itens:[...d.itens,...d.itens]}));assert.throws(()=>lerCapturaBackoffice(JSON.stringify({...f,filtro_pendencias:false})));});
+test('alternativa escolhida e pedido de outra opção',()=>{const i={id:'1',qtd:1,preco:10,sugestoes:[{sku:'2',qtd:1,preco:12},{sku:'3',qtd:2,preco:8}]};assert.equal(totaisPendencias([i],new Map([['1','alternativa:3']])).substituicoes,1600);assert.equal(totaisPendencias([i],new Map([['1','outro:Outra marca']])).outros,1);});

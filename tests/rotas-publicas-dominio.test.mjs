@@ -71,9 +71,9 @@ test('apps instaláveis preservam identidades separadas', () => {
   const coletor = JSON.parse(ler('coletor/manifest.json'));
   assert.notEqual(portal.name, consulta.name);
   assert.notEqual(portal.name, coletor.name);
-  assert.equal(portal.scope, './');
+  assert.equal(portal.scope, './index.html');
   assert.equal(consulta.scope, './');
-  assert.equal(coletor.scope, './');
+  assert.equal(coletor.scope, './index.html');
 });
 
 test('produção inicia hoje, permite amanhã de forma explícita, sem consulta comercial automática de ontem', () => {

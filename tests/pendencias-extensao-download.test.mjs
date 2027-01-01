@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
+test('download entrega o ZIP 0.5 testado',()=>{const b=readFileSync(new URL('../producao/pendencias/extensao/bigmais-extensao-captura-teste-v0.5.zip',import.meta.url));assert.equal(createHash('sha256').update(b).digest('hex'),'881b7c19f4367f1bdcf6cdd8b2244b0c8677547486bdb2384833cbb4cf4987d3');assert.match(readFileSync(new URL('../producao/pendencias/central.mjs',import.meta.url),'utf8'),/baixar\.download=/);});
