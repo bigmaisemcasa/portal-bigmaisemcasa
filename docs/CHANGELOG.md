@@ -1,5 +1,10 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Consumo de recursos e produtos pendentes
+- Consulta de snapshots por chave existente e elegibilidade por designação; produtos pendentes normalizados por SKU distinto antes de ordenar.
+- Tablet: fila vazia confirmada a cada 60 s; trabalho e pendências a cada 30 s; totais históricos a cada 180 s, sem atrasar confirmação manual ou de preparo. Manual e ajuda atualizados.
+- Testes de cache verificam coerência entre entradas, módulos e service worker, sem fixar versão obsoleta.
+
 ## 31/12/2026 — Projeção única da consulta V2
 - Redução de processamento JSON e agregação de designações apenas quando necessária. Contrato e permissões preservados; migração e reversão protegidas por hash. Sem alteração de dados, interface ou coletor.
 

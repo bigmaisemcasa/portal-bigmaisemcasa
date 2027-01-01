@@ -71,7 +71,8 @@ test('campo de sugestão solicita teclado numérico e preserva códigos textuais
  configurarCampoSugestao(campo,'codigo');assert.equal(campo.inputMode,'numeric');
  const ui=ler('producao/acougue-ui.mjs');assert.ok(ui.includes("dialog('Produto indisponível',false)"));assert.ok(ui.includes("d.showModal();codigo.focus();"));
  const app=ler('coletor/app.mjs'),html=ler('coletor/index.html'),sw=ler('coletor/sw.js');
- assert.ok(app.includes('acougue-ui.mjs?v=v740-egress-hotfix-20261230-retry-20261231'));assert.ok(html.includes('app.mjs?v=v740-egress-hotfix-20261230-retry-20261231'));assert.ok(sw.includes('acougue-ui.mjs?v=v740-egress-hotfix-20261230-retry-20261231'));assert.ok(sw.includes('app.mjs?v=v740-egress-hotfix-20261230-retry-20261231'));
+ const uiRef=app.match(/acougue-ui\.mjs\?v=([\w.-]+)/)?.[0],appRef=html.match(/app\.mjs\?v=([\w.-]+)/)?.[0];
+ assert.ok(uiRef);assert.ok(appRef);assert.ok(sw.includes(uiRef));assert.ok(sw.includes(appRef));
 });
 
 test('mapa consolidado mantém unidades explícitas e peso sem contagem da Maçã Gala',async()=>{
@@ -118,7 +119,7 @@ test('instalação independente e cache servem a entrada correta de cada aplicat
  assert.equal(a.orientation,undefined);assert.equal(c.orientation,'portrait-primary');
  const html=ler('coletor/acougue.html'),index=ler('coletor/index.html'),app=ler('coletor/app.mjs'),gestao=ler('producao/acougue-gestao.mjs');
  assert.ok(html.includes('href="./manifest-acougue.json"'));assert.ok(index.includes('href="./manifest.json"'));
- assert.ok(html.includes('app.mjs?v=v740-egress-hotfix-20261230-retry-20261231'));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
+ const appRef=html.match(/app\.mjs\?v=([\w.-]+)/)?.[0];assert.ok(appRef);assert.ok(index.includes(appRef));assert.ok(ler('coletor/sw.js').includes(appRef));assert.ok(app.includes("location.pathname.endsWith('/acougue.html')"));
  assert.ok(gestao.includes('./coletor/acougue.html?modo=acougue'));
  const handlers={},sw=ler('coletor/sw.js');
  assert.ok(sw.includes("'./acougue.html'"));assert.ok(sw.includes("'./manifest-acougue.json'"));
