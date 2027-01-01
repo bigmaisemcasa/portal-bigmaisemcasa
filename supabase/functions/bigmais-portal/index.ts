@@ -8,7 +8,7 @@ const idRe=/^[A-Za-z0-9_-]{10,200}$/;
 const shaRe=/^[a-f0-9]{64}$/;
 const uuidRe=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const revRe=/^[a-f0-9]{32}$/;
-const origins=new Set(['https://bigmaisemcasa.github.io','https://paixa-o.github.io','https://portalbigmaisemcasa.com.br']);
+const origins=new Set(['https://bigmaisemcasa.github.io','https://portalbigmaisemcasa.com.br']);
 const previewOrigin='http://127.0.0.1:8765';
 const previewCallback=previewOrigin+'/recuperar-senha.html';
 const previewEnabled=Deno.env.get('BIGMAIS_HOMOLOGACAO_URL')===previewCallback;

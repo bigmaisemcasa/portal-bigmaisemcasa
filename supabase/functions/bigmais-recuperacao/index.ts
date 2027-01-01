@@ -1,11 +1,11 @@
 // Recuperação nativa de contas operacionais. Não recebe nem altera senhas.
 const base='https://vhjmucuhtgljqskxuhim.supabase.co';
-const origins=new Set(['https://bigmaisemcasa.github.io','https://paixa-o.github.io','https://portalbigmaisemcasa.com.br']);
+const origins=new Set(['https://bigmaisemcasa.github.io','https://portalbigmaisemcasa.com.br']);
 const previewOrigin='http://127.0.0.1:8765';
 const previewCallback=previewOrigin+'/recuperar-senha.html';
 const previewEnabled=Deno.env.get('BIGMAIS_HOMOLOGACAO_URL')===previewCallback;
 if(previewEnabled)origins.add(previewOrigin);
-const allowedCallbacks=new Set(['https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html','https://paixa-o.github.io/portal-bigmaisemcasa/recuperar-senha.html','https://portalbigmaisemcasa.com.br/recuperar-senha.html']);
+const allowedCallbacks=new Set(['https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html','https://portalbigmaisemcasa.com.br/recuperar-senha.html']);
 if(previewEnabled)allowedCallbacks.add(previewCallback);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const loginRe=/^[a-z0-9][a-z0-9._@-]{0,119}$/;
