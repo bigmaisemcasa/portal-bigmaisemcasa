@@ -80,7 +80,10 @@ function portalCriarModuloSobDemanda({ grupo, criar, podeAbrir, raiz, carregar =
     const tarefa = Promise.resolve().then(() => carregar(grupo)).then(() => {
       if (!vigente()) return;
       instancia = criar();
-      instancia.abrir();
+      if (instancia.abrir() === false) {
+        instancia = null;
+        aviso('Módulo ocupado. Tente novamente.', true);
+      }
     }).catch(() => {
       if (vigente()) {
         instancia = null;

@@ -46,3 +46,12 @@ test('HTML inicial não baixa módulos de produtos/dashboard; carregador precede
   assert.ok(h.indexOf('global/js/modulos-sob-demanda.js')<h.indexOf('global/js/portal-supabase.js'));
   for(const ref of ["global/js/produtos/equivalencias.js?v=v740-rc1-20261229","global/js/produtos/gestao-catalogo.js?v=v740-rc1-20261229","global/js/dashboard/composicoes-pedido.js?v=v740-rc1-20261229","global/js/dashboard/grupos-acompanhamento.js?v=v740-rc1-20261229","global/js/dashboard/acompanhamento.js?v=v740-rc1-20261229","global/js/dashboard/rupturas.js?v=v740-rupturas-completas-20261230","global/js/dashboard/painel.js?v=v740-rupturas-completas-20261230"])assert.ok(s.includes(ref));
 });
+
+test('módulo ocupado na primeira montagem pode ser reaberto sem perder o acesso',async()=>{
+  const c=ambiente();let ocupado=true,aberturas=0;
+  const host={replaceChildren(){},append(){}};
+  const m=c.portalCriarModuloSobDemanda({grupo:'produtos',raiz:()=>host,podeAbrir:()=>true,
+    carregar:async()=>{},criar:()=>({abrir(){if(ocupado)return false;aberturas++;return true;},fechar(){}})});
+  await m.abrir();assert.equal(aberturas,0);
+  ocupado=false;await m.abrir();assert.equal(aberturas,1);
+});

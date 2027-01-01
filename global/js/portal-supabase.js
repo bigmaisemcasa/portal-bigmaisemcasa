@@ -31,7 +31,7 @@ const $ = (id) => document.getElementById(id);
 const gestaoProdutos = portalCriarModuloSobDemanda({
   grupo: 'produtos',
   raiz: () => $('gestaoProdutosDialog'),
-  podeAbrir: () => !!token && temAcao('consultar_produtos') && !$('painelProdutos').hidden && !busy,
+  podeAbrir: () => !!token && temAcao('consultar_produtos') && !$('painelProdutos').hidden,
   criar: () => portalCriarGestaoProdutos({
     post: (...args) => post(...args),
     contexto: () => permissions,

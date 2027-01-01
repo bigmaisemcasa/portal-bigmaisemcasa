@@ -23,5 +23,5 @@ test('busca de cestas aceita plurais e preserva filtro contra produtos comuns',(
   ]) assert.ok(filtro.test(descricao),descricao);
   assert.equal(filtro.test('ARROZ BRANCO'),false);
   assert.equal(filtro.test('CESTARIA DECORATIVA'),false);
-  assert.match(r('index.html'),/gestao-catalogo\.js\?v=v740-rc1-20261229/);
+  assert.match(r('global/js/modulos-sob-demanda.js'),/gestao-catalogo\.js\?v=v740-rc1-20261229/);
 });
