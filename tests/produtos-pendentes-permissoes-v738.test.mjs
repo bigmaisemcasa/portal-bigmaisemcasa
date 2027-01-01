@@ -68,7 +68,8 @@ test('Versão e contexto produtivo preservados',()=>{
   assert.equal(JSON.parse(f('versao.json')).versao,'v7.4.0');
   assert.match(f('global/js/config.js'),/v7\.4\.0/);
   assert.match(html,/portal-versao" content="v7\.4\.0"/);
-  assert.match(html,/gestao-catalogo\.js\?v=v740-rc1-20261229/);
+  assert.match(f('global/js/modulos-sob-demanda.js'),/gestao-catalogo\.js\?v=v740-rc1-20261229/);
+  assert.doesNotMatch(html,/<script src="global\/js\/produtos\/gestao-catalogo\.js/);
   assert.match(html,/portal-supabase\.js\?v=v740-link-cliente-20261230/);
   assert.match(portal,/vhjmucuhtgljqskxuhim\.supabase\.co/);
   assert.doesNotMatch(portal,/lnvasplogizmwksncqhs/);

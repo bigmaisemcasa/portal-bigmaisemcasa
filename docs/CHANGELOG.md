@@ -1,5 +1,9 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Projeção V3 e carregamento seletivo
+- Consulta operacional V3 agrega somente os campos efetivamente enviados, evitando designações descartadas e dupla serialização.
+- Produtos e Dashboard carregam sete scripts clássicos na primeira abertura autorizada; preservei ordem, permissões, invalidação de navegação e tentativa após falha. CSS e PWA independentes inalterados.
+
 ## 01/01/2027 — Consumo de recursos e produtos pendentes
 - Consulta de snapshots por chave existente e elegibilidade por designação; produtos pendentes normalizados por SKU distinto antes de ordenar.
 - Tablet: fila vazia confirmada a cada 60 s; trabalho e pendências a cada 30 s; totais históricos a cada 180 s, sem atrasar confirmação manual ou de preparo. Manual e ajuda atualizados.

@@ -13,7 +13,7 @@ Para identificação detalhada de cada guia, RPC, folha CSS e serviço, consulte
 
 ### Scripts incluídos no HTML inicial (ordem)
 
-Inventário da entrada oficial em 30/12/2026, após a revisão estrutural. São 41 referências diretas, sem duplicação literal de caminho. A ordem é um contrato de scripts clássicos: não converter para `async` ou módulo isolado sem conferir os consumidores.
+Inventário da entrada oficial em 30/12/2026, após a revisão estrutural. A referência de 30/12 tinha 41 scripts. Desde 01/01/2027, sete scripts de Produtos e Dashboard são carregados sob demanda; a entrada inicial tem 35 referências diretas (34 anteriores e um carregador). A ordem é um contrato de scripts clássicos: não converter para `async` ou módulo isolado sem conferir os consumidores.
 
 | Ordem | Arquivo | Responsabilidade |
 |---:|---|---|
@@ -47,17 +47,11 @@ Inventário da entrada oficial em 30/12/2026, após a revisão estrutural. São 
 | 28 | `horas/integrado.js` | Calculadora integrada |
 | 29 | `global/js/novidades-portal.js` | Utilitários, estado ou integração compartilhada |
 | 30 | `global/js/entregas/relatorios.js` | Entregas e relatórios |
-| 31 | `global/js/produtos/equivalencias.js` | Catálogo, equivalências e cestas |
-| 32 | `global/js/produtos/gestao-catalogo.js` | Catálogo, equivalências e cestas |
-| 33 | `global/js/dashboard/composicoes-pedido.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
-| 34 | `global/js/dashboard/grupos-acompanhamento.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
-| 35 | `global/js/dashboard/acompanhamento.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
-| 36 | `global/js/dashboard/rupturas.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
-| 37 | `global/js/dashboard/painel.js` | Indicadores, relatórios e gestão de grupos do Dashboard |
-| 38 | `global/js/portal-supabase.js` | Orquestração principal |
-| 39 | `global/js/ajuda-contextual.js` | Ajuda por área |
-| 40 | `global/js/administracao/navegacao-central.js` | Administração, colaboradores, agenda ou permissões |
-| 41 | `global/js/pwa.js` | Instalação e atualização |
+| 31 | `global/js/modulos-sob-demanda.js` | Carregamento seletivo de Produtos e Dashboard |
+| 32 | `global/js/portal-supabase.js` | Orquestração principal |
+| 33 | `global/js/ajuda-contextual.js` | Ajuda por área |
+| 34 | `global/js/administracao/navegacao-central.js` | Administração, colaboradores, agenda ou permissões |
+| 35 | `global/js/pwa.js` | Instalação e atualização |
 
 ### Folhas de estilo carregadas diretamente (19)
 
@@ -83,7 +77,7 @@ Inventário da entrada oficial em 30/12/2026, após a revisão estrutural. São 
 
 A presença de um CSS nesta lista não comprova que todos os seletores sejam utilizados. Validar cascata, modais, impressão e mobile antes de qualquer retirada. A leitura não representa tráfego efetivo, que depende de cache, compressão e rede.
 
-O Dashboard e Produtos hoje têm scripts clássicos carregados na entrada principal, embora suas consultas sejam abertas sob demanda. A migração para carregamento assíncrono exige preservar a ordem dos consumidores, a restauração de sessão e as permissões. Para gerar o inventário, execute `node scripts/auditar-estrutura.mjs --syntax`.
+Produtos e Dashboard carregam seus scripts clássicos em ordem apenas na primeira abertura autorizada. O carregador compartilha requisições em trânsito e reaproveita os scripts carregados; falhas de rede permitem tentar novamente. Sair da guia, perder permissão ou encerrar a sessão invalida a montagem pendente. As consultas mantêm os contratos anteriores. As 19 folhas CSS permanecem no HTML para preservar cascata, impressão e modais. Para gerar o inventário, execute `node scripts/auditar-estrutura.mjs --syntax`.
 
 ## Módulos de Produção carregados sob demanda
 

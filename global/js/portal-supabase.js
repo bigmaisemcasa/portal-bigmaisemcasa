@@ -28,11 +28,16 @@ const politicaAdministrativaPortal = portalCriarPoliticaAdministrativa({
 // Sessão por aba: somente token temporário e identificação mínima; nunca senha ou dados de operação.
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co';
 const $ = (id) => document.getElementById(id);
-const gestaoProdutos = portalCriarGestaoProdutos({
-  post: (...args) => post(...args),
-  contexto: () => permissions,
-  podeAcessar: () => !!token && temAcao('consultar_produtos'),
-  ocupado: () => busy,
+const gestaoProdutos = portalCriarModuloSobDemanda({
+  grupo: 'produtos',
+  raiz: () => $('gestaoProdutosDialog'),
+  podeAbrir: () => !!token && temAcao('consultar_produtos') && !$('painelProdutos').hidden && !busy,
+  criar: () => portalCriarGestaoProdutos({
+    post: (...args) => post(...args),
+    contexto: () => permissions,
+    podeAcessar: () => !!token && temAcao('consultar_produtos'),
+    ocupado: () => busy,
+  }),
 });
 // Dashboard de desenvolvimento: autorização novamente validada no servidor.
 function podeAbrirDashboard() {
@@ -63,21 +68,26 @@ async function montarImportacaoDashboard({host,atual,aoConcluir}){
   if(!vivo())throw Error('Sessão indisponível.');
   return m.abrirPreviaProducao({autorizar,validarServidor,atual:vivo,host,delegado,pilotoReal:c.piloto_real===true,aoConcluir});
 }
-const gestaoDashboard = portalCriarDashboard({
-  consultarRupturas: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_rupturas_v3', filtros, true)).data,
-  consultarPrevisao: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_previsao_diaria_v1', filtros, true)).data,
-  podeImportar:podeImportarDashboard,
-  montarImportacao:montarImportacaoDashboard,
-  consultarAcompanhamento: async (p_acao,p_dados) => (await post('/rest/v1/rpc/bigmais_exp_dashboard_acompanhamento_v1', {p_acao,p_dados}, true)).data,
-  consultarComposicoes: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_composicoes_v1', filtros, true)).data,
-  podeAcessar: podeAbrirDashboard,
-  ocupado: () => busy,
-  contexto: () => permissions,
-  consultarVisaoEntrega: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_visao_entrega_v1', filtros, true)).data,
-  consultar: async filtros => {
-    const { data } = await post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true);
-    return data;
-  },
+const gestaoDashboard = portalCriarModuloSobDemanda({
+  grupo: 'dashboard',
+  raiz: () => $('dashboardConteudo'),
+  podeAbrir: () => podeAbrirDashboard() && !$('painelDashboard').hidden,
+  criar: () => portalCriarDashboard({
+    consultarRupturas: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_rupturas_v3', filtros, true)).data,
+    consultarPrevisao: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_previsao_diaria_v1', filtros, true)).data,
+    podeImportar:podeImportarDashboard,
+    montarImportacao:montarImportacaoDashboard,
+    consultarAcompanhamento: async (p_acao,p_dados) => (await post('/rest/v1/rpc/bigmais_exp_dashboard_acompanhamento_v1', {p_acao,p_dados}, true)).data,
+    consultarComposicoes: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_composicoes_v1', filtros, true)).data,
+    podeAcessar: podeAbrirDashboard,
+    ocupado: () => busy,
+    contexto: () => permissions,
+    consultarVisaoEntrega: async filtros => (await post('/rest/v1/rpc/bigmais_exp_dashboard_visao_entrega_v1', filtros, true)).data,
+    consultar: async filtros => {
+      const { data } = await post('/rest/v1/rpc/bigmais_exp_dashboard_resumo_v1', filtros, true);
+      return data;
+    },
+  }),
 });
 let moduloNovidadesAtual = 'home';
 const novidadesPortal = portalCriarNovidades({

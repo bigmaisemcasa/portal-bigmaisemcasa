@@ -1,0 +1,5 @@
+# Carregamento seletivo — 01/01/2027
+
+Sete scripts de Produtos e Dashboard passam a ser carregados apenas na primeira abertura autorizada. O HTML passa de 41 para 35 scripts diretos, incluindo um carregador novo. Os sete arquivos somavam aproximadamente 165 kB de código não comprimido. O ganho líquido depende do tamanho do carregador, cache, compressão e navegador. Não implica redução direta de egress do Supabase. A primeira abertura pode mostrar o estado Carregando módulo; em caso de falha, Tentar novamente. O servidor continua autorizando todas as operações. A ordem clássica de execução e o fechamento dos controladores permanecem. A lista fixa evita URLs arbitrárias. O CSS foi preservado para não modificar cascata e impressão. Manual operacional sem mudança de procedimento; a orientação de falha fica na interface e neste documento.
+
+Validação: testes de carregamento em ordem, concorrência, erro, navegação e revogação de permissão; regressões completas do GitHub Actions; teste físico de login, sessão restaurada, Produtos e Dashboard ainda necessário. Reversão: reverter o commit de carregamento, mantendo as migrações SQL independentes.
