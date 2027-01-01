@@ -1,5 +1,8 @@
 # Histórico de mudanças documentadas
 
+## 01/01/2027 — Candidata de homologação de Pendências e Apps
+- Central e configuração de WhatsApp, importação da extensão 0.5, links recuperáveis, respostas e conferência, consulta independente limitada. Padronização dos botões. Isolamento dos aplicativos instaláveis, sem apagar fila offline. Migração de produção independente e reversão versionada.
+
 ## 01/01/2027 — Projeção V3 e carregamento seletivo
 - Consulta operacional V3 agrega somente os campos efetivamente enviados, evitando designações descartadas e dupla serialização.
 - Produtos e Dashboard carregam sete scripts clássicos na primeira abertura autorizada; preservei ordem, permissões, invalidação de navegação e tentativa após falha. CSS e PWA independentes inalterados.

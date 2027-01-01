@@ -64,3 +64,7 @@ Registrar dependências de importação, eventos globais, cache do service worke
 ### Consulta V2 — projeção por área
 
 A projeção de itens e os filtros de entrega são aplicados na agregação SQL; a segunda montagem reutiliza o array resultante. Metadados de designações são produzidos apenas para a área que os utiliza. A autorização e escopo existentes permanecem na RPC. Consulte `docs/PRODUCAO-OTIMIZACAO-JANELA.md` e os scripts de migração/reversão em `supabase/producao/`.
+
+## Central de Pendências e isolamento dos Apps
+
+Módulos em producao/pendencias; consulta pública mínima em consulta-pendencias e função de borda institucional. O banco de produção usa tabelas novas pendencias_v1 e pendencias_contatos_v1 com RLS e RPCs restritas; código cifrado por chave exclusiva no Vault, consulta externa limitada por pedido e período. Nenhum pedido oficial é alterado pelas respostas. Não copiar contatos ou registros experimentais. Os Apps mantêm IDs e escopos de entrada independentes; Coletor e Açougue compartilham cache estático e fila offline. Download da extensão original 0.5 estático, com SHA-256 validado.
