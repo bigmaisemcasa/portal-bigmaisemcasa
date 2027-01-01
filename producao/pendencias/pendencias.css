@@ -1,0 +1,175 @@
+.pendencias-dev { --pend-vermelho:#ce003b; --pend-verde:#197344; color:#20242b; text-align:left; }
+.pendencias-cliente { margin:0; background:#f5f6f8; color:#20242b; font:16px/1.5 system-ui,sans-serif; }
+.pendencias-cliente main { max-width:650px; margin:auto; padding:16px; box-sizing:border-box; }
+.pendencias-dev * { box-sizing:border-box; }
+.pendencias-dev h1,.pendencias-dev h2,.pendencias-dev h3,.pendencias-dev p { margin:0 0 10px; }
+.pendencias-dev h1 { font-size:1.5rem; line-height:1.2; }
+.pendencias-dev h2 { font-size:1.2rem; }
+.pendencias-dev h3 { font-size:1.05rem; }
+.pendencias-dev .pend-cab { color:white; background:var(--pend-vermelho); border-radius:14px; padding:20px; margin-bottom:18px; }
+.pendencias-dev .pend-cab p { font-weight:700; letter-spacing:.04em; font-size:.85rem; }
+.pendencias-dev .pend-cab span { font-size:.8rem; }
+.pendencias-dev .pend-card { background:#fff; border:1px solid #dce0e5; border-radius:12px; margin:12px 0; padding:16px; color:#20242b; }
+.pendencias-dev .pend-sug { background:#fff5d9; border:1px solid #e9ce7b; border-radius:10px; padding:12px; margin:12px 0; color:#493800; }
+.pendencias-dev .pend-tag { font-size:.78rem; font-weight:700; color:#9f1744; text-transform:uppercase; }
+.pendencias-dev .pend-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; align-items:end; }
+.pendencias-dev .pend-acoes { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+.pendencias-dev label { display:block; margin:6px 0; }
+.pendencias-dev input:not([type=checkbox]):not([type=radio]),.pendencias-dev select,.pendencias-dev textarea { width:100%; min-width:0; font:inherit; padding:9px; border:1px solid #9aa2ae; border-radius:7px; background:white; color:#20242b; }
+.pendencias-dev input[type=checkbox],.pendencias-dev input[type=radio] { width:auto; margin-right:8px; accent-color:var(--pend-verde); }
+.pendencias-dev button { border:1px solid #7a8592; background:#fff; color:#252b32; border-radius:8px; padding:10px 13px; font:inherit; cursor:pointer; white-space:normal; }
+.pendencias-dev button.pend-primario { color:white; background:var(--pend-verde); border-color:var(--pend-verde); font-weight:700; }
+.pendencias-dev button:disabled { opacity:.55; cursor:not-allowed; }
+.pendencias-dev .pend-opcao { border:1px solid #c6cdd5; border-radius:8px; padding:12px; cursor:pointer; }
+.pendencias-dev .pend-opcao:has(:checked) { border-color:var(--pend-verde); background:#eaf6ef; }
+.pendencias-dev .pend-nota { font-size:.9rem; color:#4a5562; }
+.pendencias-dev .pend-erro { color:#a10d36; font-weight:600; }
+.pendencias-dev .pend-preview { max-width:100%; max-height:230px; object-fit:contain; display:block; }
+.pendencias-dev fieldset { border:0; margin:0; padding:0; min-width:0; }
+.pendencias-dev [hidden] { display:none!important; }
+.pendencias-dev .pend-link { overflow-wrap:anywhere; }
+.pendencias-dev .pend-total { font-weight:700; font-size:1.05rem; }
+.pendencias-dev button:focus-visible,.pendencias-dev input:focus-visible,.pendencias-dev select:focus-visible { outline:3px solid #0067ba; outline-offset:2px; }
+
+/* Central de pendências: módulos carregados somente na abertura autorizada. */
+.pendencias-dev summary { cursor:pointer; font-weight:700; margin-bottom:10px; }
+.pendencias-dev .pend-filtros { background:var(--surface,#fff); border:1px solid #dce0e5; border-radius:12px; padding:14px; }
+.pendencias-dev .pend-busca { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; margin-bottom:14px; }
+.pendencias-dev .pend-indicadores { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:14px 0; }
+.pendencias-dev .pend-indicador { text-align:left; display:grid; gap:4px; padding:12px; border-color:#dce0e5; }
+.pendencias-dev .pend-indicador strong { font-size:1.5rem; }
+.pendencias-dev .pend-indicador[aria-pressed="true"] { border:2px solid var(--pend-verde); background:#eaf6ef; }
+.pendencias-dev .pend-fila-item,.pendencias-dev .pend-sug-linha { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.pendencias-dev .pend-sug-linha { border-bottom:1px solid #e9ce7b; padding:7px 0; }
+.pendencias-dev .pend-sug-linha span { flex:1; min-width:140px; }
+.pendencias-dev .pend-estado,.pendencias-dev .pend-auto { display:inline-block; background:#fff1d7; color:#78440a; padding:4px 9px; border-radius:6px; font-size:.85rem; font-weight:600; }
+.pendencias-dev .pend-estado-aguardando { background:#e9effc; color:#1a4b99; }
+.pendencias-dev .pend-estado-respondido,.pendencias-dev .pend-estado-processado { background:#eaf6ef; color:#197344; }
+.pendencias-dev .pend-estado-expirado,.pendencias-dev .pend-estado-cancelado { background:#fce8ec; color:#9f1744; }
+.pendencias-dev .pend-resultados { border:1px solid #dce0e5; border-radius:12px; padding:12px; margin-top:12px; }
+@media(max-width:520px){.pendencias-dev .pend-busca {grid-template-columns:1fr;} .pendencias-dev .pend-fila-item button {width:100%;}}
+
+/* Revisão compacta: identidade institucional, fluxo móvel e edição por exceção. */
+.pendencias-cliente {background:#f5f6f5;font:15px/1.45 system-ui,sans-serif;}
+.pendencias-cliente main {max-width:500px;padding:12px;}
+.pendencias-cliente .pend-cab {display:flex;align-items:center;gap:14px;background:#fff;color:#20242b;border-radius:12px;padding:12px 14px;border-bottom:4px solid var(--pend-vermelho);margin-bottom:12px;box-shadow:0 2px 8px #192a1c0c;}
+.pendencias-cliente .pend-logo {width:104px;max-height:62px;object-fit:contain;}
+.pendencias-cliente .pend-cab h1 {font-size:1.25rem;margin:0 0 3px;}
+.pendencias-cliente .pend-cab span {color:#4a5562;font-size:.78rem;}
+.pendencias-cliente #aviso {font-size:.8rem;color:#4a5562;margin:0 0 10px;}
+.pendencias-cliente .pend-progresso {font-size:.8rem;font-weight:700;margin:0 0 5px;}
+.pendencias-cliente progress {display:block;width:100%;height:7px;accent-color:var(--pend-verde);margin-bottom:12px;}
+.pendencias-cliente .pend-cliente-item {padding:14px;margin:0 0 10px;}
+.pendencias-cliente .pend-cliente-item h2 {font-size:1.12rem;line-height:1.3;margin:0 0 5px;}
+.pendencias-cliente .pend-tag {margin:0 0 4px;}
+.pendencias-cliente .pend-original {font-size:.86rem;color:#525b61;margin-bottom:12px;}
+.pendencias-cliente .pend-subtitulo {font-size:.85rem;color:#197344;margin:0 0 5px;}
+.pendencias-cliente .pend-opcao {display:flex;align-items:center;gap:9px;padding:10px;margin:6px 0;min-height:44px;background:white;border-color:#d2d9d3;}
+.pendencias-cliente .pend-opcao-aceitar {border-left:3px solid var(--pend-verde);}
+.pendencias-cliente .pend-opcao:has(:checked) {background:#eaf6ef;border-color:var(--pend-verde);}
+.pendencias-cliente .pend-opcao input {flex:none;margin:0;min-width:18px;min-height:18px;}
+.pendencias-cliente .pend-opcao-texto {display:grid;gap:3px;overflow-wrap:anywhere;}
+.pendencias-cliente .pend-opcao-texto strong {font-size:.9rem;}
+.pendencias-cliente .pend-opcao-texto small {font-size:.77rem;color:#4a5562;}
+.pendencias-cliente .pend-opcao-curta strong {font-weight:600;}
+.pendencias-cliente .pend-outro {padding:8px 0 0;}
+.pendencias-cliente .pend-busca-cliente {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:0 0 6px;}
+.pendencias-cliente input:not([type=radio]),.pendencias-cliente textarea {font-size:16px;}
+.pendencias-cliente .pend-busca-cliente-resultados {display:grid;gap:4px;margin-bottom:6px;}
+.pendencias-cliente .pend-produto-encontrado {text-align:left;padding:8px;font-size:.83rem;}
+.pendencias-cliente .pend-cliente-nav {display:flex;gap:8px;}
+.pendencias-cliente .pend-cliente-nav button {min-height:46px;}
+.pendencias-cliente .pend-cliente-nav .pend-primario {flex:1;}
+.pendencias-cliente .pend-cliente-rodape {padding:8px 0 0;}
+.pendencias-cliente .pend-cliente-rodape .pend-nota {font-size:.75rem;margin:8px 0;}
+.pendencias-cliente .pend-total {font-size:.86rem;}
+.pend-editor {max-width:1000px;margin:auto;}
+.pend-editor .pend-editor-topo {display:flex;gap:12px;align-items:center;justify-content:space-between;}
+.pend-editor .pend-card {padding:12px;margin:8px 0;}
+.pend-editor .pend-item-titulo {font-weight:700;margin:0 0 4px;}
+.pend-editor .pend-item-editor .pend-sug {background:#f5faf6;border-color:#c8dfcf;color:#20242b;padding:10px;margin:8px 0;}
+.pend-editor .pend-ajuste,.pend-editor .pend-ferramentas {margin:7px 0;font-size:.86rem;}
+.pend-editor .pend-ajuste summary,.pend-editor .pend-ferramentas summary {color:#4a5562;font-weight:600;margin:0 0 6px;}
+.pend-editor .pend-alternativa-nome {font-weight:700;color:#197344;margin:0 0 6px;}
+.pend-editor .pend-origem {font-size:.85rem;color:#197344;font-weight:600;}
+.pend-editor .pend-grid label {font-size:.82rem;}
+.pend-editor .pend-grid input {margin-top:3px;}
+.pend-editor .pend-editor-rodape {background:#fff;border:1px solid #dce0e5;border-radius:10px;padding:12px;margin-top:12px;}
+.pend-editor .pend-editor-rodape .pend-total {font-size:.9rem;}
+.pend-editor .pend-editor-rodape .pend-primario {width:100%;}
+.pend-editor .pend-secundario {background:#f7f8f8;}
+@media(max-width:360px){.pendencias-cliente main{padding:8px}.pendencias-cliente .pend-logo{width:85px}.pendencias-cliente .pend-cab{gap:8px;padding:10px}.pendencias-cliente .pend-cliente-item{padding:10px}}
+
+/* Atendimento ao cliente: revisão final, prazo e escolhas claras. */
+.pendencias-cliente {background:#f2f5f3;}
+.pendencias-cliente main {max-width:480px;padding:12px 14px 24px;}
+.pendencias-cliente .pend-cab {border-bottom:0;border-top:4px solid var(--pend-vermelho);padding:14px 16px;box-shadow:0 2px 12px #172b1910;}
+.pendencias-cliente .pend-cab h1 {font-size:1.16rem;font-weight:750;}
+.pendencias-cliente .pend-cab span {font-size:.78rem;}
+.pendencias-cliente .pend-prazo-topo {position:sticky;top:0;z-index:3;background:#f2f5f3;display:flex;align-items:center;gap:14px;padding:8px 0 12px;}
+.pendencias-cliente .pend-prazo-info {flex:1;min-width:0;}
+.pendencias-cliente .pend-progresso {color:#34483b;font-size:.8rem;}
+.pendencias-cliente progress {margin:0;height:6px;}
+.pendencias-cliente .pend-relogio {display:grid;text-align:right;gap:0;min-width:102px;padding:7px 10px;border:1px solid #cbded0;border-radius:9px;background:#fff;color:#197344;}
+.pendencias-cliente .pend-relogio span {font-size:.68rem;font-weight:600;}
+.pendencias-cliente .pend-tempo {font-size:1.18rem;font-variant-numeric:tabular-nums;letter-spacing:.025em;}
+.pendencias-cliente .pend-prazo-urgente {color:#a10d36;border-color:#e5a5b8;background:#fff5f7;}
+.pendencias-cliente .pend-cliente-item,.pendencias-cliente .pend-revisao {box-shadow:0 2px 10px #172b1908;border-color:#dce4de;padding:16px;}
+.pendencias-cliente .pend-opcao {padding:11px 12px;border-radius:10px;min-height:46px;}
+.pendencias-cliente .pend-opcao-aceitar {border-left:3px solid var(--pend-verde);}
+.pendencias-cliente .pend-opcao-aceitar small {color:#197344;font-size:.9rem;font-weight:700;}
+.pendencias-cliente .pend-subtitulo {font-weight:700;margin-top:14px;}
+.pendencias-cliente .pend-observacoes {margin-top:12px;font-size:.84rem;}
+.pendencias-cliente .pend-observacoes summary {font-weight:600;color:#425747;margin-bottom:6px;}
+.pendencias-cliente .pend-instrucao {font-size:.84rem;color:#405448;margin:6px 0 8px;}
+.pendencias-cliente .pend-selecionado {display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px;background:#eaf6ef;border-radius:7px;font-size:.8rem;}
+.pendencias-cliente .pend-selecionado button,.pendencias-cliente .pend-revisao-item button {padding:6px 9px;font-size:.8rem;}
+.pendencias-cliente .pend-revisao-item {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e4eae5;}
+.pendencias-cliente .pend-revisao-item strong {font-size:.86rem;}
+.pendencias-cliente .pend-revisao-item p {margin:3px 0 0;font-size:.8rem;}
+.pendencias-cliente .pend-aviso-alternativa {padding:12px;border-left:3px solid #197344;background:#edf6ef;color:#254a33;font-size:.87rem;border-radius:6px;margin:12px 0 0;}
+.pendencias-cliente .pend-conclusao {text-align:center;padding:22px 16px;}
+.pendencias-cliente .pend-conclusao .pend-aviso-alternativa {text-align:left;}
+.pendencias-cliente .pend-sucesso {display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e5f4e9;color:#197344;font-size:1.5rem;margin-bottom:12px;}
+.pendencias-cliente .pend-cliente-nav .pend-primario {background:#197344;border-color:#197344;min-height:48px;}
+.pendencias-cliente .pend-cliente-rodape .pend-nota {text-align:center;}
+
+/* Central operacional: janela de importação, fila e resumo de decisões. */
+.pendencias-dev .pend-dialog {width:min(960px,calc(100% - 24px));max-height:92dvh;overflow:auto;border:1px solid #d4ddd6;border-radius:12px;background:#fff;color:#20242b;padding:18px;box-shadow:0 18px 60px #10271940;}
+.pendencias-dev .pend-dialog::backdrop {background:#14231b80;}
+.pendencias-dev .pend-dialog-importar {max-width:640px;}
+.pendencias-dev .pend-dialog-importar textarea {font-family:ui-monospace,monospace;font-size:13px;}
+.pendencias-dev .pend-dialog h2 {color:#ce003b;}
+.pendencias-dev .pend-editor-topo {display:flex;gap:10px;justify-content:space-between;align-items:center;}
+.pend-central .pend-fila-item,.pend-conferencia .pend-fila-item {padding:10px 12px;margin:6px 0;border-radius:8px;}
+.pend-central .pend-fila-item h3,.pend-central .pend-fila-item p,.pend-conferencia .pend-fila-item p {margin:0 0 4px;}
+.pend-central .pend-indicadores {gap:6px;margin:10px 0;}
+.pend-central .pend-indicador {padding:8px;font-size:.82rem;}
+.pend-central .pend-indicador strong {font-size:1.2rem;}
+.pendencias-dev .pend-resumo-filtros {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;}
+.pendencias-dev .pend-resumo-filtros button {padding:6px 9px;font-size:.8rem;}
+.pendencias-dev .pend-resumo-filtros button[aria-pressed="true"] {background:#e6f2e9;color:#175d39;border-color:#197344;font-weight:700;}
+.pendencias-dev .pend-resumo-linha {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;padding:10px 0;border-top:1px solid #e2e8e3;}
+.pendencias-dev .pend-resumo-original,.pendencias-dev .pend-resumo-decisao {display:flex;flex-direction:column;gap:4px;align-items:flex-start;overflow-wrap:anywhere;}
+.pendencias-dev .pend-resumo-linha strong {font-size:.88rem;}
+.pendencias-dev .pend-resumo-linha small {font-size:.75rem;color:#4a5562;}
+.pendencias-dev .pend-resumo-tag {font-size:.74rem;font-weight:700;padding:3px 7px;border-radius:4px;background:#edf0f4;color:#36475d;}
+.pendencias-dev .pend-resumo-aceito {background:#e3f3e8;color:#17663c;}
+.pendencias-dev .pend-resumo-retirar {background:#fce8ed;color:#9c1644;}
+.pendencias-dev .pend-resumo-outro {background:#fff1d6;color:#795019;}
+.pendencias-dev .pend-enviadas {display:grid;gap:3px;font-size:.75rem;color:#46534b;}
+.pendencias-dev .pend-solicitacao {margin:8px 0;padding:12px;}
+.pendencias-dev .pend-envio {border:1px solid #badbc6;background:#f5fbf6;}
+.pendencias-dev .pend-envio input {max-width:440px;}
+.pendencias-dev .pend-envio a {display:inline-block;margin:6px 8px;}
+.pendencias-dev .pend-envio details button {margin:6px 4px 0 0;}
+.pendencias-cliente .pend-whats {display:block;padding:13px;margin:16px 0 8px;background:#197344;color:#fff;border-radius:9px;text-decoration:none;font-weight:700;}
+.pendencias-cliente .pend-revisao-lista summary {font-weight:700;color:#197344;margin:8px 0;}
+@media(max-width:560px){.pendencias-dev .pend-dialog{padding:12px;width:calc(100% - 12px);max-height:94dvh;}.pendencias-dev .pend-resumo-linha{grid-template-columns:1fr;gap:5px;}.pendencias-dev .pend-resumo-decisao{padding-left:9px;border-left:2px solid #dce8df;}.pendencias-dev .pend-editor-topo{flex-wrap:wrap;}.pend-central .pend-fila-item button{width:auto;}}
+
+.pendencias-dev .pend-acoes-topo {gap:8px;align-items:stretch;}
+.pendencias-dev .pend-acoes-topo button,.pendencias-dev .pend-acoes-topo .pend-download {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 13px;border:1px solid #7a8592;border-radius:8px;background:#fff;color:#252b32;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;line-height:1.3;}
+.pendencias-dev .pend-acoes-topo button.pend-primario {background:var(--pend-verde);border-color:var(--pend-verde);color:white;font-weight:700;}
+.pendencias-dev .pend-acoes-topo .pend-download:focus-visible {outline:3px solid #0067ba;outline-offset:2px;}
+.pendencias-dev .pend-acoes-topo .pend-download:hover {background:#f2f5f3;}
+@media(max-width:520px){.pendencias-dev .pend-acoes-topo {width:100%;}.pendencias-dev .pend-acoes-topo>*{flex:1 1 auto;}}
