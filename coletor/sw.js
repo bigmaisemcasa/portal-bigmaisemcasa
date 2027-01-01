@@ -1,17 +1,19 @@
 // Cache exclusivo dos arquivos estáticos do coletor; nunca cacheia chamadas de autenticação/API.
-const CACHE = 'bigmais-coletor-prod-static-v740-consumo-20270101';
+const CACHE = 'bigmais-coletor-prod-static-v740-pendencias-20270101';
 const ASSETS = [
   './index.html',
   './manifest.json',
+  '../global/js/pwa-entrada.js?v=20270101-isolamento',
   './acougue.html',
   './manifest-acougue.json',
-  './app.mjs?v=v740-consumo-20270101',
+  './app.mjs?v=v740-pendencias-20270101',
   './orientacao.mjs?v=v7.2.5',
   './estilo.css?v=v740-rc1-20261229',
   '../global/css/foco-formularios.css?v=v7.0.0',
   '../global/css/conforto-visual.css?v=v7.0.0',
   './offline.mjs?v=v740-egress-hotfix-20261230',
-  '../producao/coletor-ui.mjs?v=v740-rc1-20261229',
+  '../producao/coletor-ui.mjs?v=v740-pendencias-20270101',
+  '../producao/pendencias/preferencia.mjs?v=20270101',
   './acougue.css?v=v7.3.2-r11',
   '../producao/acougue-ui.mjs?v=v740-consumo-20270101',
   '../producao/acougue-periodo.mjs?v=2',
@@ -52,6 +54,9 @@ self.addEventListener('fetch', (e) => {
   ) {
     const url = new URL(e.request.url);
     const destinoAcougue = new URL('./acougue.html',self.registration.scope);
+    const base = new URL('./',self.registration.scope).pathname;
+    const destinoColetor = new URL('./index.html',self.registration.scope).pathname;
+    if (![base,destinoColetor,destinoAcougue.pathname].includes(url.pathname)) return;
     if(url.pathname!==destinoAcougue.pathname&&url.searchParams.get('modo')==='acougue'){
       destinoAcougue.searchParams.set('modo','acougue');
       e.respondWith(Promise.resolve(Response.redirect(destinoAcougue.href,302)));return;

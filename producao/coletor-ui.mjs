@@ -1,3 +1,4 @@
+import {preferenciaTrocaCodigo,preferenciaTrocaRotulo} from './pendencias/preferencia.mjs?v=20270101';
 import { unidadesNaObservacao } from './mapas-producao.mjs?v=v7.3.0-r9';
 // Formato observado: 2 + identificação de 6 + campo variável de 5 + DV.
 // O campo variável pode representar preço ou peso: nunca usá-lo para preencher quantidade.
@@ -68,11 +69,10 @@ export function localizarBipe(grupos, codigo) {
 
 // Preferência de substituição do pedido, importada de Rotas. Nunca inferir autorização.
 export function preferenciaTroca(i) {
-  const codigo=String(i?.opcao_troca??'').trim().toUpperCase();
-  if(codigo==='CANCELAR')return {codigo,rotulo:'Cancelar item',classe:'cancelar',orientacao:'Em caso de falta, registre a divergência sem sugerir substituto.'};
-  if(codigo==='TROCAR')return {codigo,rotulo:'Troca autorizada',classe:'autorizar',orientacao:'Pode informar uma sugestão de substituto.'};
-  if(codigo==='LIGAR')return {codigo,rotulo:'Entrar em contato',classe:'contato',orientacao:'Se necessário, informe uma sugestão para avaliação do cliente. Não equivale a autorização.'};
-  return {codigo:'',rotulo:'Preferência não informada',classe:'desconhecida',orientacao:'Confira a orientação do pedido com o atendimento; não presuma autorização.'};
+  const codigo=preferenciaTrocaCodigo(i?.opcao_troca),rotulo=preferenciaTrocaRotulo(codigo);
+  if(codigo==='CANCELAR')return {codigo,rotulo,classe:'cancelar',orientacao:'Em caso de falta, registre a divergência sem sugerir substituto.'};
+  if(codigo==='TROCAR')return {codigo,rotulo,classe:'autorizar',orientacao:'Pode informar uma sugestão de substituto.'};
+  return {codigo,rotulo,classe:'contato',orientacao:'Se necessário, informe uma sugestão para avaliação do cliente. Não equivale a autorização.'};
 }
 export function sugestaoPermitida(i) { return preferenciaTroca(i).codigo!=='CANCELAR'; }
 export function sugestaoParaBaixa(i,tipo,editando,confirmada) {

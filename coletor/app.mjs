@@ -1,6 +1,6 @@
 import { bloquearVertical, ativarVertical } from './orientacao.mjs?v=v7.2.5';
 import { abrirAcougue } from '../producao/acougue-ui.mjs?v=v740-consumo-20270101';
-import { abrirColetor } from '../producao/coletor-ui.mjs?v=v740-rc1-20261229';
+import { abrirColetor } from '../producao/coletor-ui.mjs?v=v740-pendencias-20270101';
 import { criarOffline, permiteRetomadaOffline, falhaComunicacaoRetomavel, navegadorListaInicialValida } from './offline.mjs?v=v740-egress-hotfix-20261230';
 const BASE = 'https://vhjmucuhtgljqskxuhim.supabase.co',
   KEY = 'sb_publishable_VrgM4wlYYBrB48E6fAnHjw_8Qlgmc6d',
@@ -606,11 +606,17 @@ if ('serviceWorker' in navigator) {
     reg.addEventListener('updatefound', () => observar(reg.installing));
     mostrarAtualizacao();
     navigator.serviceWorker.addEventListener('controllerchange', mostrarAtualizacao);
-    window.addEventListener('online', () => { reg.update().catch(() => {}); mostrarAtualizacao(); });
+    let ultimaBuscaAtualizacao = 0;
+    function verificarAtualizacao() {
+      if (reg.waiting || Date.now() - ultimaBuscaAtualizacao < 60000) return;
+      ultimaBuscaAtualizacao = Date.now();
+      reg.update().catch(() => {});
+    }
+    window.addEventListener('online', () => { verificarAtualizacao(); mostrarAtualizacao(); });
     window.addEventListener('offline', mostrarAtualizacao);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        reg.update().catch(() => {});
+        verificarAtualizacao();
         mostrarAtualizacao();
       }
     });

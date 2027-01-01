@@ -1,6 +1,6 @@
 import { noPeriodoAcougue } from './acougue-periodo.mjs?v=2';
 // Painel de preparo. Reutiliza as designações e operações autorizadas do coletor.
-import { referenciaUnidadesPeso, textoReferenciaUnidadesPeso } from './coletor-ui.mjs?v=v740-rc1-20261229';
+import { referenciaUnidadesPeso, textoReferenciaUnidadesPeso } from './coletor-ui.mjs?v=v740-pendencias-20270101';
 
 const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
 const cmp = (a,b) => String(a ?? '').localeCompare(String(b ?? ''), 'pt-BR', {numeric:true,sensitivity:'base'});
