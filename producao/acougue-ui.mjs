@@ -107,7 +107,7 @@ export function criarResumoHistoricoAcougue({
   request,
   atual,
   agora = () => Date.now(),
-  intervalo = 60000,
+  intervalo = 180000,
 }) {
   let registro = null;
   let tentativa = null;
@@ -168,6 +168,17 @@ export function configurarCampoSugestao(campo,modo='codigo'){
   campo.setAttribute('autocapitalize','off');
   campo.setAttribute('enterkeyhint','search');
 }
+// O tablet mantém a cadência ativa e reduz leituras quando a fila está vazia.
+// Erros e pendências locais mantêm o intervalo curto; reconexão é tratada à parte.
+export function intervaloConsultaAcougue({ valido, rows, avulsas, bloqueadas }) {
+  const pendencia = rows.some(i => !i.finalizado_em) ||
+    avulsas.some(i => i.situacao === 'PENDENTE') || bloqueadas.length > 0;
+  return !valido || pendencia ? 30000 : 60000;
+}
+export function consultaAutomaticaAcougue({ agora, ultimaTentativa, intervalo, visivel, online, ocupado }) {
+  return visivel && online && !ocupado && agora - ultimaTentativa >= intervalo;
+}
+
 export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesignacao}) {
   const el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n;};
   const bot=(t,fn,cls='sec')=>{const n=el('button',t,cls);n.type='button';n.onclick=fn;return n;};
@@ -175,6 +186,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   const top=el('div',null,'acougue-topo'), status=el('p','','acougue-status'), body=el('div',null,'acougue-conteudo');
   status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   let rows=[], avulsas=[], bloqueadas=[], atualId='', busy=false, encerrado=false, valido=false, modal=null, timer=null, mostrarPendencias=false;
+  let ultimaTentativa = 0;
   const vivo=()=>!encerrado&&atual();
   const resumoDia = criarResumoHistoricoAcougue({ request, atual: vivo });
   const controleFinalizacoes=criarControleFinalizacoesAcougue();
@@ -237,6 +249,7 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   root.append(top,status,body);host.replaceChildren(root);
   function bloquear(v){busy=v;for(const b of root.querySelectorAll('button'))if(b!==cheia)b.disabled=v||(!valido&&b.dataset.exigeFila==='sim');atualizar.disabled=v;}
   async function ler(){
+    ultimaTentativa = Date.now();
     const [r,av]=await Promise.all([request('coletor_listar',{}),request('acougue_avulsas',{})]);
     if(!vivo())return false;
     if(r.modo!=='DEPARTAMENTOS'||!Array.isArray(r.itens))throw Error('Lista inválida.');
@@ -515,6 +528,16 @@ export function abrirAcougue({host,atual,request,receberAtualizacao,aoMudarDesig
   receberAtualizacao?.(r=>{if(vivo()&&!busy&&!modal){rows=r.filter(carne);valido=true;render();}});
   const reconectar=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void carregar(true);};
   window.addEventListener('online',reconectar);document.addEventListener('visibilitychange',reconectar);
-  carregar();timer=setInterval(reconectar,30000);
+  const consultarPeriodicamente = () => {
+    if (!vivo()) return;
+    if (consultaAutomaticaAcougue({
+      agora: Date.now(), ultimaTentativa,
+      intervalo: intervaloConsultaAcougue({ valido, rows, avulsas, bloqueadas }),
+      visivel: document.visibilityState === 'visible',
+      online: navigator.onLine,
+      ocupado: busy || Boolean(modal),
+    })) void carregar(true);
+  };
+  carregar();timer=setInterval(consultarPeriodicamente,30000);
   return ()=>{encerrado=true;resumoDia.invalidar();clearInterval(timer);window.removeEventListener('online',reconectar);document.removeEventListener('visibilitychange',reconectar);document.removeEventListener('fullscreenchange',mudouTelaCheia);document.removeEventListener('keydown',escaparFoco);if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});definirFoco(false);modal?.close();root.remove();};
 }

@@ -1,11 +1,11 @@
 // Cache exclusivo dos arquivos estáticos do coletor; nunca cacheia chamadas de autenticação/API.
-const CACHE = 'bigmais-coletor-prod-static-v740-egress-hotfix-20261230-retry-20261231';
+const CACHE = 'bigmais-coletor-prod-static-v740-consumo-20270101';
 const ASSETS = [
   './index.html',
   './manifest.json',
   './acougue.html',
   './manifest-acougue.json',
-  './app.mjs?v=v740-egress-hotfix-20261230-retry-20261231',
+  './app.mjs?v=v740-consumo-20270101',
   './orientacao.mjs?v=v7.2.5',
   './estilo.css?v=v740-rc1-20261229',
   '../global/css/foco-formularios.css?v=v7.0.0',
@@ -13,7 +13,7 @@ const ASSETS = [
   './offline.mjs?v=v740-egress-hotfix-20261230',
   '../producao/coletor-ui.mjs?v=v740-rc1-20261229',
   './acougue.css?v=v7.3.2-r11',
-  '../producao/acougue-ui.mjs?v=v740-egress-hotfix-20261230-retry-20261231',
+  '../producao/acougue-ui.mjs?v=v740-consumo-20270101',
   '../producao/acougue-periodo.mjs?v=2',
   '../producao/mapas-producao.mjs?v=v7.3.0-r9',
   '../producao/grupos-separacao.mjs?v=v7.0.0',

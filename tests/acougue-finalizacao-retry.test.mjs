@@ -35,7 +35,7 @@ test('histórico não é forçado por mensagem de recusa; fila e offline permane
   const ui=ler('producao/acougue-ui.mjs'), sw=ler('coletor/sw.js');
   assert.match(ui,/resumoDia\.atualizar\(!silencioso \|\| conclusao\.alterou\)/);
   assert.match(ui,/alterou:encerradas\.length>0/);
-  assert.match(ui,/timer=setInterval\(reconectar,30000\)/);
+  assert.match(ui,/timer=setInterval\(consultarPeriodicamente,30000\)/);
   assert.match(ui,/carregar\(false,true\)/);
   assert.doesNotMatch(sw,/indexedDB\.deleteDatabase|localStorage\.clear\(/);
 });
