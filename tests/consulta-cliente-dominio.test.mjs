@@ -12,7 +12,6 @@ const url='https://vhjmucuhtgljqskxuhim.supabase.co/functions/v1/bigmais-consult
 for (const origem of [
   'https://portalbigmaisemcasa.com.br',
   'https://bigmaisemcasa.github.io',
-  'https://paixa-o.github.io',
 ]) {
   test('preflight de consulta admite a origem ' + origem, async () => {
     const r = await handler(new Request(url, { method:'OPTIONS', headers:{origin:origem} }));
@@ -21,8 +20,10 @@ for (const origem of [
     assert.equal(r.headers.get('vary'),'Origin');
   });
 }
-test('origem externa permanece bloqueada', async () => {
-  const r=await handler(new Request(url,{method:'OPTIONS',headers:{origin:'https://dominio-nao-autorizado.example'}}));
-  assert.equal(r.status,403);
-  assert.equal(r.headers.has('access-control-allow-origin'),false);
-});
+for (const origem of ['https://paixa-o.github.io','https://dominio-nao-autorizado.example']) {
+  test('origem não institucional bloqueada: ' + origem, async () => {
+    const r=await handler(new Request(url,{method:'OPTIONS',headers:{origin:origem}}));
+    assert.equal(r.status,403);
+    assert.equal(r.headers.has('access-control-allow-origin'),false);
+  });
+}

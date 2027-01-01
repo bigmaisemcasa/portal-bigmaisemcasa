@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const legacy = ["'https://bigmaisemcasa.github.io'","'https://paixa-o.github.io'"];
+const institutional = ["'https://bigmaisemcasa.github.io'"];
 const custom="'https://portalbigmaisemcasa.com.br'";
 const modules=[
   ['bigmais-consulta-separacao','index.ts'],
@@ -18,8 +18,9 @@ for(const [name,file] of modules){
   const match=code.match(/(?:const origins|const ORIGENS)=new Set\((\[[^\]]+\])\)/);
   assert.ok(match,'Lista explicita ausente em '+name);
   const list=match[1];
-  for(const origin of [...legacy,custom]) assert.ok(list.includes(origin),'Origem nao autorizada: '+origin);
-  assert.equal((list.match(/https:\/\//g)||[]).length,3,'Nao permitir outras origens');
+  for(const origin of [...institutional,custom]) assert.ok(list.includes(origin),'Origem nao autorizada: '+origin);
+  assert.equal((list.match(/https:\/\//g)||[]).length,2,'Nao permitir outras origens');
+  assert.ok(!code.includes('https://paixa-o.github.io'),'Referência de origem pessoal proibida');
   assert.ok(code.includes("Access-Control-Allow-Origin"),'Cabecalho CORS ausente');
  });
 }
@@ -29,5 +30,6 @@ for(const name of ['bigmais-recuperacao','bigmais-primeiro-acesso']){
   const callback="'https://portalbigmaisemcasa.com.br/recuperar-senha.html'";
   assert.ok(code.includes(callback));
   assert.ok(code.includes('https://bigmaisemcasa.github.io/portal-bigmaisemcasa/recuperar-senha.html'));
+  assert.ok(!code.includes('https://paixa-o.github.io/portal-bigmaisemcasa/recuperar-senha.html'),'Callback pessoal proibido');
  });
 }

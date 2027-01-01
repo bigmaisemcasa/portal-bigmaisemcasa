@@ -1,5 +1,5 @@
 // Endpoint público exclusivo. A chave administrativa fica somente no servidor.
-const ORIGENS=new Set(['https://bigmaisemcasa.github.io','https://paixa-o.github.io','https://portalbigmaisemcasa.com.br']);
+const ORIGENS=new Set(['https://bigmaisemcasa.github.io','https://portalbigmaisemcasa.com.br']);
 export function criarConsultaCliente({env,fetcher,cryptoImpl}){
 return async (req)=>{
 const origin=req.headers.get('origin')||'';
