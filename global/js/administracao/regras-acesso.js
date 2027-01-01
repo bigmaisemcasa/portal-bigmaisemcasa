@@ -192,6 +192,7 @@ function portalMontarProducaoPendente(root, doc = document, ativas = []) {
 function portalDependenciasProducao(prefix, admin, obter, conceder) {
   for (const [main, children] of [
     ['consultar_separacao_producao', ['gerenciar_designacoes_producao']],
+    ['consultar_pedidos_producao', ['gerenciar_pendencias_producao']],
     [
       'consultar_designacoes_producao',
       ['gerenciar_designacoes_producao', 'conferir_retiradas_producao'],
@@ -219,7 +220,9 @@ function portalGruposProducao(base, contexto) {
   if (['gestao-v2', 'completo-v2'].includes(contexto.producao_catalogo))
     chaves.push('gerenciar_designacoes_producao', 'conferir_retiradas_producao');
   if (contexto.producao_catalogo === 'completo-v2') chaves.push('importar_pedidos_producao');
-  return [...base, ['Produção', portalAcoesProducaoCandidatas.filter(([k]) => chaves.includes(k))]];
+  const acoes = portalAcoesProducaoCandidatas.filter(([k]) => chaves.includes(k));
+  if (contexto.pendencias_catalogo === 'v1') acoes.push(['gerenciar_pendencias_producao', 'Gerenciar pendências de pedidos']);
+  return [...base, ['Produção', acoes]];
 }
 function portalAbasProducaoAutorizadas(contexto, raiz) {
   if (raiz) return [...Object.keys(portalAbasProducaoLeitura), 'importacao'];
