@@ -28,5 +28,8 @@
       "purpose": "any"
     }
   ],
-  "id": "./index.html"
+  "id": "./index.html",
+  "launch_handler": {
+    "client_mode": "navigate-new"
+  }
 }

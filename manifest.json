@@ -3,7 +3,7 @@
   "short_name": "Bigmais em Casa",
   "description": "Portal de operações do Bigmais em Casa: solicitações, entregas, administração e relatórios.",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6f9",
   "theme_color": "#ce003b",

@@ -171,8 +171,8 @@
   // Versões oficiais usam vMAJOR.MINOR.PATCH; revisões Supabase-r são anteriores à v6.0.0.
   function compararVersoes(remota, local) {
     const parse = (v) => {
-      const oficial = /^v?(\d+)\.(\d+)\.(\d+)$/i.exec(v);
-      if (oficial) return oficial.slice(1).map(Number);
+      const oficial = /^v?(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?$/i.exec(v);
+      if (oficial) return [...oficial.slice(1,4).map(Number), oficial[4] ? Number(oficial[4]) : Number.MAX_SAFE_INTEGER];
       const revisao = /^Supabase-r(\d+(?:\.\d+)*)$/i.exec(v);
       if (revisao) return [5, 1, ...revisao[1].split('.').map(Number)];
       return null;
@@ -180,7 +180,7 @@
     if (remota === local) return 0;
     const a = parse(remota),
       b = parse(local);
-    if (!a || !b) return 1;
+    if (!a || !b) return null;
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
       const dif = (a[i] || 0) - (b[i] || 0);
       if (dif) return Math.sign(dif);
@@ -212,7 +212,9 @@
       const d = await r.json();
       if (!d || typeof d.versao !== 'string' || !/^[A-Za-z0-9 ._-]{1,80}$/.test(d.versao))
         return null;
-      if (compararVersoes(d.versao, versaoLocal) <= 0) {
+      const comparacao = compararVersoes(d.versao, versaoLocal);
+      if (comparacao === null) return null;
+      if (comparacao <= 0) {
         versaoDisponivel = null;
         const banner = document.getElementById('banner-atualizacao-portal');
         if (banner && !solicitouAtualizacao) banner.hidden = true;
@@ -308,7 +310,7 @@
       const atual = navigator.serviceWorker.controller;
       const haviaControlador = !!controladorAnterior;
       controladorAnterior = atual;
-      if (!atual) return;
+      if (!atual || atual.scriptURL !== urlWorker) return;
       // Primeira instalação não precisa recarregar. Outras abas nunca são
       // recarregadas automaticamente, para evitar perder formulários abertos.
       if (solicitouAtualizacao) {
