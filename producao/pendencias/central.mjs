@@ -101,9 +101,9 @@ export function abrirCentralPendencias({host,atual,rpc,staffRpc,lojas=[],navegac
     finally{cfgBusy=false;if(vivo()){cfgCampos.disabled=false;salvar.disabled=!contatos.length;}}
   });
   const topo=el('div',null,'pend-editor-topo'),acoesTopo=el('div',null,'pend-acoes pend-acoes-topo');
-  const baixar=el('a','Baixar extensão 0.5','pend-download');
-  baixar.href=new URL('./extensao/bigmais-extensao-captura-teste-v0.5.zip',import.meta.url).href;
-  baixar.download='bigmais-extensao-captura-teste-v0.5.zip';baixar.title='Pacote ZIP homologado; extraia e carregue a pasta no Chrome ou Edge.';
+  const baixar=el('a','Baixar extensão 0.5.1','pend-download');
+  baixar.href=new URL('./extensao/bigmais-extensao-captura-v0.5.1.zip',import.meta.url).href;
+  baixar.download='bigmais-extensao-captura-v0.5.1.zip';baixar.title='Pacote ZIP com visual atualizado; extraia e carregue a pasta no Chrome ou Edge.';
   if(podeConfigurar)acoesTopo.append(configurar);acoesTopo.append(baixar,novo);topo.append(el('h2','Central de Pendências'),acoesTopo);
   lista.append(topo,el('p','Acompanhe as respostas e importe novas pendências.','pend-nota'),filtros,indicadores,buscaResultados,registros,paginacao);
   root.append(aviso,lista,importar,detalhe,config);host.replaceChildren(root);
